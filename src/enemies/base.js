@@ -75,31 +75,43 @@ export class Enemy {
     this.parts = { torso, head, headPivot, armL, armR, legL, legR };
 
     this._buildFace(headPivot);
+    if (this.type !== 'stalker') this._addWounds();   // ghosts do not bleed
     if (this.hasHair) this._buildHair(headPivot);
+  }
+
+  // wet dark-red gashes across the torso
+  _addWounds() {
+    const woundMat = new THREE.MeshStandardMaterial({ color: 0x2a0705, roughness: 0.35, metalness: 0, emissive: 0x1a0402, emissiveIntensity: 0.5 });
+    for (let i = 0; i < 4; i++) {
+      const w = new THREE.Mesh(new THREE.SphereGeometry(0.05 + Math.random() * 0.05, 6, 5), woundMat);
+      w.position.set((Math.random() - 0.5) * 0.34, 0.82 + Math.random() * 0.6, 0.17 + Math.random() * 0.03);
+      w.scale.set(1, 1.3, 0.35);
+      this.group.add(w);
+    }
   }
 
   // sunken glowing eyes + a wide lipless grin full of teeth (local coords are
   // relative to the head center at the pivot origin)
   _buildFace(headPivot) {
-    this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(this.eyeColor), emissiveIntensity: this.eyeGlow != null ? this.eyeGlow : 3.2, roughness: 1, metalness: 0 });
+    this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(this.eyeColor), emissiveIntensity: this.eyeGlow != null ? this.eyeGlow : 4.2, roughness: 1, metalness: 0 });
     this.faceMats.push(this.eyeMat);
-    const eyeGeo = new THREE.SphereGeometry(0.05, 7, 6);
-    const eyeL = new THREE.Mesh(eyeGeo, this.eyeMat); eyeL.position.set(-0.075, 0.03, 0.15);
-    const eyeR = new THREE.Mesh(eyeGeo, this.eyeMat); eyeR.position.set(0.075, 0.03, 0.15);
+    const eyeGeo = new THREE.SphereGeometry(0.072, 9, 7);
+    const eyeL = new THREE.Mesh(eyeGeo, this.eyeMat); eyeL.position.set(-0.088, 0.035, 0.155);
+    const eyeR = new THREE.Mesh(eyeGeo, this.eyeMat); eyeR.position.set(0.088, 0.035, 0.155);
     // dark recessed band so the eyes read as set into the skull
     const socketMat = new THREE.MeshBasicMaterial({ color: 0x050505 }); this.faceMats.push(socketMat);
-    const socket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.02), socketMat); socket.position.set(0, 0.04, 0.12);
-    // wide toothy grin
-    const grin = new THREE.Group(); grin.position.set(0, -0.12, 0.14);
-    const mouthMat = new THREE.MeshBasicMaterial({ color: 0x070302 }); this.faceMats.push(mouthMat);
-    grin.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.03), mouthMat));
-    const toothMat = new THREE.MeshStandardMaterial({ color: 0x9a9080, emissive: 0x2a2620, emissiveIntensity: 0.5, roughness: 0.6 });
+    const socket = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.11, 0.02), socketMat); socket.position.set(0, 0.045, 0.12);
+    // wide toothy grin, nearly ear to ear
+    const grin = new THREE.Group(); grin.position.set(0, -0.13, 0.145);
+    const mouthMat = new THREE.MeshBasicMaterial({ color: 0x080302 }); this.faceMats.push(mouthMat);
+    grin.add(new THREE.Mesh(new THREE.BoxGeometry(0.31, 0.12, 0.03), mouthMat));
+    const toothMat = new THREE.MeshStandardMaterial({ color: 0xb2a892, emissive: 0x4c463a, emissiveIntensity: 1.2, roughness: 0.5 });
     this.faceMats.push(toothMat); this.toothMat = toothMat;
-    const nT = 8, span = 0.19;
+    const nT = 9, span = 0.28;
     for (let i = 0; i < nT; i++) {
       const x = -span / 2 + (i / (nT - 1)) * span;
-      const tTop = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.05, 4), toothMat); tTop.position.set(x, 0.024, 0.006); tTop.rotation.x = Math.PI; grin.add(tTop);
-      const tBot = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.042, 4), toothMat); tBot.position.set(x, -0.024, 0.006); grin.add(tBot);
+      const tTop = new THREE.Mesh(new THREE.ConeGeometry(0.021, 0.075, 4), toothMat); tTop.position.set(x, 0.036, 0.008); tTop.rotation.x = Math.PI; grin.add(tTop);
+      const tBot = new THREE.Mesh(new THREE.ConeGeometry(0.019, 0.062, 4), toothMat); tBot.position.set(x, -0.036, 0.008); grin.add(tBot);
     }
     headPivot.add(eyeL, eyeR, socket, grin);
     this.parts.eyeL = eyeL; this.parts.eyeR = eyeR; this.parts.grin = grin; this.parts.socket = socket;
@@ -256,14 +268,18 @@ export class Enemy {
     if (!this.alive) return;
     this.health -= amount;
     this.hitFlash = 0.12;
+    try { this.world.bloodSpatter(this.pos.x, this.pos.z, 0.55); } catch (e) {}
     if (this.health <= 0) this.die(ctx);
   }
 
   die(ctx) {
     this.alive = false; this.dying = true; this.dyingT = 0;
     if (this.eyeMat) this.eyeMat.emissiveIntensity = 0;   // the light goes out
-    // a spreading blood pool left behind (gore that persists)
-    try { this.world._floorDecal('blood', this.pos.x, this.pos.z, 1.7, (this.id * 29) % 89 + 1); } catch (e) {}
+    // a spreading blood pool plus splatter left behind (gore that persists)
+    try {
+      this.world._floorDecal('blood', this.pos.x, this.pos.z, 2.0, (this.id * 29) % 89 + 1);
+      for (let i = 0; i < 4; i++) this.world.bloodSpatter(this.pos.x, this.pos.z, 1.0 + Math.random() * 0.7);
+    } catch (e) {}
     this.onDeath && this.onDeath(ctx);
     if (this.voice) { this.voice.stop(); this.voice = null; }
   }

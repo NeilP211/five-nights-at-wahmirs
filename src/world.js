@@ -94,6 +94,7 @@ export class World {
 
     this.playerStart = { pos: new THREE.Vector3(0, 1.7, 6), yaw: Math.PI };
 
+    this._initBlood();
     this._buildShell();
     this._buildDoors();
     this._buildLights();
@@ -480,6 +481,28 @@ export class World {
     this.group.add(m);
     return m;
   }
+  // pooled blood spatter: pre-make a few textures and reuse them so shooting
+  // an enemy many times does not generate a texture per hit. Capped count.
+  _initBlood() {
+    this._bloodTex = [];
+    for (let i = 0; i < 4; i++) this._bloodTex.push(MAT.makeStainTexture({ type: 'blood', seed: 300 + i * 7 }));
+    this._spatters = [];
+  }
+
+  bloodSpatter(x, z, size = 0.7) {
+    if (!this._bloodTex) return;
+    const tex = this._bloodTex[(Math.random() * this._bloodTex.length) | 0];
+    // wet, light-catching blood: a low-roughness standard material so the
+    // flashlight glints off it (reads as fresh, glistening gore) plus a faint
+    // red emissive so it stays visible even in near-dark
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshStandardMaterial({ map: tex, color: 0xe85038, emissive: 0xd20f04, emissiveIntensity: 2.1, roughness: 0.18, metalness: 0.0, transparent: true, depthWrite: false, opacity: 0.96 }));
+    m.rotation.x = -Math.PI / 2; m.rotation.z = Math.random() * Math.PI * 2;
+    m.position.set(x + (Math.random() - 0.5) * 0.6, 0.04 + Math.random() * 0.02, z + (Math.random() - 0.5) * 0.6);
+    this.group.add(m);
+    this._spatters.push(m);
+    if (this._spatters.length > 60) { const old = this._spatters.shift(); this.group.remove(old); old.geometry.dispose(); }
+  }
+
   _floorDecal(type, x, z, size, seed) {
     const tex = MAT.makeStainTexture({ type, seed: seed || 1 });
     const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.85 }));

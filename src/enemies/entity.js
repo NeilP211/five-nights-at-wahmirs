@@ -44,6 +44,7 @@ export class Entity extends Enemy {
     // unkillable: bullets only stagger it briefly
     this.stagger = 0.8;
     this.hitFlash = 0.1;
+    try { this.world.bloodSpatter(this.pos.x, this.pos.z, 0.7); } catch (e) {}
     this.audio && this.audio.playAt('wetStep', this.pos.x, 1.4, this.pos.z, { volume: 0.6 });
   }
 

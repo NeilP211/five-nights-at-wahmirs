@@ -71,8 +71,19 @@ function startGame(lock = true) {
   audio.startAmbient();
   hud.showObjective(state.objective);
   hud.message('Ashgrove. The chain on the door is on the inside.', 6);
-  if (lock) {
-    try { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen(); } catch (e) {}
+  if (lock) requestImmersive();
+}
+
+// Enter real browser fullscreen, THEN pointer lock once fullscreen is active.
+// Requesting both at once makes Chrome cancel one, which is why fullscreen was
+// not engaging. Sequencing via the fullscreenchange event fixes it.
+function requestImmersive() {
+  const el = document.documentElement;
+  if (el.requestFullscreen && !document.fullscreenElement) {
+    const onFs = () => { document.removeEventListener('fullscreenchange', onFs); try { player.lock(); } catch (e) {} };
+    document.addEventListener('fullscreenchange', onFs);
+    Promise.resolve(el.requestFullscreen()).catch(() => { document.removeEventListener('fullscreenchange', onFs); try { player.lock(); } catch (e) {} });
+  } else {
     player.lock();
   }
 }
@@ -82,7 +93,7 @@ function togglePause(forceState) {
   const want = forceState != null ? forceState : !state.paused;
   state.paused = want;
   if (want) { hud.showPause(); audio.duckAmbient(0.12, 0.3); }
-  else { hud.hidePause(); audio.duckAmbient(0.5, 0.6); player.lock(); }
+  else { hud.hidePause(); audio.duckAmbient(0.5, 0.6); requestImmersive(); }
 }
 
 hud.onStart = () => startGame(true);
