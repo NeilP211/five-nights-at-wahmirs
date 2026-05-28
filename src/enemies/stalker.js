@@ -11,7 +11,8 @@ export class Stalker extends Enemy {
     super(world, audio, Object.assign({
       type: 'stalker', health: 9999, speed: 2.3, senseRange: 30,
       attackRange: 1.5, attackDamage: 26, attackInterval: 2.5,
-      radius: 0.36, scale: 1.5, color: 0x14181a, eyeColor: 0xccd4d0,
+      radius: 0.36, scale: 1.5, color: 0x14181a,
+      eyeColor: 0xd2dad6, eyeGlow: 2.2, hair: true, hairLen: 0.88,
     }, opts));
     this.mode = 'lurk';
     this.opacity = 0;
@@ -24,25 +25,17 @@ export class Stalker extends Enemy {
 
   buildMesh() {
     super.buildMesh();
-    // tall and thin: stretch vertically, shrink width, tiny head, long limbs
-    this.group.scale.set(1, 1, 1);
-    this.parts.torso.scale.set(0.55, 1.5, 0.55);
-    this.parts.torso.position.y = 1.5;
-    this.parts.head.scale.set(0.8, 1.1, 0.8);
-    this.parts.head.position.y = 2.25;
-    this.parts.armL.scale.set(0.7, 1.7, 0.7); this.parts.armL.position.set(-0.28, 1.7, 0);
-    this.parts.armR.scale.set(0.7, 1.7, 0.7); this.parts.armR.position.set(0.28, 1.7, 0);
-    this.parts.legL.scale.set(0.8, 1.5, 0.8); this.parts.legR.scale.set(0.8, 1.5, 0.8);
-    // matte dark, fades in/out
-    this.mat.transparent = true;
-    this.mat.opacity = 0;
-    this.mat.roughness = 1.0; this.mat.metalness = 0;
-    this.mat.color.setHex(0x0c0f10);
-    // tall head: lift the eyes/mouth and make them fade with the body
-    this.parts.eyeL.position.set(-0.06, 2.34, 0.13); this.parts.eyeR.position.set(0.06, 2.34, 0.13);
-    this.parts.eyeL.scale.setScalar(0.85); this.parts.eyeR.scale.setScalar(0.85);
-    this.eyeMat.transparent = true; this.eyeMat.opacity = 0; this.eyeMat.emissiveIntensity = 2.2;
-    if (this.parts.mouth) { this.parts.mouth.position.set(0, 2.2, 0.13); this.parts.mouth.material.transparent = true; this.parts.mouth.material.opacity = 0; }
+    // slender-man proportions: long thin torso, very long limbs, small head,
+    // long hair draping over the face. The whole thing fades in and out.
+    this.parts.torso.scale.set(0.6, 1.4, 0.6); this.parts.torso.position.y = 1.28;
+    this.parts.head.scale.set(0.82, 1.05, 0.82);
+    this.parts.armL.scale.set(0.7, 1.55, 0.7); this.parts.armR.scale.set(0.7, 1.55, 0.7);
+    this.parts.legL.scale.set(0.85, 1.35, 0.85); this.parts.legR.scale.set(0.85, 1.35, 0.85);
+    this.mat.roughness = 1.0; this.mat.metalness = 0; this.mat.color.setHex(0x0c0f10);
+    // everything fades together
+    this.mat.transparent = true; this.mat.opacity = 0;
+    for (const m of this.faceMats) { m.transparent = true; m.opacity = 0; }
+    if (this.hairMat) { this.hairMat.transparent = true; this.hairMat.opacity = 0; }
   }
 
   takeDamage() { /* shooting it only makes it vanish */ this._vanish(); }
@@ -84,8 +77,8 @@ export class Stalker extends Enemy {
     // opacity easing
     this.opacity += (this.targetOpacity - this.opacity) * Math.min(1, dt * 4);
     this.mat.opacity = this.opacity;
-    this.eyeMat.opacity = this.opacity;
-    if (this.parts.mouth) this.parts.mouth.material.opacity = this.opacity;
+    for (const m of this.faceMats) m.opacity = this.opacity;
+    if (this.hairMat) this.hairMat.opacity = this.opacity;
     this.group.visible = this.opacity > 0.02;
 
     const lookedAt = this.opacity > 0.05 && this.isLookedAt(ctx, 0.5);

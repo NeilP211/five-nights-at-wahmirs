@@ -11,7 +11,7 @@ export class Entity extends Enemy {
     super(world, audio, Object.assign({
       type: 'entity', health: 999999, speed: 2.95, senseRange: 26,
       attackRange: 1.9, attackDamage: 58, attackInterval: 1.05,
-      radius: 0.5, scale: 1.7, color: 0x0a0c0d, eyeColor: 0xc41810,
+      radius: 0.5, scale: 1.7, color: 0x0a0c0d, eyeColor: 0xc41810, headY: 1.55,
     }, opts));
     this.hunting = false;
     this.lastKnown = new (this.pos.constructor)(0, 0, 0);
@@ -24,19 +24,14 @@ export class Entity extends Enemy {
 
   buildMesh() {
     super.buildMesh();
-    // massive, gaunt, wrong proportions; long reaching arms, low hung head
-    this.parts.torso.scale.set(1.1, 1.4, 0.9); this.parts.torso.position.y = 1.3;
-    this.parts.head.scale.set(0.9, 0.9, 1.2); this.parts.head.position.set(0, 1.55, 0.12);
-    this.parts.armL.scale.set(1.2, 1.6, 1.2); this.parts.armL.position.set(-0.42, 1.45, 0);
-    this.parts.armR.scale.set(1.2, 1.6, 1.2); this.parts.armR.position.set(0.42, 1.45, 0);
-    this.parts.legL.scale.set(1.2, 1.25, 1.2); this.parts.legR.scale.set(1.2, 1.25, 1.2);
-    this.mat.color.setHex(0x070809);
-    this.mat.roughness = 1.0;
-    // hollow burning eyes, low-set and wide on the wrong-shaped head
-    this.parts.eyeL.position.set(-0.1, 1.6, 0.28); this.parts.eyeR.position.set(0.1, 1.6, 0.28);
-    this.parts.eyeL.scale.setScalar(1.5); this.parts.eyeR.scale.setScalar(1.5);
-    this.eyeMat.emissiveIntensity = 4.0;   // burning red, blooms into a glow
-    if (this.parts.mouth) { this.parts.mouth.position.set(0, 1.42, 0.3); this.parts.mouth.scale.set(2.2, 2.0, 1.5); }
+    // massive, broad, hunched; long heavy reaching arms, oversized grinning head
+    this.parts.torso.scale.set(1.25, 1.35, 1.1); this.parts.torso.position.y = 1.18;
+    this.parts.headPivot.scale.setScalar(1.35);  // enlarge head + face + grin together
+    this.parts.armL.scale.set(1.3, 1.7, 1.3); this.parts.armL.position.set(-0.44, 1.5, 0);
+    this.parts.armR.scale.set(1.3, 1.7, 1.3); this.parts.armR.position.set(0.44, 1.5, 0);
+    this.parts.legL.scale.set(1.25, 1.25, 1.25); this.parts.legR.scale.set(1.25, 1.25, 1.25);
+    this.mat.color.setHex(0x070809); this.mat.roughness = 1.0;
+    this.eyeMat.emissiveIntensity = 4.2;   // burning red, blooms into a glow
   }
 
   activate() {

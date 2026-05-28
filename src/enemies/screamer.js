@@ -19,11 +19,13 @@ export class Screamer extends Enemy {
 
   buildMesh() {
     super.buildMesh();
-    // gaunt: thin the torso, lengthen the arms, widen the staring eyes
-    this.parts.torso.scale.set(0.8, 1.05, 0.8);
-    this.parts.armL.scale.y = 1.3; this.parts.armR.scale.y = 1.3;
+    // gaunt: thin the torso, lengthen the reaching arms, wide staring eyes and
+    // a gaping shriek of a mouth
+    this.parts.torso.scale.set(0.78, 1.08, 0.78);
+    this.parts.armL.scale.set(0.85, 1.4, 0.85); this.parts.armR.scale.set(0.85, 1.4, 0.85);
     this.parts.eyeL.position.x = -0.09; this.parts.eyeR.position.x = 0.09;
     this.parts.eyeL.scale.setScalar(1.25); this.parts.eyeR.scale.setScalar(1.25);
+    if (this.parts.grin) this.parts.grin.scale.set(1.15, 2.0, 1.1);
   }
 
   // force the rush (used by the director for the wardrobe burst)

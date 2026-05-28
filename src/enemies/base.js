@@ -32,8 +32,13 @@ export class Enemy {
     this.walkPhase = Math.random() * 10;
     this.facing = 0;
     this.eyeColor = opts.eyeColor != null ? opts.eyeColor : 0xc2b83a; // sickly glowing eyes
+    this.eyeGlow = opts.eyeGlow;
+    this.headY = opts.headY;
+    this.hasHair = !!opts.hair;
+    this.hairLen = opts.hairLen;
     this.group = new THREE.Group();
     this.parts = {};
+    this.faceMats = [];
     this.buildMesh();
     this.group.scale.setScalar(this.scale);
     world.group.add(this.group);
@@ -46,29 +51,80 @@ export class Enemy {
   buildMesh() {
     const mat = MAT.makeFleshMaterial({ color: this.color, seed: 10 + this.id });
     this.mat = mat;
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.24, 0.7, 4, 8), mat);
-    torso.position.y = 1.15; torso.castShadow = true;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), mat);
-    head.position.y = 1.66; head.castShadow = true;
+
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.76, 4, 8), mat);
+    torso.position.y = 1.12; torso.castShadow = true;
+
     const mkLimb = (w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.castShadow = true; return m; };
-    const armL = mkLimb(0.12, 0.7, 0.12); armL.position.set(-0.32, 1.2, 0);
-    const armR = mkLimb(0.12, 0.7, 0.12); armR.position.set(0.32, 1.2, 0);
-    const legL = mkLimb(0.15, 0.85, 0.15); legL.position.set(-0.13, 0.42, 0);
-    const legR = mkLimb(0.15, 0.85, 0.15); legR.position.set(0.13, 0.42, 0);
-    // pivots for swinging (translate geometry so it rotates from the top)
-    for (const limb of [armL, armR]) limb.geometry.translate(0, -0.35, 0), limb.position.y += 0.35;
-    for (const limb of [legL, legR]) limb.geometry.translate(0, -0.42, 0), limb.position.y += 0.42;
-    // faintly glowing eyes: the single biggest "monstrous in the dark" read.
-    // emissiveIntensity kept just under the bloom threshold so they glow softly.
-    this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(this.eyeColor), emissiveIntensity: 3.2, roughness: 1, metalness: 0 });
+    const armL = mkLimb(0.1, 0.86, 0.1); armL.position.set(-0.3, 1.2, 0);
+    const armR = mkLimb(0.1, 0.86, 0.1); armR.position.set(0.3, 1.2, 0);
+    const legL = mkLimb(0.13, 0.9, 0.13); legL.position.set(-0.12, 0.45, 0);
+    const legR = mkLimb(0.13, 0.9, 0.13); legR.position.set(0.12, 0.45, 0);
+    // translate geometry so limbs swing from the top
+    for (const limb of [armL, armR]) { limb.geometry.translate(0, -0.43, 0); limb.position.y += 0.43; }
+    for (const limb of [legL, legR]) { limb.geometry.translate(0, -0.45, 0); limb.position.y += 0.45; }
+
+    // head + face ride on a pivot so the whole face jerks/tilts as one piece
+    const headPivot = new THREE.Object3D();
+    headPivot.position.y = this.headY != null ? this.headY : 1.66;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat);
+    head.scale.set(0.92, 1.16, 0.96); head.castShadow = true; // gaunt skull
+    headPivot.add(head);
+
+    this.group.add(torso, armL, armR, legL, legR, headPivot);
+    this.parts = { torso, head, headPivot, armL, armR, legL, legR };
+
+    this._buildFace(headPivot);
+    if (this.hasHair) this._buildHair(headPivot);
+  }
+
+  // sunken glowing eyes + a wide lipless grin full of teeth (local coords are
+  // relative to the head center at the pivot origin)
+  _buildFace(headPivot) {
+    this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(this.eyeColor), emissiveIntensity: this.eyeGlow != null ? this.eyeGlow : 3.2, roughness: 1, metalness: 0 });
+    this.faceMats.push(this.eyeMat);
     const eyeGeo = new THREE.SphereGeometry(0.05, 7, 6);
-    const eyeL = new THREE.Mesh(eyeGeo, this.eyeMat); eyeL.position.set(-0.07, 1.67, 0.15);
-    const eyeR = new THREE.Mesh(eyeGeo, this.eyeMat); eyeR.position.set(0.07, 1.67, 0.15);
-    // a dark agape mouth
-    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.04), new THREE.MeshBasicMaterial({ color: 0x050302 }));
-    mouth.position.set(0, 1.56, 0.16);
-    this.group.add(torso, head, armL, armR, legL, legR, eyeL, eyeR, mouth);
-    this.parts = { torso, head, armL, armR, legL, legR, eyeL, eyeR, mouth };
+    const eyeL = new THREE.Mesh(eyeGeo, this.eyeMat); eyeL.position.set(-0.075, 0.03, 0.15);
+    const eyeR = new THREE.Mesh(eyeGeo, this.eyeMat); eyeR.position.set(0.075, 0.03, 0.15);
+    // dark recessed band so the eyes read as set into the skull
+    const socketMat = new THREE.MeshBasicMaterial({ color: 0x050505 }); this.faceMats.push(socketMat);
+    const socket = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.08, 0.02), socketMat); socket.position.set(0, 0.04, 0.12);
+    // wide toothy grin
+    const grin = new THREE.Group(); grin.position.set(0, -0.12, 0.14);
+    const mouthMat = new THREE.MeshBasicMaterial({ color: 0x070302 }); this.faceMats.push(mouthMat);
+    grin.add(new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.08, 0.03), mouthMat));
+    const toothMat = new THREE.MeshStandardMaterial({ color: 0x9a9080, emissive: 0x2a2620, emissiveIntensity: 0.5, roughness: 0.6 });
+    this.faceMats.push(toothMat); this.toothMat = toothMat;
+    const nT = 8, span = 0.19;
+    for (let i = 0; i < nT; i++) {
+      const x = -span / 2 + (i / (nT - 1)) * span;
+      const tTop = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.05, 4), toothMat); tTop.position.set(x, 0.024, 0.006); tTop.rotation.x = Math.PI; grin.add(tTop);
+      const tBot = new THREE.Mesh(new THREE.ConeGeometry(0.013, 0.042, 4), toothMat); tBot.position.set(x, -0.024, 0.006); grin.add(tBot);
+    }
+    headPivot.add(eyeL, eyeR, socket, grin);
+    this.parts.eyeL = eyeL; this.parts.eyeR = eyeR; this.parts.grin = grin; this.parts.socket = socket;
+  }
+
+  // long stringy hair draping from the head, biased over the face
+  _buildHair(headPivot) {
+    const hairMat = new THREE.MeshStandardMaterial({ color: 0x060606, roughness: 1, metalness: 0 });
+    this.hairMat = hairMat;
+    const len = this.hairLen != null ? this.hairLen : 0.8;
+    const grp = new THREE.Group();
+    const n = 20;
+    for (let i = 0; i < n; i++) {
+      const ang = (i / n) * Math.PI * 2;
+      const front = Math.cos(ang) > 0.1;            // +z is the face side
+      const r = 0.12 + Math.random() * 0.04;
+      const L = len * (front ? 0.85 + Math.random() * 0.55 : 0.45 + Math.random() * 0.4);
+      const strand = new THREE.Mesh(new THREE.BoxGeometry(0.02, L, 0.016), hairMat);
+      strand.position.set(Math.sin(ang) * r, 0.16 - L / 2, Math.cos(ang) * r);
+      strand.rotation.z = (Math.random() - 0.5) * 0.25;
+      strand.rotation.x = (Math.random() - 0.5) * 0.15;
+      grp.add(strand);
+    }
+    headPivot.add(grp);
+    this.parts.hair = grp;
   }
 
   // ---- placement ----------------------------------------------------------
@@ -167,20 +223,20 @@ export class Enemy {
   walkAnim(dt, intensity = 1, lurch = 0.2) {
     this.walkPhase += dt * (4 + this.speed) * intensity;
     const s = Math.sin(this.walkPhase), c = Math.cos(this.walkPhase * 0.5);
-    const { armL, armR, legL, legR, torso, head } = this.parts;
+    const { armL, armR, legL, legR, torso, headPivot } = this.parts;
     if (legL) { legL.rotation.x = s * 0.6 * intensity; legR.rotation.x = -s * 0.6 * intensity; }
     if (armL) { armL.rotation.x = -s * 0.4 * intensity + lurch; armR.rotation.x = s * 0.4 * intensity + lurch; }
     if (torso) torso.rotation.x = lurch * 0.5 + Math.abs(c) * 0.05;
-    if (head) head.rotation.z = lurch * 0.3;
-    if (head && Math.random() < 0.03) head.rotation.z = (Math.random() - 0.5) * 0.6; // sudden sickening head jerk
+    if (headPivot) headPivot.rotation.z = lurch * 0.3 + Math.sin(this.walkPhase * 0.5) * 0.05;
+    if (headPivot && Math.random() < 0.03) headPivot.rotation.z = (Math.random() - 0.5) * 0.7; // sudden sickening head jerk
     if (intensity > 0.01) this.group.position.y = Math.abs(s) * 0.04;
   }
 
   idleTwitch(dt) {
     this.walkPhase += dt * 2;
-    const { head, armR } = this.parts;
-    if (Math.random() < 0.02 && head) head.rotation.z = (Math.random() - 0.5) * 0.8;
-    if (Math.random() < 0.01 && armR) armR.rotation.x = (Math.random() - 0.5) * 0.6;
+    const { headPivot, armR } = this.parts;
+    if (Math.random() < 0.04 && headPivot) headPivot.rotation.z = (Math.random() - 0.5) * 0.9;
+    if (Math.random() < 0.02 && armR) armR.rotation.x = (Math.random() - 0.5) * 0.7;
   }
 
   // ---- combat -------------------------------------------------------------

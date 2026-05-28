@@ -52,7 +52,9 @@ Introduced one at a time. The first stretch is almost combat-free: dread, sound,
 - **Stalkers** - tall and slender, lurking at the edge of sight. They avoid the flashlight and vanish the instant you look straight at them, then they are closer. They are mostly in your head. Mostly.
 - **The Entity** - one thing that cannot be killed, only evaded. It roams on its own, drawn by noise and light. Bullets stagger it for a moment, nothing more. When it is near: your heartbeat, heavy chromatic aberration, and the music drops out. Hide or run.
 
-![A shambler in the hall](docs/screen-shambler.png)
+| | |
+|---|---|
+| ![A shambler in the hall](docs/screen-shambler.png) | ![The stalker](docs/screen-stalker.png) |
 
 ## The mystery
 
