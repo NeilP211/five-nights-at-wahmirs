@@ -1,0 +1,12 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# editor
+.vscode/
+.idea/
+
+# scratch screenshots / logs
+*.local.png
+/tmp/
+.playwright-mcp/
