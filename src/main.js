@@ -1,10 +1,12 @@
-// main.js - bootstrap + game loop. This early version renders a single test
-// room so the flashlight-in-fog look can be verified before the full floor and
-// systems are wired in. It will grow to compose World, Player, enemies, etc.
+// main.js - bootstrap + game loop. Composes the world, player, audio, post fx,
+// hud and story into a playable floor of Ashgrove.
 
 import * as THREE from 'three';
 import { createPostFX } from './postfx.js';
-import * as MAT from './materials.js';
+import { World } from './world.js';
+import { Player } from './player.js';
+import { HUD } from './hud.js';
+import { Story } from './story.js';
 import { audio } from './audio.js';
 import { state } from './state.js';
 
@@ -17,133 +19,175 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = true;
 
 const scene = new THREE.Scene();
-const FOG_COLOR = 0x080b0d;
+const FOG_COLOR = 0x070a0c;
 scene.background = new THREE.Color(FOG_COLOR);
-scene.fog = new THREE.FogExp2(FOG_COLOR, 0.11);
+scene.fog = new THREE.FogExp2(FOG_COLOR, 0.085);
 
-const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.05, 60);
-camera.position.set(0, 1.7, 4);
-
-// --- low ambient so the dark is the default --------------------------------
-const ambient = new THREE.AmbientLight(0x141a1e, 0.2);
-scene.add(ambient);
-const hemi = new THREE.HemisphereLight(0x10161a, 0x05070a, 0.1);
-scene.add(hemi);
-
-// --- flashlight (spotlight parented to camera) -----------------------------
-const FLASH_BASE = 95;
-const flashlight = new THREE.SpotLight(0xf4ecd6, FLASH_BASE, 26, Math.PI * 0.20, 0.6, 1.3);
-flashlight.position.set(0, 0, 0.1);
-flashlight.castShadow = true;
-flashlight.shadow.mapSize.set(1024, 1024);
-flashlight.shadow.camera.near = 0.2;
-flashlight.shadow.camera.far = 22;
-flashlight.shadow.bias = -0.0004;
-const flashTarget = new THREE.Object3D();
-flashTarget.position.set(0, 0, -1);
-camera.add(flashlight);
-camera.add(flashTarget);
-flashlight.target = flashTarget;
+const camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.05, 60);
 scene.add(camera);
 
-// --- test room -------------------------------------------------------------
-function buildTestRoom() {
-  const W = 10, D = 12, H = 3.3;
-  const room = new THREE.Group();
+// near-zero ambient so the dark is the default
+const ambient = new THREE.AmbientLight(0x10161a, 0.16);
+scene.add(ambient);
+const hemi = new THREE.HemisphereLight(0x0e151a, 0x05070a, 0.08);
+scene.add(hemi);
 
-  const floorMat = MAT.makeFloorMaterial({ repeat: [4, 5] });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W, D), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.receiveShadow = true;
-  room.add(floor);
-
-  const ceilMat = MAT.makeCeilingMaterial({ repeat: [4, 5] });
-  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(W, D), ceilMat);
-  ceil.rotation.x = Math.PI / 2;
-  ceil.position.y = H;
-  ceil.receiveShadow = true;
-  room.add(ceil);
-
-  const wallMat = MAT.makeWallMaterial({ repeat: [3, 1.4] });
-  const mkWall = (w, h, x, y, z, ry) => {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.3), wallMat);
-    m.position.set(x, y, z); m.rotation.y = ry;
-    m.castShadow = true; m.receiveShadow = true;
-    room.add(m);
-  };
-  mkWall(W, H, 0, H / 2, -D / 2, 0);       // back
-  mkWall(W, H, 0, H / 2, D / 2, 0);        // front
-  mkWall(D, H, -W / 2, H / 2, 0, Math.PI / 2);  // left
-  // right wall split to leave a doorway into a dark "hallway"
-  mkWall(4, H, W / 2, H / 2, -4, Math.PI / 2);
-  mkWall(4, H, W / 2, H / 2, 4, Math.PI / 2);
-
-  // a hallway stub beyond the doorway, with a red glow at its end
-  const hall = new THREE.Group();
-  hall.position.set(W / 2 + 4, 0, 0);
-  const hFloor = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), floorMat);
-  hFloor.rotation.x = -Math.PI / 2; hFloor.receiveShadow = true; hall.add(hFloor);
-  const hCeil = new THREE.Mesh(new THREE.PlaneGeometry(8, 3), ceilMat);
-  hCeil.rotation.x = Math.PI / 2; hCeil.position.y = H; hall.add(hCeil);
-  const hb = new THREE.Mesh(new THREE.BoxGeometry(8, H, 0.3), wallMat);
-  hb.position.set(0, H / 2, -1.5); hb.castShadow = true; hb.receiveShadow = true; hall.add(hb);
-  const hf = new THREE.Mesh(new THREE.BoxGeometry(8, H, 0.3), wallMat);
-  hf.position.set(0, H / 2, 1.5); hf.castShadow = true; hf.receiveShadow = true; hall.add(hf);
-  const hend = new THREE.Mesh(new THREE.BoxGeometry(0.3, H, 3), wallMat);
-  hend.position.set(4, H / 2, 0); hend.castShadow = true; hend.receiveShadow = true; hall.add(hend);
-  // red exit glow
-  const exitGlow = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 1.4), MAT.makeEmissiveMaterial(MAT.PALETTE.bloodGlow, 3.2));
-  exitGlow.position.set(3.8, 1.6, 0); exitGlow.rotation.y = -Math.PI / 2; hall.add(exitGlow);
-  const exitLight = new THREE.PointLight(0x9a1f18, 6, 9, 2);
-  exitLight.position.set(3.4, 1.6, 0); hall.add(exitLight);
-  room.add(hall);
-
-  return room;
-}
-scene.add(buildTestRoom());
-
-// --- a flickering sick-green fixture ---------------------------------------
-const greenFixture = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.12, 0.3), MAT.makeEmissiveMaterial(MAT.PALETTE.sickGreen, 2.5));
-greenFixture.position.set(-3, 3.05, -5.6);
-scene.add(greenFixture);
-const greenLight = new THREE.PointLight(0x7ea33f, 5, 11, 2);
-greenLight.position.set(-3, 2.9, -5);
-scene.add(greenLight);
-
-// dust motes near the green light (cheap particle system)
-function makeMotes(count, area, color, around) {
-  const g = new THREE.BufferGeometry();
-  const pos = new Float32Array(count * 3);
-  for (let i = 0; i < count; i++) {
-    pos[i * 3] = around.x + (Math.random() - 0.5) * area;
-    pos[i * 3 + 1] = around.y + (Math.random() - 0.5) * area * 0.8;
-    pos[i * 3 + 2] = around.z + (Math.random() - 0.5) * area;
-  }
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const m = new THREE.PointsMaterial({ color, size: 0.025, transparent: true, opacity: 0.5, depthWrite: false, blending: THREE.AdditiveBlending });
-  const p = new THREE.Points(g, m);
-  p.userData.base = pos.slice();
-  return p;
-}
-const motes = makeMotes(140, 5, 0x9fb56a, new THREE.Vector3(-3, 1.8, -5));
-scene.add(motes);
-
-// --- postfx ----------------------------------------------------------------
+// systems
+const world = new World(scene);
+const hud = new HUD();
+const story = new Story();
+const player = new Player(camera, world, canvas, { state, audio, hud, story });
 const postfx = createPostFX(renderer, scene, camera);
 
-// --- minimal look-around for verification (full controls come in player.js)
-let yaw = 0, pitch = 0;
-let dragging = false;
-canvas.addEventListener('mousedown', () => { dragging = true; });
-window.addEventListener('mouseup', () => { dragging = false; });
-window.addEventListener('mousemove', (e) => {
-  if (!dragging) return;
-  yaw -= e.movementX * 0.0025;
-  pitch -= e.movementY * 0.0025;
-  pitch = Math.max(-1.2, Math.min(1.2, pitch));
+// enemy + weapon systems are attached later (set by their modules via init)
+let enemies = null;
+let weapons = null;
+export function attachEnemies(e) { enemies = e; }
+export function attachWeapons(w) { weapons = w; }
+
+// ----------------------------------------------------------------- flow
+let deathShown = false;
+
+function startGame(lock = true) {
+  if (state.started) return;
+  state.started = true;
+  hud.hideStart();
+  audio.init();
+  audio.resume();
+  audio.setMasterVolume(state.masterVolume != null ? state.masterVolume : 0.85);
+  audio.startAmbient();
+  hud.showObjective(state.objective);
+  hud.message('Ashgrove. The chain on the door is on the inside.', 6);
+  if (lock) player.lock();
+}
+
+function togglePause(forceState) {
+  if (!state.started || state.dead || state.won) return;
+  const want = forceState != null ? forceState : !state.paused;
+  state.paused = want;
+  if (want) { hud.showPause(); audio.duckAmbient(0.12, 0.3); }
+  else { hud.hidePause(); audio.duckAmbient(0.5, 0.6); player.lock(); }
+}
+
+hud.onStart = () => startGame(true);
+hud.onRetry = () => location.reload();
+hud.onResume = () => togglePause(false);
+hud.onSens = (v) => { player.controls.pointerSpeed = v; };
+hud.onVol = (v) => { state.masterVolume = v; audio.setMasterVolume(v); };
+
+// pointer lock loss => pause (unless reading a note)
+player.controls.addEventListener('unlock', () => {
+  if (state.started && !state.dead && !state.won && !story.isOpen() && !player.hidden) {
+    togglePause(true);
+  }
 });
+
+// LMB fire / strike
+canvas.addEventListener('mousedown', (e) => {
+  if (e.button !== 0) return;
+  if (!state.started || state.paused || state.dead || story.isOpen() || player.hidden) return;
+  if (weapons) weapons.fire();
+});
+window.addEventListener('keydown', (e) => {
+  if (!state.started) return;
+  if (e.code === 'Escape' && !story.isOpen()) { /* pointer unlock handles pause */ }
+  if (e.code === 'Digit1' && weapons) weapons.select('pistol');
+  if (e.code === 'Digit2' && weapons) weapons.select('melee');
+  if (e.code === 'Digit3' && weapons) weapons.select('shotgun');
+  if (e.code === 'KeyR' && weapons) weapons.reload();
+  if (e.code === 'KeyQ') usePills();
+});
+
+function usePills() {
+  if (state.pills > 0 && state.health < state.maxHealth) {
+    state.pills--; state.heal(40);
+    hud.message('You swallow the pills dry. The shaking eases.');
+    audio.pickup();
+  }
+}
+
+function die() {
+  if (deathShown) return;
+  deathShown = true;
+  state.dead = true;
+  audio.duckAmbient(0.0, 0.5);
+  audio.stinger('drone');
+  const lines = [
+    'The house keeps what it takes.',
+    'You were always going to stay.',
+    'It learned your voice before the end.',
+  ];
+  hud.showDeath(lines[Math.floor(Math.random() * lines.length)]);
+  player.unlock();
+}
+
+let winShown = false;
+function descend() {
+  if (winShown) return;
+  winShown = true;
+  state.won = true;
+  audio.duckAmbient(0.0, 1.2);
+  audio.stinger('reveal');
+  player.unlock();
+  // bleak end-of-floor card via the death screen DOM
+  const ds = document.getElementById('deathScreen');
+  ds.querySelector('h2').textContent = 'YOU FOUND THE WAY DOWN';
+  ds.querySelector('.deathline').textContent = 'The stairs breathe cold air up at you. Somewhere below, the first patient is still waiting. This is the end of the ground floor.';
+  ds.querySelector('.retry').textContent = 'Click to wake';
+  ds.classList.remove('hidden');
+  document.getElementById('reticle').classList.remove('show');
+}
+
+// ----------------------------------------------------------------- loop
+const clock = new THREE.Clock();
+let frame = 0;
+const loadingEl = document.getElementById('loading');
+
+function frameLoop() {
+  requestAnimationFrame(frameLoop);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  const t = clock.elapsedTime;
+  frame++;
+
+  const active = state.started && !state.paused && !state.dead && !state.won;
+
+  if (active) {
+    player.update(dt);
+    const enemyPositions = enemies ? enemies.positions() : [];
+    world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
+    if (enemies) enemies.update(dt, { player, world, camera, state, audio });
+    if (weapons) weapons.update(dt);
+
+    // win: gate open and player has stepped onto the descent
+    const gate = world.doors.find(d => d.isGate);
+    if (gate && !gate.locked) {
+      const room = world.roomAt(camera.position.x, camera.position.z);
+      if (room === 'stair' && camera.position.z > world.stairTopZ) descend();
+    }
+    if (state.dead) die();
+  } else if (state.started) {
+    // keep flicker alive while paused / dead so screens stay moody
+    world.update(dt, { time: t, cameraPos: camera.position, enemyPositions: [] });
+  }
+
+  // post fx driven by game state
+  const hp = state.healthFrac();
+  const ca = 0.05 + state.entityNear * 0.55 + (1 - hp) * 0.22 + player.damageFlash * 0.6;
+  const vignette = 1.0 + (1 - hp) * 0.35 + state.entityNear * 0.2;
+  const grain = 0.075 + state.fear * 0.05;
+  const damage = Math.min(1, player.damageFlash + state.entityNear * 0.15);
+  postfx.update(dt, { ca, vignette, grain, damage, grade: 1 });
+
+  if (audio.ready) audio.update(dt, camera);
+  hud.update(dt, state);
+  postfx.render(dt);
+
+  if (frame === 2 && loadingEl) loadingEl.classList.add('hidden');
+}
+frameLoop();
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -152,51 +196,12 @@ window.addEventListener('resize', () => {
   postfx.setSize(window.innerWidth, window.innerHeight);
 });
 
-// hide loading once first frame is up
-const loading = document.getElementById('loading');
-
-const clock = new THREE.Clock();
-let frame = 0;
-function animate() {
-  requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
-  frame++;
-
-  // camera look
-  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(pitch, yaw, 0, 'YXZ'));
-  camera.quaternion.copy(q);
-
-  // flashlight flicker (subtle) + battery feel
-  flashlight.intensity = FLASH_BASE * (0.93 + Math.sin(t * 30) * 0.02 + (Math.random() - 0.5) * 0.05);
-
-  // green fixture: stuttering failing fluorescent
-  const buzz = Math.sin(t * 47) * 0.5 + 0.5;
-  let flick = 0.6 + buzz * 0.4;
-  if (Math.random() < 0.015) flick = 0.05;            // brief death
-  if (Math.sin(t * 2.3) > 0.97) flick *= 0.2;
-  greenLight.intensity = 5 * flick;
-  greenFixture.material.emissiveIntensity = 2.5 * flick;
-
-  // motes drift
-  const arr = motes.geometry.attributes.position.array;
-  const base = motes.userData.base;
-  for (let i = 0; i < arr.length; i += 3) {
-    arr[i + 1] = base[i + 1] + Math.sin(t * 0.6 + i) * 0.15;
-    arr[i] = base[i] + Math.sin(t * 0.3 + i * 0.7) * 0.08;
-  }
-  motes.geometry.attributes.position.needsUpdate = true;
-
-  // postfx params
-  const ca = 0.15 + Math.sin(t * 0.5) * 0.05;
-  postfx.update(dt, { ca, vignette: 1.0, grain: 0.085, damage: 0 });
-
-  if (audio.ready) audio.update(dt, camera);
-  postfx.render(dt);
-
-  if (frame === 2 && loading) loading.classList.add('hidden');
-}
-animate();
-
-// expose for debugging / screenshots
-window.__ashgrove = { scene, camera, renderer, postfx, state, audio, THREE };
+// dev hooks for visual verification (no pointer lock required)
+window.__ashgrove = {
+  scene, camera, renderer, world, player, postfx, state, audio, hud, story, THREE,
+  startDev() { startGame(false); },
+  tp(x, z, yaw, pitch = 0) {
+    camera.position.set(x, 1.7, z);
+    camera.rotation.set(pitch, yaw, 0, 'YXZ');
+  },
+};
