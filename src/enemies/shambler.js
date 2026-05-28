@@ -8,9 +8,9 @@ import * as MAT from '../materials.js';
 export class Shambler extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
-      type: 'shambler', health: 42, speed: 1.25, senseRange: 13,
-      attackRange: 1.55, attackDamage: 14, attackInterval: 1.6,
-      radius: 0.42, scale: 1.0, color: 0x2a221c,
+      type: 'shambler', health: 42, speed: 1.5, senseRange: 14,
+      attackRange: 1.6, attackDamage: 20, attackInterval: 1.3,
+      radius: 0.42, scale: 1.0, color: 0x2a221c, eyeColor: 0xa6b038,
     }, opts));
     this.aggro = false;
     this.memory = 0;

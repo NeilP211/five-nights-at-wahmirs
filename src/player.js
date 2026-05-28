@@ -100,7 +100,7 @@ export class Player {
 
   takeDamage(amount, fromPos) {
     const st = this.state;
-    if (st.dead || this.invuln > 0) return;
+    if (st.dead || this.invuln > 0 || this.godMode) return;
     st.damage(amount);
     this.damageFlash = Math.min(1, this.damageFlash + amount / 35);
     this.invuln = 0.55;
@@ -118,6 +118,7 @@ export class Player {
     for (const it of this.world.interactables) {
       if (it.object && it.object.visible === false) continue;
       if (it.locked) continue; // not yet available (e.g. axe before clear)
+      if ((it.type === 'door' || it.type === 'gate') && it.door && !it.door.closed) continue; // already open, no prompt
       const dx = it.pos.x - camPos.x, dz = it.pos.z - camPos.z;
       const dist = Math.hypot(dx, dz);
       if (dist > it.range) continue;
@@ -160,9 +161,9 @@ export class Player {
           this.audio && this.audio.click();
           this.hud && this.hud.message(d.lockedBy ? 'Locked. You need a key.' : 'It will not open.');
         }
-      } else {
-        this.world.toggleDoor(d);
-        this.audio && this.audio.door(!d.closed);
+      } else if (d.closed) {
+        this.world.openDoor(d);
+        this.audio && this.audio.door(true);
       }
     } else if (it.type === 'gate') {
       const d = it.door;
@@ -258,7 +259,7 @@ export class Player {
     // movement vector from camera yaw (flatten to XZ)
     this.camera.getWorldDirection(this._fwd);
     this._fwd.y = 0; this._fwd.normalize();
-    this._right.set(this._fwd.z, 0, -this._fwd.x); // right = fwd rotated -90 on Y
+    this._right.set(-this._fwd.z, 0, this._fwd.x); // camera right vector (A=left, D=right)
     this._dir.set(0, 0, 0)
       .addScaledVector(this._fwd, inputZ)
       .addScaledVector(this._right, inputX);
@@ -299,7 +300,7 @@ export class Player {
     this.nearInteract = this._scanInteract();
     if (this.hud) {
       if (this.nearInteract) {
-        const labels = { note: 'Read', pickup: 'Take', door: this.nearInteract.door && this.nearInteract.door.closed ? 'Open' : 'Close', gate: 'Open gate', hide: 'Hide' };
+        const labels = { note: 'Read', pickup: 'Take', door: 'Open', gate: 'Open gate', hide: 'Hide' };
         let lbl = labels[this.nearInteract.type] || 'Use';
         if (this.nearInteract.type === 'pickup') lbl = 'Take ' + this._itemLabel(this.nearInteract.item);
         this.hud.setPrompt(lbl, true);

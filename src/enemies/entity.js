@@ -10,8 +10,8 @@ export class Entity extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
       type: 'entity', health: 999999, speed: 2.95, senseRange: 26,
-      attackRange: 1.9, attackDamage: 42, attackInterval: 1.1,
-      radius: 0.5, scale: 1.7, color: 0x0a0c0d,
+      attackRange: 1.9, attackDamage: 58, attackInterval: 1.05,
+      radius: 0.5, scale: 1.7, color: 0x0a0c0d, eyeColor: 0xc41810,
     }, opts));
     this.hunting = false;
     this.lastKnown = new (this.pos.constructor)(0, 0, 0);
@@ -32,6 +32,11 @@ export class Entity extends Enemy {
     this.parts.legL.scale.set(1.2, 1.25, 1.2); this.parts.legR.scale.set(1.2, 1.25, 1.2);
     this.mat.color.setHex(0x070809);
     this.mat.roughness = 1.0;
+    // hollow burning eyes, low-set and wide on the wrong-shaped head
+    this.parts.eyeL.position.set(-0.1, 1.6, 0.28); this.parts.eyeR.position.set(0.1, 1.6, 0.28);
+    this.parts.eyeL.scale.setScalar(1.5); this.parts.eyeR.scale.setScalar(1.5);
+    this.eyeMat.emissiveIntensity = 4.0;   // burning red, blooms into a glow
+    if (this.parts.mouth) { this.parts.mouth.position.set(0, 1.42, 0.3); this.parts.mouth.scale.set(2.2, 2.0, 1.5); }
   }
 
   activate() {

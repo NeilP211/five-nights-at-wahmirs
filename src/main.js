@@ -9,6 +9,7 @@ import { HUD } from './hud.js';
 import { Story } from './story.js';
 import { EnemyManager } from './enemies/index.js';
 import { Weapons } from './weapons.js';
+import { DevMode } from './dev.js';
 import { audio } from './audio.js';
 import { state } from './state.js';
 
@@ -52,6 +53,11 @@ player.onPickup = (item) => {
   else if (item === 'axe') weapons.select('melee');
 };
 
+// TEMP developer overlay + test shortcuts (backtick to hide). Remove dev.js
+// and these two lines to revert.
+const DEV_MODE = true;
+const dev = DEV_MODE ? new DevMode({ scene, camera, state, player, world, enemies, weapons, audio, hud }) : null;
+
 // ----------------------------------------------------------------- flow
 let deathShown = false;
 
@@ -65,7 +71,10 @@ function startGame(lock = true) {
   audio.startAmbient();
   hud.showObjective(state.objective);
   hud.message('Ashgrove. The chain on the door is on the inside.', 6);
-  if (lock) player.lock();
+  if (lock) {
+    try { const el = document.documentElement; if (el.requestFullscreen) el.requestFullscreen(); } catch (e) {}
+    player.lock();
+  }
 }
 
 function togglePause(forceState) {
@@ -193,6 +202,7 @@ function frameLoop() {
   state.damageFlash = player.damageFlash;   // mirror for the HUD blood vignette
   if (audio.ready) audio.update(dt, camera);
   hud.update(dt, state);
+  if (dev) dev.update();
   postfx.render(dt);
 
   if (frame === 2 && loadingEl) loadingEl.classList.add('hidden');
@@ -208,7 +218,7 @@ window.addEventListener('resize', () => {
 
 // dev hooks for visual verification (no pointer lock required)
 window.__ashgrove = {
-  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, THREE,
+  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, dev, THREE,
   startDev() { startGame(false); },
   tp(x, z, yaw, pitch = 0) {
     camera.position.set(x, 1.7, z);

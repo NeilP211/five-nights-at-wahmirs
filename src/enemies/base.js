@@ -31,6 +31,7 @@ export class Enemy {
     this.color = opts.color != null ? opts.color : 0x241d18; // dark: enemies are silhouettes, not lit models
     this.walkPhase = Math.random() * 10;
     this.facing = 0;
+    this.eyeColor = opts.eyeColor != null ? opts.eyeColor : 0xc2b83a; // sickly glowing eyes
     this.group = new THREE.Group();
     this.parts = {};
     this.buildMesh();
@@ -57,8 +58,17 @@ export class Enemy {
     // pivots for swinging (translate geometry so it rotates from the top)
     for (const limb of [armL, armR]) limb.geometry.translate(0, -0.35, 0), limb.position.y += 0.35;
     for (const limb of [legL, legR]) limb.geometry.translate(0, -0.42, 0), limb.position.y += 0.42;
-    this.group.add(torso, head, armL, armR, legL, legR);
-    this.parts = { torso, head, armL, armR, legL, legR };
+    // faintly glowing eyes: the single biggest "monstrous in the dark" read.
+    // emissiveIntensity kept just under the bloom threshold so they glow softly.
+    this.eyeMat = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: new THREE.Color(this.eyeColor), emissiveIntensity: 3.2, roughness: 1, metalness: 0 });
+    const eyeGeo = new THREE.SphereGeometry(0.05, 7, 6);
+    const eyeL = new THREE.Mesh(eyeGeo, this.eyeMat); eyeL.position.set(-0.07, 1.67, 0.15);
+    const eyeR = new THREE.Mesh(eyeGeo, this.eyeMat); eyeR.position.set(0.07, 1.67, 0.15);
+    // a dark agape mouth
+    const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.08, 0.04), new THREE.MeshBasicMaterial({ color: 0x050302 }));
+    mouth.position.set(0, 1.56, 0.16);
+    this.group.add(torso, head, armL, armR, legL, legR, eyeL, eyeR, mouth);
+    this.parts = { torso, head, armL, armR, legL, legR, eyeL, eyeR, mouth };
   }
 
   // ---- placement ----------------------------------------------------------
@@ -162,6 +172,7 @@ export class Enemy {
     if (armL) { armL.rotation.x = -s * 0.4 * intensity + lurch; armR.rotation.x = s * 0.4 * intensity + lurch; }
     if (torso) torso.rotation.x = lurch * 0.5 + Math.abs(c) * 0.05;
     if (head) head.rotation.z = lurch * 0.3;
+    if (head && Math.random() < 0.03) head.rotation.z = (Math.random() - 0.5) * 0.6; // sudden sickening head jerk
     if (intensity > 0.01) this.group.position.y = Math.abs(s) * 0.04;
   }
 
@@ -194,6 +205,9 @@ export class Enemy {
 
   die(ctx) {
     this.alive = false; this.dying = true; this.dyingT = 0;
+    if (this.eyeMat) this.eyeMat.emissiveIntensity = 0;   // the light goes out
+    // a spreading blood pool left behind (gore that persists)
+    try { this.world._floorDecal('blood', this.pos.x, this.pos.z, 1.7, (this.id * 29) % 89 + 1); } catch (e) {}
     this.onDeath && this.onDeath(ctx);
     if (this.voice) { this.voice.stop(); this.voice = null; }
   }

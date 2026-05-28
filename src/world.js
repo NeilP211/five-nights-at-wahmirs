@@ -280,47 +280,42 @@ export class World {
 
   _makeDoor(spec, mat, isGate) {
     const { isH, fixed, c, w } = spec;
+    const hw = w / 2;
     const pivot = new THREE.Object3D();
-    const hingeOffset = w / 2 - 0.02;
-    // panel as a thin box; build it offset from hinge so it swings open
+    // base orientation so the panel's local +X runs along the opening axis.
+    // horizontal wall: opening along X -> baseRot 0. vertical wall: opening
+    // along Z -> baseRot -90deg so local +X maps to world +Z.
+    const baseRot = isH ? 0 : -Math.PI / 2;
+    // hinge at one edge of the opening
+    if (isH) pivot.position.set(c - hw, DOOR_H / 2, fixed);
+    else pivot.position.set(fixed, DOOR_H / 2, c - hw);
+    pivot.rotation.y = baseRot;
+
     let panel;
     if (isGate) {
       panel = new THREE.Group();
       const barMat = mat;
-      const frame = new THREE.Mesh(new THREE.BoxGeometry(w, DOOR_H, 0.06), MAT.makeMetalMaterial({ repeat: [1, 1] }));
-      frame.material.wireframe = false;
-      // vertical bars
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(w, DOOR_H, 0.05), barMat); panel.add(frame);
       for (let i = 0; i <= 6; i++) {
         const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, DOOR_H, 6), barMat);
-        bar.position.set(-w / 2 + (i / 6) * w, 0, 0);
-        bar.castShadow = true;
-        panel.add(bar);
+        bar.position.set(-hw + (i / 6) * w, 0, 0); bar.castShadow = true; panel.add(bar);
       }
       for (let j = 0; j < 3; j++) {
         const cross = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.05), barMat);
-        cross.position.set(0, -DOOR_H / 2 + 0.2 + j * (DOOR_H - 0.4) / 2, 0);
-        panel.add(cross);
+        cross.position.set(0, -DOOR_H / 2 + 0.2 + j * (DOOR_H - 0.4) / 2, 0); panel.add(cross);
       }
     } else {
-      panel = new THREE.Mesh(new THREE.BoxGeometry(w - 0.06, DOOR_H, 0.07), mat);
+      panel = new THREE.Mesh(new THREE.BoxGeometry(w - 0.08, DOOR_H, 0.07), mat);
       panel.castShadow = true; panel.receiveShadow = true;
     }
-    // place panel so its near edge sits at the hinge
-    if (isH) {
-      // door spans X; hinge at x = c - w/2; panel extends +X
-      pivot.position.set(c - hingeOffset, DOOR_H / 2, fixed);
-      panel.position.set(hingeOffset, 0, 0);
-    } else {
-      // door spans Z; hinge at z = c - w/2; rotate so panel lies along Z
-      pivot.position.set(fixed, DOOR_H / 2, c - hingeOffset);
-      pivot.rotation.y = Math.PI / 2;
-      panel.position.set(hingeOffset, 0, 0);
-    }
+    // offset the panel by half its width along the opening so, when closed
+    // (angle 0), it is centered over the gap and fully covers it
+    panel.position.set(hw, 0, 0);
     pivot.add(panel);
     this.group.add(pivot);
 
     // collider across the opening (removed when open)
-    const obj = { pivot, panel, isH, fixed, c, w, angle: 0, target: 0 };
+    const obj = { pivot, panel, isH, fixed, c, w, angle: 0, target: 0, baseRot };
     const half = w / 2;
     let col;
     if (isH) col = { minX: c - half, maxX: c + half, minZ: fixed - 0.18, maxZ: fixed + 0.18 };
@@ -522,13 +517,18 @@ export class World {
   }
 
   _note(noteId, x, z, y, rotY = 0) {
-    const g = new THREE.Group(); g.position.set(x, y != null ? y : 0.95, z); g.rotation.y = rotY;
-    const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshStandardMaterial({ color: 0x9a9176, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x1a160e, emissiveIntensity: 0.3 }));
-    paper.rotation.x = -Math.PI / 2; paper.castShadow = false; g.add(paper);
-    const glow = new THREE.PointLight(0xb6ad8a, 0.35, 1.4, 2); glow.position.y = 0.2; glow.visible = false; g.add(glow);
+    const ny = y != null ? y : 0.95;
+    const g = new THREE.Group(); g.position.set(x, ny, z); g.rotation.y = rotY;
+    // a small weathered stand so the page rests on a surface instead of floating
+    const stand = new THREE.Mesh(new THREE.BoxGeometry(0.44, ny, 0.44), this.mats.wood);
+    stand.position.y = -ny / 2; stand.receiveShadow = true; g.add(stand);
+    const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshStandardMaterial({ color: 0x9a9176, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x231d10, emissiveIntensity: 0.45 }));
+    paper.rotation.x = -Math.PI / 2; paper.position.y = 0.012; paper.castShadow = false; g.add(paper);
+    const glow = new THREE.PointLight(0xb6ad8a, 0.4, 1.5, 2); glow.position.y = 0.25; glow.visible = false; g.add(glow);
     this.glowLights.push({ light: glow, pos: g.position });
     this.group.add(g);
-    this.interactables.push({ object: g, type: 'note', noteId, pos: g.position.clone(), range: 1.7, glow });
+    this._addCollider(x - 0.24, x + 0.24, z - 0.24, z + 0.24);
+    this.interactables.push({ object: g, type: 'note', noteId, pos: g.position.clone(), range: 1.8, glow });
   }
 
   _hidingSpot(type, x, z, enterX, enterZ, viewYaw) {
@@ -617,7 +617,7 @@ export class World {
     this._note('study', 11, -23.4, 1.0, 0);
 
     // ---- BACK HALL: portrait, ammo
-    this._note('backhall', 6, -27.5, 1.4, Math.PI / 2);
+    this._note('backhall', 5.4, -27.6, 0.95, 0.4);
     this._pickup('ammo', -6, -27.5, 0.95, { amount: 6 });
 
     // ---- NURSERY: crib, small toys, boarded; sealed door gets boards + chair
@@ -835,7 +835,7 @@ export class World {
     for (const d of this.doors) {
       if (Math.abs(d.angle - d.target) > 0.001) {
         d.angle += (d.target - d.angle) * Math.min(1, dt * 6);
-        d.pivot.rotation.y = (d.isH ? 0 : Math.PI / 2) + d.angle;
+        d.pivot.rotation.y = d.baseRot + d.angle;
       }
     }
     // auto-open unlocked doors when an enemy is close (doors opening on their own)

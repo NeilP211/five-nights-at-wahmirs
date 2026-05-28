@@ -10,8 +10,8 @@ export class Stalker extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
       type: 'stalker', health: 9999, speed: 2.3, senseRange: 30,
-      attackRange: 1.5, attackDamage: 22, attackInterval: 2.5,
-      radius: 0.36, scale: 1.5, color: 0x14181a,
+      attackRange: 1.5, attackDamage: 26, attackInterval: 2.5,
+      radius: 0.36, scale: 1.5, color: 0x14181a, eyeColor: 0xccd4d0,
     }, opts));
     this.mode = 'lurk';
     this.opacity = 0;
@@ -38,6 +38,11 @@ export class Stalker extends Enemy {
     this.mat.opacity = 0;
     this.mat.roughness = 1.0; this.mat.metalness = 0;
     this.mat.color.setHex(0x0c0f10);
+    // tall head: lift the eyes/mouth and make them fade with the body
+    this.parts.eyeL.position.set(-0.06, 2.34, 0.13); this.parts.eyeR.position.set(0.06, 2.34, 0.13);
+    this.parts.eyeL.scale.setScalar(0.85); this.parts.eyeR.scale.setScalar(0.85);
+    this.eyeMat.transparent = true; this.eyeMat.opacity = 0; this.eyeMat.emissiveIntensity = 2.2;
+    if (this.parts.mouth) { this.parts.mouth.position.set(0, 2.2, 0.13); this.parts.mouth.material.transparent = true; this.parts.mouth.material.opacity = 0; }
   }
 
   takeDamage() { /* shooting it only makes it vanish */ this._vanish(); }
@@ -79,6 +84,8 @@ export class Stalker extends Enemy {
     // opacity easing
     this.opacity += (this.targetOpacity - this.opacity) * Math.min(1, dt * 4);
     this.mat.opacity = this.opacity;
+    this.eyeMat.opacity = this.opacity;
+    if (this.parts.mouth) this.parts.mouth.material.opacity = this.opacity;
     this.group.visible = this.opacity > 0.02;
 
     const lookedAt = this.opacity > 0.05 && this.isLookedAt(ctx, 0.5);
