@@ -84,7 +84,7 @@ export class AudioEngine {
     reverbDamp.Q.value = 0.5;
     this.reverb.connect(reverbDamp);
     reverbDamp.connect(this.reverbGain);
-    this.reverbGain.connect(this.limiter);
+    this.reverbGain.connect(this.master);   // route wet bus through master so volume control affects reverb
 
     this.ambientGain = ctx.createGain();
     this.ambientGain.gain.value = 0.0;
@@ -291,6 +291,7 @@ export class AudioEngine {
   }
 
   stopAmbient() {
+    if (!this.ready) return;
     const t = this.now();
     this.ambientGain.gain.cancelScheduledValues(t);
     this.ambientGain.gain.linearRampToValueAtTime(0, t + 1.5);

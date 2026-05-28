@@ -22,6 +22,8 @@ export class EnemyManager {
     this.kitchenShamblers = [];
     this._posCache = [];
     this._fwd = new THREE.Vector3();
+    this._a = new THREE.Vector3();
+    this._b = new THREE.Vector3();
   }
 
   spawn(EnemyClass, x, z, opts) {
@@ -55,9 +57,9 @@ export class EnemyManager {
       const d2 = (px - cx) ** 2 + (py - cy) ** 2 + (pz - cz) ** 2;
       const hitR = (e.radius + 0.3) * (e.type === 'entity' ? 1.5 : 1.1);
       if (d2 < hitR * hitR && t < bestT) {
-        // do not shoot through walls
-        const a = new THREE.Vector3(ox, 1.5, oz), b = new THREE.Vector3(cx, 1.5, cz);
-        if (this.world.lineBlocked(a, b)) continue;
+        // do not shoot through walls (reuse scratch vectors, no per-candidate alloc)
+        this._a.set(ox, 1.5, oz); this._b.set(cx, 1.5, cz);
+        if (this.world.lineBlocked(this._a, this._b)) continue;
         bestT = t; best = e;
       }
     }
@@ -105,8 +107,9 @@ export class EnemyManager {
       this.stalker.targetOpacity = 0.7;
     }
 
-    // kitchen: a knot of shamblers. Clearing them frees the fire axe.
-    if (!f.kitchen && (room === 'kitchen' || room === 'dining')) {
+    // kitchen: a knot of shamblers. Gated behind the scripted scare and the
+    // deeper kitchen room so dread always precedes the first real combat.
+    if (!f.kitchen && f.scare1 && room === 'kitchen') {
       f.kitchen = true;
       this.kitchenShamblers.push(this.spawn(Shambler, -11, -14, {}));
       this.kitchenShamblers.push(this.spawn(Shambler, -5, -15, {}));

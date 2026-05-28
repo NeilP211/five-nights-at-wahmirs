@@ -55,9 +55,9 @@ export class Player {
     this.flashlight = new THREE.SpotLight(0xf3ead2, 62, 26, Math.PI * 0.20, 0.62, 1.4);
     this.flashlight.position.set(0.18, -0.12, 0.1);
     this.flashlight.castShadow = true;
-    this.flashlight.shadow.mapSize.set(1024, 1024);
+    this.flashlight.shadow.mapSize.set(512, 512);   // small map: in heavy fog the quality loss is invisible, quarters shadow fill cost
     this.flashlight.shadow.camera.near = 0.2;
-    this.flashlight.shadow.camera.far = 26;
+    this.flashlight.shadow.camera.far = 20;
     this.flashlight.shadow.bias = -0.0004;
     this.flashTarget = new THREE.Object3D();
     this.flashTarget.position.set(0.05, -0.05, -1);
@@ -191,7 +191,7 @@ export class Player {
       case 'pills': st.pills += amt; msg = 'A handful of pills.'; break;
       case 'studyKey': st.items.studyKey = true; msg = 'A small brass key. STUDY, scratched into it.'; st.objective = 'The study, off the back hall. Behind a locked door.'; break;
       case 'cellarKey': st.items.cellarKey = true; msg = 'The cellar key. Cold and heavy.'; st.objective = 'Back to the foyer. The gate to the stairs down.'; break;
-      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun. Two shells in the breech.'; break;
+      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun. The tube is full.'; break;
       case 'axe': st.giveWeapon('melee'); st.currentWeapon = 'melee'; msg = 'A fire axe. Silent work.'; break;
       default: msg = item;
     }

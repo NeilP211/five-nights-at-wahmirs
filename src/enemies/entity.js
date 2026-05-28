@@ -53,6 +53,14 @@ export class Entity extends Enemy {
     this.audio && this.audio.stinger('jump');
   }
 
+  // stop the persistent loops (called on win/death and teardown)
+  silence() {
+    if (this.breathVoice) { try { this.breathVoice.stop(); } catch (e) {} this.breathVoice = null; }
+    if (this.dragVoice) { try { this.dragVoice.stop(); } catch (e) {} this.dragVoice = null; }
+  }
+
+  remove() { this.silence(); super.remove(); }
+
   behave(dt, ctx) {
     const st = ctx.state;
     const dist = this.distToPlayerXZ(ctx);
@@ -76,7 +84,7 @@ export class Entity extends Enemy {
         this.walkAnim(dt, 1.1, 0.45);
       } else if (!st.hidden) {
         this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 5);
-        if (this.attackCd <= 0) { this.attackCd = this.attackInterval; this.onCatch(ctx); }
+        if (this.attackCd <= 0 && !st.reading) { this.attackCd = this.attackInterval; this.onCatch(ctx); }
         this.walkAnim(dt, 0.4, 0.45);
       }
       if (this.attackCd > 0) this.attackCd -= dt;

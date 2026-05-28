@@ -46,6 +46,12 @@ const postfx = createPostFX(renderer, scene, camera);
 const enemies = new EnemyManager(world, audio);
 const weapons = new Weapons({ camera, state, audio, hud, world, enemies, player });
 
+// switch the held viewmodel when a new weapon is picked up
+player.onPickup = (item) => {
+  if (item === 'shotgun') weapons.select('shotgun');
+  else if (item === 'axe') weapons.select('melee');
+};
+
 // ----------------------------------------------------------------- flow
 let deathShown = false;
 
@@ -76,18 +82,20 @@ hud.onResume = () => togglePause(false);
 hud.onSens = (v) => { player.controls.pointerSpeed = v; };
 hud.onVol = (v) => { state.masterVolume = v; audio.setMasterVolume(v); };
 
-// pointer lock loss => pause (unless reading a note)
+// pointer lock loss => pause (including while hidden, so losing lock can never soft-lock)
 player.controls.addEventListener('unlock', () => {
-  if (state.started && !state.dead && !state.won && !story.isOpen() && !player.hidden) {
+  if (state.started && !state.dead && !state.won && !story.isOpen()) {
     togglePause(true);
   }
 });
 
-// LMB fire / strike
+// LMB fire / strike (and recover pointer lock if it was lost mid-play)
 canvas.addEventListener('mousedown', (e) => {
   if (e.button !== 0) return;
-  if (!state.started || state.paused || state.dead || story.isOpen() || player.hidden) return;
-  if (weapons) weapons.fire();
+  if (!state.started || state.dead || state.won || state.paused || story.isOpen()) return;
+  if (!player.locked) { player.lock(); return; }   // re-acquire lock instead of firing
+  if (player.hidden) return;
+  weapons.fire();
 });
 window.addEventListener('keydown', (e) => {
   if (!state.started) return;
@@ -112,6 +120,7 @@ function die() {
   deathShown = true;
   state.dead = true;
   audio.duckAmbient(0.0, 0.5);
+  if (enemies.entity) enemies.entity.silence();
   audio.stinger('drone');
   const lines = [
     'The house keeps what it takes.',
@@ -128,6 +137,7 @@ function descend() {
   winShown = true;
   state.won = true;
   audio.duckAmbient(0.0, 1.2);
+  if (enemies.entity) enemies.entity.silence();
   audio.stinger('reveal');
   player.unlock();
   // bleak end-of-floor card via the death screen DOM
@@ -151,6 +161,7 @@ function frameLoop() {
   frame++;
 
   const active = state.started && !state.paused && !state.dead && !state.won;
+  state.reading = story.isOpen();
 
   if (active) {
     player.update(dt);
@@ -163,7 +174,7 @@ function frameLoop() {
     const gate = world.doors.find(d => d.isGate);
     if (gate && !gate.locked) {
       const room = world.roomAt(camera.position.x, camera.position.z);
-      if (room === 'stair' && camera.position.z > world.stairTopZ) descend();
+      if (room === 'stair' && camera.position.z > world.stairTopZ + 1.2) descend();
     }
     if (state.dead) die();
   } else if (state.started) {
@@ -179,6 +190,7 @@ function frameLoop() {
   const damage = Math.min(1, player.damageFlash + state.entityNear * 0.15);
   postfx.update(dt, { ca, vignette, grain, damage, grade: 1 });
 
+  state.damageFlash = player.damageFlash;   // mirror for the HUD blood vignette
   if (audio.ready) audio.update(dt, camera);
   hud.update(dt, state);
   postfx.render(dt);

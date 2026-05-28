@@ -124,8 +124,14 @@ export class Enemy {
   }
 
   navMoveToPlayer(speed, dt, ctx) {
-    const wp = this.world.nextWaypoint(this.pos, ctx.playerPos);
-    return this.moveToward(wp.x, wp.z, speed, dt);
+    // cache the waypoint: the room graph is tiny and only changes when the
+    // player crosses a room boundary, so recomputing every frame is wasteful.
+    this._wpT = (this._wpT || 0) - dt;
+    if (!this._wp || this._wpT <= 0) {
+      this._wp = this.world.nextWaypoint(this.pos, ctx.playerPos);
+      this._wpT = 0.35;
+    }
+    return this.moveToward(this._wp.x, this._wp.z, speed, dt);
   }
 
   wander(speed, dt, ctx) {
@@ -168,6 +174,7 @@ export class Enemy {
 
   // ---- combat -------------------------------------------------------------
   tryAttack(dt, ctx) {
+    if (ctx.state.reading) return false;   // no damage while the player is reading a note
     if (this.attackCd > 0) { this.attackCd -= dt; return false; }
     if (this.distToPlayerXZ(ctx) <= this.attackRange && this.canSeePlayer(ctx)) {
       this.attackCd = this.attackInterval;
@@ -212,7 +219,7 @@ export class Enemy {
     if (this.dying) { this._updateDeath(dt); return; }
     if (this.hitFlash > 0) {
       this.hitFlash -= dt;
-      if (this.mat) this.mat.emissive ? (this.mat.emissive.setRGB(this.hitFlash > 0 ? 0.4 : 0, 0, 0)) : 0;
+      if (this.mat && this.mat.emissive) this.mat.emissive.setRGB(this.hitFlash > 0 ? 0.5 : 0, 0, 0);
     }
     this.behave(dt, ctx);
   }

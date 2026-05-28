@@ -29,6 +29,9 @@ const T_WALL = 2.7;        // wallpaper tile size (meters)
 const T_FLOOR = 3.2;
 const T_CEIL = 3.4;
 const MAX_ACTIVE_LIGHTS = 7;
+const GLOW_RANGE2 = 36;   // glow lights only render within ~6m of the camera
+
+function byDist(a, b) { return a._d - b._d; }
 
 const ROOMS = {
   foyer:    { x0: -7,  x1: 7,   z0: 0.5,  z1: 8,    floor: 'wood' },
@@ -69,6 +72,7 @@ export class World {
     this.doors = [];
     this.interactables = [];
     this.lights = [];
+    this.glowLights = [];      // pickup/note/stair glows, culled by simple proximity
     this.hidingSpots = [];
     this.triggers = [];
     this.rooms = ROOMS;
@@ -409,19 +413,19 @@ export class World {
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.95, 0.1), mat);
       leg.position.set(x + sx * (w / 2 - 0.12), 0.47, z + sz * (d / 2 - 0.12));
-      leg.castShadow = true; this.group.add(leg);
+      this.group.add(leg);   // legs: no shadow (table top still casts)
     }
     return top;
   }
 
   _chair(x, z, rot = 0, mat) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.5), mat); seat.position.y = 0.5; seat.castShadow = true;
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.08), mat); back.position.set(0, 0.8, -0.21); back.castShadow = true;
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.08, 0.5), mat); seat.position.y = 0.5;
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.6, 0.08), mat); back.position.set(0, 0.8, -0.21);
     g.add(seat, back);
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
       const leg = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.5, 0.07), mat);
-      leg.position.set(sx * 0.2, 0.25, sz * 0.2); leg.castShadow = true; g.add(leg);
+      leg.position.set(sx * 0.2, 0.25, sz * 0.2); g.add(leg);   // small clutter: no shadow
     }
     this.group.add(g);
     this._addCollider(x - 0.3, x + 0.3, z - 0.3, z + 0.3);
@@ -506,7 +510,8 @@ export class World {
     mesh.castShadow = true; g.add(mesh);
     // faint glow so pickups are findable in the dark without a HUD marker
     const glow = new THREE.PointLight(colorMap[item] || 0x9a8a4a, 0.5, 1.8, 2);
-    glow.position.y = 0.1; g.add(glow);
+    glow.position.y = 0.1; glow.visible = false; g.add(glow);
+    this.glowLights.push({ light: glow, pos: g.position });
     this.group.add(g);
     const it = {
       object: g, type: 'pickup', item, amount: opts.amount || 1,
@@ -520,7 +525,8 @@ export class World {
     const g = new THREE.Group(); g.position.set(x, y != null ? y : 0.95, z); g.rotation.y = rotY;
     const paper = new THREE.Mesh(new THREE.PlaneGeometry(0.3, 0.4), new THREE.MeshStandardMaterial({ color: 0x9a9176, roughness: 0.9, side: THREE.DoubleSide, emissive: 0x1a160e, emissiveIntensity: 0.3 }));
     paper.rotation.x = -Math.PI / 2; paper.castShadow = false; g.add(paper);
-    const glow = new THREE.PointLight(0xb6ad8a, 0.35, 1.4, 2); glow.position.y = 0.2; g.add(glow);
+    const glow = new THREE.PointLight(0xb6ad8a, 0.35, 1.4, 2); glow.position.y = 0.2; glow.visible = false; g.add(glow);
+    this.glowLights.push({ light: glow, pos: g.position });
     this.group.add(g);
     this.interactables.push({ object: g, type: 'note', noteId, pos: g.position.clone(), range: 1.7, glow });
   }
@@ -564,8 +570,9 @@ export class World {
     this._floorDecal('blood', -6, -15, 1.6, 13);
     this._decal('scratch', -3.4, 1.4, -16.7, 0, 1.4, 9); // pantry claw marks
     this._note('kitchen', -12.4, -11, 0.97, 0.2);
-    // a slumped body (clue + ammo source)
-    this._slumpedBody(-6.5, -15.4, 0.6);
+    // a slumped body (clue + ammo source). Stored so applyChange() can hide it
+    // on the backtrack (it dragged itself away, leaving the smear).
+    this._kitchenBody = this._slumpedBody(-6.5, -15.4, 0.6);
     this._pickup('ammo', -6.5, -15.0, 0.35, { amount: 6 });
     // fire axe embedded in the wall (melee unlock; pickup enabled after kitchen cleared)
     this.axePickup = this._pickup('axe', -13.6, -14, 1.4, { amount: 1 });
@@ -616,14 +623,16 @@ export class World {
     // ---- NURSERY: crib, small toys, boarded; sealed door gets boards + chair
     this._box(1.2, 0.8, 0.7, woodDark, 0, 0.4, -34, true); // crib
     this._box(0.5, 0.5, 0.5, woodDark, -3, 0.25, -31, true); // toy chest
-    this._note('nursery', 3, -30.5, 0.95, -0.3);
+    // the nursery is sealed and unenterable, so the note sits on the back-hall
+    // side beside the boarded door (matching its title) where it is reachable
+    this._note('nursery', 2.4, -28.4, 0.95, -0.4);
     this._floorDecal('scratch', 0, -32, 2.0, 41);
     // boards over the sealed nursery door (visual) + a chair shoved against it
     const ns = this._doorSpecs && this._doorSpecs.nursery;
     if (ns) {
       for (let i = 0; i < 3; i++) {
         const board = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.18, 0.06), woodDark);
-        board.position.set(0, 1.0 + i * 0.5, -29.4); board.rotation.z = (i - 1) * 0.05; board.castShadow = true; this.group.add(board);
+        board.position.set(0, 1.0 + i * 0.5, -29.4); board.rotation.z = (i - 1) * 0.05; this.group.add(board);
       }
       this._chair(0, -28.8, 0, woodDark);
     }
@@ -642,8 +651,8 @@ export class World {
   _slumpedBody(x, z, rot) {
     const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = rot;
     const flesh = MAT.makeFleshMaterial({});
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.5, 4, 8), flesh); torso.rotation.z = Math.PI / 2; torso.position.set(0, 0.25, 0); torso.castShadow = true; g.add(torso);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), flesh); head.position.set(0.5, 0.28, 0); head.castShadow = true; g.add(head);
+    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.22, 0.5, 4, 8), flesh); torso.rotation.z = Math.PI / 2; torso.position.set(0, 0.25, 0); g.add(torso);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), flesh); head.position.set(0.5, 0.28, 0); g.add(head);
     this.group.add(g);
     return g;
   }
@@ -670,7 +679,8 @@ export class World {
     }
     this.group.add(steps);
     // a sick red glow rising from below
-    const glow = new THREE.PointLight(0x9a1f18, 4, 9, 2); glow.position.set((r.x0 + r.x1) / 2, -2.5, r.z1 - 0.5); this.group.add(glow);
+    const glow = new THREE.PointLight(0x9a1f18, 4, 9, 2); glow.position.set((r.x0 + r.x1) / 2, -2.5, r.z1 - 0.5); glow.visible = false; this.group.add(glow);
+    this.glowLights.push({ light: glow, pos: glow.position });
     const glowMesh = new THREE.Mesh(new THREE.PlaneGeometry(r.x1 - r.x0 - 0.4, 2), MAT.makeEmissiveMaterial(0x8f1a14, 1.8));
     glowMesh.rotation.x = -Math.PI / 2; glowMesh.position.set((r.x0 + r.x1) / 2, -4.2, r.z1 - 0.4); this.group.add(glowMesh);
 
@@ -767,10 +777,10 @@ export class World {
     const fr = this.roomAt(from.x, from.z) || this._nearestRoom(from);
     const tr = this.roomAt(to.x, to.z) || this._nearestRoom(to);
     if (fr === tr) return to.clone();
-    // BFS
-    const prev = { [fr]: null }; const q = [fr];
-    while (q.length) {
-      const cur = q.shift();
+    // BFS (head pointer instead of Array.shift to stay linear)
+    const prev = { [fr]: null }; const q = [fr]; let head = 0;
+    while (head < q.length) {
+      const cur = q[head++];
       if (cur === tr) break;
       for (const nb of this.graph[cur]) if (!(nb in prev)) { prev[nb] = cur; q.push(nb); }
     }
@@ -862,10 +872,15 @@ export class World {
       if (e === this.bathLight && this.bathFixture) this.bathFixture.material.emissiveIntensity = 2.4 * f;
     }
 
-    // distance cull point lights to keep the draw cheap
-    if (cam) {
-      const sorted = this.lights.filter(e => e.on).map(e => ({ e, d: e.pos.distanceToSquared(cam) })).sort((a, b) => a.d - b.d);
-      sorted.forEach((s, i) => { s.e.light.visible = i < MAX_ACTIVE_LIGHTS; });
+    // distance cull point lights to keep the draw cheap. Throttled (every few
+    // frames) and allocation-free: forward rendering loops every visible light
+    // per fragment, so capping the active set is the main integrated-GPU win.
+    this._cullTick = (this._cullTick || 0) + 1;
+    if (cam && this._cullTick % 4 === 0) {
+      for (const e of this.lights) e._d = e.on ? e.pos.distanceToSquared(cam) : Infinity;
+      this.lights.sort(byDist);
+      for (let i = 0; i < this.lights.length; i++) this.lights[i].light.visible = this.lights[i].on && i < MAX_ACTIVE_LIGHTS;
+      for (const g of this.glowLights) g.light.visible = g.pos.distanceToSquared(cam) < GLOW_RANGE2;
     }
 
     // spin pickups for visibility

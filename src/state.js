@@ -33,6 +33,10 @@ export class GameState {
     this.entityNear = 0;
     // generic "threat near" used for ambient chromatic aberration creep
     this.threatNear = 0;
+    // recent damage flash 0..1 (mirrored from player each frame for HUD/postfx)
+    this.damageFlash = 0;
+    // true while a note overlay is open (enemies must not deal damage then)
+    this.reading = false;
 
     // weapons available + current
     this.weapons = { pistol: true, melee: false, shotgun: false };
@@ -43,7 +47,7 @@ export class GameState {
 
     // consumables + key items
     this.pills = 1;
-    this.items = { studyKey: false, shotgun: false };
+    this.items = { studyKey: false, cellarKey: false };
 
     // progression event flags (string -> true)
     this.flags = Object.create(null);
