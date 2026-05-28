@@ -248,9 +248,10 @@ export class Player {
       const wantRight = (k['KeyD'] ? 1 : 0) - (k['KeyA'] ? 1 : 0);
       inputZ = wantFwd; inputX = wantRight;
       this.moving = (wantFwd !== 0 || wantRight !== 0);
-      const wantSprint = (k['ShiftLeft'] || k['ShiftRight']) && wantFwd > 0 && !this.crouching && st.stamina > 1;
+      const wantSprint = (k['ShiftLeft'] || k['ShiftRight']) && wantFwd > 0 && !this.crouching && st.stamina > 1 && !st.phoneUp;
       this.sprinting = !!wantSprint;
       speed = this.crouching ? CROUCH_SPD : this.sprinting ? SPRINT : WALK;
+      if (st.phoneUp) speed *= 0.4;     // reading the phone leaves you slow and exposed
       if (this.hurtSlow > 0) speed *= 0.55;
     } else {
       this.moving = false; this.sprinting = false;

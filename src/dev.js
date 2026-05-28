@@ -41,6 +41,7 @@ export class DevMode {
       case 'KeyJ': this.spawn('screamer'); break;
       case 'KeyN': this.spawn('stalker'); break;
       case 'KeyV': this.spawn('entity'); break;
+      case 'KeyP': this.spawnPeal(); break;
       case 'KeyX': this.clear(); break;
       case 'KeyT': this.teleport(); break;
       case 'KeyL': this.toggleLights(); break;
@@ -76,6 +77,13 @@ export class DevMode {
     if (type === 'screamer' && e.trigger) e.trigger({});
     if (type === 'entity' && e.activate) e.activate();
     this._msg('spawned ' + type + ' ahead');
+  }
+
+  // Peal spawns far so you can watch it advance on the phone radar
+  spawnPeal() {
+    const p = this._ahead(16);
+    this.enemies.spawnType('peal', p.x, p.z);
+    this._msg('Peal is on the line. Raise the phone (TAB), ward with LMB');
   }
 
   clear() { for (const e of this.enemies.enemies) e.removeMe = true; this._msg('cleared all enemies'); }
@@ -123,12 +131,12 @@ enemies(${this.enemies.enemies.length}): ${es}
 looking at: ${near}
 ------------- TEST KEYS -------------
 G god   H heal   B +battery   K give all
-M shambler  J screamer  N stalker  V entity
+M shambler  J screamer  N stalker  V entity  P peal
 X clear enemies   T teleport room   L lights
 ------------- CONTROLS --------------
 WASD move  mouse look  F light  E use/read/hide
-LMB fire/strike  R reload  1/2/3 weapon  Q pills
-Shift run (loud)  Ctrl crouch  Esc pause
+TAB/RMB phone  LMB fire (or ward w/ phone up)
+R reload  1/2/3 weapon  Q pills  Shift run  Ctrl crouch
 objective: ${s.objective || '-'}`;
   }
 }

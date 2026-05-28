@@ -21,6 +21,13 @@ export class GameState {
     this.spareBatteries = 1;
     this.flashlightOn = true;
 
+    // phone (second core pillar): its own battery, raised state, ward resource
+    this.maxPhoneBattery = 100;
+    this.phoneBattery = 100;
+    this.phoneUp = false;       // set by phone each frame; player reads it to slow down
+    this.wardCharge = 100;      // resource for warding Peal (0..100)
+    this.phoneSabotage = 0;     // 0..1 Sickle corruption (phase 4)
+
     // stamina 0..100, noise 0..1, fear 0..1 (derived each frame)
     this.maxStamina = 100;
     this.stamina = 100;
@@ -56,7 +63,7 @@ export class GameState {
     this.killCount = 0;
 
     // surfaced objective text
-    this.objective = 'Find a way down. The stairwell is sealed.';
+    this.objective = 'Find the way out before the nights run out.';
   }
 
   setFlag(name) { this.flags[name] = true; }

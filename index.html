@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-<title>ASHGROVE</title>
+<title>FIVE NIGHTS AT WAHMIRS</title>
 <style>
   :root {
     --ash-black: #05070a;
@@ -35,13 +35,18 @@
   .screen.hidden { display: none; }
 
   /* Title */
+  #startScreen .title-pre {
+    font-size: clamp(15px, 2.4vw, 30px);
+    letter-spacing: 0.62em; color: #7e8a6a; font-weight: 400;
+    margin-left: 0.62em; margin-bottom: 0.5em; text-transform: uppercase;
+  }
   #startScreen h1 {
-    font-size: clamp(56px, 13vw, 168px);
-    letter-spacing: 0.32em;
+    font-size: clamp(48px, 11vw, 150px);
+    letter-spacing: 0.3em;
     font-weight: 400;
-    color: #d7cfbb;
-    text-shadow: 0 0 32px rgba(110,20,17,0.55), 0 0 4px rgba(0,0,0,0.9);
-    margin-left: 0.32em; /* compensate letter-spacing */
+    color: #cdd6b8;
+    text-shadow: 0 0 34px rgba(90,140,60,0.4), 0 0 30px rgba(110,20,17,0.4), 0 0 4px rgba(0,0,0,0.9);
+    margin-left: 0.3em; /* compensate letter-spacing */
     animation: titleFlicker 6.5s infinite steps(1);
   }
   @keyframes titleFlicker {
@@ -208,21 +213,36 @@
 
   <!-- Start -->
   <div id="startScreen" class="screen">
-    <h1>ASHGROVE</h1>
-    <div class="sub">Click to descend</div>
+    <div class="title-pre">Five Nights at</div>
+    <h1>WAHMIRS</h1>
+    <div class="sub">Click to enter</div>
     <div class="hints">
       <b>WASD</b> move &nbsp;&nbsp; <b>MOUSE</b> look &nbsp;&nbsp; <b>SHIFT</b> run &nbsp;&nbsp; <b>CTRL</b> crouch<br>
-      <b>F</b> flashlight &nbsp;&nbsp; <b>E</b> interact &nbsp;&nbsp; <b>LMB</b> fire / strike &nbsp;&nbsp; <b>R</b> reload<br>
-      <b>1</b> sidearm &nbsp;&nbsp; <b>2</b> melee &nbsp;&nbsp; <b>ESC</b> pause<br>
-      <span style="color:#46423a">Headphones recommended. Play in the dark.</span>
+      <b>F</b> flashlight &nbsp;&nbsp; <b>TAB</b> / <b>RMB</b> raise phone &nbsp;&nbsp; <b>E</b> interact<br>
+      <b>LMB</b> fire / strike &nbsp;&nbsp; <b>R</b> reload &nbsp;&nbsp; <b>1</b>/<b>2</b>/<b>3</b> weapon &nbsp;&nbsp; <b>ESC</b> pause<br>
+      <span style="color:#46423a">Five of them lived here. Do not eat anything you find. Headphones on, lights off.</span>
     </div>
   </div>
-  <div class="tagline" id="tagline" style="display:none">it remembers you</div>
+  <div class="tagline" id="tagline" style="display:none">they were a family, once</div>
+
+  <!-- Night title card -->
+  <div id="nightCard" class="screen hidden" style="background:#000;">
+    <div class="title-pre" id="nightCardSmall" style="color:#6f7a5a">The house does not sleep</div>
+    <h1 id="nightCardTitle" style="font-size:clamp(40px,9vw,120px)">NIGHT 1</h1>
+    <div class="sub" id="nightCardSub" style="margin-top:2em">Survive until morning</div>
+  </div>
+
+  <!-- Escape / victory -->
+  <div id="escapeScreen" class="screen hidden" style="background:radial-gradient(ellipse at center, rgba(20,16,8,0.9), #000 80%);">
+    <h2 id="escapeTitle" style="color:#b89a4a;text-shadow:0 0 30px rgba(180,150,70,0.5)">YOU GOT OUT</h2>
+    <div class="deathline" id="escapeLine" style="color:#9a8f6a">The cold air outside does not feel like relief. Somewhere behind you, a warm light goes out for good.</div>
+    <div class="retry">Click to wake</div>
+  </div>
 
   <!-- Death -->
   <div id="deathScreen" class="screen hidden">
-    <h2>YOU DID NOT LEAVE</h2>
-    <div class="deathline" id="deathLine">The house keeps what it takes.</div>
+    <h2>THEY FOUND YOU</h2>
+    <div class="deathline" id="deathLine">You are the sixth thing that haunts this place now.</div>
     <div class="retry">Click to wake</div>
   </div>
 
@@ -246,7 +266,7 @@
   </div>
 
   <!-- Loading -->
-  <div id="loading"><div class="l">ASHGROVE</div></div>
+  <div id="loading"><div class="l">WAHMIRS</div></div>
 
   <script type="importmap">
   {

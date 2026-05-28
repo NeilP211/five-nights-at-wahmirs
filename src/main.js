@@ -9,6 +9,7 @@ import { HUD } from './hud.js';
 import { Story } from './story.js';
 import { EnemyManager } from './enemies/index.js';
 import { Weapons } from './weapons.js';
+import { Phone } from './phone.js';
 import { DevMode } from './dev.js';
 import { audio } from './audio.js';
 import { state } from './state.js';
@@ -46,6 +47,8 @@ const player = new Player(camera, world, canvas, { state, audio, hud, story });
 const postfx = createPostFX(renderer, scene, camera);
 const enemies = new EnemyManager(world, audio);
 const weapons = new Weapons({ camera, state, audio, hud, world, enemies, player });
+const phone = new Phone(camera, { state, audio, enemies, world });
+phone.onWard = () => enemies.wardPeal();   // ward pulse flings Peal back
 
 // switch the held viewmodel when a new weapon is picked up
 player.onPickup = (item) => {
@@ -60,6 +63,7 @@ const dev = DEV_MODE ? new DevMode({ scene, camera, state, player, world, enemie
 
 // ----------------------------------------------------------------- flow
 let deathShown = false;
+let settleUntil = 0;   // window after entering fullscreen where lock drops are bounces, not Esc
 
 function startGame(lock = true) {
   if (state.started) return;
@@ -69,30 +73,30 @@ function startGame(lock = true) {
   audio.resume();
   audio.setMasterVolume(state.masterVolume != null ? state.masterVolume : 0.85);
   audio.startAmbient();
+  hud.showNightCard('NIGHT 1', 'Survive until morning.');
   hud.showObjective(state.objective);
-  hud.message('Ashgrove. The chain on the door is on the inside.', 6);
+  hud.message('You should not have come in here. Five of them are awake. Keep your phone close.', 7);
   if (lock) requestImmersive();
 }
 
-// Enter real browser fullscreen, THEN pointer lock once fullscreen is active.
-// Requesting both at once makes Chrome cancel one, which is why fullscreen was
-// not engaging. Sequencing via the fullscreenchange event fixes it.
+// Enter real browser fullscreen AND pointer lock from the same user gesture.
+// On macOS, Chrome animates into a fullscreen "space" which briefly drops the
+// pointer lock we just took; the unlock handler treats drops inside settleUntil
+// as a transition bounce and silently re-locks instead of opening the pause menu.
 function requestImmersive() {
-  const el = document.documentElement;
-  if (el.requestFullscreen && !document.fullscreenElement) {
-    const onFs = () => { document.removeEventListener('fullscreenchange', onFs); try { player.lock(); } catch (e) {} };
-    document.addEventListener('fullscreenchange', onFs);
-    Promise.resolve(el.requestFullscreen()).catch(() => { document.removeEventListener('fullscreenchange', onFs); try { player.lock(); } catch (e) {} });
-  } else {
-    player.lock();
-  }
+  try {
+    const el = document.documentElement;
+    if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen();
+  } catch (e) {}
+  player.lock();
+  settleUntil = performance.now() + 1800;
 }
 
 function togglePause(forceState) {
   if (!state.started || state.dead || state.won) return;
   const want = forceState != null ? forceState : !state.paused;
   state.paused = want;
-  if (want) { hud.showPause(); audio.duckAmbient(0.12, 0.3); }
+  if (want) { hud.showPause(); audio.duckAmbient(0.12, 0.3); phone.lower(); }
   else { hud.hidePause(); audio.duckAmbient(0.5, 0.6); requestImmersive(); }
 }
 
@@ -104,17 +108,26 @@ hud.onVol = (v) => { state.masterVolume = v; audio.setMasterVolume(v); };
 
 // pointer lock loss => pause (including while hidden, so losing lock can never soft-lock)
 player.controls.addEventListener('unlock', () => {
-  if (state.started && !state.dead && !state.won && !story.isOpen()) {
-    togglePause(true);
+  if (!state.started || state.dead || state.won || story.isOpen()) return;
+  if (!state.paused && performance.now() < settleUntil) {
+    // pointer lock dropped during the fullscreen transition: re-lock once,
+    // do not pause (Chrome allows a no-gesture re-lock briefly after exit)
+    settleUntil = 0;
+    setTimeout(() => { if (!player.locked && !state.paused && !story.isOpen()) { try { player.lock(); } catch (e) {} } }, 90);
+    return;
   }
+  togglePause(true);
 });
 
-// LMB fire / strike (and recover pointer lock if it was lost mid-play)
+// mouse: LMB fires / wards, RMB raises the phone. Also recover pointer lock.
+canvas.addEventListener('contextmenu', (e) => e.preventDefault());
 canvas.addEventListener('mousedown', (e) => {
-  if (e.button !== 0) return;
   if (!state.started || state.dead || state.won || state.paused || story.isOpen()) return;
-  if (!player.locked) { player.lock(); return; }   // re-acquire lock instead of firing
+  if (!player.locked) { player.lock(); return; }   // re-acquire lock instead of acting
+  if (e.button === 2) { phone.toggle(); return; }   // right mouse raises/lowers the phone
+  if (e.button !== 0) return;
   if (player.hidden) return;
+  if (phone.up) { phone.ward(); return; }           // LMB wards Peal while the phone is up
   weapons.fire();
 });
 window.addEventListener('keydown', (e) => {
@@ -125,6 +138,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Digit3' && weapons) weapons.select('shotgun');
   if (e.code === 'KeyR' && weapons) weapons.reload();
   if (e.code === 'KeyQ') usePills();
+  if (e.code === 'Tab') { e.preventDefault(); if (!state.paused && !story.isOpen()) phone.toggle(); }
 });
 
 function usePills() {
@@ -139,6 +153,7 @@ function die() {
   if (deathShown) return;
   deathShown = true;
   state.dead = true;
+  phone.lower();
   audio.duckAmbient(0.0, 0.5);
   if (enemies.entity) enemies.entity.silence();
   audio.stinger('drone');
@@ -187,7 +202,7 @@ function frameLoop() {
     player.update(dt);
     const enemyPositions = enemies.positions();
     world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
-    enemies.update(dt, { player, world, camera, state, audio, hud });
+    enemies.update(dt, { player, world, camera, state, audio, hud, phone });
     weapons.update(dt);
 
     // win: gate open and player has stepped onto the descent
@@ -211,6 +226,7 @@ function frameLoop() {
   postfx.update(dt, { ca, vignette, grain, damage, grade: 1 });
 
   state.damageFlash = player.damageFlash;   // mirror for the HUD blood vignette
+  phone.update(dt);
   if (audio.ready) audio.update(dt, camera);
   hud.update(dt, state);
   if (dev) dev.update();
@@ -229,7 +245,7 @@ window.addEventListener('resize', () => {
 
 // dev hooks for visual verification (no pointer lock required)
 window.__ashgrove = {
-  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, dev, THREE,
+  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, dev, THREE,
   startDev() { startGame(false); },
   tp(x, z, yaw, pitch = 0) {
     camera.position.set(x, 1.7, z);

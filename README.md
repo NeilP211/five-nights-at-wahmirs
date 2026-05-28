@@ -10,13 +10,15 @@ You explore the decaying ground floor of Ashgrove manor, piece together what the
 
 ## Run it
 
-It is static. Any local server works:
+It is static. Use the bundled no-cache dev server so the browser always loads fresh code:
 
 ```bash
 cd ashgrove
-python3 -m http.server 8137
-# open http://localhost:8137 in desktop Chrome
+python3 serve.py            # http://localhost:8137 with no-cache headers
+# open http://localhost:8137 in desktop Chrome (hard-refresh once: Cmd+Shift+R)
 ```
+
+(`python3 -m http.server 8137` also works, but Chrome aggressively caches ES modules with it, so you may need a hard refresh to see edits.)
 
 Headphones recommended. Play in the dark.
 

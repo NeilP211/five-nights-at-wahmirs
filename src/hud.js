@@ -19,9 +19,16 @@ export class HUD {
     this.blood = document.getElementById('bloodVignette');
     this.deathLine = document.getElementById('deathLine');
     this.tagline = document.getElementById('tagline');
+    this.nightCard = document.getElementById('nightCard');
+    this.nightCardTitle = document.getElementById('nightCardTitle');
+    this.nightCardSub = document.getElementById('nightCardSub');
+    this.escapeScreen = document.getElementById('escapeScreen');
+    this.escapeTitle = document.getElementById('escapeTitle');
+    this.escapeLine = document.getElementById('escapeLine');
 
     this.sens = document.getElementById('sensRange');
     this.vol = document.getElementById('volRange');
+    this._nightTimer = 0;
 
     this._msgTimer = 0;
     this._objTimer = 0;
@@ -35,6 +42,7 @@ export class HUD {
 
     this.startScreen.addEventListener('click', () => { if (this.onStart) this.onStart(); });
     this.deathScreen.addEventListener('click', () => { if (this.onRetry) this.onRetry(); });
+    if (this.escapeScreen) this.escapeScreen.addEventListener('click', () => { if (this.onRetry) this.onRetry(); });
     this.pauseScreen.addEventListener('click', (e) => {
       if (e.target === this.sens || e.target === this.vol) return;
       if (this.onResume) this.onResume();
@@ -48,6 +56,21 @@ export class HUD {
     this.hudRoot.classList.add('show');
     this.reticle.classList.add('show');
     if (this.tagline) this.tagline.style.display = 'block';
+  }
+
+  showNightCard(title, sub, dur = 3.8) {
+    if (!this.nightCard) return;
+    this.nightCardTitle.textContent = title;
+    if (sub != null) this.nightCardSub.textContent = sub;
+    this.nightCard.classList.remove('hidden');
+    this._nightTimer = dur;
+  }
+
+  showEscape(title, line) {
+    if (title && this.escapeTitle) this.escapeTitle.textContent = title;
+    if (line && this.escapeLine) this.escapeLine.textContent = line;
+    if (this.escapeScreen) this.escapeScreen.classList.remove('hidden');
+    this.reticle.classList.remove('show');
   }
 
   showDeath(line) {
@@ -107,5 +130,6 @@ export class HUD {
     // timers
     if (this._msgTimer > 0) { this._msgTimer -= dt; if (this._msgTimer <= 0) this.subtitle.classList.remove('show'); }
     if (this._objTimer > 0) { this._objTimer -= dt; if (this._objTimer <= 0) this.objective.classList.remove('show'); }
+    if (this._nightTimer > 0) { this._nightTimer -= dt; if (this._nightTimer <= 0 && this.nightCard) this.nightCard.classList.add('hidden'); }
   }
 }

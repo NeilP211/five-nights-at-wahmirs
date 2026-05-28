@@ -884,6 +884,67 @@ export class AudioEngine {
     o.connect(og); og.connect(this.master);
     o.start(t); o.stop(t + 0.1);
   }
+
+  // ------------------------------------------------------------------ phone SFX
+  phoneRaise() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(420, t); o.frequency.exponentialRampToValueAtTime(900, t + 0.12);
+    const g = ctx.createGain(); this._env(g, t, 0.12, 0.16, 0.005);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.18);
+    this._click(t, 1600, 0.15);
+  }
+
+  phoneLower() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(820, t); o.frequency.exponentialRampToValueAtTime(360, t + 0.12);
+    const g = ctx.createGain(); this._env(g, t, 0.1, 0.14, 0.005);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.16);
+  }
+
+  phonePing() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    for (let i = 0; i < 2; i++) {
+      const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = 1100 + i * 350;
+      const g = ctx.createGain(); this._env(g, t + i * 0.1, 0.06, 0.12, 0.004);
+      o.connect(g); g.connect(this.master); o.start(t + i * 0.1); o.stop(t + i * 0.1 + 0.14);
+    }
+  }
+
+  // a sonar-like ward pulse that pushes Peal back
+  wardPulse() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(220, t + 0.5);
+    const g = ctx.createGain(); this._env(g, t, 0.5, 0.6, 0.004);
+    o.connect(g); g.connect(this.master); g.connect(this.reverb);
+    o.start(t); o.stop(t + 0.62);
+    const n = this._noiseSource(); const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 0.7;
+    const ng = ctx.createGain(); this._env(ng, t, 0.25, 0.4, 0.003);
+    n.connect(nf); nf.connect(ng); ng.connect(this.master); n.start(t); n.stop(t + 0.42);
+  }
+
+  // Peal's bell chime (positional one-shot); pitch/volume scale with proximity
+  pealChime(x, y, z, near = 0.3) {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const panner = this._panner(); panner.positionX.value = x; panner.positionY.value = y; panner.positionZ.value = z;
+    const out = ctx.createGain(); out.gain.value = 0.4 + near * 0.6; panner.connect(out); out.connect(this.master);
+    const wet = ctx.createGain(); wet.gain.value = 0.5; panner.connect(wet); wet.connect(this.reverb);
+    for (const [f, a] of [[988, 0.5], [1319, 0.32], [1976, 0.16]]) {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = f * (0.98 + near * 0.04);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(a, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 1.4);
+      o.connect(g); g.connect(panner); o.start(t); o.stop(t + 1.5);
+    }
+    setTimeout(() => { try { panner.disconnect(); out.disconnect(); wet.disconnect(); } catch (e) {} }, 1700);
+  }
 }
 
 export const audio = new AudioEngine();

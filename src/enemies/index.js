@@ -9,6 +9,7 @@ import { Shambler } from './shambler.js';
 import { Screamer } from './screamer.js';
 import { Stalker } from './stalker.js';
 import { Entity } from './entity.js';
+import { Peal } from './peal.js';
 
 export class EnemyManager {
   constructor(world, audio) {
@@ -34,8 +35,16 @@ export class EnemyManager {
   }
 
   spawnType(name, x, z, opts) {
-    const C = { shambler: Shambler, screamer: Screamer, stalker: Stalker, entity: Entity }[name];
+    const C = { shambler: Shambler, screamer: Screamer, stalker: Stalker, entity: Entity, peal: Peal }[name];
     return C ? this.spawn(C, x, z, opts) : null;
+  }
+
+  // push any active Peal back when the player wards it from the phone
+  wardPeal() {
+    const p = this._lastPlayerPos || { x: 0, z: 0 };
+    let warded = false;
+    for (const e of this.enemies) if (e.type === 'peal' && e.alive) { e.pushBack(p.x, p.z); warded = true; }
+    return warded;
   }
 
   positions() {
@@ -154,6 +163,8 @@ export class EnemyManager {
     this.t += dt;
     ctx.playerPos = ctx.camera.position;
     ctx.time = this.t;
+    this._lastPlayerPos = ctx.playerPos;
+    if (ctx.phone) ctx.phone.pealAlert = 0;   // Peal re-raises it each frame if active
 
     // decay entity proximity; the entity (if any) re-raises it
     ctx.state.entityNear *= 0.92;

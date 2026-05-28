@@ -1,0 +1,272 @@
+// phone.js - the WAHMIR-LINK phone. Second core pillar alongside the flashlight.
+// A diegetic device the player raises (TAB / right mouse): while up, the view is
+// dominated by the screen and the player moves slowly (the whole point - you are
+// vulnerable to room threats while you read it). It shows a radar/tracker of
+// nearby threats (the only way to see Peal), a battery, a ward action against
+// Peal, and Cumbert's messages. Sickle corrupts it (phase 4).
+
+import * as THREE from 'three';
+
+const RADAR_RANGE = 17;   // meters shown on the tracker
+
+export class Phone {
+  constructor(camera, deps = {}) {
+    this.camera = camera;
+    this.state = deps.state;
+    this.audio = deps.audio;
+    this.enemies = deps.enemies;
+    this.world = deps.world;
+
+    this.up = false;
+    this.t = 0;                 // 0 down, 1 up
+    this._redraw = 0;
+    this._flicker = 1;
+    this.message = null;        // {text, corrupt} latest Cumbert message (phase 5)
+    this._msgT = 0;
+    this.pealAlert = 0;         // 0..1 how close Peal is (phase 3 sets this)
+
+    // canvas screen
+    this.cv = document.createElement('canvas');
+    this.cv.width = 256; this.cv.height = 420;
+    this.ctx = this.cv.getContext('2d');
+    this.tex = new THREE.CanvasTexture(this.cv);
+    this.tex.colorSpace = THREE.SRGBColorSpace;
+    this.tex.minFilter = THREE.LinearFilter;
+
+    // diegetic device, parented to the camera
+    this.group = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0c0e10, roughness: 0.6, metalness: 0.4 });
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.235, 0.385, 0.02), bodyMat);
+    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.335), new THREE.MeshBasicMaterial({ map: this.tex, transparent: false }));
+    screen.position.z = 0.012;
+    this.screen = screen;
+    this.group.add(body, screen);
+    // a soft sickly-green glow from the screen onto the player's hands/face
+    this.glow = new THREE.PointLight(0x6fae5a, 0.0, 1.2, 2);
+    this.glow.position.set(0, 0, 0.1);
+    this.group.add(this.glow);
+    camera.add(this.group);
+
+    this._down = { pos: new THREE.Vector3(0.34, -0.66, -0.52), rot: new THREE.Euler(0.8, -0.45, 0.35) };
+    this._up = { pos: new THREE.Vector3(0.0, -0.05, -0.31), rot: new THREE.Euler(-0.18, 0.02, 0) };
+    this.group.position.copy(this._down.pos);
+    this.group.rotation.copy(this._down.rot);
+    this.group.visible = false;
+
+    this._tmp = new THREE.Vector3();
+    this._fwd = new THREE.Vector3();
+  }
+
+  toggle() { this.up ? this.lower() : this.raise(); }
+
+  raise() {
+    if (this.up) return;
+    if (this.state.dead) return;
+    this.up = true;
+    this.group.visible = true;
+    this.audio && this.audio.phoneRaise && this.audio.phoneRaise();
+    if (!this.audio || !this.audio.phoneRaise) this.audio && this.audio.click();
+  }
+
+  lower() {
+    if (!this.up) return;
+    this.up = false;
+    this.audio && this.audio.phoneLower && this.audio.phoneLower();
+    if (!this.audio || !this.audio.phoneLower) this.audio && this.audio.click();
+  }
+
+  // a Cumbert message (phase 5); corrupt=true means Sickle spoofed it
+  setMessage(text, corrupt = false) {
+    this.message = { text, corrupt };
+    this._msgT = 14;
+    if (this.up) this.audio && this.audio.phonePing && this.audio.phonePing();
+  }
+
+  // ward action vs Peal (phase 3 wires the actual push)
+  ward() {
+    if (!this.up) return false;
+    if (this.state.wardCharge < 25) { this.audio && this.audio.dryFire && this.audio.dryFire(); return false; }
+    this.state.wardCharge = Math.max(0, this.state.wardCharge - 35);
+    this._wardFlash = 0.4;
+    this.audio && this.audio.wardPulse && this.audio.wardPulse();
+    if (this.onWard) this.onWard();
+    return true;
+  }
+
+  update(dt) {
+    const st = this.state;
+    // animate raise/lower
+    const target = this.up ? 1 : 0;
+    this.t += (target - this.t) * Math.min(1, dt * 12);
+    if (this.t < 0.01 && !this.up) { this.group.visible = false; }
+    else this.group.visible = true;
+
+    // lerp transform between down and up poses
+    this.group.position.lerpVectors(this._down.pos, this._up.pos, this.t);
+    this.group.rotation.set(
+      this._down.rot.x + (this._up.rot.x - this._down.rot.x) * this.t,
+      this._down.rot.y + (this._up.rot.y - this._down.rot.y) * this.t,
+      this._down.rot.z + (this._up.rot.z - this._down.rot.z) * this.t,
+    );
+
+    st.phoneUp = this.up && this.t > 0.5;
+
+    // battery drains while up; ward charge regenerates slowly
+    if (this.up && st.phoneBattery > 0) st.phoneBattery = Math.max(0, st.phoneBattery - dt * 2.4);
+    if (st.wardCharge < 100) st.wardCharge = Math.min(100, st.wardCharge + dt * 7);
+    if (this._wardFlash > 0) this._wardFlash -= dt;
+    if (this._msgT > 0) this._msgT -= dt;
+
+    // glow follows phone state
+    this.glow.intensity = (this.up ? 0.8 : 0) * this.t * (st.phoneBattery > 0 ? 1 : 0.15);
+
+    // redraw the screen ~20fps while visible
+    if (this.group.visible) {
+      this._redraw -= dt;
+      if (this._redraw <= 0) { this._redraw = 0.05; this._draw(); this.tex.needsUpdate = true; }
+    }
+  }
+
+  // ---------------------------------------------------------------- screen draw
+  _draw() {
+    const ctx = this.ctx, W = this.cv.width, H = this.cv.height, st = this.state;
+    const dead = st.phoneBattery <= 0;
+    // base
+    ctx.fillStyle = '#04060a';
+    ctx.fillRect(0, 0, W, H);
+
+    if (dead) {
+      ctx.fillStyle = '#0a0d0a';
+      ctx.fillRect(0, 0, W, H);
+      this._scanlines();
+      ctx.fillStyle = '#3a4a32'; ctx.font = '13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('-- NO POWER --', W / 2, H / 2);
+      ctx.textAlign = 'left';
+      return;
+    }
+
+    // flicker
+    this._flicker = 0.82 + Math.random() * 0.18;
+    const green = `rgba(126,163,63,${(0.9 * this._flicker).toFixed(2)})`;
+    const dim = 'rgba(90,120,55,0.55)';
+
+    // header bar
+    ctx.fillStyle = 'rgba(20,30,16,0.9)'; ctx.fillRect(0, 0, W, 30);
+    ctx.fillStyle = green; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
+    ctx.fillText('WAHMIR-LINK', 8, 20);
+    // signal bars
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i < 3 ? green : 'rgba(90,120,55,0.25)';
+      ctx.fillRect(W - 64 + i * 8, 20 - i * 3 - 4, 5, i * 3 + 6);
+    }
+    // battery icon
+    const bp = st.phoneBattery / 100;
+    ctx.strokeStyle = dim; ctx.lineWidth = 1; ctx.strokeRect(W - 26, 9, 18, 11);
+    ctx.fillStyle = dim; ctx.fillRect(W - 8, 12, 2, 5);
+    ctx.fillStyle = bp < 0.2 ? '#b23a2a' : green; ctx.fillRect(W - 25, 10, 16 * bp, 9);
+
+    // radar
+    const cx = W / 2, cy = 175, R = 112;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+    ctx.fillStyle = 'rgba(10,20,10,0.85)'; ctx.fillRect(0, 40, W, 290);
+    // grid rings
+    ctx.strokeStyle = 'rgba(90,140,60,0.18)'; ctx.lineWidth = 1;
+    for (let r = R / 3; r <= R; r += R / 3) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    // sweep line
+    const sweep = (performance.now() * 0.0012) % (Math.PI * 2);
+    ctx.strokeStyle = 'rgba(126,163,63,0.5)'; ctx.beginPath(); ctx.moveTo(cx, cy);
+    ctx.lineTo(cx + Math.sin(sweep) * R, cy - Math.cos(sweep) * R); ctx.stroke();
+
+    // blips
+    this._drawBlips(cx, cy, R);
+    ctx.restore();
+
+    // radar ring
+    ctx.strokeStyle = green; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+
+    // player marker (always center, pointing up)
+    ctx.fillStyle = '#cdd6b8';
+    ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx - 5, cy + 5); ctx.lineTo(cx + 5, cy + 5); ctx.closePath(); ctx.fill();
+
+    // ward bar
+    const wy = 312;
+    ctx.fillStyle = dim; ctx.font = '10px monospace';
+    ctx.fillText('WARD  [ LMB ]', 8, wy);
+    ctx.strokeStyle = dim; ctx.strokeRect(8, wy + 6, W - 16, 12);
+    const wc = st.wardCharge / 100;
+    ctx.fillStyle = (this._wardFlash > 0) ? '#dfe9c0' : (this.pealAlert > 0.5 ? '#d6b23a' : green);
+    ctx.fillRect(9, wy + 7, (W - 18) * wc, 10);
+    if (this.pealAlert > 0.5) {
+      ctx.fillStyle = `rgba(214,60,40,${(0.5 + Math.sin(performance.now() * 0.02) * 0.4).toFixed(2)})`;
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('! SIGNAL CLOSE !', W / 2, wy - 4); ctx.textAlign = 'left';
+    }
+
+    // messages strip (Cumbert, phase 5)
+    ctx.fillStyle = 'rgba(16,24,14,0.9)'; ctx.fillRect(0, 350, W, 70);
+    ctx.strokeStyle = 'rgba(90,140,60,0.3)'; ctx.beginPath(); ctx.moveTo(0, 350); ctx.lineTo(W, 350); ctx.stroke();
+    if (this.message && this._msgT > 0) {
+      const c = this.message.corrupt;
+      ctx.fillStyle = c ? '#b23a2a' : '#c8b56a';
+      ctx.font = '9px monospace';
+      ctx.fillText(c ? '> ??????' : '> CUMBERT', 8, 366);
+      ctx.fillStyle = c ? 'rgba(178,58,42,0.9)' : 'rgba(200,181,106,0.92)';
+      this._wrap(this.message.text, 8, 380, W - 16, 12);
+    } else {
+      ctx.fillStyle = 'rgba(90,120,55,0.4)'; ctx.font = '10px monospace';
+      ctx.fillText('> no new messages', 8, 372);
+    }
+
+    this._scanlines();
+  }
+
+  _drawBlips(cx, cy, R) {
+    const ctx = this.ctx, cam = this.camera;
+    if (!this.enemies) return;
+    cam.getWorldDirection(this._fwd); this._fwd.y = 0; this._fwd.normalize();
+    const fx = this._fwd.x, fz = this._fwd.z;
+    const rx = -fz, rz = fx;                       // player right
+    const px = cam.position.x, pz = cam.position.z;
+    const list = this.enemies.enemies || [];
+    for (const e of list) {
+      if (!e.alive && !e.dying) continue;
+      const dx = e.pos.x - px, dz = e.pos.z - pz;
+      const dist = Math.hypot(dx, dz);
+      if (dist > RADAR_RANGE) continue;
+      const fwdC = dx * fx + dz * fz;
+      const rgtC = dx * rx + dz * rz;
+      const sx = cx + (rgtC / RADAR_RANGE) * R;
+      const sy = cy - (fwdC / RADAR_RANGE) * R;
+      let col = 'rgba(126,163,63,0.9)', sz = 4;
+      if (e.type === 'entity') { col = '#d63a28'; sz = 6; }
+      else if (e.type === 'peal') { col = '#cfe8ff'; sz = 5 + Math.sin(performance.now() * 0.01) * 2; }
+      else if (e.type === 'stalker') { col = 'rgba(160,180,180,0.7)'; }
+      ctx.fillStyle = col;
+      ctx.beginPath(); ctx.arc(sx, sy, sz, 0, Math.PI * 2); ctx.fill();
+      if (e.type === 'peal') { ctx.strokeStyle = 'rgba(207,232,255,0.5)'; ctx.beginPath(); ctx.arc(sx, sy, sz + 4, 0, Math.PI * 2); ctx.stroke(); }
+    }
+  }
+
+  _scanlines() {
+    const ctx = this.ctx, W = this.cv.width, H = this.cv.height;
+    ctx.fillStyle = 'rgba(0,0,0,0.16)';
+    for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+    // edge vignette
+    const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.62);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.5)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  _wrap(text, x, y, maxW, lh) {
+    const ctx = this.ctx, words = text.split(' ');
+    let line = '', yy = y;
+    for (const w of words) {
+      const test = line + w + ' ';
+      if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = w + ' '; yy += lh; }
+      else line = test;
+    }
+    ctx.fillText(line, x, yy);
+  }
+}
