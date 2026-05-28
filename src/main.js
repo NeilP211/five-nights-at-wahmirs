@@ -7,6 +7,8 @@ import { World } from './world.js';
 import { Player } from './player.js';
 import { HUD } from './hud.js';
 import { Story } from './story.js';
+import { EnemyManager } from './enemies/index.js';
+import { Weapons } from './weapons.js';
 import { audio } from './audio.js';
 import { state } from './state.js';
 
@@ -41,12 +43,8 @@ const hud = new HUD();
 const story = new Story();
 const player = new Player(camera, world, canvas, { state, audio, hud, story });
 const postfx = createPostFX(renderer, scene, camera);
-
-// enemy + weapon systems are attached later (set by their modules via init)
-let enemies = null;
-let weapons = null;
-export function attachEnemies(e) { enemies = e; }
-export function attachWeapons(w) { weapons = w; }
+const enemies = new EnemyManager(world, audio);
+const weapons = new Weapons({ camera, state, audio, hud, world, enemies, player });
 
 // ----------------------------------------------------------------- flow
 let deathShown = false;
@@ -156,10 +154,10 @@ function frameLoop() {
 
   if (active) {
     player.update(dt);
-    const enemyPositions = enemies ? enemies.positions() : [];
+    const enemyPositions = enemies.positions();
     world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
-    if (enemies) enemies.update(dt, { player, world, camera, state, audio });
-    if (weapons) weapons.update(dt);
+    enemies.update(dt, { player, world, camera, state, audio, hud });
+    weapons.update(dt);
 
     // win: gate open and player has stepped onto the descent
     const gate = world.doors.find(d => d.isGate);
@@ -198,7 +196,7 @@ window.addEventListener('resize', () => {
 
 // dev hooks for visual verification (no pointer lock required)
 window.__ashgrove = {
-  scene, camera, renderer, world, player, postfx, state, audio, hud, story, THREE,
+  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, THREE,
   startDev() { startGame(false); },
   tp(x, z, yaw, pitch = 0) {
     camera.position.set(x, 1.7, z);

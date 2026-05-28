@@ -52,7 +52,7 @@ export class Player {
     this._ray = new THREE.Raycaster();
 
     // flashlight (owned here, parented to camera)
-    this.flashlight = new THREE.SpotLight(0xf3ead2, 95, 26, Math.PI * 0.20, 0.6, 1.3);
+    this.flashlight = new THREE.SpotLight(0xf3ead2, 62, 26, Math.PI * 0.20, 0.62, 1.4);
     this.flashlight.position.set(0.18, -0.12, 0.1);
     this.flashlight.castShadow = true;
     this.flashlight.shadow.mapSize.set(1024, 1024);
@@ -64,7 +64,7 @@ export class Player {
     camera.add(this.flashlight);
     camera.add(this.flashTarget);
     this.flashlight.target = this.flashTarget;
-    this.flashBaseIntensity = 95;
+    this.flashBaseIntensity = 62;
 
     this._bindInput();
   }

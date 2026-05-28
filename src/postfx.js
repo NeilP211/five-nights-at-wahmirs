@@ -215,10 +215,10 @@ export function createPostFX(renderer, scene, camera) {
 
   // bloom: high threshold so only genuinely bright (emissive / lights) sources
   // glow, with modest strength so it stays cinematic and never washes out.
-  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.7, 0.5, 0.72);
-  bloom.threshold = 0.72;
-  bloom.strength = 0.85;
-  bloom.radius = 0.55;
+  const bloom = new UnrealBloomPass(new THREE.Vector2(size.x, size.y), 0.6, 0.45, 1.05);
+  bloom.threshold = 1.05;   // only emissive sources (which exceed 1 in HDR) bloom, not flashlit surfaces
+  bloom.strength = 0.62;
+  bloom.radius = 0.5;
   composer.addPass(bloom);
 
   const outputPass = new OutputPass();
