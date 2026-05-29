@@ -1,12 +1,12 @@
-# ASHGROVE
+# FIVE NIGHTS AT WAHMIRS
 
-A first-person survival-horror game that runs entirely in the browser. No engine, no build step, no downloaded assets. Three.js over a CDN, a single `index.html`, and a few ES modules. Every texture is generated procedurally in canvas and every sound is synthesized in the Web Audio API, so the whole thing is self-contained.
+A first-person survival-horror game that runs entirely in the browser. No engine, no build step, no downloaded assets: Three.js over a CDN, a single `index.html`, and a few ES modules. Every texture is generated procedurally in canvas and every sound is synthesized in the Web Audio API, so the whole thing is self-contained.
 
-You explore the decaying ground floor of Ashgrove manor, piece together what the family did to itself, and try to find the way down while something hunts you.
+You stumble into the decaying mansion of the **Wahmirians** - a rare, secretive species. Five of them lived here. One night a batch of strange gummies drove every wahmirian who ate them irreversibly insane, warping mind and body into the things that now stalk these halls. Only one refused: **Cumbert**. He survived sane, could not save the others, and could not leave. Now he tries to help anyone who wanders in get out before the rest catch them. You have five nights.
 
-> The quality bar here is "this actually made me tense," not "tech demo." The dark is the monster. Restraint, lighting, fog, and sound do the work.
+> The dark is the monster. The phone is your second pair of eyes, and looking at it means you are not watching the room. That trade is the whole game.
 
-![The long hall](docs/screen-hall.png)
+![The phone on a night](docs/screen-phone.png)
 
 ## Run it
 
@@ -14,81 +14,78 @@ It is static. Use the bundled no-cache dev server so the browser always loads fr
 
 ```bash
 cd ashgrove
-python3 serve.py            # http://localhost:8137 with no-cache headers
-# open http://localhost:8137 in desktop Chrome (hard-refresh once: Cmd+Shift+R)
+python3 serve.py            # http://localhost:8137
+# open in desktop Chrome, hard-refresh once (Cmd+Shift+R)
 ```
 
-(`python3 -m http.server 8137` also works, but Chrome aggressively caches ES modules with it, so you may need a hard refresh to see edits.)
-
-Headphones recommended. Play in the dark.
+Headphones on, lights off. Click to enter (it goes fullscreen).
 
 ## Controls
 
 | | |
 |---|---|
 | Move | `W` `A` `S` `D` |
-| Look | mouse (click to lock, `Esc` to release / pause) |
-| Sprint | `Shift` (loud: raises your breathing and draws the hunt) |
-| Crouch | `Ctrl` or `C` (quieter, slower) |
-| Flashlight | `F` (drains a battery; spares are pickups) |
+| Look | mouse (click to lock) |
+| Sprint / crouch | `Shift` (loud) / `Ctrl` |
+| Flashlight | `F` (draws Cumshas; drains a battery) |
+| **Phone (raise/lower)** | **`TAB` or right-click** (slows you and blinds you to the room) |
+| **Ward Peal** | **`LMB` while the phone is up** |
+| **Reboot the phone** | **`R` while the phone is up** (clears Sickle's static) |
 | Interact / read / hide | `E` |
-| Fire / strike | left mouse |
-| Reload | `R` |
-| Weapons | `1` sidearm, `2` melee, `3` shotgun |
-| Pills (heal) | `Q` |
+| Fire / strike | `LMB` |  Reload `R`  ·  Weapons `1` `2` `3`  ·  Pills `Q`  ·  Pause `Esc` |
 
-## The look
+## The phone
 
-Darkness is the default. The flashlight cone is your only reliable light, and it lies to you: long hallways the beam cannot reach the end of, doorways that frame nothing. A cold desaturated base shot through with sickly fluorescent green and a diseased red glow. Heavy fog, animated film grain, a crushing vignette, chromatic aberration that worsens as the threat closes, and a cold color grade pushing everything toward rot.
+The phone is to information what the flashlight is to vision. Raising it fills your view with a cracked, sickly-green CRT screen and **slows you to a crawl** - you cannot watch the room while you read it. It shows a **radar** of nearby threats (the only way to track some of them), a draining battery, a **ward** charge, and **Cumbert's messages**.
 
-| | |
-|---|---|
-| ![Failing fluorescent bathroom](docs/screen-bathroom.png) | ![Master bedroom](docs/screen-bedroom.png) |
+## The five (and the one)
 
-## The threats
+Each has a distinct silhouette and a distinct audio signature, so you learn to identify them in the dark by ear alone.
 
-Introduced one at a time. The first stretch is almost combat-free: dread, sound, and a single scripted scare. Then it escalates.
+- **Cumshas** - the unkillable hunter. Roams the whole house, drawn by noise and light. Bullets only stagger it. When it is near: your heartbeat, heavy chromatic aberration, the music cuts to dead air. Hide or run. Escalates every night.
+- **Jeyan** - the brute. Huge, slow, telegraphed. It rears back, then commits to a straight charge - freeze and it crushes you; sidestep and it overshoots into the wall, stunned. Ground-shaking footsteps, smashes doors.
+- **Sickle** - the saboteur, in the walls and the signal. It corrupts your phone: static, fake blips, a map that lies and hides the real threat. A rising electrical screech is its tell. Reboot the phone to clear it.
+- **Peal** - the phone-watch threat. Near-invisible to the eye; you can only track it as a blip advancing on the radar and ward it off before it reaches you. A bell chime, louder as it nears, is your early warning.
+- **Cumbert** - the ally. The wahmirian who refused the gummies. He guides you through phone messages and, rarely, as a faint **warm-light** apparition - the only warm color in the sickly palette, a deliberate cue that he is safe. His messages slowly reveal his guilt and the truth.
 
-- **Shamblers** - slow, groaning, telegraphed. Killing a roomful of them frees the fire axe.
-- **Screamers** - still and twitching until they see you, then they shriek and sprint. One waits in a wardrobe.
-- **Stalkers** - tall and slender, lurking at the edge of sight. They avoid the flashlight and vanish the instant you look straight at them, then they are closer. They are mostly in your head. Mostly.
-- **The Entity** - one thing that cannot be killed, only evaded. It roams on its own, drawn by noise and light. Bullets stagger it for a moment, nothing more. When it is near: your heartbeat, heavy chromatic aberration, and the music drops out. Hide or run.
+The tension triangle: **Peal** forces you onto the phone, **Sickle** makes the phone lie, **Cumshas and Jeyan** punish you for staring at it instead of the room, and **Cumbert** is the only thread of help through it.
 
 | | |
 |---|---|
-| ![A shambler in the hall](docs/screen-shambler.png) | ![The stalker](docs/screen-stalker.png) |
+| ![Phone corrupted by Sickle](docs/screen-sabotage.png) | ![Cumbert, the warm light](docs/screen-cumbert.png) |
 
-## The mystery
+## Five nights
 
-Scattered notes and the rooms themselves tell a fractured story: a wasting sickness, a physician father who would not let his daughter stay dead, and a cure that taught the rot to keep the bodies walking. Find the study key deep in the house, open the study, take the cellar key and the shotgun, and run the whole manor back to the sealed stairwell down. Everything began in the cellar. So does the way out.
-
-![A note](docs/screen-note.png)
+The game is structured as five nights. Each night Cumbert gives an objective that advances the escape - find the study key, take the cellar key, carry it back, open the gate - and the cast escalates: Night 1 is almost a tutorial (Peal and the phone), by Night 5 all five are awake and Cumshas hunts hard. Survive a night and dawn carries you to the next; being caught costs one of three lives and restarts the night. Reach the way out on Night 5 and you escape. Fail, and you become the sixth thing that haunts this place.
 
 ## Tech
 
-- **Three.js 0.160** via CDN import map (no bundler).
-- **Procedural everything**: wallpaper, peeling plaster, wet wood, rust, water stains, and blood smears are generated with canvas FBM noise into albedo / normal / roughness maps. Enemies are stylized low-poly silhouettes that the dark and fog finish for you.
-- **Post stack** (`EffectComposer`): selective bloom, a single combined grade pass for cold color, animated grain (interleaved gradient noise, stable in screen space), strong dirty-lens vignette, radial chromatic aberration, and a blood-red damage response.
-- **Procedural spatial audio** (Web Audio): a sub-bass drone that never fully stops, a heartbeat that races with fear, ragged breathing, positional enemy voices through HRTF panners, scare stingers, and silence cut in before the worst of them. A master limiter keeps stacked cues from clipping.
-- **Performance**: static geometry merged per material, point lights distance-culled to a small active set, one shadow-casting light (the flashlight), and fog used to hide draw distance. Targets 60fps on integrated graphics.
+- **Three.js 0.160** via CDN import map, no bundler.
+- **Procedural everything**: damp/rotten materials (canvas FBM noise into albedo/normal/roughness), stylized enemy silhouettes with glowing eyes and toothy grins, a synthesized **Web Audio** soundscape with a unique signature per character (Cumshas' breathing, Jeyan's heavy steps, Peal's bell, Sickle's screech, Cumbert's warm chime).
+- **The phone** is a diegetic device rendered in 3D with a live canvas screen (radar, battery, ward, messages, glitch/datamosh shader when Sickle interferes).
+- **Post stack** (`EffectComposer`): selective bloom, cold sickly color grade, animated film grain, strong vignette, chromatic aberration that spikes near threats, blood-red damage.
+- **Performance**: merged static geometry, distance-culled lights, one shadow-casting light (the flashlight), fog to hide draw distance. Targets 60fps on integrated graphics.
 
 ## Project structure
 
 ```
-index.html            entry, import map, overlays, loading
-src/main.js            bootstrap, game loop, flow, post-fx driving
-src/state.js           health, battery, ammo, inventory, progression flags
-src/world.js           the floor: rooms, walls, collision, doors, lights, props, nav graph
-src/player.js          controls, flashlight, stamina, breathing, crouch, interaction, hiding
-src/materials.js       procedural textures and materials
-src/postfx.js          EffectComposer stack
-src/audio.js           Web Audio engine
-src/story.js           notes and the reading overlay
-src/hud.js             minimal HUD, start / death / pause screens
-src/weapons.js         pistol, melee, shotgun, muzzle flash
-src/enemies/           base.js, shambler.js, screamer.js, stalker.js, entity.js, index.js (director)
+index.html        entry, import map, overlays, screens
+serve.py          no-cache dev server
+src/main.js       bootstrap, loop, flow, fullscreen
+src/state.js      health, batteries, ammo, phone, night, lives, flags
+src/world.js      the mansion: rooms, collision, doors, lights, props, nav, gore
+src/player.js     controls, flashlight, stamina, hiding, interaction, damage
+src/phone.js      the phone: radar, battery, ward, reboot, sabotage glitch
+src/night.js      the 5-night structure, objectives, escalation, lives, win/lose
+src/cumbert.js    the ally: warm apparition, messages, tutorial
+src/materials.js  procedural textures   src/postfx.js  the grade
+src/audio.js      Web Audio engine + every character's audio signature
+src/story.js      the wahmirian lore (notes)   src/hud.js  HUD + screens
+src/weapons.js    pistol, axe, shotgun, muzzle flash
+src/enemies/      base.js, cumshas (entity.js), jeyan, peal, sickle, stalker,
+                  shambler, screamer, index.js (the night/spawn director)
 ```
 
 ## Status
 
-**v1: the ground floor is complete and playable end to end.** One floor (eleven connected spaces plus the long hall), all four threats, the pistol -> axe -> shotgun progression, the locked-key backtrack through a changed house, and the descent to floor two. The cellar is next.
+**v2: FIVE NIGHTS AT WAHMIRS.** Rebrand, the phone pillar, all five named characters, the 5-night escape structure with chained objectives and a 3-life system, and the wahmirian lore, built on top of the original one-floor horror sandbox (flashlight, fog, post-fx, spatial audio, hiding, weapons - all still in). Ready for a balance playtest.
