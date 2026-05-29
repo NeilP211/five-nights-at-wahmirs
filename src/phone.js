@@ -317,7 +317,8 @@ export class Phone {
         sx += (Math.random() - 0.5) * 34 * sab; sy += (Math.random() - 0.5) * 34 * sab;
       }
       let col = 'rgba(126,163,63,0.9)', sz = 4;
-      if (e.type === 'entity') { col = '#d63a28'; sz = 6; }
+      if (e.type === 'entity' || e.type === 'cumshas') { col = '#d63a28'; sz = 6; }
+      else if (e.type === 'jeyan') { col = '#d98a30'; sz = 7; }
       else if (e.type === 'peal') { col = '#cfe8ff'; sz = 5 + Math.sin(performance.now() * 0.01) * 2; }
       else if (e.type === 'stalker') { col = 'rgba(160,180,180,0.7)'; }
       ctx.fillStyle = col;

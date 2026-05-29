@@ -998,6 +998,39 @@ export class AudioEngine {
       o.start(at); o.stop(at + 1.2);
     }
   }
+
+  // Jeyan's ground-shaking footstep (positional, heavy)
+  jeyanStep(x, z, intensity = 1) {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const panner = this._panner(); panner.positionX.value = x; panner.positionY.value = 0.2; panner.positionZ.value = z;
+    panner.connect(this.master);
+    const o = ctx.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(70 * (0.9 + Math.random() * 0.1), t); o.frequency.exponentialRampToValueAtTime(28, t + 0.18);
+    const g = ctx.createGain(); this._env(g, t, 0.7 * intensity, 0.3, 0.004);
+    o.connect(g); g.connect(panner); o.start(t); o.stop(t + 0.34);
+    const n = this._noiseSource(); const nf = ctx.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 200;
+    const ng = ctx.createGain(); this._env(ng, t, 0.3 * intensity, 0.16, 0.003);
+    n.connect(nf); nf.connect(ng); ng.connect(panner); n.start(t); n.stop(t + 0.18);
+    setTimeout(() => { try { panner.disconnect(); } catch (e) {} }, 600);
+  }
+
+  // Jeyan's charge roar (positional, deep and guttural)
+  jeyanRoar(x, z) {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const panner = this._panner(); panner.positionX.value = x; panner.positionY.value = 1.6; panner.positionZ.value = z;
+    panner.connect(this.master); const wet = ctx.createGain(); wet.gain.value = 0.4; panner.connect(wet); wet.connect(this.reverb);
+    const bp = ctx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.setValueAtTime(700, t); bp.frequency.exponentialRampToValueAtTime(250, t + 0.9);
+    for (const f of [60, 63, 90]) {
+      const o = ctx.createOscillator(); o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f * 1.4, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.5);
+      const g = ctx.createGain(); this._env(g, t, 0.3, 1.0, 0.04);
+      o.connect(bp); o.connect(g); g.connect(panner); o.start(t); o.stop(t + 1.05);
+    }
+    bp.connect(panner);
+    setTimeout(() => { try { panner.disconnect(); wet.disconnect(); } catch (e) {} }, 1300);
+  }
 }
 
 export const audio = new AudioEngine();

@@ -9,10 +9,11 @@ import * as MAT from '../materials.js';
 export class Entity extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
-      type: 'entity', health: 999999, speed: 2.95, senseRange: 26,
+      type: 'cumshas', health: 999999, speed: 2.95, senseRange: 26,
       attackRange: 1.9, attackDamage: 58, attackInterval: 1.05,
       radius: 0.5, scale: 1.7, color: 0x0a0c0d, eyeColor: 0xc41810, headY: 1.55,
     }, opts));
+    this.baseSpeed = this.speed;
     this.hunting = false;
     this.lastKnown = new (this.pos.constructor)(0, 0, 0);
     this.searchT = 0;
@@ -32,6 +33,14 @@ export class Entity extends Enemy {
     this.parts.legL.scale.set(1.25, 1.25, 1.25); this.parts.legR.scale.set(1.25, 1.25, 1.25);
     this.mat.color.setHex(0x070809); this.mat.roughness = 1.0;
     this.eyeMat.emissiveIntensity = 4.2;   // burning red, blooms into a glow
+  }
+
+  // Cumshas escalates each night: faster, longer reach, relentless
+  setNight(n) {
+    this.speed = this.baseSpeed + (n - 1) * 0.32;
+    this.senseRange = 26 + (n - 1) * 4;
+    this.attackInterval = Math.max(0.7, 1.05 - (n - 1) * 0.08);
+    this.searchPatience = 6 + (n - 1) * 1.5;
   }
 
   activate() {

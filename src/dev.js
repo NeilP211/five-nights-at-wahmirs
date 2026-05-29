@@ -40,7 +40,8 @@ export class DevMode {
       case 'KeyM': this.spawn('shambler'); break;
       case 'KeyJ': this.spawn('screamer'); break;
       case 'KeyN': this.spawn('stalker'); break;
-      case 'KeyV': this.spawn('entity'); break;
+      case 'KeyV': this.spawn('cumshas'); break;
+      case 'KeyO': this.spawn('jeyan'); break;
       case 'KeyP': this.spawnPeal(); break;
       case 'KeyY': this.sabotage(); break;
       case 'KeyX': this.clear(); break;
@@ -76,7 +77,7 @@ export class DevMode {
     const e = this.enemies.spawnType(type, p.x, p.z);
     if (!e) return;
     if (type === 'screamer' && e.trigger) e.trigger({});
-    if (type === 'entity' && e.activate) e.activate();
+    if ((type === 'entity' || type === 'cumshas') && e.activate) e.activate();
     this._msg('spawned ' + type + ' ahead');
   }
 
@@ -140,8 +141,8 @@ enemies(${this.enemies.enemies.length}): ${es}
 looking at: ${near}
 ------------- TEST KEYS -------------
 G god   H heal   B +battery   K give all
-M shambler  J screamer  N stalker  V entity
-P peal   Y sabotage(Sickle)   X clear   T teleport   L lights
+M shambler J screamer N stalker  V cumshas O jeyan
+P peal  Y sabotage(Sickle)  X clear  T teleport  L lights
 ------------- CONTROLS --------------
 WASD move  mouse look  F light  E use/read/hide
 TAB/RMB phone  LMB fire (or ward w/ phone up)

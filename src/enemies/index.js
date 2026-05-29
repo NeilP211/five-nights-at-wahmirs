@@ -11,6 +11,7 @@ import { Stalker } from './stalker.js';
 import { Entity } from './entity.js';
 import { Peal } from './peal.js';
 import { Sickle } from './sickle.js';
+import { Jeyan } from './jeyan.js';
 
 export class EnemyManager {
   constructor(world, audio) {
@@ -36,7 +37,7 @@ export class EnemyManager {
   }
 
   spawnType(name, x, z, opts) {
-    const C = { shambler: Shambler, screamer: Screamer, stalker: Stalker, entity: Entity, peal: Peal, sickle: Sickle }[name];
+    const C = { shambler: Shambler, screamer: Screamer, stalker: Stalker, entity: Entity, cumshas: Entity, peal: Peal, sickle: Sickle, jeyan: Jeyan }[name];
     return C ? this.spawn(C, x, z, opts) : null;
   }
 
@@ -188,7 +189,7 @@ export class EnemyManager {
       if (this.enemies[i].removeMe) {
         const e = this.enemies[i];
         e.remove();
-        if (e.type === 'entity') this.entity = null;
+        if (e.type === 'entity' || e.type === 'cumshas') this.entity = null;
         this.enemies.splice(i, 1);
         ctx.state.killCount++;
       }
