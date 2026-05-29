@@ -27,6 +27,7 @@ export class Shambler extends Enemy {
     const heard = ctx.state.noise > 0.5 && dist < 9;
 
     if (sees || heard) {
+      if (!this.aggro) this.audio && this.audio.shriek && this.audio.shriek(this.pos.x, this.pos.z, 0.7); // it spots you
       this.aggro = true; this.memory = 4.5;
       this._lk.x = ctx.playerPos.x; this._lk.z = ctx.playerPos.z;
       if (!this.voice) this.voice = this.audio.loopAt('shamblerGroan', this.pos.x, 1.3, this.pos.z, { volume: 0.8 });

@@ -138,6 +138,17 @@ export class NightManager {
     }
     const def = NIGHTS[this.state.night];
     if (!def) return;
+
+    // distant shrieks punctuate the night (more often as the nights deepen)
+    this._shriekT = (this._shriekT == null ? 8 : this._shriekT) - dt;
+    if (this._shriekT <= 0) {
+      const n = this.state.night;
+      this._shriekT = Math.max(5, 16 - n * 2) + Math.random() * 10;
+      const room = ['kitchen', 'study', 'master', 'bath', 'nursery', 'parlor'][Math.floor(Math.random() * 6)];
+      const p = this.world.randomPoint(room);
+      this.audio && this.audio.shriek && this.audio.shriek(p.x, p.z, 0.4 + n * 0.05);
+    }
+
     if (def.done(ctx)) {
       if (this.state.night >= 5) return;          // night 5 done == won, handled by descend()
       // dawn: survived the night

@@ -83,7 +83,10 @@ export class Entity extends Enemy {
     // target acquisition: drawn by sight, noise, or light (unless hidden)
     const sees = this.canSeePlayer(ctx);
     const drawn = !st.hidden && (sees || st.noise > 0.4 || st.flashlightOn || dist < 5);
-    if (drawn) { this.hunting = true; this.lastKnown.set(ctx.playerPos.x, 0, ctx.playerPos.z); this.searchT = 6; }
+    if (drawn) {
+      if (!this.hunting && sees) this.audio && this.audio.shriek && this.audio.shriek(this.pos.x, this.pos.z, 0.85); // Cumshas locks on
+      this.hunting = true; this.lastKnown.set(ctx.playerPos.x, 0, ctx.playerPos.z); this.searchT = 6;
+    }
 
     if (this.stagger > 0) {
       this.stagger -= dt;

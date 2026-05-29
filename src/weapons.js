@@ -91,6 +91,7 @@ export class Weapons {
     const mag = this.state.magSize[w], have = this.state.ammo[w], reserve = this.state.reserve[w];
     if (have >= mag || reserve <= 0) return;
     this.reloadT = w === 'shotgun' ? 1.5 : 1.15;
+    this.reloadDur = this.reloadT;
     this.audio && this.audio.reload();
   }
 
@@ -185,6 +186,21 @@ export class Weapons {
         this.restPos.z + this.recoil * 0.06,
       );
       m.rotation.set(-this.recoil * 0.5 + this.swing * -1.2, this.swing * 0.5, 0);
+
+      // reload animation: drop the weapon out of view, tilt it in (mag/shell
+      // swap), a jolt at the seat, then bring it back up with a rack
+      if (this.reloadT > 0 && this.reloadDur > 0) {
+        const rp = Math.min(1, 1 - this.reloadT / this.reloadDur);  // 0..1
+        const dip = Math.sin(rp * Math.PI);                          // 0 at ends, 1 mid
+        const jolt = (rp > 0.5 && rp < 0.62) ? -0.04 : 0;            // mag seats
+        const rack = (rp > 0.82) ? Math.sin((rp - 0.82) / 0.18 * Math.PI) : 0; // slide rack on the way up
+        m.position.x += -dip * 0.07;            // pull toward center
+        m.position.y += -dip * 0.12 + jolt;     // dip down (stays on screen)
+        m.position.z += dip * 0.05 + rack * 0.05;
+        m.rotation.x += dip * 1.15 + jolt * 7;  // tilt the weapon over to work the action
+        m.rotation.z += dip * 0.85;
+        m.rotation.y += dip * 0.5;
+      }
     }
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 5);
   }

@@ -1031,6 +1031,39 @@ export class AudioEngine {
     bp.connect(panner);
     setTimeout(() => { try { panner.disconnect(); wet.disconnect(); } catch (e) {} }, 1300);
   }
+
+  // a piercing wahmirian shriek (positional): rises, cracks, breaks. Used when a
+  // threat spots you and as distant dread punctuation through the nights.
+  shriek(x, z, vol = 1) {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const panner = this._panner(); panner.positionX.value = x; panner.positionY.value = 1.5; panner.positionZ.value = z;
+    const out = ctx.createGain(); out.gain.value = vol; panner.connect(out); out.connect(this.master);
+    const wet = ctx.createGain(); wet.gain.value = 0.55; panner.connect(wet); wet.connect(this.reverb);
+    // main scream: a rising sawtooth that cracks and breaks
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(360, t);
+    o.frequency.exponentialRampToValueAtTime(2500, t + 0.32);
+    o.frequency.exponentialRampToValueAtTime(1300, t + 0.66);
+    o.frequency.exponentialRampToValueAtTime(2100, t + 0.92);
+    o.frequency.exponentialRampToValueAtTime(480, t + 1.4);
+    const lfo = ctx.createOscillator(); lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(16, t); lfo.frequency.linearRampToValueAtTime(58, t + 1.2);
+    const lfg = ctx.createGain(); lfg.gain.value = 240; lfo.connect(lfg); lfg.connect(o.frequency);
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = 2.5;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.95, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.4, t + 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+    o.connect(f); f.connect(g); g.connect(panner);
+    o.start(t); o.stop(t + 1.5); lfo.start(t); lfo.stop(t + 1.5);
+    // breathy rasp on top
+    const n = this._noiseSource(); const nf = ctx.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = 1900;
+    const ng = ctx.createGain(); this._env(ng, t, 0.35, 1.3, 0.04);
+    n.connect(nf); nf.connect(ng); ng.connect(panner); n.start(t); n.stop(t + 1.4);
+    setTimeout(() => { try { panner.disconnect(); out.disconnect(); wet.disconnect(); } catch (e) {} }, 1700);
+  }
 }
 
 export const audio = new AudioEngine();
