@@ -82,7 +82,7 @@ export class World {
     this.mats = {
       wall: MAT.makeWallMaterial({ repeat: [1, 1] }),
       floorWood: MAT.makeFloorMaterial({ repeat: [1, 1] }),
-      floorTile: MAT.makeFloorMaterial({ repeat: [1, 1], color: 0x1c2226, wet: 0.8, seed: 207 }),
+      floorTile: MAT.makeTileMaterial({ repeat: [1, 1] }),
       concrete: MAT.makeConcreteMaterial({ repeat: [1, 1] }),
       ceil: MAT.makeCeilingMaterial({ repeat: [1, 1] }),
       wood: MAT.makeWoodMaterial({ repeat: [1, 1] }),

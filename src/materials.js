@@ -854,6 +854,40 @@ function standard(opts, defaults) {
 }
 
 // ---------------------------------------------------------------------------
+// PBR texture loading (real photo-scanned CC0 sets from Poly Haven). These give
+// the photoreal look; the procedural noise above is kept for flesh / stains.
+// ARM packs ambient-occlusion (R), roughness (G) and metalness (B); three.js
+// reads roughnessMap.g and metalnessMap.b, so the same map drives both.
+// ---------------------------------------------------------------------------
+const _texLoader = new THREE.TextureLoader();
+
+function pbr(dir, slug, opts = {}) {
+  const rep = opts.repeat || [1, 1];
+  const p = `./textures/${dir}/${slug}/${slug}`;
+  const diff = _texLoader.load(`${p}_diff_1k.jpg`);
+  const nor = _texLoader.load(`${p}_nor_gl_1k.jpg`);
+  const arm = _texLoader.load(`${p}_arm_1k.jpg`);
+  diff.colorSpace = THREE.SRGBColorSpace;
+  for (const t of [diff, nor, arm]) {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(rep[0], rep[1]);
+    t.anisotropy = 8;
+    _disposables.push(t);
+  }
+  return new THREE.MeshStandardMaterial({
+    map: diff,
+    normalMap: nor,
+    roughnessMap: arm,
+    metalnessMap: arm,
+    roughness: opts.roughness != null ? opts.roughness : 1.0,
+    metalness: opts.metalness != null ? opts.metalness : 1.0,
+    color: opts.color != null ? opts.color : 0xffffff,
+    normalScale: new THREE.Vector2(opts.normalScale || 1, opts.normalScale || 1),
+    envMapIntensity: opts.envMapIntensity != null ? opts.envMapIntensity : 0.35,
+  });
+}
+
+// ---------------------------------------------------------------------------
 // public material factories
 // ---------------------------------------------------------------------------
 export function makeNoiseTexture(opts = {}) {
@@ -874,35 +908,43 @@ export function makeNoiseTexture(opts = {}) {
 }
 
 export function makeWallMaterial(opts = {}) {
-  // peeling Victorian wallpaper: damask repeat, big tears to plaster, water
-  // streaks, corner mildew, diseased green-grey cast. Hero surface at 512.
-  return standard(opts, { kind: 'wall', color: PALETTE.wallpaper, size: 512, seed: 12, wet: 0.18, rot: 0.5, warp: 0.3, normalStrength: 2.6, repeat: [2, 1.2], metalness: 0.02, normalScale: 1.1 });
+  // damp, peeling painted plaster (real PBR scan)
+  return pbr('wall', 'painted_plaster_wall', Object.assign({ repeat: [1, 1], normalScale: 1.1, envMapIntensity: 0.25, color: 0xc8c4ba }, opts));
 }
 
 export function makeFloorMaterial(opts = {}) {
-  // warped wide-plank wood: dark seams, cupped boards, grime, wet reflective
-  // smears. Kept dark. Hero surface at 512.
-  return standard(opts, { kind: 'floor', color: 0x191712, size: 512, seed: 71, wet: 0.7, rot: 0.35, warp: 0.18, normalStrength: 1.8, repeat: [4, 4], metalness: 0.1, normalScale: 0.8 });
+  // worn, scuffed wood floorboards
+  return pbr('floor', 'wood_floor_worn', Object.assign({ repeat: [1, 1], normalScale: 1.0, envMapIntensity: 0.3 }, opts));
 }
 
 export function makeCeilingMaterial(opts = {}) {
-  return standard(opts, { kind: 'ceiling', color: 0x1d1c17, seed: 44, wet: 0.4, rot: 0.6, warp: 0.3, normalStrength: 1.8, repeat: [3, 3], metalness: 0.0 });
+  // grimy stained plaster (same scan as walls, tinted darker)
+  return pbr('wall', 'painted_plaster_wall', Object.assign({ repeat: [1, 1], normalScale: 0.8, color: 0x8c887e, envMapIntensity: 0.15 }, opts));
 }
 
 export function makeWoodMaterial(opts = {}) {
-  return standard(opts, { kind: 'wood', color: 0x241a12, seed: 90, wet: 0.25, rot: 0.3, warp: 0.1, normalStrength: 1.6, repeat: [1, 2], metalness: 0.04, octaves: 4 });
+  // dark aged hardwood for furniture, doors, trim
+  return pbr('wood', 'dark_wood', Object.assign({ repeat: [1, 1], normalScale: 1.0, envMapIntensity: 0.3 }, opts));
 }
 
 export function makeMetalMaterial(opts = {}) {
-  return standard(opts, { kind: 'metal', color: 0x2c2f31, seed: 53, wet: 0.5, rot: 0.4, warp: 0.2, normalStrength: 1.4, repeat: [1, 1], metalness: 0.85 });
+  // rusted iron for the gate, pipes, the axe head
+  return pbr('metal', 'rusty_metal_02', Object.assign({ repeat: [1, 1], normalScale: 1.0, metalness: 1.0, envMapIntensity: 0.5 }, opts));
+}
+
+export function makeTileMaterial(opts = {}) {
+  // grimy, cracked bathroom tile (wet, catches the light)
+  return pbr('tile', 'dirty_tiles', Object.assign({ repeat: [1, 1], normalScale: 1.0, envMapIntensity: 0.6 }, opts));
 }
 
 export function makeFabricMaterial(opts = {}) {
-  return standard(opts, { kind: 'fabric', color: 0x241d22, seed: 33, wet: 0.05, rot: 0.45, warp: 0.15, normalStrength: 1.7, repeat: [2, 2], metalness: 0.0 });
+  // beds, sofas, curtains: dark damp cloth (no scan, just a tuned matte material)
+  return new THREE.MeshStandardMaterial({ color: opts.color != null ? opts.color : 0x1a1714, roughness: 0.96, metalness: 0.0, envMapIntensity: 0.12 });
 }
 
 export function makeConcreteMaterial(opts = {}) {
-  return standard(opts, { kind: 'concrete', color: 0x16181a, seed: 61, wet: 0.4, rot: 0.5, warp: 0.3, normalStrength: 1.9, repeat: [3, 3], metalness: 0.0 });
+  // worn concrete for the stairwell / cellar approach
+  return pbr('concrete', 'concrete_floor_worn_001', Object.assign({ repeat: [1, 1], normalScale: 1.1, envMapIntensity: 0.2 }, opts));
 }
 
 export function makeFleshMaterial(opts = {}) {

@@ -96,22 +96,18 @@ const GradeShader = {
       float n = vnoise(q) * 0.65 + vnoise(q * 2.3 + 7.0) * 0.35;
       // concentrate smudges away from the optical center
       float edge = smoothstep(0.15, 0.85, r);
-      float smudge = mix(1.0, mix(1.0, 0.82, n), edge);
+      float smudge = mix(1.0, mix(1.0, 0.96, n), edge);   // very faint, not grimy
       return smudge;
     }
 
     void main() {
       vec2 uv = vUv;
 
-      // --- subtle barrel lens distortion (a few percent). Pulls edges inward
-      //     so the frame feels like a cheap failing camera without obviously
-      //     warping the world.
+      // clean, undistorted frame (lens barrel distortion removed for realism);
+      // only a faint pull remains on damage for a queasy lurch
       vec2 cd = uv - 0.5;
       float r2 = dot(cd, cd);
-      float barrel = 1.0 + r2 * (-0.10 + r2 * 0.02);
-      // damage tightens the lens slightly for a queasy pull at the edges
-      barrel += r2 * damage * 0.06;
-      uv = 0.5 + cd * barrel;
+      uv = 0.5 + cd * (1.0 + r2 * damage * 0.05);
 
       vec2 center = uv - 0.5;
       float r = length(center);
@@ -162,18 +158,14 @@ const GradeShader = {
       graded = max(graded, 0.0);
       col = mix(col, graded, grade);
 
-      // --- analog brightness wobble: a slow, tiny unstable-bulb flicker so even
-      //     a perfectly still scene breathes. Bounded to ~+/-1.5%, layered from
-      //     two slow sines plus a slower drift; never strobes.
-      float wobble = sin(time * 1.7) * 0.006
-                   + sin(time * 0.41 + 1.3) * 0.006
-                   + sin(time * 0.13) * 0.003;
-      col *= (1.0 + wobble);
+      // (analog brightness wobble removed for a steady, realistic image)
 
-      // --- film grain (animated via bounded per-frame seed, NO precision
-      //     banding). Keep ign(gl_FragCoord.xy + seed) exactly.
-      float g = ign(gl_FragCoord.xy + seed) - 0.5;
-      col += g * grain * (0.6 + (1.0 - luma) * 0.95);
+      // --- film grain: off by default (grain uniform driven to 0). Kept here so
+      //     it can be dialed back in if ever wanted; uses banding-safe ign.
+      if (grain > 0.0001) {
+        float g = ign(gl_FragCoord.xy + seed) - 0.5;
+        col += g * grain * (0.6 + (1.0 - luma) * 0.95);
+      }
 
       // --- damage: push toward blood red (heavier at edges) + a brief
       //     desaturated darkening so a hit reads as a sick lurch, not a clean

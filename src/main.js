@@ -2,6 +2,7 @@
 // hud and story into a playable floor of Ashgrove.
 
 import * as THREE from 'three';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { createPostFX } from './postfx.js';
 import { World } from './world.js';
 import { Player } from './player.js';
@@ -34,6 +35,16 @@ scene.fog = new THREE.FogExp2(FOG_COLOR, 0.085);
 
 const camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.05, 60);
 scene.add(camera);
+
+// image-based lighting from a pitch-dark night HDRI: drives PBR reflections and
+// a touch of realistic ambient bounce, without showing as the background (the
+// dark fog stays the backdrop). Materials keep a low envMapIntensity.
+const _pmrem = new THREE.PMREMGenerator(renderer);
+new RGBELoader().load('./textures/env/moonless_golf_1k.hdr', (hdr) => {
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = _pmrem.fromEquirectangular(hdr).texture;
+  hdr.dispose(); _pmrem.dispose();
+});
 
 // near-zero ambient so the dark is the default
 const ambient = new THREE.AmbientLight(0x10161a, 0.16);
@@ -227,11 +238,12 @@ function frameLoop() {
 
   // post fx driven by game state
   const hp = state.healthFrac();
-  const ca = 0.05 + state.entityNear * 0.55 + (1 - hp) * 0.22 + player.damageFlash * 0.6;
-  const vignette = 1.0 + (1 - hp) * 0.35 + state.entityNear * 0.2;
-  const grain = 0.075 + state.fear * 0.05;
-  const damage = Math.min(1, player.damageFlash + state.entityNear * 0.15);
-  postfx.update(dt, { ca, vignette, grain, damage, grade: 1 });
+  // de-VHS: no grain, subtle CA only when threatened/hurt, gentler natural grade
+  const ca = state.entityNear * 0.4 + player.damageFlash * 0.5;
+  const vignette = 0.85 + (1 - hp) * 0.3 + state.entityNear * 0.2;
+  const grain = 0;
+  const damage = Math.min(1, player.damageFlash + state.entityNear * 0.12);
+  postfx.update(dt, { ca, vignette, grain, damage, grade: 0.55 });
 
   state.damageFlash = player.damageFlash;   // mirror for the HUD blood vignette
   phone.update(dt);
