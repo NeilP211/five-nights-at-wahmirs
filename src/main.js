@@ -11,6 +11,7 @@ import { EnemyManager } from './enemies/index.js';
 import { Weapons } from './weapons.js';
 import { Phone } from './phone.js';
 import { Cumbert } from './cumbert.js';
+import { NightManager } from './night.js';
 import { DevMode } from './dev.js';
 import { audio } from './audio.js';
 import { state } from './state.js';
@@ -51,6 +52,7 @@ const weapons = new Weapons({ camera, state, audio, hud, world, enemies, player 
 const phone = new Phone(camera, { state, audio, enemies, world });
 phone.onWard = () => enemies.wardPeal();   // ward pulse flings Peal back
 const cumbert = new Cumbert(scene, camera, { phone, audio, state, world });
+const night = new NightManager({ state, world, enemies, hud, cumbert, phone, player, camera, audio });
 
 // switch the held viewmodel when a new weapon is picked up
 player.onPickup = (item) => {
@@ -75,9 +77,8 @@ function startGame(lock = true) {
   audio.resume();
   audio.setMasterVolume(state.masterVolume != null ? state.masterVolume : 0.85);
   audio.startAmbient();
-  hud.showNightCard('NIGHT 1', 'Survive until morning.');
-  hud.showObjective(state.objective);
-  cumbert.startTutorial();
+  if (world.axePickup) world.axePickup.locked = false;   // melee available in the v2 loop
+  night.begin();
   if (lock) requestImmersive();
 }
 
@@ -153,16 +154,18 @@ function usePills() {
 
 function die() {
   if (deathShown) return;
+  phone.lower();
+  if (enemies.entity) enemies.entity.silence();
+  // the night may absorb the death (a life lost, restart the night)
+  if (night.onDeath()) { deathShown = false; return; }
   deathShown = true;
   state.dead = true;
-  phone.lower();
   audio.duckAmbient(0.0, 0.5);
-  if (enemies.entity) enemies.entity.silence();
   audio.stinger('drone');
   const lines = [
-    'The house keeps what it takes.',
-    'You were always going to stay.',
-    'It learned your voice before the end.',
+    'You are the sixth thing that haunts this place now.',
+    'They were a family once. Now there are six of you.',
+    'Cumbert could not save you either.',
   ];
   hud.showDeath(lines[Math.floor(Math.random() * lines.length)]);
   player.unlock();
@@ -206,6 +209,7 @@ function frameLoop() {
     world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
     enemies.update(dt, { player, world, camera, state, audio, hud, phone });
     cumbert.update(dt, { camera, state, enemies, phone, time: t });
+    night.update(dt, { state, world, camera, enemies });
     weapons.update(dt);
 
     // win: gate open and player has stepped onto the descent
@@ -248,7 +252,7 @@ window.addEventListener('resize', () => {
 
 // dev hooks for visual verification (no pointer lock required)
 window.__ashgrove = {
-  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, cumbert, dev, THREE,
+  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, cumbert, night, dev, THREE,
   startDev() { startGame(false); },
   tp(x, z, yaw, pitch = 0) {
     camera.position.set(x, 1.7, z);

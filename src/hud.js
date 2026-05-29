@@ -14,6 +14,7 @@ export class HUD {
     this.subtitle = document.getElementById('subtitle');
     this.objective = document.getElementById('objective');
     this.ammoText = document.getElementById('ammoText');
+    this.nightText = document.getElementById('nightText');
     this.batBar = document.querySelector('#batBar > i');
     this.stamBar = document.querySelector('#stamBar > i');
     this.blood = document.getElementById('bloodVignette');
@@ -114,6 +115,7 @@ export class HUD {
     const w = state.currentWeapon;
     if (w === 'melee') this.ammoText.textContent = 'AXE';
     else this.ammoText.textContent = `${state.ammo[w] || 0} / ${state.reserve[w] || 0}`;
+    if (this.nightText) this.nightText.textContent = 'NIGHT ' + (state.night || 1) + '   ' + '♠'.repeat(Math.max(0, state.lives || 0));
     if (this.batBar) this.batBar.style.width = (state.flashlightOn || state.battery > 0 ? state.battery : 0) + '%';
     if (this.stamBar) this.stamBar.style.width = state.stamina + '%';
 

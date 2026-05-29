@@ -27,6 +27,15 @@ export class EnemyManager {
     this._fwd = new THREE.Vector3();
     this._a = new THREE.Vector3();
     this._b = new THREE.Vector3();
+    this.directorEnabled = true;   // NightManager sets false and drives spawns itself
+  }
+
+  clearAll() {
+    for (const e of this.enemies) { try { e.remove(); } catch (err) {} }
+    this.enemies.length = 0;
+    this.entity = null;
+    this.parlorScreamer = null;
+    this.kitchenShamblers = [];
   }
 
   spawn(EnemyClass, x, z, opts) {
@@ -172,7 +181,7 @@ export class EnemyManager {
     ctx.state.entityNear *= 0.92;
     if (ctx.state.entityNear < 0.01) ctx.state.entityNear = 0;
 
-    this._director(dt, ctx);
+    if (this.directorEnabled) this._director(dt, ctx);
 
     let threat = 0;
     for (const e of this.enemies) {

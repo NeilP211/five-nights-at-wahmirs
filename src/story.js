@@ -7,79 +7,75 @@
 const NOTES = {
   intro: {
     title: 'Folded note, foyer floor',
-    body: `We were told the house had stood empty since the winter.
+    body: `If you have come in off the road looking for a place to sleep: do not.
 
-The chain on the front door is fastened from the inside.
+This was a Wahmir house. Five of them. You will not have heard of us. We keep to ourselves, or we did.
 
-If you are reading this and you are not one of us: go back up while the stair still answers.`,
+The chain on the door is fastened from the inside. Not to keep you out. To keep them in. - C`,
   },
   dining: {
-    title: 'Diary page, dining room',
-    body: `Mother laid the table for six again tonight.
+    title: 'Torn page, under the table',
+    body: `Five of us at this table, every night, for longer than your kind has had names for the months.
 
-There have been five of us since the spring. She will not be told otherwise, and Father has stopped correcting her.
+Then someone brought the gummies home. Sweet. Bright as wet candy. We did not ask where they came from.
 
-The meat had turned. We ate it anyway. We are always so hungry now.`,
+We should have asked.`,
   },
   kitchen: {
     title: 'Note pinned above the basin',
-    body: `He keeps the cellar locked. He says the cold down there slows it, that the others are only sleeping.
+    body: `One each, they said. A treat. A little brightness in a long dark house.
 
-I heard one of them sleeping last night. It was scratching to be let further down, not up.
+I would not take mine. Something in the smell. The others laughed at me, Cumbert the careful, Cumbert the dull.
 
-Do not open the pantry. Whatever the doctor brought back from below is not finished with it.`,
+By the time the laughing changed I had hidden the rest of the jar. It was already too late.`,
   },
   parlor: {
-    title: 'Letter, never sent',
-    body: `Dearest Anne,
+    title: 'Scrawl across the wallpaper',
+    body: `Jeyan was the one who kept us safe. Biggest of us, gentlest of us. Would stand in a doorway all night so the little ones could sleep.
 
-Eleanor will not wake. Her skin has gone the grey of the wallpaper and her breath smells of the cellar.
+Now it still stands in doorways. Now it comes through them.
 
-Edward swears he can mend her. He has been a physician thirty years. I have never once seen his hands shake until now.`,
+If it rears back, it has chosen its line. Do not be standing on it.`,
   },
   bath: {
-    title: "Clinician's record, water-stained",
-    body: `SUBJECT 3. Day 9.
+    title: 'Tinkerer\'s log, water-stained',
+    body: `Sickle ran the lines in this house. Every wire, every signal, every voice carried room to room. It loved a clean channel.
 
-Tissue necrotic to the second knuckle. No pulse. Responsive.
+The gummies took its mind out through the wires. It lives in the signal now. It hates a clean channel.
 
-It turns toward my voice. It opens its mouth when I say its name.
-
-The reagent does not cure the rot. The reagent teaches the rot to keep the body walking. God help me, I have written that sentence and it is true.`,
+If your phone lies to you, that is Sickle. Do not trust the map. Clear it and start again.`,
   },
   master: {
     title: 'Confession, master bedroom',
-    body: `I brought her back.
+    body: `Cumshas was the eldest. The one we all came home to.
 
-God forgive me, the thing that sat up on the table was wearing my daughter's face and none of her warmth, and when it reached for me I was glad, I was so glad, because it moved.
+Cumshas ate first. And then, smiling, fed the rest of us from its own hand, one by one, because it loved us and wanted us to feel what it felt.
 
-The others followed. They always follow the first one down. I have taken the study key from the lock so that no one finishes what I started.
-
-It is in my coat. It is too late for the rest of us.`,
+We follow the eldest. We always have. We followed it down into this.`,
   },
   study: {
-    title: 'Last page, study desk',
-    body: `If the key is in your hand then I am already among them.
+    title: 'The last thing Cumbert wrote',
+    body: `If you are reading this you have the cellar key, which means you are close to out, which means I have a choice to make.
 
-Everything began in the cellar and everything ends there. The first patient is still down there. So is the source. So is the cold.
+I could not save them. I have had a long time to learn that. But I can hold the door for you.
 
-Take the shotgun. Take the cellar key from the drawer. Go down and put it out, all of it, before it learns the way upstairs.
-
-Do not let it hear you on the steps.`,
+When you go down, do not look back at the warm light. It will be me, and I would rather you did not see what it costs.`,
   },
   backhall: {
     title: 'Photograph, back hall',
-    body: `A family portrait. Six faces. Someone has scratched the eyes from every one of them but the smallest child, who is smiling.
+    body: `Five Wahmirs in the frame, posed stiff and proud. Someone has scratched the eyes from four of them.
 
-On the back, in a child's hand: WE ARE ALL HOME NOW.`,
+The fifth, smallest, off to the side, still has its eyes. Under it, in careful hand: PEAL ALWAYS LISTENING.
+
+Peal was the one who heard you coming up the road. It is still listening. It is on the line.`,
   },
   nursery: {
     title: 'Words gouged beside the sealed door',
-    body: `We nailed this door shut from the hall side.
+    body: `We sealed this room from the hall side, the five of us, on the last clear night any of us had.
 
-Thomas stopped answering on the fourth day. Something answers now when we knock.
+Whatever we left in here was small and it was ours and we could not do what needed doing.
 
-It uses his voice. It is getting better at it.`,
+Do not open it. Some doors are kindnesses.`,
   },
 };
 
