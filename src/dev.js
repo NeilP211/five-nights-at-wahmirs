@@ -42,6 +42,7 @@ export class DevMode {
       case 'KeyN': this.spawn('stalker'); break;
       case 'KeyV': this.spawn('entity'); break;
       case 'KeyP': this.spawnPeal(); break;
+      case 'KeyY': this.sabotage(); break;
       case 'KeyX': this.clear(); break;
       case 'KeyT': this.teleport(); break;
       case 'KeyL': this.toggleLights(); break;
@@ -84,6 +85,14 @@ export class DevMode {
     const p = this._ahead(16);
     this.enemies.spawnType('peal', p.x, p.z);
     this._msg('Peal is on the line. Raise the phone (TAB), ward with LMB');
+  }
+
+  // Sickle: corrupt the phone now so you can test the glitch + reboot (R)
+  sabotage() {
+    const s = this.enemies.spawnType('sickle', this.camera.position.x + 2, this.camera.position.z - 2);
+    if (s && s.interfereNow) s.interfereNow();
+    this.state.phoneSabotage = 0.85;
+    this._msg('Sickle in the signal. Raise phone, press R to reboot');
   }
 
   clear() { for (const e of this.enemies.enemies) e.removeMe = true; this._msg('cleared all enemies'); }
@@ -131,8 +140,8 @@ enemies(${this.enemies.enemies.length}): ${es}
 looking at: ${near}
 ------------- TEST KEYS -------------
 G god   H heal   B +battery   K give all
-M shambler  J screamer  N stalker  V entity  P peal
-X clear enemies   T teleport room   L lights
+M shambler  J screamer  N stalker  V entity
+P peal   Y sabotage(Sickle)   X clear   T teleport   L lights
 ------------- CONTROLS --------------
 WASD move  mouse look  F light  E use/read/hide
 TAB/RMB phone  LMB fire (or ward w/ phone up)

@@ -945,6 +945,43 @@ export class AudioEngine {
     }
     setTimeout(() => { try { panner.disconnect(); out.disconnect(); wet.disconnect(); } catch (e) {} }, 1700);
   }
+
+  // Sickle's signature: a rising electrical whine / dial-up screech
+  sickleScreech() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const o = ctx.createOscillator(); o.type = 'sawtooth';
+    o.frequency.setValueAtTime(180, t); o.frequency.exponentialRampToValueAtTime(2200, t + 1.1);
+    const lfo = ctx.createOscillator(); lfo.type = 'square'; lfo.frequency.setValueAtTime(8, t); lfo.frequency.exponentialRampToValueAtTime(40, t + 1.1);
+    const lfg = ctx.createGain(); lfg.gain.value = 400; lfo.connect(lfg); lfg.connect(o.frequency);
+    const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 4;
+    const g = ctx.createGain(); this._env(g, t, 0.4, 1.3, 0.05);
+    o.connect(f); f.connect(g); g.connect(this.master); g.connect(this.reverb);
+    o.start(t); o.stop(t + 1.4); lfo.start(t); lfo.stop(t + 1.4);
+    // a layer of harsh noise
+    const n = this._noiseSource(); const nf = ctx.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = 2000;
+    const ng = ctx.createGain(); this._env(ng, t, 0.18, 1.2, 0.05);
+    n.connect(nf); nf.connect(ng); ng.connect(this.master); n.start(t); n.stop(t + 1.3);
+  }
+
+  phoneReboot() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    const o = ctx.createOscillator(); o.type = 'square';
+    o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(180, t + 0.4);
+    const g = ctx.createGain(); this._env(g, t, 0.16, 0.45, 0.004);
+    o.connect(g); g.connect(this.master); o.start(t); o.stop(t + 0.48);
+  }
+
+  phoneRebootDone() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    for (let i = 0; i < 2; i++) {
+      const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 700 + i * 500;
+      const g = ctx.createGain(); this._env(g, t + i * 0.09, 0.12, 0.14, 0.004);
+      o.connect(g); g.connect(this.master); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.16);
+    }
+  }
 }
 
 export const audio = new AudioEngine();

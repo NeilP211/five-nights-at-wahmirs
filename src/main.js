@@ -136,7 +136,7 @@ window.addEventListener('keydown', (e) => {
   if (e.code === 'Digit1' && weapons) weapons.select('pistol');
   if (e.code === 'Digit2' && weapons) weapons.select('melee');
   if (e.code === 'Digit3' && weapons) weapons.select('shotgun');
-  if (e.code === 'KeyR' && weapons) weapons.reload();
+  if (e.code === 'KeyR') { if (phone.up) phone.startReboot(); else weapons.reload(); }
   if (e.code === 'KeyQ') usePills();
   if (e.code === 'Tab') { e.preventDefault(); if (!state.paused && !story.isOpen()) phone.toggle(); }
 });

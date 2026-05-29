@@ -10,6 +10,7 @@ import { Screamer } from './screamer.js';
 import { Stalker } from './stalker.js';
 import { Entity } from './entity.js';
 import { Peal } from './peal.js';
+import { Sickle } from './sickle.js';
 
 export class EnemyManager {
   constructor(world, audio) {
@@ -35,7 +36,7 @@ export class EnemyManager {
   }
 
   spawnType(name, x, z, opts) {
-    const C = { shambler: Shambler, screamer: Screamer, stalker: Stalker, entity: Entity, peal: Peal }[name];
+    const C = { shambler: Shambler, screamer: Screamer, stalker: Stalker, entity: Entity, peal: Peal, sickle: Sickle }[name];
     return C ? this.spawn(C, x, z, opts) : null;
   }
 
