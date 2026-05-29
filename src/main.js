@@ -10,6 +10,7 @@ import { Story } from './story.js';
 import { EnemyManager } from './enemies/index.js';
 import { Weapons } from './weapons.js';
 import { Phone } from './phone.js';
+import { Cumbert } from './cumbert.js';
 import { DevMode } from './dev.js';
 import { audio } from './audio.js';
 import { state } from './state.js';
@@ -49,6 +50,7 @@ const enemies = new EnemyManager(world, audio);
 const weapons = new Weapons({ camera, state, audio, hud, world, enemies, player });
 const phone = new Phone(camera, { state, audio, enemies, world });
 phone.onWard = () => enemies.wardPeal();   // ward pulse flings Peal back
+const cumbert = new Cumbert(scene, camera, { phone, audio, state, world });
 
 // switch the held viewmodel when a new weapon is picked up
 player.onPickup = (item) => {
@@ -75,7 +77,7 @@ function startGame(lock = true) {
   audio.startAmbient();
   hud.showNightCard('NIGHT 1', 'Survive until morning.');
   hud.showObjective(state.objective);
-  hud.message('You should not have come in here. Five of them are awake. Keep your phone close.', 7);
+  cumbert.startTutorial();
   if (lock) requestImmersive();
 }
 
@@ -203,6 +205,7 @@ function frameLoop() {
     const enemyPositions = enemies.positions();
     world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
     enemies.update(dt, { player, world, camera, state, audio, hud, phone });
+    cumbert.update(dt, { camera, state, enemies, phone, time: t });
     weapons.update(dt);
 
     // win: gate open and player has stepped onto the descent
@@ -245,7 +248,7 @@ window.addEventListener('resize', () => {
 
 // dev hooks for visual verification (no pointer lock required)
 window.__ashgrove = {
-  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, dev, THREE,
+  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, cumbert, dev, THREE,
   startDev() { startGame(false); },
   tp(x, z, yaw, pitch = 0) {
     camera.position.set(x, 1.7, z);

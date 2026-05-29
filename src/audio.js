@@ -982,6 +982,22 @@ export class AudioEngine {
       o.connect(g); g.connect(this.master); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.16);
     }
   }
+
+  // Cumbert's signature: a warm, gentle chime (the only warm sound) so the
+  // player learns to associate it with safety
+  cumbertChime() {
+    if (!this.ready) return;
+    const ctx = this.ctx, t = this.now();
+    for (const [i, f] of [[0, 392], [1, 523.25], [2, 659.25]]) {
+      const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = f;
+      const g = ctx.createGain();
+      const at = t + i * 0.13;
+      g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.12, at + 0.04);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + 1.1);
+      o.connect(g); g.connect(this.master); g.connect(this.reverb);
+      o.start(at); o.stop(at + 1.2);
+    }
+  }
 }
 
 export const audio = new AudioEngine();
