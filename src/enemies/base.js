@@ -52,27 +52,45 @@ export class Enemy {
     const mat = MAT.makeFleshMaterial({ color: this.color, seed: 10 + this.id });
     this.mat = mat;
 
-    const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.21, 0.76, 4, 8), mat);
-    torso.position.y = 1.12; torso.castShadow = true;
+    // torso as a small group: a tapered body capsule with a broader chest and a
+    // pelvis sphere, so it reads as an anatomical trunk, not a single tube
+    const torso = new THREE.Group(); torso.position.y = 1.1;
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.18, 0.6, 8, 14), mat); body.castShadow = true;
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12), mat); chest.position.y = 0.3; chest.scale.set(1.18, 0.78, 0.82); chest.castShadow = true;
+    const pelvis = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), mat); pelvis.position.y = -0.34; pelvis.scale.set(1.08, 0.82, 0.92); pelvis.castShadow = true;
+    torso.add(body, chest, pelvis);
 
-    const mkLimb = (w, h, d) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); m.castShadow = true; return m; };
-    const armL = mkLimb(0.1, 0.86, 0.1); armL.position.set(-0.3, 1.2, 0);
-    const armR = mkLimb(0.1, 0.86, 0.1); armR.position.set(0.3, 1.2, 0);
-    const legL = mkLimb(0.13, 0.9, 0.13); legL.position.set(-0.12, 0.45, 0);
-    const legR = mkLimb(0.13, 0.9, 0.13); legR.position.set(0.12, 0.45, 0);
-    // translate geometry so limbs swing from the top
-    for (const limb of [armL, armR]) { limb.geometry.translate(0, -0.43, 0); limb.position.y += 0.43; }
-    for (const limb of [legL, legR]) { limb.geometry.translate(0, -0.45, 0); limb.position.y += 0.45; }
+    // arms: pivot groups hung from the shoulder, smooth capsule + a gaunt hand
+    const mkArm = () => {
+      const g = new THREE.Group();
+      const upper = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.8, 6, 10), mat); upper.position.y = -0.42; upper.castShadow = true;
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.072, 8, 7), mat); hand.position.y = -0.86; hand.scale.set(0.8, 1.35, 0.55); hand.castShadow = true;
+      g.add(upper, hand); return g;
+    };
+    const armL = mkArm(); armL.position.set(-0.25, 1.55, 0);
+    const armR = mkArm(); armR.position.set(0.25, 1.55, 0);
 
-    // head + face ride on a pivot so the whole face jerks/tilts as one piece
+    // legs: pivot groups from the hip, capsule thigh + a foot
+    const mkLeg = () => {
+      const g = new THREE.Group();
+      const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.075, 0.82, 6, 10), mat); thigh.position.y = -0.45; thigh.castShadow = true;
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.22), mat); foot.position.set(0, -0.9, 0.04); foot.castShadow = true;
+      g.add(thigh, foot); return g;
+    };
+    const legL = mkLeg(); legL.position.set(-0.11, 0.92, 0);
+    const legR = mkLeg(); legR.position.set(0.11, 0.92, 0);
+
+    // head + face ride on a pivot so the whole face jerks/tilts as one piece;
+    // an elongated skull with a protruding jaw
     const headPivot = new THREE.Object3D();
-    headPivot.position.y = this.headY != null ? this.headY : 1.66;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), mat);
-    head.scale.set(0.92, 1.16, 0.96); head.castShadow = true; // gaunt skull
-    headPivot.add(head);
+    headPivot.position.y = this.headY != null ? this.headY : 1.64;
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.16, 16, 14), mat);
+    head.scale.set(0.92, 1.16, 1.0); head.castShadow = true;
+    const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.105, 12, 9), mat); jaw.position.set(0, -0.1, 0.04); jaw.scale.set(0.85, 0.62, 0.95); jaw.castShadow = true;
+    headPivot.add(head, jaw);
 
     this.group.add(torso, armL, armR, legL, legR, headPivot);
-    this.parts = { torso, head, headPivot, armL, armR, legL, legR };
+    this.parts = { torso, head, headPivot, armL, armR, legL, legR, body, chest, pelvis, jaw };
 
     this._buildFace(headPivot);
     if (this.type !== 'stalker') this._addWounds();   // ghosts do not bleed
