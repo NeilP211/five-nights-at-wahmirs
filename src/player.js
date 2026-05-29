@@ -192,8 +192,9 @@ export class Player {
       case 'pills': st.pills += amt; msg = 'A handful of pills.'; break;
       case 'studyKey': st.items.studyKey = true; msg = 'A small brass key. STUDY, scratched into it.'; st.objective = 'The study, off the back hall. Behind a locked door.'; break;
       case 'cellarKey': st.items.cellarKey = true; msg = 'The cellar key. Cold and heavy.'; st.objective = 'Back to the foyer. The gate to the stairs down.'; break;
-      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun. The tube is full.'; break;
-      case 'axe': st.giveWeapon('melee'); st.currentWeapon = 'melee'; msg = 'A fire axe. Silent work.'; break;
+      case 'pistol': st.giveWeapon('pistol'); st.ammo.pistol = st.magSize.pistol; st.reserve.pistol += 14; st.currentWeapon = 'pistol'; msg = 'A pistol. One mag loaded, a few more rounds in your pocket. [1] to hold it.'; break;
+      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun. The tube is full. [3] to hold it.'; break;
+      case 'axe': st.giveWeapon('melee'); st.currentWeapon = 'melee'; msg = 'A fire axe. Silent work. [2] to hold it.'; break;
       default: msg = item;
     }
     this.audio && this.audio.pickup();

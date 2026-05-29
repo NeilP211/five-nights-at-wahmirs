@@ -171,6 +171,16 @@
   }
   #subtitle.show { opacity: 0.75; }
 
+  /* weapon inventory toolbar */
+  #weaponBar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 21; display: flex; gap: 8px; pointer-events: none; }
+  .wslot { width: 90px; padding: 5px 4px 7px; border: 1px solid rgba(120,140,90,0.2); background: rgba(8,12,8,0.5); text-align: center; font-family: "Courier New", monospace; border-radius: 2px; }
+  .wslot .wk { display: block; font-size: 10px; color: #514e45; letter-spacing: 0.1em; }
+  .wslot .wn { display: block; font-size: 11px; letter-spacing: 0.12em; color: #42403a; }
+  .wslot.owned .wn { color: #9a9480; }
+  .wslot.owned .wk { color: #6c6557; }
+  .wslot.current { border-color: #b8a23a; background: rgba(44,38,16,0.6); box-shadow: 0 0 14px rgba(184,162,58,0.22); }
+  .wslot.current .wn { color: #e2dabe; }
+
   /* damage / low-health vignette layer (DOM, augments postfx) */
   #bloodVignette {
     position: fixed; inset: 0; z-index: 18; pointer-events: none;
@@ -208,6 +218,11 @@
       <div class="row"><span class="lab">S</span><span class="bar" id="stamBar"><i style="width:100%"></i></span></div>
     </div>
     <div id="subtitle"></div>
+    <div id="weaponBar">
+      <div class="wslot" data-w="pistol"><span class="wk">1</span><span class="wn">PISTOL</span></div>
+      <div class="wslot" data-w="melee"><span class="wk">2</span><span class="wn">AXE</span></div>
+      <div class="wslot" data-w="shotgun"><span class="wk">3</span><span class="wn">SHOTGUN</span></div>
+    </div>
   </div>
   <div id="reticle"></div>
   <div id="interactPrompt"></div>

@@ -512,13 +512,17 @@ export class World {
   }
 
   _pickup(item, x, z, y, opts = {}) {
-    const colorMap = { battery: 0xb8a23a, ammo: 0xb0a080, shells: 0xb05030, pills: 0xc0c0b0, studyKey: 0xc8a030, cellarKey: 0x9aa0a8, shotgun: 0x4a3a2a };
+    const colorMap = { battery: 0xb8a23a, ammo: 0xb0a080, shells: 0xb05030, pills: 0xc0c0b0, studyKey: 0xc8a030, cellarKey: 0x9aa0a8, shotgun: 0x4a3a2a, pistol: 0x7a8090 };
     const g = new THREE.Group(); g.position.set(x, y != null ? y : 0.95, z);
     let mesh;
     if (item === 'shotgun') {
       mesh = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.12), this.mats.wood);
       const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.8, 8), this.mats.metal);
       barrel.rotation.z = Math.PI / 2; barrel.position.x = 0.2; g.add(barrel);
+    } else if (item === 'pistol') {
+      mesh = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.1, 0.1), this.mats.metal);       // slide
+      const grip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.17, 0.1), this.mats.metal);
+      grip.position.set(-0.11, -0.13, 0); grip.rotation.z = 0.2; g.add(grip);
     } else if (item.endsWith('Key')) {
       mesh = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.02, 6, 12), this.mats.metal);
       const teeth = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.02), this.mats.metal); teeth.position.x = 0.13; g.add(teeth);
@@ -584,6 +588,7 @@ export class World {
     }
     this._note('dining', -12.5, -8.5, 0.95, 0.4);
     this._pickup('ammo', -12.6, -2.2, 0.95, { amount: 6 });
+    this._pickup('pistol', -8, -4.4, 1.06);   // the first weapon: found on the dining table
     this._floorDecal('water', -10, -7, 2.4, 7);
 
     // ---- KITCHEN: counters, sink, hanging body, claw-marked pantry, fire axe

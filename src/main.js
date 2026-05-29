@@ -56,7 +56,8 @@ const night = new NightManager({ state, world, enemies, hud, cumbert, phone, pla
 
 // switch the held viewmodel when a new weapon is picked up
 player.onPickup = (item) => {
-  if (item === 'shotgun') weapons.select('shotgun');
+  if (item === 'pistol') weapons.select('pistol');
+  else if (item === 'shotgun') weapons.select('shotgun');
   else if (item === 'axe') weapons.select('melee');
 };
 

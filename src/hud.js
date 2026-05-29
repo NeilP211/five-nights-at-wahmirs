@@ -15,6 +15,7 @@ export class HUD {
     this.objective = document.getElementById('objective');
     this.ammoText = document.getElementById('ammoText');
     this.nightText = document.getElementById('nightText');
+    this.weaponSlots = Array.from(document.querySelectorAll('#weaponBar .wslot'));
     this.batBar = document.querySelector('#batBar > i');
     this.stamBar = document.querySelector('#stamBar > i');
     this.blood = document.getElementById('bloodVignette');
@@ -113,9 +114,17 @@ export class HUD {
   update(dt, state) {
     // readouts
     const w = state.currentWeapon;
-    if (w === 'melee') this.ammoText.textContent = 'AXE';
+    if (w === 'none') this.ammoText.textContent = 'UNARMED';
+    else if (w === 'melee') this.ammoText.textContent = 'AXE';
     else this.ammoText.textContent = `${state.ammo[w] || 0} / ${state.reserve[w] || 0}`;
     if (this.nightText) this.nightText.textContent = 'NIGHT ' + (state.night || 1) + '   ' + '♠'.repeat(Math.max(0, state.lives || 0));
+    // weapon toolbar: light owned weapons, highlight the held one
+    for (const slot of this.weaponSlots) {
+      const sw = slot.dataset.w;
+      const owned = !!state.weapons[sw];
+      slot.classList.toggle('owned', owned);
+      slot.classList.toggle('current', owned && w === sw);
+    }
     if (this.batBar) this.batBar.style.width = (state.flashlightOn || state.battery > 0 ? state.battery : 0) + '%';
     if (this.stamBar) this.stamBar.style.width = state.stamina + '%';
 

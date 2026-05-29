@@ -25,7 +25,7 @@ export class Weapons {
 
     this._buildViewmodels();
     this._buildMuzzle();
-    this.select(this.state.currentWeapon || 'pistol');
+    if (this.state.currentWeapon && this.state.currentWeapon !== 'none') this.select(this.state.currentWeapon);
   }
 
   _buildViewmodels() {
@@ -76,8 +76,13 @@ export class Weapons {
   }
 
   select(w) {
-    if (w === 'melee') { if (!this.state.hasWeapon('melee')) return; }
-    else if (!this.state.hasWeapon(w)) return;
+    if (!this.state.hasWeapon(w)) {
+      const hint = w === 'melee' ? 'No melee yet. The fire axe is in the kitchen.'
+        : w === 'shotgun' ? 'No shotgun yet. It is behind the study door.'
+        : 'No pistol yet. Find one in the house.';
+      this.hud && this.hud.message(hint, 2.5);
+      return;
+    }
     this.state.currentWeapon = w;
     const key = this._modelKey();
     for (const k in this.models) this.models[k].visible = (k === key);
@@ -102,6 +107,7 @@ export class Weapons {
   fire() {
     if (this.cd > 0 || this.reloadT > 0) return;
     const w = this.state.currentWeapon;
+    if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6); this.cd = 0.3; return; }
     this.camera.getWorldDirection(this._dir);
     if (w === 'melee') return this._melee();
 

@@ -45,12 +45,12 @@ export class GameState {
     // true while a note overlay is open (enemies must not deal damage then)
     this.reading = false;
 
-    // weapons available + current
-    this.weapons = { pistol: true, melee: false, shotgun: false };
-    this.currentWeapon = 'pistol';
+    // weapons available + current. You start UNARMED and must find a pistol.
+    this.weapons = { pistol: false, melee: false, shotgun: false };
+    this.currentWeapon = 'none';
     this.magSize = { pistol: 9, shotgun: 6 };
-    this.ammo = { pistol: 7, shotgun: 0 };       // in current magazine
-    this.reserve = { pistol: 7, shotgun: 0 };     // spare rounds
+    this.ammo = { pistol: 0, shotgun: 0 };       // in current magazine
+    this.reserve = { pistol: 0, shotgun: 0 };     // spare rounds
 
     // consumables + key items
     this.pills = 1;
