@@ -3,6 +3,7 @@
 
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+import { canTake, gateOpens } from './core/nights.js';
 
 const EYE_STAND = 1.7;
 const EYE_CROUCH = 1.05;
@@ -118,6 +119,7 @@ export class Player {
     for (const it of this.world.interactables) {
       if (it.object && it.object.visible === false) continue;
       if (it.locked) continue; // not yet available (e.g. axe before clear)
+      if (it.type === 'pickup' && !canTake(it.item, this.state.night)) continue; // a key is inert before its night
       if ((it.type === 'door' || it.type === 'gate') && it.door && !it.door.closed) continue; // already open, no prompt
       const dx = it.pos.x - camPos.x, dz = it.pos.z - camPos.z;
       const dist = Math.hypot(dx, dz);
@@ -167,11 +169,14 @@ export class Player {
       }
     } else if (it.type === 'gate') {
       const d = it.door;
-      if (st.items.cellarKey) {
+      if (gateOpens(st.night, st.items)) {
         this.world.unlock('gate');
         this.audio && this.audio.door(true);
         this.hud && this.hud.message('The gate swings wide. The stairs fall away into the dark.');
         st.objective = 'Descend.';
+      } else if (st.items.cellarKey) {
+        this.audio && this.audio.click();
+        this.hud && this.hud.message('The cellar key turns, but the gate will not give. Not tonight.');
       } else {
         this.audio && this.audio.click();
         this.hud && this.hud.message('The gate is chained. A heavy lock. You need the cellar key.');

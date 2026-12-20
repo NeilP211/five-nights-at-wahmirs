@@ -13,6 +13,7 @@ import { Weapons } from './weapons.js';
 import { Phone } from './phone.js';
 import { Cumbert } from './cumbert.js';
 import { NightManager } from './night.js';
+import { canDescend } from './core/nights.js';
 import { DevMode } from './dev.js';
 import { audio } from './audio.js';
 import { state } from './state.js';
@@ -221,9 +222,9 @@ function frameLoop() {
     night.update(dt, ctx);
     weapons.update(dt);
 
-    // win: gate open and player has stepped onto the descent
+    // win: on the last night, gate open and player has stepped onto the descent
     const gate = world.doors.find(d => d.isGate);
-    if (gate && !gate.locked) {
+    if (gate && !gate.locked && canDescend(state.night)) {
       const room = world.roomAt(camera.position.x, camera.position.z);
       if (room === 'stair' && camera.position.z > world.stairTopZ + 1.2) descend();
     }

@@ -48,3 +48,25 @@ export function nightDone(n, facts) {
     default: return false;
   }
 }
+
+// The night each key starts to work. Before it the pickup is inert, so no night
+// can start with its errand already done (or be skipped in one frame).
+export const KEY_NIGHT = { studyKey: 2, cellarKey: 3 };
+
+// The cellar gate stays shut, and the descent does not count, before this night.
+export const GATE_NIGHT = 5;
+
+// Can this pickup be taken tonight?
+export function canTake(item, night) {
+  return (night || 0) >= (KEY_NIGHT[item] || 0);
+}
+
+// Does the cellar gate open for this player tonight?
+export function gateOpens(night, items) {
+  return (night || 0) >= GATE_NIGHT && !!(items && items.cellarKey);
+}
+
+// Does stepping onto the open descent end the game tonight?
+export function canDescend(night) {
+  return (night || 0) >= GATE_NIGHT;
+}

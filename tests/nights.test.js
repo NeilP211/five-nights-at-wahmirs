@@ -1,7 +1,7 @@
 // Tests for the five-night rules in src/core/nights.js (run with `npm test`).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NIGHTS, nightDone } from '../src/core/nights.js';
+import { NIGHTS, nightDone, canTake, gateOpens, canDescend } from '../src/core/nights.js';
 
 const fresh = { notesRead: 0, items: {}, room: 'foyer', won: false };
 
@@ -42,4 +42,38 @@ test('night 5 ends only with the escape', () => {
   assert.equal(nightDone(5, { ...fresh, items: { cellarKey: true } }), false);
   assert.equal(nightDone(5, { ...fresh, won: true }), true);
   assert.equal(nightDone(6, { ...fresh, won: true }), false);
+});
+
+test('each key stays inert until its own night', () => {
+  assert.equal(canTake('studyKey', 1), false);
+  assert.equal(canTake('studyKey', 2), true);
+  assert.equal(canTake('cellarKey', 2), false);
+  assert.equal(canTake('cellarKey', 3), true);
+  assert.equal(canTake('pistol', 1), true);
+  assert.equal(canTake('battery', 1), true);
+});
+
+test('the gate opens and the descent counts only on night 5', () => {
+  for (const n of [1, 2, 3, 4]) {
+    assert.equal(gateOpens(n, { cellarKey: true }), false, `gate on night ${n}`);
+    assert.equal(canDescend(n), false, `descent on night ${n}`);
+  }
+  assert.equal(gateOpens(5, {}), false);
+  assert.equal(gateOpens(5, { cellarKey: true }), true);
+  assert.equal(canDescend(5), true);
+});
+
+// A player who reads every note and takes every key the rules allow, every
+// night, must still find each new night's errand undone when it starts. A
+// night starts where the last one's errand finished (dawn does not move you).
+test('no night starts with its errand already done, however greedy the player', () => {
+  const startRoom = { 1: 'foyer', 2: 'foyer', 3: 'master', 4: 'study', 5: 'foyer' };
+  const items = {};
+  let notesRead = 0;
+  for (let n = 1; n <= 5; n++) {
+    assert.equal(nightDone(n, { notesRead, items, room: startRoom[n], won: false }), false, `night ${n} starts done`);
+    notesRead = 9;
+    for (const k of ['studyKey', 'cellarKey']) if (canTake(k, n)) items[k] = true;
+    if (n < 5) assert.equal(gateOpens(n, items) && canDescend(n), false, `the run can be won on night ${n}`);
+  }
 });
