@@ -24,6 +24,8 @@ Developer panel and test keys: open `http://localhost:8137/?dev=1` (backtick hid
 
 Run the rule tests with `npm test` (Node 18 or newer, nothing to install).
 
+`npm run smoke` plays Nights 1 to 5 in headless, muted Chromium (through `?dev=1&smoke=1`) and fails on any console error, a stalled frame loop, a night that does not hand over or a missing escape screen. It needs Playwright once: `npm i --no-save playwright && npx playwright install chromium`.
+
 ## Controls
 
 | | |
@@ -87,9 +89,11 @@ src/materials.js  procedural textures   src/postfx.js  the grade
 src/audio.js      Web Audio engine + every character's audio signature
 src/story.js      the wahmirian lore (notes)   src/hud.js  HUD + screens
 src/weapons.js    pistol, axe, shotgun, muzzle flash
+src/dev.js        dev panel and test keys (?dev=1)   src/smoke.js  the scripted smoke run
 src/enemies/      base.js, cumshas (entity.js), jeyan, peal, sickle, stalker,
                   shambler, screamer, index.js (the night/spawn director)
 tests/            node:test suites for src/core (npm test)
+tools/smoke.mjs   headless, muted five-night smoke run (npm run smoke)
 ```
 
 ## Status

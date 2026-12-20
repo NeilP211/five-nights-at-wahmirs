@@ -10,3 +10,6 @@ Thumbs.db
 *.local.png
 /tmp/
 .playwright-mcp/
+
+# npm (only the smoke run installs anything)
+node_modules/

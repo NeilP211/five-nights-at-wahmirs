@@ -205,7 +205,6 @@ function frameLoop() {
   requestAnimationFrame(frameLoop);
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
-  frame++;
 
   const active = state.started && !state.paused && !state.dead && !state.won;
   state.reading = story.isOpen();
@@ -251,6 +250,7 @@ function frameLoop() {
   if (dev) dev.update();
   postfx.render(dt);
 
+  frame++;   // counted at the end, so a frame that throws midway does not count
   if (frame === 2 && loadingEl) loadingEl.classList.add('hidden');
 }
 frameLoop();
@@ -265,9 +265,15 @@ window.addEventListener('resize', () => {
 // dev hooks for visual verification (no pointer lock required)
 window.__ashgrove = {
   scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, cumbert, night, dev, THREE,
+  get frame() { return frame; },
   startDev() { startGame(false); },
   tp(x, z, yaw, pitch = 0) {
     camera.position.set(x, 1.7, z);
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
   },
 };
+
+// the scripted five-night smoke run behind tools/smoke.sh (?dev=1&smoke=1)
+if (DEV_MODE && new URLSearchParams(location.search).get('smoke') === '1') {
+  import('./smoke.js').then((m) => m.runSmoke(window.__ashgrove));
+}
