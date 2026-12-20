@@ -72,9 +72,9 @@ player.onPickup = (item) => {
   else if (item === 'axe') weapons.select('melee');
 };
 
-// TEMP developer overlay + test shortcuts (backtick to hide). Remove dev.js
-// and these two lines to revert.
-const DEV_MODE = true;
+// Developer overlay + test shortcuts, only with ?dev=1 in the URL (backtick
+// hides the panel). Remove dev.js and these two lines to revert.
+const DEV_MODE = new URLSearchParams(location.search).get('dev') === '1';
 const dev = DEV_MODE ? new DevMode({ scene, camera, state, player, world, enemies, weapons, audio, hud }) : null;
 
 // ----------------------------------------------------------------- flow

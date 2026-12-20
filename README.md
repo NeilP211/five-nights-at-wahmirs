@@ -20,6 +20,8 @@ python3 serve.py            # http://localhost:8137
 
 Headphones on, lights off. Click to enter (it goes fullscreen).
 
+Developer panel and test keys: open `http://localhost:8137/?dev=1` (backtick hides the panel). Without `?dev=1` players never see it.
+
 ## Controls
 
 | | |
