@@ -36,9 +36,8 @@ export class NightManager {
     this.phone && this.phone.lower();
     if (opts.reposition) {
       const room = RESPAWN_ROOM[n] || 'foyer';
-      const s = room === 'foyer' ? this.world.playerStart : { pos: this.world.roomCenter(room) };
-      this.camera.position.set(s.pos.x, 1.7, s.pos.z);
-      this.player.vel.set(0, 0, 0);
+      const s = room === 'foyer' ? this.world.playerStart : { pos: this.world.roomCenter(room), yaw: Math.PI };
+      this.player.respawn(s.pos.x, s.pos.z, s.yaw);
     }
     this.state.health = this.state.maxHealth;
     this.state.battery = 100; this.state.phoneBattery = 100; this.state.stamina = 100;

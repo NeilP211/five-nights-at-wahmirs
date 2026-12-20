@@ -219,6 +219,15 @@ export class Player {
     this.audio && this.audio.door(false);
   }
 
+  // a night (re)start: out of any hiding spot, standing still, facing yaw
+  respawn(x, z, yaw) {
+    this.hidden = false; this.hideSpot = null; this.state.hidden = false;
+    this.eyeY = EYE_STAND;
+    this.camera.position.set(x, EYE_STAND, z);
+    this.camera.rotation.set(0, yaw, 0, 'YXZ');
+    this.vel.set(0, 0, 0);
+  }
+
   _exitHide() {
     if (!this.hidden) return;
     const spot = this.hideSpot;
