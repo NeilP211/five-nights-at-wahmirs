@@ -192,13 +192,7 @@ function descend() {
   if (enemies.entity) enemies.entity.silence();
   audio.stinger('reveal');
   player.unlock();
-  // bleak end-of-floor card via the death screen DOM
-  const ds = document.getElementById('deathScreen');
-  ds.querySelector('h2').textContent = 'YOU FOUND THE WAY DOWN';
-  ds.querySelector('.deathline').textContent = 'The stairs breathe cold air up at you. Somewhere below, the first patient is still waiting. This is the end of the ground floor.';
-  ds.querySelector('.retry').textContent = 'Click to wake';
-  ds.classList.remove('hidden');
-  document.getElementById('reticle').classList.remove('show');
+  hud.showEscape();   // the escape card and its copy live in index.html
 }
 
 // ----------------------------------------------------------------- loop

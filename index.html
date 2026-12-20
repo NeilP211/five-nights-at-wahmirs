@@ -85,16 +85,16 @@
 
   /* Death screen */
   #deathScreen { background: #000; }
-  #deathScreen h2 {
+  #deathScreen h2, #escapeScreen h2 {
     font-size: clamp(30px, 6vw, 64px);
     letter-spacing: 0.3em; color: #5c1714; font-weight: 400;
     text-shadow: 0 0 26px rgba(110,20,17,0.5);
   }
-  #deathScreen .deathline {
+  #deathScreen .deathline, #escapeScreen .deathline {
     margin-top: 2.2em; font-size: 15px; letter-spacing: 0.22em;
     color: #4f4a42; font-style: italic; max-width: 540px; line-height: 1.9;
   }
-  #deathScreen .retry {
+  #deathScreen .retry, #escapeScreen .retry {
     margin-top: 3em; font-size: 13px; letter-spacing: 0.4em;
     color: #7a7466; text-transform: uppercase; animation: breathe 3s ease-in-out infinite;
   }

@@ -72,6 +72,7 @@ export class HUD {
     if (title && this.escapeTitle) this.escapeTitle.textContent = title;
     if (line && this.escapeLine) this.escapeLine.textContent = line;
     if (this.escapeScreen) this.escapeScreen.classList.remove('hidden');
+    if (this.nightCard) { this.nightCard.classList.add('hidden'); this._nightTimer = 0; }   // never behind the escape card
     this.reticle.classList.remove('show');
   }
 
