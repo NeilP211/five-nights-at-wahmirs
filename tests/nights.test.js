@@ -1,7 +1,7 @@
 // Tests for the five-night rules in src/core/nights.js (run with `npm test`).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NIGHTS, nightDone, canTake, gateOpens, canDescend } from '../src/core/nights.js';
+import { NIGHTS, nightDone, canTake, gateOpens, canDescend, RESPAWN_ROOM } from '../src/core/nights.js';
 
 const fresh = { notesRead: 0, items: {}, room: 'foyer', won: false };
 
@@ -75,5 +75,15 @@ test('no night starts with its errand already done, however greedy the player', 
     notesRead = 9;
     for (const k of ['studyKey', 'cellarKey']) if (canTake(k, n)) items[k] = true;
     if (n < 5) assert.equal(gateOpens(n, items) && canDescend(n), false, `the run can be won on night ${n}`);
+  }
+});
+
+// A catch restarts the night in RESPAWN_ROOM, still carrying what you had when
+// the night began, so the restart alone must never finish the errand.
+test('dying never completes a night', () => {
+  const carried = { 1: {}, 2: {}, 3: { studyKey: true }, 4: { studyKey: true, cellarKey: true }, 5: { studyKey: true, cellarKey: true } };
+  for (let n = 1; n <= 5; n++) {
+    const facts = { notesRead: n > 1 ? 1 : 0, items: carried[n], room: RESPAWN_ROOM[n], won: false };
+    assert.equal(nightDone(n, facts), false, `respawning completes night ${n}`);
   }
 });

@@ -6,7 +6,7 @@
 // winnable but tense. Reaching the way out on Night 5 is the win.
 
 import * as THREE from 'three';
-import { NIGHTS, nightDone } from './core/nights.js';
+import { NIGHTS, nightDone, RESPAWN_ROOM } from './core/nights.js';
 
 export class NightManager {
   constructor(deps) {
@@ -35,7 +35,8 @@ export class NightManager {
     this.state.phoneSabotage = 0;
     this.phone && this.phone.lower();
     if (opts.reposition) {
-      const s = this.world.playerStart;
+      const room = RESPAWN_ROOM[n] || 'foyer';
+      const s = room === 'foyer' ? this.world.playerStart : { pos: this.world.roomCenter(room) };
       this.camera.position.set(s.pos.x, 1.7, s.pos.z);
       this.player.vel.set(0, 0, 0);
     }

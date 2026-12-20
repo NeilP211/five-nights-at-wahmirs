@@ -70,3 +70,8 @@ export function gateOpens(night, items) {
 export function canDescend(night) {
   return (night || 0) >= GATE_NIGHT;
 }
+
+// The room a caught player restarts the night in. Never one where the errand is
+// already done: Night 4 used to restart in the foyer with the cellar key in hand,
+// so dying completed it. The master bedroom is on the way back, away from Peal.
+export const RESPAWN_ROOM = { 1: 'foyer', 2: 'foyer', 3: 'foyer', 4: 'master', 5: 'foyer' };
