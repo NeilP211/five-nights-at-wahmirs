@@ -1,4 +1,4 @@
-// smoke.js - the scripted five-night playthrough behind tools/smoke.sh. main.js
+// smoke.js - the scripted five-night playthrough behind tools/smoke.mjs. main.js
 // loads it only with ?dev=1&smoke=1. With god mode on it teleports next to each
 // errand target and presses E through the real input path, checks that a catch
 // on Night 4 costs a life without finishing the night, and ends on the escape

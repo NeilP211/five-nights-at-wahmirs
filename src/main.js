@@ -273,7 +273,7 @@ window.__ashgrove = {
   },
 };
 
-// the scripted five-night smoke run behind tools/smoke.sh (?dev=1&smoke=1)
+// the scripted five-night smoke run behind npm run smoke (?dev=1&smoke=1)
 if (DEV_MODE && new URLSearchParams(location.search).get('smoke') === '1') {
   import('./smoke.js').then((m) => m.runSmoke(window.__ashgrove));
 }
