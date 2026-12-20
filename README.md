@@ -1,6 +1,6 @@
 # FIVE NIGHTS AT WAHMIRS
 
-A first-person survival-horror game that runs entirely in the browser. No engine, no build step, no downloaded assets: Three.js over a CDN, a single `index.html`, and a few ES modules. Every texture is generated procedurally in canvas and every sound is synthesized in the Web Audio API, so the whole thing is self-contained.
+A first-person survival-horror game that runs entirely in the browser. No engine, no build step: Three.js over a CDN, a single `index.html`, and a few ES modules. Walls, floors, wood, metal and tile use photo-scanned CC0 PBR textures from Poly Haven (in `textures/`, with a night HDRI for lighting); creature flesh and stains are generated in canvas, and every sound is synthesized in the Web Audio API.
 
 You stumble into the decaying mansion of the **Wahmirians** - a rare, secretive species. Five of them lived here. One night a batch of strange gummies drove every wahmirian who ate them irreversibly insane, warping mind and body into the things that now stalk these halls. Only one refused: **Cumbert**. He survived sane, could not save the others, and could not leave. Now he tries to help anyone who wanders in get out before the rest catch them. You have five nights.
 
@@ -13,7 +13,7 @@ You stumble into the decaying mansion of the **Wahmirians** - a rare, secretive 
 It is static. Use the bundled no-cache dev server so the browser always loads fresh code:
 
 ```bash
-cd ashgrove
+cd five-nights-at-wahmirs
 python3 serve.py            # http://localhost:8137
 # open in desktop Chrome, hard-refresh once (Cmd+Shift+R)
 ```
@@ -67,9 +67,9 @@ The game is structured as five nights. Each night Cumbert gives an objective tha
 ## Tech
 
 - **Three.js 0.160** via CDN import map, no bundler.
-- **Procedural everything**: damp/rotten materials (canvas FBM noise into albedo/normal/roughness), stylized enemy silhouettes with glowing eyes and toothy grins, a synthesized **Web Audio** soundscape with a unique signature per character (Cumshas' breathing, Jeyan's heavy steps, Peal's bell, Sickle's screech, Cumbert's warm chime).
+- **Real surfaces, procedural creatures**: Poly Haven CC0 PBR scans (diffuse, normal, packed AO/roughness/metalness) and image-based light from a night HDRI, canvas FBM noise for flesh and stains, stylized enemy silhouettes with glowing eyes and toothy grins, a synthesized **Web Audio** soundscape with a unique signature per character (Cumshas' breathing, Jeyan's heavy steps, Peal's bell, Sickle's screech, Cumbert's warm chime).
 - **The phone** is a diegetic device rendered in 3D with a live canvas screen (radar, battery, ward, messages, glitch/datamosh shader when Sickle interferes).
-- **Post stack** (`EffectComposer`): selective bloom, cold sickly color grade, animated film grain, strong vignette, chromatic aberration that spikes near threats, blood-red damage.
+- **Post stack** (`EffectComposer`): selective bloom, a natural color grade, vignette, subtle chromatic aberration near threats, blood-red damage.
 - **Performance**: merged static geometry, distance-culled lights, one shadow-casting light (the flashlight), fog to hide draw distance. Targets 60fps on integrated graphics.
 
 ## Project structure
@@ -85,7 +85,7 @@ src/phone.js      the phone: radar, battery, ward, reboot, sabotage glitch
 src/night.js      the 5-night structure, objectives, escalation, lives, win/lose
 src/core/         game rules with no three.js import (nights.js: the night table)
 src/cumbert.js    the ally: warm apparition, messages, tutorial
-src/materials.js  procedural textures   src/postfx.js  the grade
+src/materials.js  PBR scans + procedural flesh/stains   src/postfx.js  the grade
 src/audio.js      Web Audio engine + every character's audio signature
 src/story.js      the wahmirian lore (notes)   src/hud.js  HUD + screens
 src/weapons.js    pistol, axe, shotgun, muzzle flash
