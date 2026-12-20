@@ -94,6 +94,7 @@ export class NightManager {
 
   update(dt, ctx) {
     if (!this.active) return;
+    if (ctx.state.reading) return;   // a note is open: the night and its dawn wait for it
     if (this.transitioning) {
       this._transT -= dt;
       if (this._transT <= 0) { this.transitioning = false; this.startNight(this._next, { reposition: false }); }

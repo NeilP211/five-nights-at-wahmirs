@@ -52,6 +52,8 @@ export async function runSmoke(g) {
     step('night 1: read the foyer note');
     await useAt(4.6, 5.4, Math.PI);
     await until('the note to open', () => g.story.isOpen(), 5);
+    await frames(30);
+    if (g.night.transitioning) throw new Error('dawn started behind the open note');
     press('KeyE');
     await until('the note to close', () => !g.story.isOpen(), 5);
     await nightIs(2);

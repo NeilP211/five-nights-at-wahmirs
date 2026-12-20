@@ -63,7 +63,7 @@ export class Peal extends Enemy {
     if (ctx.phone) ctx.phone.pealAlert = Math.max(ctx.phone.pealAlert || 0, alert);
 
     // if it reaches you unwarded, it strikes, then is flung back
-    if (d < this.attackRange && !st.hidden) {
+    if (d < this.attackRange && !st.hidden && !st.reading) {
       this.attackCd -= dt;
       if (this.attackCd <= 0) {
         this.attackCd = this.attackInterval;

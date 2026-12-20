@@ -142,6 +142,6 @@ export class HUD {
     // timers
     if (this._msgTimer > 0) { this._msgTimer -= dt; if (this._msgTimer <= 0) this.subtitle.classList.remove('show'); }
     if (this._objTimer > 0) { this._objTimer -= dt; if (this._objTimer <= 0) this.objective.classList.remove('show'); }
-    if (this._nightTimer > 0) { this._nightTimer -= dt; if (this._nightTimer <= 0 && this.nightCard) this.nightCard.classList.add('hidden'); }
+    if (this._nightTimer > 0 && !state.reading) { this._nightTimer -= dt; if (this._nightTimer <= 0 && this.nightCard) this.nightCard.classList.add('hidden'); }
   }
 }

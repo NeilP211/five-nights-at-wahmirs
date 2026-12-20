@@ -91,6 +91,8 @@ export class Cumbert {
       const p = this.camera.position; this.group.lookAt(p.x, this.group.position.y, p.z);
     }
 
+    if (this.state.reading) return;   // his messages wait until the note is put down
+
     // tutorial pacing
     if (this._started && this._tut && this._tutStep < this._tut.length) {
       this._tutT -= dt;
