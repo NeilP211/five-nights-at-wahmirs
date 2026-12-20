@@ -219,9 +219,12 @@ function frameLoop() {
     player.update(dt);
     const enemyPositions = enemies.positions();
     world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
-    enemies.update(dt, { player, world, camera, state, audio, hud, phone });
-    cumbert.update(dt, { camera, state, enemies, phone, time: t });
-    night.update(dt, { state, world, camera, enemies });
+    // one frame context for every system (Cumbert used to get one without
+    // playerPos and threw every frame once Cumshas walked: the Night 4 freeze)
+    const ctx = { dt, time: t, camera, playerPos: camera.position, player, world, state, audio, hud, phone, enemies, night };
+    enemies.update(dt, ctx);
+    cumbert.update(dt, ctx);
+    night.update(dt, ctx);
     weapons.update(dt);
 
     // win: gate open and player has stepped onto the descent
@@ -230,11 +233,12 @@ function frameLoop() {
       const room = world.roomAt(camera.position.x, camera.position.z);
       if (room === 'stair' && camera.position.z > world.stairTopZ + 1.2) descend();
     }
-    if (state.dead) die();
   } else if (state.started) {
     // keep flicker alive while paused / dead so screens stay moody
     world.update(dt, { time: t, cameraPos: camera.position, enemyPositions: [] });
   }
+  // outside the active branch, so a death is never left without its screen
+  if (state.started && state.dead) die();
 
   // post fx driven by game state
   const hp = state.healthFrac();
