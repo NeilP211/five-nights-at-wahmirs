@@ -1,0 +1,9 @@
+{
+  "name": "five-nights-at-wahmirs",
+  "private": true,
+  "type": "module",
+  "description": "Browser first-person survival horror in Three.js. No build step; npm is only used to run the tests.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

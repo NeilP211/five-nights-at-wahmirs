@@ -22,6 +22,8 @@ Headphones on, lights off. Click to enter (it goes fullscreen).
 
 Developer panel and test keys: open `http://localhost:8137/?dev=1` (backtick hides the panel). Without `?dev=1` players never see it.
 
+Run the rule tests with `npm test` (Node 18 or newer, nothing to install).
+
 ## Controls
 
 | | |
@@ -79,6 +81,7 @@ src/world.js      the mansion: rooms, collision, doors, lights, props, nav, gore
 src/player.js     controls, flashlight, stamina, hiding, interaction, damage
 src/phone.js      the phone: radar, battery, ward, reboot, sabotage glitch
 src/night.js      the 5-night structure, objectives, escalation, lives, win/lose
+src/core/         game rules with no three.js import (nights.js: the night table)
 src/cumbert.js    the ally: warm apparition, messages, tutorial
 src/materials.js  procedural textures   src/postfx.js  the grade
 src/audio.js      Web Audio engine + every character's audio signature
@@ -86,6 +89,7 @@ src/story.js      the wahmirian lore (notes)   src/hud.js  HUD + screens
 src/weapons.js    pistol, axe, shotgun, muzzle flash
 src/enemies/      base.js, cumshas (entity.js), jeyan, peal, sickle, stalker,
                   shambler, screamer, index.js (the night/spawn director)
+tests/            node:test suites for src/core (npm test)
 ```
 
 ## Status

@@ -6,44 +6,7 @@
 // winnable but tense. Reaching the way out on Night 5 is the win.
 
 import * as THREE from 'three';
-
-const NIGHTS = {
-  1: {
-    sub: 'Survive. Learn the phone.',
-    intro: 'Night one. Stay near the light. Pick up one of the notes the others left - I will teach you the phone as you go.',
-    objective: 'Read a note. Follow Cumbert on the phone.',
-    done: (c) => c.state.notesRead.size >= 1,
-    cast: ['peal'],
-  },
-  2: {
-    sub: 'Find the study key.',
-    intro: 'Night two. Sickle is in the signal now - when your screen turns to static, reboot it. The study key is in the old bedroom, deep in.',
-    objective: 'Find the study key (the master bedroom, deep north-west).',
-    done: (c) => c.state.items.studyKey,
-    cast: ['peal', 'sickle'],
-  },
-  3: {
-    sub: 'Open the study. Take the cellar key.',
-    intro: 'Night three. Jeyan wakes - do not freeze when it rears back, step aside and it overshoots. The cellar key and a shotgun are behind the study door.',
-    objective: 'Unlock the study and take the cellar key.',
-    done: (c) => c.state.items.cellarKey,
-    cast: ['peal', 'sickle', 'jeyan'],
-  },
-  4: {
-    sub: 'Carry the key back to the foyer.',
-    intro: 'Night four. Cumshas walks now. When the cold comes and your heart is in your ears, kill the light and hide. Bring the cellar key to the foyer.',
-    objective: 'Get the cellar key to the foyer, alive.',
-    done: (c) => c.world.roomAt(c.camera.position.x, c.camera.position.z) === 'foyer' && c.state.items.cellarKey,
-    cast: ['peal', 'sickle', 'jeyan', 'cumshas'],
-  },
-  5: {
-    sub: 'Open the gate. Go down.',
-    intro: 'Night five. All of them are awake. Open the gate with the cellar key and go down into the cellar. I will hold them as long as I can. Go.',
-    objective: 'Unlock the foyer gate and descend.',
-    done: (c) => c.state.won,
-    cast: ['peal', 'sickle', 'jeyan', 'cumshas'],
-  },
-};
+import { NIGHTS, nightDone } from './core/nights.js';
 
 export class NightManager {
   constructor(deps) {
@@ -149,7 +112,13 @@ export class NightManager {
       this.audio && this.audio.shriek && this.audio.shriek(p.x, p.z, 0.4 + n * 0.05);
     }
 
-    if (def.done(ctx)) {
+    const facts = {
+      notesRead: ctx.state.notesRead.size,
+      items: ctx.state.items,
+      room: ctx.world.roomAt(ctx.camera.position.x, ctx.camera.position.z),
+      won: ctx.state.won,
+    };
+    if (nightDone(this.state.night, facts)) {
       if (this.state.night >= 5) return;          // night 5 done == won, handled by descend()
       // dawn: survived the night
       this.transitioning = true; this._transT = 5.0; this._next = this.state.night + 1;
