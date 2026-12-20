@@ -68,6 +68,8 @@ export class HUD {
     this._nightTimer = dur;
   }
 
+  nightCardUp() { return !!this.nightCard && !this.nightCard.classList.contains('hidden'); }
+
   showEscape(title, line) {
     if (title && this.escapeTitle) this.escapeTitle.textContent = title;
     if (line && this.escapeLine) this.escapeLine.textContent = line;

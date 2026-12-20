@@ -216,7 +216,9 @@ function frameLoop() {
     // one frame context for every system (Cumbert used to get one without
     // playerPos and threw every frame once Cumshas walked: the Night 4 freeze)
     const ctx = { dt, time: t, camera, playerPos: camera.position, player, world, state, audio, hud, phone, enemies, night };
-    enemies.update(dt, ctx);
+    // creatures wait while the black night card is up, so a night start or a
+    // restart never kills a player who cannot see yet
+    if (!hud.nightCardUp()) enemies.update(dt, ctx);
     cumbert.update(dt, ctx);
     night.update(dt, ctx);
     weapons.update(dt);

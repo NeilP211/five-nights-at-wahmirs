@@ -1,9 +1,10 @@
 // smoke.js - the scripted five-night playthrough behind tools/smoke.mjs. main.js
 // loads it only with ?dev=1&smoke=1. With god mode on it teleports next to each
 // errand target and presses E through the real input path, checks that a catch
-// on Night 4 costs a life without finishing the night, and ends on the escape
-// screen. It fails on any console error, a frame loop that stops, a night that
-// does not hand over, or a missing escape screen.
+// on Night 4 costs a life without finishing the night (and that the hunter waits
+// under the night card), and ends on the escape screen. It fails on any console
+// error, a frame loop that stops, a night that does not hand over, or a missing
+// escape screen.
 //
 // Progress and the verdict go to window.__smoke = { done, ok, step, failure,
 // errors, log }, and document.title becomes SMOKE PASS or SMOKE FAIL.
@@ -73,7 +74,12 @@ export async function runSmoke(g) {
     const lives = g.state.lives;
     g.state.damage(g.state.maxHealth * 10);
     await until('the respawn', () => g.state.lives === lives - 1 && !g.state.dead, 10);
-    await frames(30);
+    const hunter = g.enemies.enemies.find((e) => e.type === 'cumshas');
+    const at = hunter.pos.clone();
+    await frames(20);
+    if (!shown('nightCard')) throw new Error('no night card after the respawn');
+    if (hunter.pos.distanceTo(at) > 0.01) throw new Error('the hunter moved under the night card');
+    await frames(10);
     if (g.state.night !== 4 || g.night.transitioning) throw new Error('dying completed night 4');
 
     step('night 4: carry the cellar key to the foyer');
