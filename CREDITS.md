@@ -232,3 +232,8 @@ Sound packs, cut and mixed for the game.
 ## Engine
 
 - [three.js](https://threejs.org/) r160 by the three.js authors, [MIT License](https://github.com/mrdoob/three.js/blob/r160/LICENSE). Copyright 2010-2023 three.js authors. Loaded from a CDN, not included in this repo.
+
+## Fonts
+
+- [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) by Christian Thalmann (Catharsis Fonts), [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repository.
+- [Inter](https://fonts.google.com/specimen/Inter) by Rasmus Andersson, [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repository.
