@@ -133,6 +133,14 @@ function fetchBytes(file) {
   return bytesCache.get(file);
 }
 
+// decodeAudioData as a promise, for browsers that only take callbacks too
+function decode(ctx, bytes) {
+  return new Promise((resolve, reject) => {
+    const p = ctx.decodeAudioData(bytes, resolve, reject);
+    if (p && p.catch) p.catch(reject);
+  });
+}
+
 export class SampleBank {
   constructor() {
     this.buffers = new Map();     // file -> { buffer, loopStart, loopEnd }
@@ -140,25 +148,23 @@ export class SampleBank {
     this.missingIndex = false;
     this.done = false;
     this._rr = new Map();         // sound -> last variation played
-    this._ctx = null;
     this._loaded = null;
     this.onLoaded = null;         // called once, when every file is settled
   }
 
-  // Start fetching before there is an AudioContext (no user gesture needed).
+  // Fetch and decode on the title screen, before there is an AudioContext: an
+  // OfflineAudioContext may decode without a user gesture, and the buffers it
+  // makes play in any context. The night's first sounds are then recordings.
   preload() {
     if (typeof window === 'undefined' || typeof fetch !== 'function') return;
-    fetchIndex().then((idx) => {
-      if (!idx) return;
-      for (const name in SOUNDS) for (const f of SOUNDS[name].files) if (idx[f + '.mp3']) fetchBytes(f);
-    });
+    const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+    if (Offline) this.attach(new Offline(1, 1, 48000));
   }
 
-  // Decode everything for this context. Resolves when every file has either
-  // decoded or failed; never rejects.
+  // Decode everything, once (a second call returns the first one's promise).
+  // Resolves when every file has either decoded or failed; never rejects.
   attach(ctx) {
     if (this._loaded) return this._loaded;
-    this._ctx = ctx;
     if (typeof fetch !== 'function') { this.done = true; this._loaded = Promise.resolve(this); return this._loaded; }
     this._loaded = fetchIndex().then((idx) => {
       if (!idx) { this.missingIndex = true; return []; }
@@ -171,7 +177,7 @@ export class SampleBank {
           const meta = idx[f + '.mp3'];
           if (!meta) { this.failed.add(f); continue; }
           jobs.push(fetchBytes(f)
-            .then((bytes) => (bytes ? ctx.decodeAudioData(bytes.slice(0)) : null))
+            .then((bytes) => (bytes ? decode(ctx, bytes.slice(0)) : null))
             .then((buffer) => {
               if (!buffer) { this.failed.add(f); return; }
               this.buffers.set(f, { buffer, loopStart: meta.loopStart || 0, loopEnd: meta.loopEnd || buffer.duration });

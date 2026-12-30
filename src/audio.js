@@ -22,7 +22,7 @@
 //   audio.doorAt(x,z, kind) / clockStrike(n, x,z) / dawn() / endScreen()
 //   audio.muffle(0..1) / setBusVolume(bus, v) / setOcclusionTest(fn) / setRoom(kind)
 //   audio.setOutput('headphones' | 'speakers') / setStatic(0..1) / sickleGlitch()
-//   audio.preload() / whenLoaded() / sampleStatus()
+//   audio.play(name, volume) / preload() / whenLoaded() / sampleStatus()
 //
 // loopAt names: 'entityBreath','entityDrag','shamblerGroan','whisper','jeyanGrowl',
 //   'clockTick','scuttle'. playAt takes 'screamerShriek','wetStep','scuttle' and
@@ -101,7 +101,7 @@ export class AudioEngine {
     this.masterVolume = 0.85;
   }
 
-  // Fetch the sample files early (no AudioContext or user gesture needed).
+  // Fetch and decode the sample files early (no user gesture needed).
   preload() { this.bank.preload(); }
   whenLoaded() { return this.bank.whenLoaded(); }
   sampleStatus() { return this.bank.status(); }
@@ -933,6 +933,10 @@ export class AudioEngine {
     const dur = this._synthShot(name, v.input);
     setTimeout(() => this._dropVoice(v), (dur + 0.3) * 1000);
   }
+
+  // Any recorded sound by its samples.js name, at the player (no position):
+  // audio.play('bodyFall'). Returns false when it has no recording loaded.
+  play(name, volume = 1) { return !!this._shot(name, { volume }); }
 
   // The synthesized one-shots (fallbacks). Returns the sound's length in seconds.
   _synthShot(name, out) {
