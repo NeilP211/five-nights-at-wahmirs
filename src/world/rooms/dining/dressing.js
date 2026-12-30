@@ -8,12 +8,12 @@ export default {
   items: [
     // ---- the table and its chairs (long axis east to west)
     { kit: 'rug', at: [-8.2, -5.1], rot: 90, opts: { width: 3.3, length: 5.4, rumple: 0.3, seed: 6 }, rug: { palette: 'green', seed: 21, decay: 0.75 } },
-    { id: 'table', model: 'dining_table', at: [-8.2, -5.1], stretch: [1.2, 1, 1.05], collide: [2.4, 1.0] },
+    { id: 'table', model: 'dining_table', at: [-8.2, -5.1], stretch: [1.2, 1, 1.05], collide: [2.5, 1.3] },
     { model: 'woodenchair_01', at: [-10.2, -5.1], face: 'e' },
     { model: 'dining_chair_02', at: [-9.1, -4.02], face: 'n' },
     { model: 'dining_chair_02', at: [-8.2, -3.95], face: 'n', rot: -6 },
     { model: 'dining_chair_02', at: [-7.3, -4.05], face: 'n', rot: 4 },
-    { model: 'dining_chair_02', at: [-9.1, -6.18], face: 's' },
+    { model: 'dining_chair_02', at: [-9.1, -6.3], face: 's' },
     { model: 'dining_chair_02', at: [-8.05, -6.62], face: 's', rot: 28 },     // pushed back, as if someone just left
     { model: 'dining_chair_02', at: [-6.5, -6.55], face: 's', rot: 75, tilt: [-90, 0], y: 0.24, collide: [0.5, 1.0] },   // and one went over
 

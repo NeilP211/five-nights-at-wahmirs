@@ -12,7 +12,7 @@ export default {
 
     // ---- the family, west wall then east wall
     { kit: 'portrait', on: 'wall', wall: 'w', at: -1.7, y: 1.85, width: 0.72, figure: 'woman', gouged: true, seed: 21, style: 'gilt', askew: 0.03 },
-    { kit: 'portrait', on: 'wall', wall: 'w', at: -8.6, y: 1.9, width: 0.78, figure: 'man', gouged: true, seed: 11, style: 'dark', askew: -0.04 },
+    { kit: 'portrait', on: 'wall', wall: 'w', at: -8.6, y: 2.12, width: 0.78, figure: 'man', gouged: true, seed: 11, style: 'dark', askew: -0.04 },
     { kit: 'portrait', on: 'wall', wall: 'w', at: -13.2, y: 1.8, width: 0.6, figure: 'child', gouged: true, seed: 10, style: 'oval', askew: 0.09 },
     { kit: 'portrait', on: 'wall', wall: 'w', at: -21.3, y: 1.85, width: 1.05, height: 0.86, figure: 'group5', gouged: true, seed: 31, style: 'gilt', askew: -0.02 },
     { kit: 'portrait', on: 'wall', wall: 'e', at: -2.6, y: 1.9, width: 0.8, figure: 'man', gouged: true, seed: 18, style: 'gilt', askew: -0.03 },
@@ -22,8 +22,10 @@ export default {
     // one has come off its nail and leans where it fell
     { kit: 'portrait', at: [1.74, -22.6], face: 'w', y: 0.47, tilt: [-11, 0], width: 0.66, figure: 'child', gouged: true, seed: 27, style: 'gilt' },
 
-    // ---- west wall furniture
-    { id: 'commode', model: 'gothiccommode_01', wall: 'w', at: -10.9 },
+    // ---- west wall furniture. Nothing deep stands in the middle of the hall
+    // or opposite another piece: creatures charge down it and the player must
+    // be able to step a full two meters aside.
+    { id: 'commode', model: 'gothiccommode_01', wall: 'w', at: -8.6 },
     { model: 'mantel_clock_01', on: 'commode', at: [0.05, -0.05] },
     { kit: 'photo', on: 'commode', at: [-0.38, 0.02], rot: 18, figure: 'woman', seed: 5, gouged: true },
     { kit: 'photo', on: 'commode', at: [0.4, 0.06], rot: -24, figure: 'child', seed: 6 },
@@ -35,12 +37,12 @@ export default {
     // ---- east wall furniture
     { id: 'stand', model: 'side_table_tall_01', wall: 'e', at: -7.6 },
     { model: 'ceramic_vase_01', on: 'stand' },
-    { kit: 'dustSheet', wall: 'e', at: -11.8, opts: { width: 1.35, depth: 0.5, height: 0.92, seed: 12 }, collide: [1.35, 0.5] },
+    { kit: 'dustSheet', wall: 'e', at: -16.0, opts: { width: 1.35, depth: 0.5, height: 0.92, seed: 12 }, collide: [1.35, 0.5] },
     { model: 'brass_vase_01', at: [1.55, -25.4], collide: false },
 
     // ---- the far end: the wheelchair and the sweets
-    { id: 'wheelchair', model: 'hero_wheelchair', at: [0.45, -21.9], rot: 10 },
-    { kit: 'gummyJar', at: [-0.5, -20.3], rot: 200, opts: { spilled: true, seed: 74 } },
+    { id: 'wheelchair', model: 'hero_wheelchair', at: [1.05, -21.9], rot: 22 },
+    { kit: 'gummyJar', at: [0.2, -20.6], rot: 200, opts: { spilled: true, seed: 74 } },
     { model: 'street_rat', at: [1.5, -12.6], rot: 150 },
 
     // ---- decay

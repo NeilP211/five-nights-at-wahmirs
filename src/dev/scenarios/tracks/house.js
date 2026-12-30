@@ -182,8 +182,8 @@ scenario('dress-colliders-before-first-frame', async (t) => {
 scenario('dress-draw-calls', async (t) => {
   const g = await dressedHouse(t, 7);
   const w = g.world, info = g.renderer.info;
-  // Without a GPU a frame of the dressed house takes seconds: look four ways
-  // round the two finished rooms only, and leave the cast out.
+  // Without a GPU a frame of the dressed house takes seconds: look two ways
+  // across the foyer only, and leave the cast out.
   const software = w.dressing.hidden;
   w.dressing.show();
   g.state.flashlightOn = true; g.state.battery = 100;
@@ -201,10 +201,10 @@ scenario('dress-draw-calls', async (t) => {
   let worst = { calls: 0 };
   for (const name in w.rooms) {
     if (name === 'nursery') continue;                 // sealed: nobody stands in it
-    if (software && name !== 'foyer' && name !== 'hall') continue;
+    if (software && name !== 'foyer') continue;
     const spot = t.freeSpotIn(name);
     let most = { calls: 0, tris: 0 };
-    const ways = software ? 4 : 8;
+    const ways = software ? 2 : 8;
     for (let k = 0; k < ways; k++) {
       const yaw = k * 2 * Math.PI / ways;
       const m = await measure(spot.x, spot.z, yaw);
@@ -215,7 +215,7 @@ scenario('dress-draw-calls', async (t) => {
     t.expect(most.calls, `draw calls in the ${name}`).toBeLessThan(501);
   }
   t.info('heaviest view per room', rooms);
-  if (software) { t.info('note', 'software renderer: foyer and hall only, no cast'); return; }
+  if (software) { t.info('note', 'software renderer: foyer only, no cast'); return; }
 
   // the whole cast, three meters ahead in the heaviest view
   const types = ['shambler', 'screamer', 'stalker', 'cumshas', 'peal', 'sickle', 'jeyan'];

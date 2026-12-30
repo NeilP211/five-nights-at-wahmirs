@@ -41,8 +41,8 @@ export default {
     { kit: 'stain', kind: 'claw', on: 'wall', wall: 'w', at: -14.8, y: 1.25, size: [1.0, 1.3], seed: 9, opacity: 0.9 },
 
     // ---- north wall: stores
-    { model: 'wine_barrel_01', at: [-13.2, -16.25] },
-    { model: 'wooden_bucket_01', at: [-12.35, -16.4], collide: false },
+    { model: 'wine_barrel_01', at: [-13.3, -14.2] },
+    { model: 'wooden_bucket_01', at: [-13.45, -13.4], collide: false },
     { model: 'wooden_crate_01', wall: 'n', at: -10.5, rot: 6 },
     { model: 'metal_jug', at: [-9.55, -16.4], collide: false },
 
