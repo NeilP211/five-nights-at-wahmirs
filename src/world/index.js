@@ -21,6 +21,10 @@
 //   .firstHit(ax, az, bx, bz)      -> t of the first wall or closed door, or Infinity
 //   .lineBlocked(aV3, bV3)         -> the opposite of los, for two vectors
 //   .unlock(id)                    -> open + unlock a door by id
+//   .toggleDoor(door)              -> E on a door: open or shut it (a locked one rattles)
+//   .windows                       -> every window opening, for moonlight (see shell.js)
+//   .floorY(x, z)                  -> height of the floor: 0, or lower on the cellar stair
+//   .exterior                      -> the night outside (exterior.js): .flash() for lightning
 //   .applyChange()                 -> mutate the floor for the backtrack
 //   .update(dt, ctx)               -> flicker, door anims, light culling
 
@@ -63,7 +67,6 @@ export class World {
       fabric: MAT.makeFabricMaterial({ repeat: [1, 1] }),
     };
 
-    this._accum = { wall: [], floorWood: [], floorTile: [], concrete: [], ceil: [] };
     this._doorSpecs = doorSpecs();
 
     const s = PLAYER_START;
@@ -88,6 +91,7 @@ export class World {
   // ---------------------------------------------------------------- doors
   toggleDoor(door) { return doors.toggleDoor(door); }
   openDoor(door) { doors.openDoor(door); }
+  closeDoor(door) { doors.closeDoor(door); }
   unlock(id) { doors.unlock(this, id); }
 
   // ---------------------------------------------------------------- gore
@@ -130,7 +134,9 @@ export class World {
 
   // ---------------------------------------------------------------- update
   update(dt, ctx = {}) {
-    doors.updateDoors(this, dt, ctx);     // door swings, doors opening on their own
+    doors.updateDoors(this, dt, ctx);     // SHELL: door swings, doors opening on their own
+    shell.updateShell(this, dt, ctx);     // SHELL: the weather outside the windows
+    stairwell.updateStairwell(this, dt, ctx);   // SHELL: is the player at the bottom of the stairs
     lights.updateLights(this, dt, ctx);   // flicker, distance culling
     pickups.updatePickups(this, dt);      // pickup spin
   }

@@ -54,7 +54,7 @@ export const SURFACES = {
   stone:     { scan: ['concrete', 'concrete_floor_worn_001'], tile: 1.6, color: 0x77726a, env: 0.2 },
   metal:     { flat: 0x9c7440, roughness: 0.42, metalness: 0.7, env: 0.6 },
   iron:      { scan: ['metal', 'rusty_metal_02'], tile: 0.8, color: 0x8a8580, metalness: 1, env: 0.5 },
-  fabric:    { scan: ['fabric', 'velour_velvet'], tile: [0.57, 0.55], color: 0xffffff, mapless: true, roughness: 0.95, vertexColors: true, doubleSided: true, env: 0.1 },
+  fabric:    { scan: ['fabric', 'velour_velvet'], tile: [0.57, 0.55], color: 0xffffff, noMap: true, roughness: 0.95, vertexColors: true, doubleSided: true, env: 0.1 },
   books:     { flat: 0xffffff, roughness: 0.74, vertexColors: true },
   // the wall core: brick wherever a wall faces the weather, and what casts the walls' shadows
   core:      { scan: ['brick', 'castle_brick_02_red'], tile: 1.5, color: 0x5a5450, normalScale: 1.2, env: 0.1 },
