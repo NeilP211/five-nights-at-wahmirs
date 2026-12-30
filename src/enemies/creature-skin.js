@@ -17,7 +17,27 @@
 
 import * as THREE from 'three';
 
+// All the blotches come out of one small block of random numbers. Reading it is
+// one filtered lookup where computing the noise took eight hashes, and there are
+// about twenty of them per pixel.
+const N = 32;
+let noiseBlock = null;
+function noiseTexture() {
+  if (noiseBlock) return noiseBlock;
+  const data = new Uint8Array(N ** 3);
+  let a = 20481;
+  for (let i = 0; i < data.length; i++) { a = (Math.imul(a, 1103515245) + 12345) >>> 0; data[i] = a >>> 23; }
+  const t = noiseBlock = new THREE.Data3DTexture(data, N, N, N);
+  t.format = THREE.RedFormat;
+  t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
+  t.generateMipmaps = true; t.unpackAlignment = 1;
+  t.needsUpdate = true;
+  return t;
+}
+
 const NOISE = /* glsl */`
+uniform highp sampler3D uNoise;
 float csHash(vec3 p) {
   p = fract(p * 0.3183099 + vec3(0.71, 0.113, 0.419));
   p *= 17.0;
@@ -25,9 +45,12 @@ float csHash(vec3 p) {
 }
 float csNoise(vec3 x) {
   vec3 i = floor(x), f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(csHash(i), csHash(i + vec3(1, 0, 0)), f.x), mix(csHash(i + vec3(0, 1, 0)), csHash(i + vec3(1, 1, 0)), f.x), f.y),
-             mix(mix(csHash(i + vec3(0, 0, 1)), csHash(i + vec3(1, 0, 1)), f.x), mix(csHash(i + vec3(0, 1, 1)), csHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
+  vec3 at = (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${N}.0;
+#ifdef CS_VERTEX
+  return textureLod(uNoise, at, 0.0).r;
+#else
+  return texture(uNoise, at, -0.8).r;
+#endif
 }
 // three octaves, scaled to span 0..1 like the noise itself
 float csFbm(vec3 p) {
@@ -65,6 +88,7 @@ const shoulder = (knee, room) => `
 const color = (v) => (v && v.isColor ? v.clone() : new THREE.Color(v));
 
 function patch(material, key, uniforms, edit) {
+  uniforms.uNoise = { value: noiseTexture() };
   material.userData.skin = uniforms;
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
@@ -138,7 +162,7 @@ varying vec3 vRest;
 uniform vec3 uEye;
 uniform float uSocketR;
 uniform float uSink;
-` + CLOTH_SEED + NOISE + CLOTH;
+` + CLOTH_SEED + '#define CS_VERTEX\n' + NOISE + CLOTH;
 const CORPSE_VERT = /* glsl */`
 vRest = _restpos;
 {
@@ -194,7 +218,7 @@ const CORPSE_BODY = /* glsl */`
   vec3 skin = mix(uSkinA, uSkinB, smoothstep(0.32, 0.68, nBig));
   float livor = smoothstep(0.40, 0.74, nMid * 0.72 + nBig * 0.45) * uMottle;
   skin = mix(skin, uBruise, livor * 0.8);
-  skin *= 0.7 + 0.6 * nFine;
+  skin *= 0.5 + 1.0 * nFine;
   // small dark spots where the skin has started to go
   float spots = smoothstep(0.62, 0.78, csNoise(p * 47.0 + 4.0) * 0.7 + nFine * 0.3) * smoothstep(0.42, 0.62, nMid);
   skin = mix(skin, uStain * 1.5, spots * 0.4 * uMottle);
@@ -210,6 +234,10 @@ const CORPSE_BODY = /* glsl */`
   skin = mix(skin, uStain * 1.6, crease * (0.45 + 0.4 * uGrime));
   float dirt = smoothstep(0.5, 0.72, csNoise(p * 6.0 + 51.0) * 0.6 + nFine * 0.4) * uGrime;
   skin = mix(skin, uStain * 2.2, dirt * 0.6);
+
+  // and it ran down the skin in streaks
+  float ran = smoothstep(0.52, 0.8, csNoise(p * vec3(41.0, 3.5, 41.0))) * smoothstep(0.35, 0.65, csNoise(p * 4.7 + 23.0));
+  skin = mix(skin, uStain * 2.0, ran * (0.25 + 0.5 * uGrime));
 
   // hands and feet blacken toward the tips
   float hand = smoothstep(uHandX - 0.16, uHandX + 0.10, abs(vRest.x) + (nMid - 0.5) * 0.16);
