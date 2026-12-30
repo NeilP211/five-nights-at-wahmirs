@@ -17,8 +17,9 @@
 // A gap narrower than 2 * sqrt(radius^2 + (cell / 2)^2) + cell can fall between
 // two rows of nodes. There the nodes of the gap are nudged, by up to half a cell
 // each way, to where the walker fits, and every move to or from a nudged node is
-// checked as a swept circle (see _floor). That finds every straight gap the
-// walker fits through, down to one exactly as wide as it is.
+// checked as a swept circle (see _floor). That finds a straight gap down to one
+// exactly as wide as the walker; one that jogs sideways with only a few
+// centimeters to spare can still be missed.
 
 import { segBoxDist2, pointBoxDist2 } from './geom.js';
 
@@ -163,6 +164,7 @@ export class NavGrid {
     // flank a diagonal, and the length
     const D = cell * Math.SQRT2;
     this._off = Int32Array.of(1, -1, nx, -nx, nx + 1, nx - 1, -nx + 1, -nx - 1);
+    this._ring = [1, nx + 1, nx, nx - 1, -1, -nx - 1, -nx, -nx + 1];   // the same eight, in turn
     this._offX = Int32Array.of(1, -1, 0, 0, 1, -1, 1, -1);
     this._offZ = Int32Array.of(0, 0, 1, -1, 1, 1, -1, -1);
     this._offA = Int32Array.of(0, 0, 0, 0, 1, -1, 1, -1);
@@ -215,20 +217,35 @@ export class NavGrid {
   }
 
   // The floor a circle of `radius` can walk right now:
+  //   fit     the clearance a node needs to be used where it is
+  //   clr     clearance per node, 0 for a node that stands somewhere else
+  //   nudged  node -> { x, z, c }: where a node of a tight gap really stands
   //   lab     the island each node belongs to (1, 2, ...; 0: no room there). Two
   //           nodes share an island exactly when a path joins them.
-  //   nudged  node -> { x, z, c }: where a node of a tight gap really stands
   // Cached per radius and door state.
   _floor(radius) {
     const key = radius + '|' + this._doorKey;
     let floor = this._floors.get(key);
     if (floor) return floor;
-    const { nx } = this;
-    const fit = Math.hypot(radius, this.cell / 2);
-    const clr = this._clr, stack = this._path, off = this._off;
-    const lab = new Int32Array(clr.length);
-    const nudged = this._nudge(radius, fit);
-    floor = { radius, fit, lab, nudged };
+    const n = this._clr.length;
+    floor = {
+      radius, fit: Math.hypot(radius, this.cell / 2),
+      clr: this._clr.slice(), nudged: new Map(), lab: new Int32Array(n),
+    };
+    this._nudgeGaps(floor, (i) => this._inGap(floor, i));
+    this._label(floor);
+    // a gap one node deep can look like plain wall from either end: try the
+    // nodes that stand between two islands as well
+    if (this._nudgeGaps(floor, (i) => this._betweenIslands(floor, i))) this._label(floor);
+    if (this._floors.size >= FLOOR_CACHE) this._floors.clear();
+    this._floors.set(key, floor);
+    return floor;
+  }
+
+  _label(floor) {
+    const { fit, clr, nudged, lab } = floor;
+    const stack = this._path, off = this._off;
+    lab.fill(0);
     let count = 0;
     for (let i = 0; i < clr.length; i++) {
       if (lab[i] || (clr[i] < fit && !nudged.has(i))) continue;
@@ -248,51 +265,87 @@ export class NavGrid {
         }
       }
     }
-    if (this._floors.size >= FLOOR_CACHE) this._floors.clear();
-    this._floors.set(key, floor);
-    return floor;
   }
 
-  // The nodes of the tight gaps, each moved to the roomiest spot near it.
-  // Along a plain wall the nodes without room border one run of nodes that have
-  // it. In a gap they border none, or a run on either side: those are the ones
-  // to move, along with their neighbours, which tie them to the open floor.
-  _nudge(radius, fit) {
-    const { nx, _clr: clr, _off: off } = this;
-    const nudged = new Map(), corridor = [], other = [];
-    const least = fit - this.cell * Math.SQRT1_2;   // below this no nudge can help
-    const ring = [1, nx + 1, nx, nx - 1, -1, -nx - 1, -nx, -nx + 1];
-    const tight = (i) => clr[i] < fit && clr[i] > 0 && clr[i] >= least;
-    for (let i = 0; i < clr.length; i++) {
-      if (!tight(i)) continue;
-      let runs = 0, open = 0;
-      for (let k = 0; k < 8; k++) {
-        if (clr[i + ring[k]] < fit) continue;
-        open++;
-        if (clr[i + ring[(k + 7) % 8]] < fit) runs++;
-      }
-      if (open > 0 && runs < 2) continue;
-      const p = this._midGap(i, radius);
-      if (p) { nudged.set(i, p); corridor.push(i); } else other.push(i);
+  // Along a plain wall a node without room borders one run of nodes that have
+  // it. In a gap it borders none, or a run on either side.
+  _inGap({ fit, clr }, i) {
+    const ring = this._ring;
+    let runs = 0, open = 0;
+    for (let k = 0; k < 8; k++) {
+      if (clr[i + ring[k]] < fit) continue;
+      open++;
+      if (clr[i + ring[(k + 7) % 8]] < fit) runs++;
     }
-    const around = (i) => {
-      const p = nudged.get(i), at = this._lattice(i), dx = p.x - at.x, dz = p.z - at.z;
-      for (let d = 0; d < 8; d++) {
-        const nb = i + off[d];
-        if (!tight(nb) || nudged.has(nb)) continue;
-        // in line with the gap if it fits there, so the way out stays straight
-        const q = this._lattice(nb), x = q.x + dx, z = q.z + dz;
-        const c = this._clearance(x, z);
-        const to = c >= radius - TOL ? { x, z, c } : this._roomiest(nb, radius);
-        if (to) nudged.set(nb, to);
+    return open === 0 || runs > 1;
+  }
+
+  _betweenIslands({ lab }, i) {
+    const { nx } = this;
+    let one = 0;
+    for (let dz = -2; dz <= 2; dz++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const l = lab[i + dz * nx + dx];
+        if (l && one && l !== one) return true;
+        if (l) one = l;
       }
-    };
-    corridor.forEach(around);
+    }
+    return false;
+  }
+
+  // Move the nodes that have no room where they are, and that pick(node) says
+  // stand in a gap, to where the circle fits; then see to it that their
+  // neighbours tie them to the open floor. Returns whether any node moved.
+  _nudgeGaps(floor, pick) {
+    const { radius, fit, clr, nudged } = floor;
+    const least = fit - this.cell * Math.SQRT1_2;   // below this no nudge can help
+    const tight = (i) => clr[i] < fit && clr[i] >= least && clr[i] > 0 && !nudged.has(i);
+    const before = nudged.size, middle = [], other = [];
+    for (let i = 0; i < clr.length; i++) {
+      if (!tight(i) || !pick(i)) continue;
+      const p = this._midGap(i, radius);
+      if (p) middle.push([i, p]); else other.push(i);
+    }
+    for (const [i, p] of middle) nudged.set(i, p);
+    for (const [i] of middle) this._nudgeAround(floor, i, tight);
     for (const i of other) {
       const p = nudged.get(i) || this._roomiest(i, radius);
-      if (p) { nudged.set(i, p); around(i); }
+      if (p) { nudged.set(i, p); this._nudgeAround(floor, i, tight); }
     }
-    return nudged;
+    return nudged.size > before;
+  }
+
+  // Find room for the neighbours of a nudged node too, so the gap has a mouth.
+  _nudgeAround(floor, i, tight) {
+    const { radius, nudged } = floor;
+    const p = nudged.get(i), at = this._lattice(i), dx = p.x - at.x, dz = p.z - at.z;
+    this._straighten(floor, i, dx, dz);
+    for (let d = 0; d < 8; d++) {
+      const nb = i + this._off[d];
+      if (!tight(nb)) continue;
+      // in line with the gap if it fits there, so the way out stays straight
+      const q = this._lattice(nb), x = q.x + dx, z = q.z + dz;
+      const c = this._clearance(x, z);
+      const to = c >= radius - TOL ? { x, z, c } : this._roomiest(nb, radius);
+      if (!to) continue;
+      nudged.set(nb, to);
+      this._straighten(floor, nb, to.x - q.x, to.z - q.z);
+    }
+  }
+
+  // Where the way from a nudged node to an open one beside it clips a corner,
+  // move the open one in line with it.
+  _straighten(floor, i, dx, dz) {
+    const { radius, fit, clr, nudged } = floor;
+    const p = nudged.get(i);
+    for (let d = 0; d < 4; d++) {
+      const nb = i + this._off[d];
+      if (clr[nb] < fit || this._moveClear(floor, i, nb)) continue;
+      const q = this._lattice(nb), x = q.x + dx, z = q.z + dz;
+      if (!this._segClear(p.x, p.z, x, z, radius - TOL)) continue;
+      nudged.set(nb, { x, z, c: this._clearance(x, z) });
+      clr[nb] = 0;
+    }
   }
 
   // The middle of the gap a node stands in, along x or along z, when that is
@@ -302,10 +355,10 @@ export class NavGrid {
     const B = this._boxes, n4 = this._nActive * 4, half = this.cell / 2 + TOL;
     let west = -BIG, east = BIG, north = -BIG, south = BIG;
     for (let b = 0; b < n4; b += 4) {
-      if (B[b + 2] < z && B[b + 3] > z) {
+      if (B[b + 2] <= z && B[b + 3] >= z) {
         if (B[b + 1] <= x) west = Math.max(west, B[b + 1]); else east = Math.min(east, B[b]);
       }
-      if (B[b] < x && B[b + 1] > x) {
+      if (B[b] <= x && B[b + 1] >= x) {
         if (B[b + 3] <= z) north = Math.max(north, B[b + 3]); else south = Math.min(south, B[b + 2]);
       }
     }
@@ -320,11 +373,18 @@ export class NavGrid {
   // way, or null when a circle of `radius` fits at none of them.
   _roomiest(i, radius) {
     const at = this._lattice(i), step = this.cell / 4;
-    let best = null, bestC = radius - TOL;
+    // only the boxes near the node can be the nearest one to a point of the patch
+    const B = this._boxes, n4 = this._nActive * 4, reach = radius + 2 * this.cell, near = [];
+    for (let b = 0; b < n4; b += 4) {
+      if (pointBoxDist2(at.x, at.z, B[b], B[b + 1], B[b + 2], B[b + 3]) < reach * reach) near.push(b);
+    }
+    let best = null, bestC2 = (radius - TOL) * (radius - TOL);
     for (let a = -2; a <= 2; a++) {
       for (let b = -2; b <= 2; b++) {
-        const x = at.x + a * step, z = at.z + b * step, c = this._clearance(x, z);
-        if (c > bestC) { bestC = c; best = { x, z, c }; }
+        const x = at.x + a * step, z = at.z + b * step;
+        let c2 = Infinity;
+        for (const k of near) c2 = Math.min(c2, pointBoxDist2(x, z, B[k], B[k + 1], B[k + 2], B[k + 3]));
+        if (c2 > bestC2) { bestC2 = c2; best = { x, z, c: Math.sqrt(c2) }; }
       }
     }
     return best;
@@ -338,7 +398,7 @@ export class NavGrid {
 
   // where a node stands: on the lattice unless it was nudged
   _place(floor, i) {
-    return this._clr[i] < floor.fit ? floor.nudged.get(i) : this._lattice(i);
+    return floor.clr[i] < floor.fit ? floor.nudged.get(i) : this._lattice(i);
   }
 
   // can the circle move between two neighbouring nodes, one of them nudged?
@@ -378,8 +438,7 @@ export class NavGrid {
   // is none.
   _snap(x, z, floor, need, maxDist, island) {
     const { cell, minX, minZ, nx, nz } = this;
-    const { lab, fit, nudged } = floor;
-    const clr = this._clr;
+    const { lab, fit, nudged, clr } = floor;
     const cx = Math.round((x - minX) / cell), cz = Math.round((z - minZ) / cell);
     const rings = Math.ceil(maxDist / cell) + 1;
     const max2 = maxDist * maxDist;
@@ -413,8 +472,8 @@ export class NavGrid {
   // Nearest node to (x, z) within maxDist, whatever is in between; on `island`
   // when one is given.
   _nearest(x, z, floor, maxDist, island) {
-    const { cell, minX, minZ, nx, nz, _clr: clr } = this;
-    const { lab, fit, nudged } = floor;
+    const { cell, minX, minZ, nx, nz } = this;
+    const { lab, fit, nudged, clr } = floor;
     let best = -1, bestD = maxDist * maxDist;
     for (let iz = 0; iz < nz; iz++) {
       for (let ix = 0; ix < nx; ix++) {
@@ -448,8 +507,8 @@ export class NavGrid {
   // out (_reached says which).
   _astar(s, goal, floor, maxExpansions) {
     const { cell, nx } = this;
-    const { radius, lab } = floor;
-    const clr = this._clr, g = this._g, parent = this._parent, seen = this._seen, closed = this._closed;
+    const { radius, lab, clr } = floor;
+    const g = this._g, parent = this._parent, seen = this._seen, closed = this._closed;
     const off = this._off, offA = this._offA, offB = this._offB, step = this._step;
     const offX = this._offX, offZ = this._offZ, hCell = cell * H_SCALE;
     let heapN = this._heapN, heapF = this._heapF, size = 0;
@@ -531,9 +590,10 @@ export class NavGrid {
   //   { points: [{ x, z }, ...], length, partial }
   // or null when a has no walkable node within reach, or when a coordinate is
   // not a finite number.
-  // points[0] is a itself. The last point is b when b is free and a straight
-  // clear leg ends there; otherwise the node nearest b. partial is true when b
-  // cannot be reached: the path then leads to the closest reachable node.
+  // points[0] is a itself. The last point is b when a circle fits at b; when it
+  // does not, a node beside b that it can reach. partial is true when b cannot be
+  // reached: the path then leads to the closest reachable node. It is also true
+  // for a walker shut in a pocket too tight to leave.
   //   opts.radius         default 0.45
   //   opts.canPassDoor    which closed doors the walker opens; default: any
   //                       that is neither locked nor sealed. Open doors never block.
@@ -606,10 +666,11 @@ export class NavGrid {
 
     const end = this._astar(s, g, floor, maxExpansions);
     if (!this._reached) goalLeg = false;
-    if (!this._reached || (goalFree && !goalLeg)) partial = true;
+    // a leg that has to cut closer than the walker is wide is no way through
+    if (!this._reached || startTie < 2 || (goalFree && !goalLeg)) partial = true;
 
     // nodes of the raw path: the start, the grid nodes, then the goal
-    const path = this._path, parent = this._parent, clr = this._clr;
+    const path = this._path, parent = this._parent;
     let count = 0;
     for (let i = end; i !== -1; i = parent[i]) path[count++] = i;
     const X = this._px, Z = this._pz, C = this._pc;
@@ -617,7 +678,7 @@ export class NavGrid {
     let m = 1;
     for (let i = count - 1; i >= 0; i--) {
       const node = path[i], at = this._place(floor, node);
-      X[m] = at.x; Z[m] = at.z; C[m] = clr[node] < floor.fit ? floor.nudged.get(node).c : clr[node]; m++;
+      X[m] = at.x; Z[m] = at.z; C[m] = at.c === undefined ? floor.clr[node] : at.c; m++;
     }
     if (goalLeg) { X[m] = bx; Z[m] = bz; C[m] = goalClr; m++; }
 
