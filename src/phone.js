@@ -6,8 +6,10 @@
 // Peal, and Cumbert's messages. Sickle corrupts it (phase 4).
 
 import * as THREE from 'three';
+import { WARD_RANGE } from './enemies/peal.js';
 
 const RADAR_RANGE = 17;   // meters shown on the tracker
+const WARD_ARM = 1;       // seconds the phone must be up before the ward works
 
 export class Phone {
   constructor(camera, deps = {}) {
@@ -18,6 +20,7 @@ export class Phone {
     this.world = deps.world;
 
     this.up = false;
+    this.upT = 0;               // seconds since it was raised
     this.t = 0;                 // 0 down, 1 up
     this._redraw = 0;
     this._flicker = 1;
@@ -65,7 +68,7 @@ export class Phone {
   raise() {
     if (this.up) return;
     if (this.state.dead) return;
-    this.up = true;
+    this.up = true; this.upT = 0;
     this.group.visible = true;
     this.audio && this.audio.phoneRaise && this.audio.phoneRaise();
     if (!this.audio || !this.audio.phoneRaise) this.audio && this.audio.click();
@@ -94,14 +97,17 @@ export class Phone {
     this.audio && this.audio.phoneReboot && this.audio.phoneReboot();
   }
 
-  // ward action vs Peal (phase 3 wires the actual push)
+  // Ward off Peal. It arms once the phone has been up for a moment, so the slow
+  // walk is always paid, and the charge is spent whether or not anything is in
+  // reach (onWard says if it was). Returns true if the ward went off.
   ward() {
     if (!this.up || this.rebooting) return false;
-    if (this.state.wardCharge < 25) { this.audio && this.audio.dryFire && this.audio.dryFire(); return false; }
+    if (this.upT < WARD_ARM || this.state.wardCharge < 25) { this.audio && this.audio.dryFire && this.audio.dryFire(); return false; }
     this.state.wardCharge = Math.max(0, this.state.wardCharge - 35);
-    this._wardFlash = 0.4;
-    this.audio && this.audio.wardPulse && this.audio.wardPulse();
-    if (this.onWard) this.onWard();
+    if (this.onWard && this.onWard()) {
+      this._wardFlash = 0.4;
+      this.audio && this.audio.wardPulse && this.audio.wardPulse();
+    } else this.audio && this.audio.dryFire && this.audio.dryFire();
     return true;
   }
 
@@ -122,6 +128,8 @@ export class Phone {
     );
 
     st.phoneUp = this.up && this.t > 0.5;
+
+    if (this.up) this.upT += dt;
 
     // battery drains while up; ward charge regenerates slowly
     if (this.up && st.phoneBattery > 0) st.phoneBattery = Math.max(0, st.phoneBattery - dt * 2.4);
@@ -214,7 +222,7 @@ export class Phone {
     // ward bar
     const wy = 312;
     ctx.fillStyle = dim; ctx.font = '10px monospace';
-    ctx.fillText('WARD  [ LMB ]', 8, wy);
+    ctx.fillText(this.upT < WARD_ARM ? 'WARD  ARMING' : 'WARD  [ LMB ]', 8, wy);
     ctx.strokeStyle = dim; ctx.strokeRect(8, wy + 6, W - 16, 12);
     const wc = st.wardCharge / 100;
     ctx.fillStyle = (this._wardFlash > 0) ? '#dfe9c0' : (this.pealAlert > 0.5 ? '#d6b23a' : green);

@@ -50,11 +50,16 @@ export class EnemyManager {
     return C ? this.spawn(C, x, z, opts) : null;
   }
 
-  // push any active Peal back when the player wards it from the phone
+  // the phone's ward: throws back every Peal it reaches, true if it reached one
   wardPeal() {
-    const p = this._lastPlayerPos || { x: 0, z: 0 };
+    const p = this._lastPlayerPos;
     let warded = false;
-    for (const e of this.enemies) if (e.type === 'peal' && e.alive) { e.pushBack(p.x, p.z); warded = true; }
+    if (!p) return warded;
+    for (const e of this.enemies) {
+      if (e.type !== 'peal' || !e.alive || Math.hypot(e.pos.x - p.x, e.pos.z - p.z) > e.wardRange) continue;
+      e.pushBack(p.x, p.z);
+      warded = true;
+    }
     return warded;
   }
 
