@@ -344,7 +344,7 @@ function addMoon(world, L, win, index) {
 }
 
 function buildMoon(world, L) {
-  (world.windows || MOON_WINDOWS).forEach((win, i) => { if (win.moon !== false) addMoon(world, L, win, i); });
+  (world.windows || MOON_WINDOWS).forEach((win, i) => { if (win.moon !== false && win.drapes !== 'drawn') addMoon(world, L, win, i); });   // drawn drapes keep the moon out
 }
 
 // ---------------------------------------------------------------- strays
@@ -428,7 +428,7 @@ export function buildLights(world) {
     const bodies = [];
     for (let d of ROOM_LIGHTS[room]) {
       const f = d.hearth && world.fireplace;   // the shell's firebox, if it says where it is
-      if (f) d = Object.assign({}, d, { at: [f.x, f.z], yaw: f.yaw != null ? f.yaw : d.yaw });
+      if (f) { const b = f.firebox || f; d = Object.assign({}, d, { at: [b.x, b.z], yaw: f.yaw != null ? f.yaw : d.yaw }); }
       if (d.rest) L.rested.push({ room, d });
       else addFixture(world, L, room, d, bodies);
     }
