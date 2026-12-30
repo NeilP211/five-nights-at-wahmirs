@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
 import { createPostFX } from './postfx.js';
-import { World } from './world.js';
+import { World } from './world/index.js';
 import { Player } from './player.js';
 import { HUD } from './hud.js';
 import { Story } from './story.js';

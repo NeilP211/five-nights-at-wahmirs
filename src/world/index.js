@@ -1,0 +1,125 @@
+// world/index.js - the one floor of Ashgrove manor. Composes the floor plan
+// (layout.js) with the shell, doors, lights, props, pickups, stairwell and
+// collision modules into the World the rest of the game talks to.
+//
+// Coordinate convention: +X east, +Z south, so NORTH is -Z. Player starts in
+// the foyer (south) facing north into the long hall.
+//
+// Public surface (consumed by main.js / player.js / enemies):
+//   new World(scene)
+//   .group .colliders .doors .interactables .lights .hidingSpots .triggers
+//   .rooms  .playerStart {pos, yaw}
+//   .collide(x, z, r, opts)        -> {x, z} pushed out of geometry
+//   .roomAt(x, z)                  -> room name or null
+//   .randomPoint(roomName)         -> THREE.Vector3 on the floor of a room
+//   .nextWaypoint(fromV3, toV3)    -> THREE.Vector3 to steer toward (nav graph)
+//   .lineBlocked(aV3, bV3)         -> true if a wall blocks the segment
+//   .unlock(id)                    -> open + unlock a door by id
+//   .applyChange()                 -> mutate the floor for the backtrack
+//   .update(dt, ctx)               -> flicker, door anims, light culling
+
+import * as THREE from 'three';
+import * as MAT from '../materials.js';
+import { ROOMS, PLAYER_START, doorSpecs } from './layout.js';
+import * as shell from './shell.js';
+import * as doors from './doors.js';
+import * as lights from './lights.js';
+import * as props from './props.js';
+import * as pickups from './pickups.js';
+import * as stairwell from './stairwell.js';
+import * as nav from './collide.js';
+
+export class World {
+  constructor(scene) {
+    this.scene = scene;
+    this.group = new THREE.Group();
+    scene.add(this.group);
+
+    this.colliders = [];       // {minX,maxX,minZ,maxZ, door?}
+    this.doors = [];
+    this.interactables = [];
+    this.lights = [];
+    this.glowLights = [];      // pickup/note/stair glows, culled by simple proximity
+    this.hidingSpots = [];
+    this.triggers = [];
+    this.rooms = ROOMS;
+    this.changed = false;
+
+    // shared materials (kept few so static geometry merges into few draws)
+    this.mats = {
+      wall: MAT.makeWallMaterial({ repeat: [1, 1] }),
+      floorWood: MAT.makeFloorMaterial({ repeat: [1, 1] }),
+      floorTile: MAT.makeTileMaterial({ repeat: [1, 1] }),
+      concrete: MAT.makeConcreteMaterial({ repeat: [1, 1] }),
+      ceil: MAT.makeCeilingMaterial({ repeat: [1, 1] }),
+      wood: MAT.makeWoodMaterial({ repeat: [1, 1] }),
+      metal: MAT.makeMetalMaterial({ repeat: [1, 1] }),
+      fabric: MAT.makeFabricMaterial({ repeat: [1, 1] }),
+    };
+
+    this._accum = { wall: [], floorWood: [], floorTile: [], concrete: [], ceil: [] };
+    this._doorSpecs = doorSpecs();
+
+    const s = PLAYER_START;
+    this.playerStart = { pos: new THREE.Vector3(s.pos.x, s.pos.y, s.pos.z), yaw: s.yaw };
+
+    props.initBlood(this);
+    shell.buildShell(this);
+    doors.buildDoors(this);
+    lights.buildLights(this);
+    props.buildProps(this);
+    pickups.buildPickups(this);
+    stairwell.buildStairwell(this);
+    shell.finalizeStatic(this);
+    nav.buildNav(this);
+  }
+
+  _addCollider(minX, maxX, minZ, maxZ, door) {
+    this.colliders.push({ minX, maxX, minZ, maxZ, door: door || null });
+  }
+
+  // ---------------------------------------------------------------- doors
+  toggleDoor(door) { return doors.toggleDoor(door); }
+  openDoor(door) { doors.openDoor(door); }
+  unlock(id) { doors.unlock(this, id); }
+
+  // ---------------------------------------------------------------- gore
+  bloodSpatter(x, z, size) { props.bloodSpatter(this, x, z, size); }
+  _floorDecal(type, x, z, size, seed) { return props.floorDecal(this, type, x, z, size, seed); }
+
+  // ---------------------------------------------------------------- collision / nav
+  collide(x, z, r, opts) { return nav.collide(this, x, z, r, opts); }
+  lineBlocked(a, b) { return nav.lineBlocked(this, a, b); }
+  roomAt(x, z) { return nav.roomAt(x, z); }
+  randomPoint(name) { return nav.randomPoint(name); }
+  roomCenter(name) { return nav.roomCenter(name); }
+  nextWaypoint(from, to) { return nav.nextWaypoint(this, from, to); }
+
+  // ---------------------------------------------------------------- changed space
+  applyChange() {
+    if (this.changed) return;
+    this.changed = true;
+    // a door that was open is now closed, one closed now creaks open
+    const dining = this.doors.find(d => this.interactables.find(i => i.door === d && i.id === 'dining'));
+    if (dining) { dining.closed = false; dining.target = -Math.PI * 0.62; }
+    // the kitchen body drags itself away and leaves its smears
+    props.applyChange(this);
+    // kill several lights for the run back
+    for (const e of this.lights) {
+      if (['hall', 'dining', 'kitchen', 'foyer'].includes(e.room) && Math.random() < 0.6) { e.on = false; e.light.intensity = 0; }
+    }
+    // nursery nightlight wakes faintly
+    if (this.nurseryLight) { this.nurseryLight.base = 1.2; this.nurseryLight.cfg = { type: 'flicker', amt: 0.4 }; }
+  }
+
+  enterStudy() {
+    if (this.studyLight) this.studyLight.base = 4.5;
+  }
+
+  // ---------------------------------------------------------------- update
+  update(dt, ctx = {}) {
+    doors.updateDoors(this, dt, ctx);     // door swings, doors opening on their own
+    lights.updateLights(this, dt, ctx);   // flicker, distance culling
+    pickups.updatePickups(this, dt);      // pickup spin
+  }
+}
