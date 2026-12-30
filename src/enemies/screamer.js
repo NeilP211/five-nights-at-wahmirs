@@ -20,8 +20,9 @@ export class Screamer extends Enemy {
     this.doorstep = null;        // where it lands when it bursts out of its wardrobe
   }
 
-  buildMesh() {
-    super.buildMesh();
+  // worn only until its model is loaded
+  buildStandIn() {
+    super.buildStandIn();
     // gaunt: thin the torso, lengthen the reaching arms, wide staring eyes and
     // a gaping shriek of a mouth
     this.parts.torso.scale.set(0.78, 1.08, 0.78);

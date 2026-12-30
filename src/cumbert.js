@@ -7,6 +7,7 @@
 
 import * as THREE from 'three';
 import { losClear } from './core/geom.js';
+import { rig } from './enemies/rig.js';
 
 // where he may first appear, best first: meters ahead, radians off the view
 const SPOTS = [];
@@ -21,7 +22,8 @@ export class Cumbert {
     this.state = deps.state;
     this.world = deps.world;
 
-    // warm apparition (amber, glowing, non-threatening)
+    // warm apparition (amber, glowing, non-threatening): simple shapes until his
+    // model is loaded, then the model alone
     this.group = new THREE.Group();
     const warm = new THREE.MeshStandardMaterial({ color: 0x1a0f04, emissive: 0xffb258, emissiveIntensity: 1.8, transparent: true, opacity: 0, roughness: 1 });
     this.mat = warm;
@@ -30,6 +32,14 @@ export class Cumbert {
     const armL = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.6, 0.09), warm); armL.position.set(-0.26, 1.25, 0);
     const armR = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.6, 0.09), warm); armR.position.set(0.26, 1.3, 0.05); armR.rotation.x = -0.5; // a gentle gesture
     this.group.add(torso, head, armL, armR);
+    this.actor = null;
+    rig.ready.then(() => {
+      this.actor = rig.acquire('cumbert');
+      if (!this.actor) return;
+      this.group.remove(torso, head, armL, armR);
+      this.group.add(this.actor.root);
+      this.actor.play('idle');
+    });
     this.light = new THREE.PointLight(0xffb869, 0, 6, 2); this.light.position.y = 1.4;
     this.group.add(this.light);
     this.group.visible = false;
@@ -105,6 +115,7 @@ export class Cumbert {
     if (this.holdT > 0) { this.holdT -= dt; if (this.holdT <= 0) this.targetOpacity = 0; }
     this.opacity += (this.targetOpacity - this.opacity) * Math.min(1, dt * 3);
     this.mat.opacity = this.opacity;
+    if (this.actor) { this.actor.fade(this.opacity); this.actor.update(dt); }
     this.light.intensity = this.opacity * 2.2;
     this.group.visible = this.opacity > 0.02;
     if (this.group.visible) {

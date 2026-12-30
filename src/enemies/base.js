@@ -1,5 +1,5 @@
 // enemies/base.js - shared enemy behavior: walking the nav grid, sensing the
-// player, melee attacks, damage, and death. The body and its limb animation live in
+// player, melee attacks, damage, and death. The body and its animation live in
 // body.js. Each threat type extends this and overrides update().
 
 import * as THREE from 'three';
@@ -75,7 +75,8 @@ export class Enemy {
   // ---- silhouette ---------------------------------------------------------
   // the body lives in body.js; these stay methods so subclasses can override
   // them and call super
-  buildMesh() { BODY.buildMesh(this); }
+  buildMesh() { BODY.build(this); }
+  buildStandIn() { BODY.buildStandIn(this); }     // worn until its model is loaded
   _addWounds() { BODY.addWounds(this); }
   _buildFace(headPivot) { BODY.buildFace(this, headPivot); }
   _buildHair(headPivot) { BODY.buildHair(this, headPivot); }
@@ -315,24 +316,17 @@ export class Enemy {
     if (this.voice) { this.voice.stop(); this.voice = null; }
   }
 
-  _updateDeath(dt) {
-    this.dyingT += dt;
-    // crumple forward and sink into the floor, then remove
-    const k = Math.min(1, this.dyingT / 1.2);
-    this.group.rotation.x = k * 1.4;
-    this.group.position.y = -k * 0.9;
-    this.group.scale.setScalar(this.scale * (1 - k * 0.2));
-    if (this.dyingT > 1.6) this.removeMe = true;
-  }
+  _updateDeath(dt) { BODY.updateDeath(this, dt); }
 
   remove() {
     if (this.voice) { try { this.voice.stop(); } catch (e) { warn('stop voice', e); } this.voice = null; }
     this.world.group.remove(this.group);
-    this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
+    BODY.dispose(this);
   }
 
   // ---- per-frame ----------------------------------------------------------
   update(dt, ctx) {
+    BODY.animate(this, dt, ctx);
     if (this.dying) { this._updateDeath(dt); return; }
     if (this.hitFlash > 0) {
       this.hitFlash -= dt;

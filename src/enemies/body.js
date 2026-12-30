@@ -1,15 +1,197 @@
-// enemies/body.js - how the creatures look and move their limbs: the stylized
-// low-poly humanoid silhouette (the dark and fog hide detail), wounds, the face,
-// hair, and the lurching walk and idle twitch. The Enemy class (base.js) owns
-// behavior and delegates here, so looks can change without touching behavior.
+// enemies/body.js - how the creatures look and move. Every one of them is a
+// skinned model (rig.js, creature-cast.js); this file reads what an enemy is
+// doing off its own fields and picks the clip for it. The Enemy class (base.js)
+// owns behavior and delegates here, so looks can change without touching it.
 // Every function takes the enemy it works on.
+//
+// While the models load, or when a file fails, an enemy wears a stand-in of
+// simple shapes and changes into its model as soon as there is one.
 
 import * as THREE from 'three';
 import * as MAT from '../materials.js';
+import { rig } from './rig.js';
 
-// ---- silhouette ---------------------------------------------------------
-export function buildMesh(enemy) {
-  const mat = MAT.makeFleshMaterial({ color: enemy.color, seed: 10 + enemy.id });
+const SHAMBLERS = ['shambler', 'shambler_b', 'shambler_c'];
+const BODILESS = ['peal', 'sickle'];
+const STILL = 0.25;          // m/s below which a creature stands
+const TELEPORT = 15;         // m/s above which it did not walk there
+const LOOK_RANGE = 10;       // meters within which it watches a player it can see
+const LIE_SECS = 4;          // a body lies there this long after its fall,
+const DISSOLVE_SECS = 1.5;   // then is gone in this long
+const FALL_BACK = 1.8;       // meters of floor behind it that a body of 1.8 m falls onto
+
+// ---- dressing -----------------------------------------------------------
+// the cast member an enemy plays; the shamblers take turns between those there are
+function castOf(enemy) {
+  if (enemy.type !== 'shambler') return enemy.type;
+  const there = SHAMBLERS.filter((k) => rig.has(k));
+  return there.length ? there[enemy.id % there.length] : SHAMBLERS[0];
+}
+
+export function build(enemy) {
+  if (rig.has(castOf(enemy))) { dress(enemy); return; }
+  if (BODILESS.includes(enemy.type)) enemy.parts = signal();
+  else enemy.buildStandIn();
+  dressLater(enemy);
+}
+
+function dressLater(enemy) {
+  const loading = rig.ready;
+  loading.then(() => {
+    if (enemy.gone || enemy.dying) return;
+    if (rig.ready !== loading) dressLater(enemy);
+    else if (rig.has(castOf(enemy))) { undress(enemy); dress(enemy); }
+  });
+}
+
+// take the stand-in off again; its textures are shared and stay
+function undress(enemy) {
+  for (const o of [...enemy.group.children]) {
+    enemy.group.remove(o);
+    o.traverse((m) => { if (m.isMesh) { m.geometry.dispose(); m.material.dispose(); } });
+  }
+}
+
+function dress(enemy) {
+  const actor = rig.acquire(castOf(enemy), { seed: enemy.id % 11 * 1.7 + 1, at: enemy.id * 0.37 });
+  actor.root.scale.setScalar(1 / enemy.scale);   // the models are built to size
+  actor.play('idle'); actor.update(1e-4);        // on its feet before anybody sees it
+  enemy.group.add(actor.root);
+  enemy.actor = actor;
+  enemy.group.position.y = 0;
+  // what the behavior code writes to: animate() reads it from here
+  enemy.parts = BODILESS.includes(enemy.type) ? signal() : puppet();
+  enemy.mat = { opacity: enemy.type === 'stalker' ? (enemy.opacity || 0) : 1 };
+  enemy.faceMats = []; enemy.hairMat = null;
+  enemy.eyeMat = { emissiveIntensity: 1 };
+  enemy._at = null; enemy._v = 0; enemy._cd = enemy.attackCd || 0; enemy._flash = 0; enemy._blow = 0;
+}
+
+const signal = () => ({ core: { material: { opacity: 0 }, position: new THREE.Vector3() } });
+function puppet() {
+  const parts = {};
+  for (const n of ['torso', 'head', 'headPivot', 'armL', 'armR', 'legL', 'legR']) parts[n] = { position: new THREE.Vector3(), rotation: new THREE.Vector3(), scale: new THREE.Vector3(1, 1, 1) };
+  return parts;
+}
+
+// it leaves the house for good
+export function dispose(enemy) {
+  enemy.gone = true;
+  if (enemy.actor) { rig.release(enemy.actor); enemy.actor = null; }
+  else undress(enemy);
+}
+
+// ---- what it is doing ---------------------------------------------------
+// The state whose clip an enemy should show (see creature-cast.js), from the
+// fields its behavior keeps. moving: it really covers ground.
+export function stateOf(enemy, moving) {
+  if (enemy.animState) return enemy.animState === 'walk' && !moving ? 'idle' : enemy.animState;   // Jeyan says it himself
+  if (enemy.startled > 0) return 'windup';
+  if (enemy.stagger > 0) return 'stunned';
+  const mind = enemy.brain ? enemy.brain.mode : 'patrol';
+  if (moving) return mind === 'hunt' || enemy.fleeT > 0 ? 'hunt' : 'walk';
+  if (enemy.sleepT > 0 || enemy.mode === 'dormant') return 'idle';
+  if (mind === 'hunt') return 'ready';
+  return mind === 'patrol' ? 'idle' : 'search';
+}
+
+// called at the top of every Enemy.update, also while it sleeps
+export function animate(enemy, dt, ctx) {
+  const a = enemy.actor;
+  if (!a || enemy.dying || dt <= 0) return;
+  if (BODILESS.includes(enemy.type)) { flicker(enemy, dt, ctx); return; }
+  const { x, z } = enemy.group.position, was = enemy._at;
+  if (was) {
+    const v = Math.hypot(x - was.x, z - was.z) / dt;
+    if (v < TELEPORT) enemy._v += (v - enemy._v) * Math.min(1, dt * 12);
+    was.x = x; was.z = z;
+  } else enemy._at = { x, z };
+
+  a.play(stateOf(enemy, enemy._v > STILL), enemy._v);
+  // a blow landed: its cooldown just jumped up
+  if (enemy.attackCd > enemy._cd + 0.05) {
+    const twist = a.clips.has('catch') && enemy._blow++ % 2 ? 'catch' : 'attack';
+    a.once(twist, { secs: enemy.attackInterval * 0.95, strike: true });
+  }
+  enemy._cd = enemy.attackCd;
+  // hit: a wince, unless it is busy striking or charging
+  const flash = enemy.hitFlash > 0 ? 1 : 0;
+  if (flash && !enemy._flash && !a.shot && !['windup', 'charge', 'stunned'].includes(a.state)) a.once('hit');
+  if (flash !== enemy._flash) a.flash(flash);
+  enemy._flash = flash;
+  if (enemy.health < enemy.maxHealth) a.bleed(0.5 * (1 - enemy.health / enemy.maxHealth));
+  if (enemy.type === 'stalker') a.fade(Math.min(1, enemy.mat.opacity / 0.8));
+  a.update(dt, watched(enemy, ctx), enemy.parts.headPivot.rotation.z);
+}
+
+// the point its head turns to: the player's face, if it knows where that is
+function watched(enemy, ctx) {
+  const p = ctx && ctx.playerPos;
+  if (!p || ctx.state.hidden || enemy.sleepT > 0 || enemy.mode === 'dormant' || enemy.mode === 'stunned') return null;
+  if (enemy.brain) return enemy.brain.sees ? p : null;
+  return Math.hypot(p.x - enemy.pos.x, p.z - enemy.pos.z) < LOOK_RANGE && enemy.world.los(enemy.pos.x, enemy.pos.z, p.x, p.z) ? p : null;
+}
+
+// Peal drifts, facing whoever it comes for; Sickle is torn into the picture
+function flicker(enemy, dt, ctx) {
+  const a = enemy.actor, { opacity } = enemy.parts.core.material, t = a._time;
+  a.root.visible = opacity > 0;
+  if (!opacity) return;
+  if (enemy.type === 'peal') {
+    a.fade(opacity * 5);
+    const p = ctx.playerPos;
+    a.root.rotation.y = Math.atan2(p.x - enemy.pos.x, p.z - enemy.pos.z) + 0.12 * Math.sin(t * 0.9);
+    a.root.position.y = 0.07 + 0.04 * Math.sin(t * 1.3);
+  } else {
+    a.fade(opacity * 6);
+    const n = Math.floor(t * 14), jump = Math.sin(n * 127.1) * 43758.5453;
+    a.root.position.x = (jump - Math.floor(jump) - 0.5) * 0.14;
+    a.root.rotation.y = n * 2.4;
+  }
+  a.play('idle');
+  a.update(dt);
+}
+
+// ---- death --------------------------------------------------------------
+export function updateDeath(enemy, dt) {
+  const a = enemy.actor, g = enemy.group;
+  enemy.dyingT += dt;
+  if (!a) {
+    // the stand-in crumples forward and sinks into the floor
+    const k = Math.min(1, enemy.dyingT / 1.2);
+    g.rotation.x = k * 1.4;
+    g.position.y = -k * 0.9;
+    g.scale.setScalar(enemy.scale * (1 - k * 0.2));
+    if (enemy.dyingT > 1.6) enemy.removeMe = true;
+    return;
+  }
+  const { clip } = a.clips.get('death');
+  if (!enemy._fall) {
+    a.flash(0); a.eyes(0); a.fade(1); a.bleed(0.6);
+    a.once('death', { hold: true });
+    enemy._fall = fallShift(enemy);
+  }
+  if (enemy.dyingT < 1) { g.position.x += enemy._fall.x * dt; g.position.z += enemy._fall.z * dt; }
+  a.update(dt);
+  const gone = (enemy.dyingT - clip.duration - LIE_SECS) / DISSOLVE_SECS;
+  if (gone > 0) a.fade(1 - Math.min(1, gone));
+  if (gone >= 1) enemy.removeMe = true;
+}
+
+// It falls on its back. With a wall behind it, it stumbles forward as it goes
+// down, so it does not end up lying through the wall. Returns { x, z } meters.
+function fallShift({ world, pos, facing, actor }) {
+  const back = FALL_BACK * (actor.recipe.scale || 1), sx = Math.sin(facing), sz = Math.cos(facing);
+  const room = (d) => world.firstHit(pos.x, pos.z, pos.x + sx * d, pos.z + sz * d) * Math.abs(d);
+  const short = Math.min(back - Math.min(back, room(-back)), Math.max(0, room(back) - 0.4));
+  return { x: sx * short, z: sz * short };
+}
+
+// ---- the stand-in -------------------------------------------------------
+// a plain dark figure of simple shapes, shown only until the models are loaded
+export function buildStandIn(enemy) {
+  const mat = MAT.makeFleshMaterial({ seed: 10 });   // one skin for all of them: it is baked once
+  mat.color.setHex(enemy.color);
   enemy.mat = mat;
 
   // torso as a small group: a tapered body capsule with a broader chest and a
@@ -117,22 +299,25 @@ export function buildHair(enemy, headPivot) {
   enemy.parts.hair = grp;
 }
 
-// ---- animation ----------------------------------------------------------
+// ---- gestures -----------------------------------------------------------
+// Behavior code calls these every frame. They swing the limbs of a stand-in;
+// a model only takes the tilt of the head from them, the clips do the rest.
 export function walkAnim(enemy, dt, intensity = 1, lurch = 0.2) {
   enemy.walkPhase += dt * (4 + enemy.speed) * intensity;
   const s = Math.sin(enemy.walkPhase), c = Math.cos(enemy.walkPhase * 0.5);
   const { armL, armR, legL, legR, torso, headPivot } = enemy.parts;
-  if (legL) { legL.rotation.x = s * 0.6 * intensity; legR.rotation.x = -s * 0.6 * intensity; }
-  if (armL) { armL.rotation.x = -s * 0.4 * intensity + lurch; armR.rotation.x = s * 0.4 * intensity + lurch; }
-  if (torso) torso.rotation.x = lurch * 0.5 + Math.abs(c) * 0.05;
-  if (headPivot) headPivot.rotation.z = lurch * 0.3 + Math.sin(enemy.walkPhase * 0.5) * 0.05;
-  if (headPivot && Math.random() < 0.03) headPivot.rotation.z = (Math.random() - 0.5) * 0.7; // sudden sickening head jerk
-  if (intensity > 0.01) enemy.group.position.y = Math.abs(s) * 0.04;
+  if (!torso) return;
+  legL.rotation.x = s * 0.6 * intensity; legR.rotation.x = -s * 0.6 * intensity;
+  armL.rotation.x = -s * 0.4 * intensity + lurch; armR.rotation.x = s * 0.4 * intensity + lurch;
+  torso.rotation.x = lurch * 0.5 + Math.abs(c) * 0.05;
+  headPivot.rotation.z = lurch * 0.3 + Math.sin(enemy.walkPhase * 0.5) * 0.05;
+  if (!enemy.actor && intensity > 0.01) enemy.group.position.y = Math.abs(s) * 0.04;
 }
 
+// standing still, with a jerk of the head about twice a second
 export function idleTwitch(enemy, dt) {
   enemy.walkPhase += dt * 2;
   const { headPivot, armR } = enemy.parts;
-  if (Math.random() < 0.04 && headPivot) headPivot.rotation.z = (Math.random() - 0.5) * 0.9;
-  if (Math.random() < 0.02 && armR) armR.rotation.x = (Math.random() - 0.5) * 0.7;
+  if (Math.random() < 2.4 * dt) headPivot.rotation.z = (Math.random() - 0.5) * 0.9;
+  if (Math.random() < 1.2 * dt) armR.rotation.x = (Math.random() - 0.5) * 0.7;
 }

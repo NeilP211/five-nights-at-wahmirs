@@ -29,6 +29,7 @@ const TRACKS = [
   ['screens', () => import('./tracks/screens.js')],
   ['house', () => import('./tracks/house.js')],
   ['nights', () => import('./tracks/nights.js')],
+  ['rigs', () => import('./tracks/rigs.js')],
 ];
 
 export const LIST = '__list';   // the reserved name that lists scenarios instead of running one
@@ -54,8 +55,9 @@ export async function run(name) {
       fail('threw: ' + ((e && e.stack) || e));
     }
     // let two frames draw, so an error in rendering the end state is caught too
+    // (the software renderer can need many seconds for the first one: it compiles every shader in view)
     const g = harness.game(), f = g.frame, t0 = performance.now();
-    while (g.frame < f + 2 && performance.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 20));
+    while (g.frame < f + 2 && performance.now() - t0 < 30000) await new Promise((r) => setTimeout(r, 20));
     if (g.frame < f + 2) fail('the frame loop stopped');
   }
 

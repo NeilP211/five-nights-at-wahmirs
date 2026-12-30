@@ -32,8 +32,9 @@ export class Entity extends Enemy {
     this.near = 0;
   }
 
-  buildMesh() {
-    super.buildMesh();
+  // worn only until its model is loaded
+  buildStandIn() {
+    super.buildStandIn();
     // massive, broad, hunched; long heavy reaching arms, oversized grinning head
     this.parts.torso.scale.set(1.25, 1.35, 1.1); this.parts.torso.position.y = 1.18;
     this.parts.headPivot.scale.setScalar(1.35);  // enlarge head + face + grin together
