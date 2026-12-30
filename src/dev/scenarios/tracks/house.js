@@ -6,7 +6,7 @@ import { scenario } from '../index.js';
 // ============================================================================
 // SHELL: doors, the front door, the stairs, windows, the draw call budget
 // ============================================================================
-import { doorHang, windowSpecs, STAIR, WT } from '../../../world/layout.js';
+import { doorHang, windowSpecs, roomFaces, STAIR, WT } from '../../../world/layout.js';
 
 const DT = 1 / 60;
 
@@ -208,4 +208,25 @@ scenario('house-draw-calls', (t) => {
   }
   t.info('mostTriangles', tris);
   t.expect(worst, 'draw calls in the worst empty-house view').toBeLessThan(220);
+});
+
+// B79 and B82: a flat thing on a wall neither fights the wall for the same
+// depth nor floats off it. Checked for every upright plane in the world.
+scenario('house-flat-things-sit-on-walls', (t) => {
+  const g = quietHouse(t, 306), { world } = g;
+  let hung = 0;
+  for (const o of world.group.children) {
+    if (!o.isMesh || o.userData.shell || o.geometry.type !== 'PlaneGeometry' || Math.abs(o.rotation.x) > 1e-3) continue;
+    const nx = Math.round(Math.sin(o.rotation.y)), nz = Math.round(Math.cos(o.rotation.y));
+    const { x, y, z } = o.position, room = world.roomAt(x + nx * 0.3, z + nz * 0.3);
+    if (!room) continue;
+    const face = roomFaces(room).find((f) => f.normal[0] === nx && f.normal[1] === nz);
+    const off = (x - face.a[0]) * nx + (z - face.a[1]) * nz, m = (x - face.a[0]) * nz - (z - face.a[1]) * nx;
+    if (Math.abs(off) > 0.25 || face.openings.some((o2) => m > o2.from && m < o2.to && y > o2.bottom && y < o2.top)) continue;
+    hung++;
+    const where = `the plane at ${x.toFixed(2)}, ${y.toFixed(2)}, ${z.toFixed(2)} in the ${room}`;
+    t.expect(off, `${where}: proud of the wall, not in it`).toBeGreaterThan(0.003);
+    t.expect(off, `${where}: against the wall, not floating`).toBeLessThan(0.031);
+  }
+  t.info('planesOnWalls', hung);
 });

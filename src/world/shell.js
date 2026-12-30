@@ -172,7 +172,10 @@ function buildRoom(world, name) {
   }
 
   const inner = { x0: x0 + WT / 2, x1: x1 - WT / 2, z0: z0 + WT / 2, z1: z1 - WT / 2, y: H };
-  if (fin.rose) addSlots(world, kit.place(kit.ceilingRose({ radius: 0.5 }), at(fin.rose[0], H, fin.rose[1])));
+  if (fin.rose) {
+    addSlots(world, kit.place(kit.ceilingRose({ radius: 0.5 }), at(fin.rose[0], H, fin.rose[1])));
+    world.roses.push({ room: name, x: fin.rose[0], z: fin.rose[1] });
+  }
   if (fin.beams) addSlots(world, kit.ceilingBeams(inner, fin.beams));
 }
 
@@ -291,6 +294,7 @@ function buildExterior(world) {
 export function buildShell(world) {
   world._shell = { parts: {}, glass: null };
   world.windows = [];        // every window opening, for moonlight: see buildWindows
+  world.roses = [];          // where a plaster rose waits for a chandelier: { room, x, z }
   for (const name in ROOMS) buildRoom(world, name);
   buildCore(world);
   buildCasings(world);
@@ -300,8 +304,35 @@ export function buildShell(world) {
   buildExterior(world);
 }
 
+// Anything hung flat on a wall (a decal, a picture, a mirror: a bare plane
+// standing upright in world.group) is seated on the face of that wall: a hair
+// proud of it if it was buried in it or flush with it, close against it if it
+// was left floating in front. Planes over a doorway or a window are left alone.
+const SEAT_MIN = 0.004, SEAT_MAX = 0.03, SEAT_REACH = 0.25;
+function seatWallHangings(world) {
+  const faces = {};
+  for (const o of world.group.children) {
+    if (!o.isMesh || o.userData.shell || !o.geometry || o.geometry.type !== 'PlaneGeometry') continue;
+    if (Math.abs(o.rotation.x) > 1e-3 || Math.abs(o.rotation.z) > 1e-3) continue;
+    const nx = Math.round(Math.sin(o.rotation.y)), nz = Math.round(Math.cos(o.rotation.y));
+    if (Math.abs(nx) + Math.abs(nz) !== 1) continue;   // not square to a wall
+    const { x, y, z } = o.position;
+    const room = world.roomAt(x + nx * 0.3, z + nz * 0.3);
+    if (!room) continue;
+    const face = (faces[room] || (faces[room] = roomFaces(room))).find((f) => f.normal[0] === nx && f.normal[1] === nz);
+    const off = (x - face.a[0]) * nx + (z - face.a[1]) * nz;
+    if (off < -SEAT_REACH || off > SEAT_REACH || (off >= SEAT_MIN && off <= SEAT_MAX)) continue;
+    const m = (x - face.a[0]) * nz - (z - face.a[1]) * nx;
+    if (face.openings.some((g) => m > g.from && m < g.to && y > g.bottom && y < g.top)) continue;
+    const to = off < SEAT_MIN ? 0.006 : 0.012;
+    o.position.x += nx * (to - off);
+    o.position.z += nz * (to - off);
+  }
+}
+
 // merge everything gathered so far into one mesh per surface
 export function finalizeStatic(world) {
+  seatWallHangings(world);
   const { parts, glass } = world._shell;
   for (const key in parts) {
     const merged = kit.mergeSlots(parts[key].map((g) => ({ [key]: g })))[key];

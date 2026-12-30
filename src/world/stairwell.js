@@ -35,7 +35,8 @@ export function buildStairwell(world) {
   const under = 0.7;   // how far the side walls run on below the treads
 
   // the flight: the kit looks down +Z from its top nosing, the house's runs east
-  addSlots(world, kit.place(kit.stairFlight({ width: mouth.w - 0.1, rise, run, steps, handrail: 'right' }), at(topX, 0, zc, Math.PI / 2)));
+  // (the kit paints its risers; these are bare cellar stairs, wood all through)
+  addSlots(world, kit.place(kit.stairFlight({ width: mouth.w - 0.1, rise, run, steps, handrail: 'right' }), at(topX, 0, zc, Math.PI / 2)), { paintWood: 'trimWood' });
 
   // side walls, cut to the slope: north faces south, south faces north
   const wall = (z, flip) => {
