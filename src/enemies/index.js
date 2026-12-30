@@ -43,7 +43,6 @@ export class EnemyManager {
     this.enemies.length = 0;
     this._noises.length = 0;
     this.entity = null;
-    this.parlorScreamer = null;
     this.kitchenShamblers = [];
   }
 
@@ -186,12 +185,7 @@ export class EnemyManager {
     // parlor wardrobe screamer: bursts out when the player gets close
     if (!f.parlorPlaced && room === 'parlor') {
       f.parlorPlaced = true;
-      this.parlorScreamer = this.spawn(Screamer, 12.4, -8.2, {});
-      this.parlorScreamer.detectRange = 0.1; // only the director triggers it
-    }
-    if (this.parlorScreamer && this.parlorScreamer.mode === 'dormant') {
-      const d = Math.hypot(ctx.playerPos.x - 12.6, ctx.playerPos.z - (-8.4));
-      if (d < 2.8) this.parlorScreamer.trigger(ctx);
+      this.spawn(Screamer, 12.4, -8.2, {}).hideIn(w.parlorWardrobe);
     }
 
     // THE ENTITY: armed once the player takes the cellar key and must run back.
@@ -211,10 +205,11 @@ export class EnemyManager {
   }
 
   // Push apart the bodies that overlap, and out of the player's space, then out
-  // of the walls. A bigger one gives less ground, and nothing bends a charge.
+  // of the walls. A bigger one gives less ground, and nothing bends a charge or
+  // moves one that sleeps.
   _separate(player) {
     const solid = this.enemies.filter((e) => e.alive && e.group.visible && !BODILESS.includes(e.type));
-    const circles = solid.map((e) => ({ x: e.pos.x, z: e.pos.z, r: e.radius, weight: e.mode === 'charge' ? Infinity : e.radius * e.radius }));
+    const circles = solid.map((e) => ({ x: e.pos.x, z: e.pos.z, r: e.radius, weight: e.mode === 'charge' || e.sleepT > 0 ? Infinity : e.radius * e.radius }));
     circles.push({ x: player.x, z: player.z, r: PLAYER_GAP, weight: Infinity });
     for (let i = 0; i < SEPARATE_ROUNDS; i++) {
       separateCircles(circles);

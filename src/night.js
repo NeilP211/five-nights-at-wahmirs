@@ -8,6 +8,14 @@
 import * as THREE from 'three';
 import { NIGHTS, nightDone, RESPAWN_ROOM } from './core/nights.js';
 
+// A night never starts with a creature in the player's face.
+const START_GAP = 12;        // meters from the player, and out of sight, for every one of them
+const PEAL_GAP = 18;         // Peal comes straight through the walls
+const HUNTER_WALK = 18;      // meters Cumshas would have to walk: two rooms away or more
+const START_SLEEP = 15;      // seconds before they stir
+const HUNTER_SLEEP = 20;
+const SPAWN_TRIES = 200;
+
 export class NightManager {
   constructor(deps) {
     Object.assign(this, deps); // state, world, enemies, hud, cumbert, phone, player, camera, audio
@@ -53,29 +61,53 @@ export class NightManager {
   }
 
   _spawnCast(cast, n) {
-    const far = () => this.world.randomPoint(['kitchen', 'study', 'master', 'bath', 'parlor'][Math.floor(Math.random() * 5)]);
+    const add = (type, rooms, opts) => {
+      const p = this._startSpot(rooms, opts), e = this.enemies.spawnType(type, p.x, p.z);
+      e.sleepT = START_SLEEP;
+      return e;
+    };
     for (const token of cast) {
       if (token === 'peal') {
-        const p = this.world.randomPoint('study');
-        const e = this.enemies.spawnType('peal', p.x, p.z);
-        if (e) { e.speed = 1.15 + (n - 1) * 0.18; e.warnDist = 9; }
+        const e = add('peal', ['study'], { gap: PEAL_GAP });
+        e.speed = 1.15 + (n - 1) * 0.18; e.warnDist = 9;
       } else if (token === 'sickle') {
-        const p = far(); this.enemies.spawnType('sickle', p.x, p.z);
+        add('sickle', ['kitchen', 'study', 'master', 'bath', 'parlor']).sleepT = 0;   // it never touches the player
       } else if (token === 'jeyan') {
-        const p = this.world.randomPoint('kitchen'); this.enemies.spawnType('jeyan', p.x, p.z);
+        add('jeyan', ['kitchen']);
       } else if (token === 'cumshas') {
-        const p = this.world.roomCenter('backhall');
-        const e = this.enemies.spawnType('cumshas', p.x, p.z);
-        if (e) { if (e.setNight) e.setNight(n); if (e.activate) e.activate(); }
+        const e = add('cumshas', ['backhall'], { walk: HUNTER_WALK });
+        e.sleepT = HUNTER_SLEEP;
+        e.setNight(n); e.activate();
       }
     }
     // lesser haunts (faded remnants) to keep rooms populated, scaling with night
     const haunts = Math.min(4, n);
-    for (let i = 0; i < haunts; i++) {
-      const p = this.world.randomPoint(['dining', 'kitchen', 'parlor', 'master'][i % 4]);
-      this.enemies.spawnType('shambler', p.x, p.z);
+    for (let i = 0; i < haunts; i++) add('shambler', [['dining', 'kitchen', 'parlor', 'master'][i % 4]]);
+    if (n >= 2) add('stalker', ['hall', 'backhall']);
+    if (n === 3) {
+      const { x, z } = this.world.parlorWardrobe.position;
+      this.enemies.spawnType('screamer', x, z).hideIn(this.world.parlorWardrobe);
+    } else if (n > 3) add('screamer', ['parlor']);
+  }
+
+  // A free spot for a creature at a night start: at least `gap` meters from the
+  // player, out of their sight, and a walk of at least `walk` meters away. In one
+  // of `rooms` when they have one, else anywhere it can walk to the player from.
+  _startSpot(rooms, { gap = START_GAP, walk = 0 } = {}) {
+    const { world } = this, { x, z } = this.camera.position, R = 0.6;   // room for the biggest of them
+    const all = Object.keys(world.rooms), door = world.nav.nearestFree(x, z, 0.3) || { x, z };   // the player may be in a wardrobe
+    let best = null, most = -1;
+    for (let i = 0; i < SPAWN_TRIES; i++) {
+      const from = i < SPAWN_TRIES / 4 ? rooms : all;
+      const p = world.spawnPoint(from[Math.floor(Math.random() * from.length)], R);
+      if (!p) continue;
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (d > most) { most = d; best = p; }
+      if (d < gap || world.los(p.x, p.z, x, z)) continue;
+      const path = world.pathDistance(p.x, p.z, door.x, door.z, 0.3);
+      if (path >= walk && (path < Infinity || from === rooms)) return p;
     }
-    if (n >= 3) { const p = this.world.randomPoint('parlor'); const sc = this.enemies.spawnType('screamer', p.x, p.z); }
+    return best;
   }
 
   // returns true if the death was absorbed (respawn), false if it is game over

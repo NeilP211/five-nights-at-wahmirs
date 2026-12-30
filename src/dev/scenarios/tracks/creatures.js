@@ -139,11 +139,12 @@ scenario('spawn-points', (t) => {
       if (w.spawnPoint) check(`spawnPoint ${name}`, name, w.spawnPoint(name, 0.45), 0.45);
     }
   }
-  // tonight's cast, exactly as the night manager puts it down (Peal walks through walls)
+  // tonight's cast, exactly as the night manager puts it down (Peal walks through
+  // walls, and the one in the wardrobe is in there on purpose)
   for (let n = 0; n < 40; n++) {
     t.clearEnemies();
     g.night.startNight(1 + n % 5, { reposition: true });
-    for (const e of g.enemies.enemies) if (e.type !== 'peal' && roomAround(g, e.pos) < e.radius - 1e-6) wrong('night spawn ' + e.type);
+    for (const e of g.enemies.enemies) if (e.type !== 'peal' && !e.doorstep && roomAround(g, e.pos) < e.radius - 1e-6) wrong('night spawn ' + e.type);
   }
   g.hud.hideNightCard(); t.freezeNight(); t.clearEnemies();
   t.info('pointsPerRoom', POINTS); t.info('bad', bad);

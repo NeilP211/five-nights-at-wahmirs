@@ -3,7 +3,9 @@
 // beats (one bursting from a wardrobe).
 
 import { Enemy } from './base.js';
-import * as MAT from '../materials.js';
+import { Hunter } from '../core/perception.js';
+
+const BURST_RANGE = 2.8;     // it leaves its wardrobe when the player is this near the doors
 
 export class Screamer extends Enemy {
   constructor(world, audio, opts = {}) {
@@ -13,8 +15,9 @@ export class Screamer extends Enemy {
       radius: 0.34, scale: 0.96, color: 0x3c352c, eyeColor: 0xe2dcc0,
     }, opts));
     this.mode = 'dormant';
-    this.detectRange = opts.detectRange != null ? opts.detectRange : 8;
+    this.brain = new Hunter({ range: 8, searchPatience: 3 });
     this.startled = 0;
+    this.doorstep = null;        // where it lands when it bursts out of its wardrobe
   }
 
   buildMesh() {
@@ -28,7 +31,25 @@ export class Screamer extends Enemy {
     if (this.parts.grin) this.parts.grin.scale.set(1.15, 2.0, 1.1);
   }
 
-  // force the rush (used by the director for the wardrobe burst)
+  // wait inside a wardrobe, out of sight, until the player comes near its doors
+  hideIn(wardrobe) {
+    const { x, z } = wardrobe.position, a = wardrobe.rotation.y;
+    this.doorstep = this.world.nav.nearestFree(x + Math.sin(a) * 0.8, z + Math.cos(a) * 0.8, this.radius);
+    this.pos.set(x, 0, z);
+    this.facing = this.group.rotation.y = a;
+    this.group.visible = false;
+  }
+
+  _burstOut(ctx) {
+    const p = ctx.playerPos, d = this.doorstep;
+    if (ctx.state.hidden || this.distToPlayerXZ(ctx) >= BURST_RANGE || !this.world.los(d.x, d.z, p.x, p.z)) return;
+    this.pos.set(d.x, 0, d.z);
+    this.group.visible = true;
+    this.doorstep = null;
+    this.trigger(ctx);
+  }
+
+  // force the rush
   trigger(ctx) {
     if (this.mode !== 'dormant') return;
     this.mode = 'rush'; this.startled = 0.4;
@@ -37,22 +58,28 @@ export class Screamer extends Enemy {
   }
 
   behave(dt, ctx) {
-    const dist = this.distToPlayerXZ(ctx);
+    const b = this.brain, p = ctx.playerPos;
+    if (this.doorstep) { this._burstOut(ctx); return; }
+    if (this.startled > 0) {
+      this.startled -= dt;
+      this.walkAnim(dt, 0.2, 0.0);
+      this.faceToward(p.x, p.z, dt, 9);
+      if (this.startled <= 0) b.sighted(p.x, p.z);     // it rushes whoever set it off
+      return;
+    }
+    this.sense(dt, ctx);
     if (this.mode === 'dormant') {
       this.idleTwitch(dt);
-      const sees = this.canSeePlayer(ctx);
-      if ((sees && dist < this.detectRange) || dist < 2.4) this.trigger(ctx);
+      if (b.mode === 'hunt') this.trigger(ctx);
+      else if (b.mode === 'investigate') this.faceToward(b.goal.x, b.goal.z, dt, 2);   // it only turns to a noise
       return;
     }
     // rush
-    if (this.startled > 0) { this.startled -= dt; this.walkAnim(dt, 0.2, 0.0); this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 9); return; }
-    if (dist > this.attackRange) {
-      this.navMoveToPlayer(this.speed, dt, ctx);
-      this.walkAnim(dt, 1.8, -0.1);
-    } else {
-      this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 10);
+    if (b.sees && this.inReach(ctx)) {
+      this.faceToward(p.x, p.z, dt, 10);
       this.tryAttack(dt, ctx);
       this.walkAnim(dt, 0.6, -0.1);
-    }
+    } else if (this.pursue(this.speed, dt, ctx)) this.walkAnim(dt, 1.8, -0.1);
+    else this.mode = 'dormant';                        // it lost them: still again
   }
 }
