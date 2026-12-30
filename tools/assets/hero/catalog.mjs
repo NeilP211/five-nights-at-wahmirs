@@ -34,7 +34,7 @@ for (const P of PIECES) {
   if (glb.includes('mixamorig') || raw.includes('mixamorig')) mixamo++;
   total += glb.length;
   const r = report[file], round = (v) => +v.toFixed(3);
-  manifest.push({ file, bytes: glb.length, sha256: sha(glb), ...rec, checked: date, rawSha256: sha(raw), rawBytes: raw.length });
+  manifest.push({ file, bytes: glb.length, sha256: sha(glb), ...rec, checked: date, rawSha256: sha(raw), rawBytes: raw.length, ...(P.licenseNote && { note: P.licenseNote }) });
   catalog.push({ file, title: rec.title, source: rec.source, author: rec.author, license: rec.license, attribution: rec.attribution, bytes: glb.length, triangles: r.tris, drawCalls: r.draws,
     size: { x: round(r.size[0]), y: round(r.size[1]), z: round(r.size[2]) }, box: { min: r.min.map(round), max: r.max.map(round) },
     ...(P.parts && { parts: Object.keys(P.parts) }), room: P.room, description: P.desc, ...(P.use && { use: P.use }) });
