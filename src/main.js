@@ -39,6 +39,9 @@ const cumbert = new Cumbert(scene, camera, { phone, audio, state, world });
 const night = new NightManager({ state, world, enemies, hud, cumbert, phone, player, camera, audio });
 
 // switch the held viewmodel when a new weapon is picked up
+// doors and other player noise reach the creatures' ears
+player.onNoise = (x, z, r, kind) => enemies.noise(x, z, r, kind);
+
 player.onPickup = (item) => {
   if (item === 'pistol') weapons.select('pistol');
   else if (item === 'shotgun') weapons.select('shotgun');

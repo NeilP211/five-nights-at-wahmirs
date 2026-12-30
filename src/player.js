@@ -136,6 +136,7 @@ export class Player {
       if (d.locked) {
         if (d.lockedBy && st.items[d.lockedBy]) {
           this.world.unlock(it.id);
+          this.onNoise && this.onNoise(this.camera.position.x, this.camera.position.z, 8, 'door');   // creatures within earshot hear a door
           this.audio && this.audio.door(true);
           this.hud && this.hud.message(it.id === 'study' ? 'The study key turns. The door gives.' : 'Unlocked.');
           if (it.id === 'study') this.world.enterStudy();
@@ -145,12 +146,14 @@ export class Player {
         }
       } else if (d.closed) {
         this.world.openDoor(d);
+        this.onNoise && this.onNoise(this.camera.position.x, this.camera.position.z, 8, 'door');   // creatures within earshot hear a door
         this.audio && this.audio.door(true);
       }
     } else if (it.type === 'gate') {
       const d = it.door;
       if (gateOpens(st.night, st.items)) {
         this.world.unlock('gate');
+        this.onNoise && this.onNoise(this.camera.position.x, this.camera.position.z, 8, 'door');   // creatures within earshot hear a door
         this.audio && this.audio.door(true);
         this.hud && this.hud.message('The gate swings wide. The stairs fall away into the dark.');
         st.objective = 'Descend.';
