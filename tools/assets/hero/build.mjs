@@ -390,6 +390,9 @@ for (const P of PIECES) {
     for (const p of mine) mesh.addPrimitive(p);
     pivot.addChild(doc.createNode(part + '_mesh').setMesh(mesh));
   }
+  const asset = root.getAsset(), from = asset.extras;   // Sketchfab keeps the credit in extras; glTF has a field for it
+  if (from) asset.copyright = `${from.title} by ${from.author}, ${from.license}, ${from.source}`;
+  delete asset.extras;
   for (const x of [root, ...root.listNodes(), ...root.listMeshes(), ...root.listMaterials(), ...root.listTextures(), ...root.listScenes(), ...joined.map((j) => j.prim)]) x.setExtras({});
 
   await doc.transform(prune(), dedup(), weld());
