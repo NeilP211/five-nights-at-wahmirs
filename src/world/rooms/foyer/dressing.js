@@ -39,7 +39,7 @@ export default {
     { model: 'wooden_crate_02', at: [-6.3, 6.5], rot: 4 },
 
     // ---- by the chained front door: luggage that never left
-    { model: 'vintage_suitcase', wall: 's', at: -2.9, rot: -6 },
+    { model: 'vintage_suitcase', wall: 's', at: -2.9, rot: -6, gap: 0.1 },
     { kit: 'papers', at: [-1.5, 6.7], opts: { count: 7, radius: 0.8, seed: 5 } },
     { kit: 'stain', kind: 'footprints', at: [0.5, 6.9], rot: 170, size: [0.5, 0.7], seed: 3, opacity: 0.6 },
 

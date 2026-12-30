@@ -117,13 +117,43 @@ function plane(slot, w, h, where) {
   return { [slot]: g };
 }
 
-// a body under a sheet: a dust sheet draped over head, chest, hips and feet
+// A body under a sheet, lying on its back with its head toward -X. A height
+// field: the sheet tents over head, chest, hips, legs and upturned feet, lies
+// wrinkled on the floor around them, and is stained dark over the chest.
+const BODY = [   // [x, z, radius along x, radius along z, height]
+  [-0.8, 0.0, 0.13, 0.11, 0.25], [-0.45, 0.0, 0.27, 0.23, 0.27], [-0.3, 0.27, 0.3, 0.07, 0.13], [-0.3, -0.27, 0.3, 0.07, 0.13],
+  [-0.05, 0.0, 0.3, 0.2, 0.22], [0.3, 0.02, 0.3, 0.16, 0.17], [0.62, 0.03, 0.26, 0.12, 0.13], [0.9, 0.04, 0.08, 0.12, 0.26],
+];
 function sheetedBody(item) {
-  const pts = [
-    [-0.78, 0.2, 0], [-0.55, 0.24, 0.17], [-0.55, 0.24, -0.17], [-0.2, 0.22, 0.14], [-0.2, 0.22, -0.14],
-    [0.25, 0.14, 0.1], [0.25, 0.14, -0.1], [0.82, 0.2, 0.06], [0.82, 0.19, -0.08],
-  ];
-  return { slots: soft.dustSheetOver(pts, { seed: item.seed || 5, drape: 0.25 }), use: { fabric: 'shroud' }, cast: true };
+  let s = (item.seed || 5) >>> 0;
+  const rnd = () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+  const p1 = rnd() * 6, p2 = rnd() * 6;
+  const W = 2.5, D = 1.3, nx = 48, nz = 26;
+  const g = new THREE.PlaneGeometry(W, D, nx, nz).rotateX(-PI / 2);
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  const colors = new Float32Array(pos.count * 3);
+  const cloth = new THREE.Color(0xffffff), stain = new THREE.Color(0x4a1d14), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i), z = pos.getZ(i);
+    const ex = Math.abs(x) / (W / 2), ez = Math.abs(z) / (D / 2), edge = Math.max(ex, ez);
+    // a ragged, slightly drawn-in outline
+    const pull = 1 - 0.07 * edge * edge * (1 + Math.sin(x * 7 + p1) * Math.cos(z * 9 + p2));
+    x *= pull; z *= pull;
+    let h = 0;
+    for (const [bx, bz, rx, rz, top] of BODY) {
+      const d = Math.hypot((x - bx) / rx, (z - bz) / rz);
+      h = Math.max(h, d < 1 ? top * Math.sqrt(1 - 0.72 * d * d) : top * 0.53 * Math.max(0, 1 - (d - 1) * 1.5));
+    }
+    const wrinkle = 0.007 * Math.sin(x * 23 + p1 + z * 5) * Math.cos(z * 19 + p2) + 0.005 * Math.sin((x + z) * 41 + p2);
+    pos.setXYZ(i, x, 0.012 + h + wrinkle * (h > 0.02 ? 0.6 : 1.6) + 0.004, z);
+    uv.setXY(i, x, z);
+    const soak = Math.max(0, 1 - Math.hypot((x + 0.4) / 0.3, (z - 0.05) / 0.24)) + 0.6 * Math.max(0, 1 - Math.hypot((x + 0.1) / 0.2, (z + 0.12) / 0.14));
+    c.copy(cloth).lerp(stain, Math.min(1, soak * 1.5));
+    c.toArray(colors, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+  g.computeVertexNormals();
+  return { slots: { fabric: g }, use: { fabric: 'shroud' }, cast: true };
 }
 
 const softPiece = (fn, cast = false) => (item) => ({ slots: fn(item.opts || {}), cast });
