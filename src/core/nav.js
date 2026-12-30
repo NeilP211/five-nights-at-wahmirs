@@ -14,24 +14,24 @@
 // enough for the whole step to keep `radius`; every other leg of a returned
 // path is checked as a swept circle against the exact boxes.
 //
-// What the lattice can miss: a gap is always found when it is at least
-// 2 * sqrt(radius^2 + (cell / 2)^2) + cell wide (1.48 m for radius 0.6 at the
-// default cell, so every 1.5 m doorway), and a gap centered on the lattice
-// when it is `cell` narrower than that. A walker can stand in a tighter gap
-// than the grid can route through; a start or goal in one is tied to the grid
-// by a straight leg along the gap (see _tieTo).
+// A gap narrower than 2 * sqrt(radius^2 + (cell / 2)^2) + cell can fall between
+// two rows of nodes. There the nodes of the gap are nudged, by up to half a cell
+// each way, to where the walker fits, and every move to or from a nudged node is
+// checked as a swept circle (see _floor). That finds a straight gap down to one
+// exactly as wide as the walker; one that jogs sideways with only a few
+// centimeters to spare can still be missed.
 
 import { segBoxDist2, pointBoxDist2 } from './geom.js';
 
 const TOL = 1e-7;          // rounding slop on "at least radius away"
 const BIG = 1e6;           // how far the solid ground runs past the bounds
 const COMFORT = 0.25;      // extra clearance a shortcut keeps where the grid path had it
-const BIAS = 2;            // extra cost per meter for walking at the very edge of a wall
+const BIAS = 1;            // extra cost per meter for walking at the very edge of a wall
 const BIAS_RANGE = 0.5;    // the wall cost fades out this far past the radius
 const SKIN = 0.1;          // how far inside a wall's radius a start or a squeezing leg may be
 const SNAP = 3;            // how far a start or goal may be from the node it is tied to
 const H_SCALE = 1.001;     // a hair over 1 so A* breaks ties toward the goal
-const ISLAND_CACHE = 24;   // island maps kept, one per radius and door state
+const FLOOR_CACHE = 24;    // floors kept, one per radius and door state
 
 function defaultCanPass(door) { return !door.locked && !door.sealed; }
 
@@ -139,7 +139,8 @@ export class NavGrid {
 
     // field with the blocking doors folded in; kept in step by _syncDoors
     this._clr = Float32Array.from(field);
-    this._islandCache = new Map();
+    this._floors = new Map();
+    this._at = { x: 0, z: 0 };   // what _lattice returns
 
     // scratch, reused by every query
     this._g = new Float64Array(n);
@@ -163,6 +164,7 @@ export class NavGrid {
     // flank a diagonal, and the length
     const D = cell * Math.SQRT2;
     this._off = Int32Array.of(1, -1, nx, -nx, nx + 1, nx - 1, -nx + 1, -nx - 1);
+    this._ring = [1, nx + 1, nx, nx - 1, -1, -nx - 1, -nx, -nx + 1];   // the same eight, in turn
     this._offX = Int32Array.of(1, -1, 0, 0, 1, -1, 1, -1);
     this._offZ = Int32Array.of(0, 0, 1, -1, 1, 1, -1, -1);
     this._offA = Int32Array.of(0, 0, 0, 0, 1, -1, 1, -1);
@@ -214,33 +216,196 @@ export class NavGrid {
     this._nActive = n;
   }
 
-  // Label every node that keeps `fit` of clearance with the island it belongs
-  // to (1, 2, ...; 0 for a node that does not fit). Two nodes share an island
-  // exactly when a path joins them. Cached per fit and door state.
-  _islands(fit) {
-    const key = fit + '|' + this._doorKey;
-    let lab = this._islandCache.get(key);
-    if (lab) return lab;
-    const { nx } = this;
-    const clr = this._clr, stack = this._path;
-    lab = new Int32Array(clr.length);
+  // The floor a circle of `radius` can walk right now:
+  //   fit     the clearance a node needs to be used where it is
+  //   clr     clearance per node, 0 for a node that stands somewhere else
+  //   nudged  node -> { x, z, c }: where a node of a tight gap really stands
+  //   lab     the island each node belongs to (1, 2, ...; 0: no room there). Two
+  //           nodes share an island exactly when a path joins them.
+  // Cached per radius and door state.
+  _floor(radius) {
+    const key = radius + '|' + this._doorKey;
+    let floor = this._floors.get(key);
+    if (floor) return floor;
+    const n = this._clr.length;
+    floor = {
+      radius, fit: Math.hypot(radius, this.cell / 2),
+      clr: this._clr.slice(), nudged: new Map(), lab: new Int32Array(n),
+    };
+    this._nudgeGaps(floor, (i) => this._inGap(floor, i));
+    this._label(floor);
+    // a gap one node deep can look like plain wall from either end: try the
+    // nodes that stand between two islands as well
+    if (this._nudgeGaps(floor, (i) => this._betweenIslands(floor, i))) this._label(floor);
+    if (this._floors.size >= FLOOR_CACHE) this._floors.clear();
+    this._floors.set(key, floor);
+    return floor;
+  }
+
+  _label(floor) {
+    const { fit, clr, nudged, lab } = floor;
+    const stack = this._path, off = this._off;
+    lab.fill(0);
     let count = 0;
     for (let i = 0; i < clr.length; i++) {
-      if (lab[i] || clr[i] < fit) continue;
+      if (lab[i] || (clr[i] < fit && !nudged.has(i))) continue;
       lab[i] = ++count;
       let top = 0;
       stack[top++] = i;
       while (top > 0) {
         const c = stack[--top];
-        if (!lab[c + 1] && clr[c + 1] >= fit) { lab[c + 1] = count; stack[top++] = c + 1; }
-        if (!lab[c - 1] && clr[c - 1] >= fit) { lab[c - 1] = count; stack[top++] = c - 1; }
-        if (!lab[c + nx] && clr[c + nx] >= fit) { lab[c + nx] = count; stack[top++] = c + nx; }
-        if (!lab[c - nx] && clr[c - nx] >= fit) { lab[c - nx] = count; stack[top++] = c - nx; }
+        const plain = clr[c] >= fit;
+        for (let d = 0; d < 8; d++) {
+          const nb = c + off[d];
+          if (lab[nb]) continue;
+          if (plain && clr[nb] >= fit) {
+            if (d > 3) continue;   // open floor: the straight moves join it all
+          } else if ((clr[nb] < fit && !nudged.has(nb)) || !this._moveClear(floor, c, nb)) continue;
+          lab[nb] = count; stack[top++] = nb;
+        }
       }
     }
-    if (this._islandCache.size >= ISLAND_CACHE) this._islandCache.clear();
-    this._islandCache.set(key, lab);
-    return lab;
+  }
+
+  // Along a plain wall a node without room borders one run of nodes that have
+  // it. In a gap it borders none, or a run on either side.
+  _inGap({ fit, clr }, i) {
+    const ring = this._ring;
+    let runs = 0, open = 0;
+    for (let k = 0; k < 8; k++) {
+      if (clr[i + ring[k]] < fit) continue;
+      open++;
+      if (clr[i + ring[(k + 7) % 8]] < fit) runs++;
+    }
+    return open === 0 || runs > 1;
+  }
+
+  _betweenIslands({ lab }, i) {
+    const { nx } = this;
+    let one = 0;
+    for (let dz = -2; dz <= 2; dz++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const l = lab[i + dz * nx + dx];
+        if (l && one && l !== one) return true;
+        if (l) one = l;
+      }
+    }
+    return false;
+  }
+
+  // Move the nodes that have no room where they are, and that pick(node) says
+  // stand in a gap, to where the circle fits; then see to it that their
+  // neighbours tie them to the open floor. Returns whether any node moved.
+  _nudgeGaps(floor, pick) {
+    const { radius, fit, clr, nudged } = floor;
+    const least = fit - this.cell * Math.SQRT1_2;   // below this no nudge can help
+    const tight = (i) => clr[i] < fit && clr[i] >= least && clr[i] > 0 && !nudged.has(i);
+    const before = nudged.size, middle = [], other = [];
+    for (let i = 0; i < clr.length; i++) {
+      if (!tight(i) || !pick(i)) continue;
+      const p = this._midGap(i, radius);
+      if (p) middle.push([i, p]); else other.push(i);
+    }
+    for (const [i, p] of middle) nudged.set(i, p);
+    for (const [i] of middle) this._nudgeAround(floor, i, tight);
+    for (const i of other) {
+      const p = nudged.get(i) || this._roomiest(i, radius);
+      if (p) { nudged.set(i, p); this._nudgeAround(floor, i, tight); }
+    }
+    return nudged.size > before;
+  }
+
+  // Find room for the neighbours of a nudged node too, so the gap has a mouth.
+  _nudgeAround(floor, i, tight) {
+    const { radius, nudged } = floor;
+    const p = nudged.get(i), at = this._lattice(i), dx = p.x - at.x, dz = p.z - at.z;
+    this._straighten(floor, i, dx, dz);
+    for (let d = 0; d < 8; d++) {
+      const nb = i + this._off[d];
+      if (!tight(nb)) continue;
+      // in line with the gap if it fits there, so the way out stays straight
+      const q = this._lattice(nb), x = q.x + dx, z = q.z + dz;
+      const c = this._clearance(x, z);
+      const to = c >= radius - TOL ? { x, z, c } : this._roomiest(nb, radius);
+      if (!to) continue;
+      nudged.set(nb, to);
+      this._straighten(floor, nb, to.x - q.x, to.z - q.z);
+    }
+  }
+
+  // Where the way from a nudged node to an open one beside it clips a corner,
+  // move the open one in line with it.
+  _straighten(floor, i, dx, dz) {
+    const { radius, fit, clr, nudged } = floor;
+    const p = nudged.get(i);
+    for (let d = 0; d < 4; d++) {
+      const nb = i + this._off[d];
+      if (clr[nb] < fit || this._moveClear(floor, i, nb)) continue;
+      const q = this._lattice(nb), x = q.x + dx, z = q.z + dz;
+      if (!this._segClear(p.x, p.z, x, z, radius - TOL)) continue;
+      nudged.set(nb, { x, z, c: this._clearance(x, z) });
+      clr[nb] = 0;
+    }
+  }
+
+  // The middle of the gap a node stands in, along x or along z, when that is
+  // within half a cell and a circle of `radius` fits there; else null.
+  _midGap(i, radius) {
+    const { x, z } = this._lattice(i);
+    const B = this._boxes, n4 = this._nActive * 4, half = this.cell / 2 + TOL;
+    let west = -BIG, east = BIG, north = -BIG, south = BIG;
+    for (let b = 0; b < n4; b += 4) {
+      if (B[b + 2] <= z && B[b + 3] >= z) {
+        if (B[b + 1] <= x) west = Math.max(west, B[b + 1]); else east = Math.min(east, B[b]);
+      }
+      if (B[b] <= x && B[b + 1] >= x) {
+        if (B[b + 3] <= z) north = Math.max(north, B[b + 3]); else south = Math.min(south, B[b + 2]);
+      }
+    }
+    const mx = (west + east) / 2, mz = (north + south) / 2;
+    const cx = Math.abs(mx - x) <= half ? this._clearance(mx, z) : 0;
+    const cz = Math.abs(mz - z) <= half ? this._clearance(x, mz) : 0;
+    if (Math.max(cx, cz) < radius - TOL) return null;
+    return cx > cz ? { x: mx, z, c: cx } : { x, z: mz, c: cz };
+  }
+
+  // The roomiest of a 5 x 5 patch of points around a node, half a cell each
+  // way, or null when a circle of `radius` fits at none of them.
+  _roomiest(i, radius) {
+    const at = this._lattice(i), step = this.cell / 4;
+    // only the boxes near the node can be the nearest one to a point of the patch
+    const B = this._boxes, n4 = this._nActive * 4, reach = radius + 2 * this.cell, near = [];
+    for (let b = 0; b < n4; b += 4) {
+      if (pointBoxDist2(at.x, at.z, B[b], B[b + 1], B[b + 2], B[b + 3]) < reach * reach) near.push(b);
+    }
+    let best = null, bestC2 = (radius - TOL) * (radius - TOL);
+    for (let a = -2; a <= 2; a++) {
+      for (let b = -2; b <= 2; b++) {
+        const x = at.x + a * step, z = at.z + b * step;
+        let c2 = Infinity;
+        for (const k of near) c2 = Math.min(c2, pointBoxDist2(x, z, B[k], B[k + 1], B[k + 2], B[k + 3]));
+        if (c2 > bestC2) { bestC2 = c2; best = { x, z, c: Math.sqrt(c2) }; }
+      }
+    }
+    return best;
+  }
+
+  _lattice(i) {
+    const at = this._at, iz = (i / this.nx) | 0;
+    at.x = this.minX + (i - iz * this.nx) * this.cell; at.z = this.minZ + iz * this.cell;
+    return at;
+  }
+
+  // where a node stands: on the lattice unless it was nudged
+  _place(floor, i) {
+    return floor.clr[i] < floor.fit ? floor.nudged.get(i) : this._lattice(i);
+  }
+
+  // can the circle move between two neighbouring nodes, one of them nudged?
+  _moveClear(floor, i, j) {
+    const p = this._place(floor, i), px = p.x, pz = p.z;
+    const q = this._place(floor, j);
+    return this._segClear(px, pz, q.x, q.z, floor.radius - TOL);
   }
 
   // exact distance from a point to the nearest solid (0 inside one)
@@ -267,21 +432,21 @@ export class NavGrid {
     return true;
   }
 
-  // Nearest node within maxDist that fits: clearance at least `fit`, or, when
-  // lab is given, a member of that island. Prefers a node the straight leg
-  // from (x, z) reaches while keeping `need`; _snapClear says whether the
-  // node returned is one. Returns -1 when there is none.
-  _snap(x, z, fit, need, maxDist, lab, island) {
+  // Nearest node of the floor within maxDist, on `island` when one is given.
+  // Prefers a node the straight leg from (x, z) reaches while keeping `need`;
+  // _snapClear says whether the node returned is one. Returns -1 when there
+  // is none.
+  _snap(x, z, floor, need, maxDist, island) {
     const { cell, minX, minZ, nx, nz } = this;
-    const clr = this._clr;
+    const { lab, fit, nudged, clr } = floor;
     const cx = Math.round((x - minX) / cell), cz = Math.round((z - minZ) / cell);
-    const rings = Math.min(Math.ceil(maxDist / cell), nx + nz);
+    const rings = Math.ceil(maxDist / cell) + 1;
     const max2 = maxDist * maxDist;
     let any = -1, anyD = max2, clear = -1, clearD = max2;
     for (let ring = 0; ring <= rings; ring++) {
-      // a node on this ring is at least (ring - 0.5) cells away: stop once
-      // that cannot beat the clear node already found
-      const reach = (ring - 0.5) * cell;
+      // a node on this ring is at least (ring - 1) cells away, nudged or not:
+      // stop once that cannot beat the clear node already found
+      const reach = (ring - 1) * cell;
       if (reach > 0 && reach * reach >= clearD) break;
       for (let dz = -ring; dz <= ring; dz++) {
         const iz = cz + dz;
@@ -291,8 +456,9 @@ export class NavGrid {
           const ix = cx + dx;
           if (ix < 0 || ix >= nx) continue;
           const i = iz * nx + ix;
-          if (lab ? lab[i] !== island : clr[i] < fit) continue;
-          const wx = minX + ix * cell - x, wz = minZ + iz * cell - z;
+          if (island ? lab[i] !== island : !lab[i]) continue;
+          const p = clr[i] < fit ? nudged.get(i) : null;
+          const wx = (p ? p.x : minX + ix * cell) - x, wz = (p ? p.z : minZ + iz * cell) - z;
           const d2 = wx * wx + wz * wz;
           if (d2 < anyD) { anyD = d2; any = i; }
           if (d2 < clearD && this._segClear(x, z, x + wx, z + wz, need)) { clearD = d2; clear = i; }
@@ -303,16 +469,34 @@ export class NavGrid {
     return clear >= 0 ? clear : any;
   }
 
+  // Nearest node to (x, z) within maxDist, whatever is in between; on `island`
+  // when one is given.
+  _nearest(x, z, floor, maxDist, island) {
+    const { cell, minX, minZ, nx, nz } = this;
+    const { lab, fit, nudged, clr } = floor;
+    let best = -1, bestD = maxDist * maxDist;
+    for (let iz = 0; iz < nz; iz++) {
+      for (let ix = 0; ix < nx; ix++) {
+        const i = iz * nx + ix;
+        if (island ? lab[i] !== island : !lab[i]) continue;
+        const p = clr[i] < fit ? nudged.get(i) : null;
+        const wx = (p ? p.x : minX + ix * cell) - x, wz = (p ? p.z : minZ + iz * cell) - z;
+        const d = wx * wx + wz * wz;
+        if (d < bestD) { bestD = d; best = i; }
+      }
+    }
+    return best;
+  }
+
   // Tie a point to a grid node within SNAP. Sets _tie to how good the leg
-  // between them is: 2 keeps `need`; 1 squeezes, up to SKIN closer (the point
-  // is in a gap barely wider than the walker, where no node fits, and the leg
-  // runs out along the gap); 0 cuts deeper still, by as little as it can.
-  _tieTo(x, z, fit, need, lab, island) {
-    const node = this._snap(x, z, fit, need, SNAP, lab, island);
+  // between them is: 2 keeps `need`; 1 squeezes, up to SKIN closer; 0 cuts
+  // deeper still, by as little as it can.
+  _tieTo(x, z, floor, need, island) {
+    const node = this._snap(x, z, floor, need, SNAP, island);
     this._tie = this._snapClear ? 2 : 0;
     if (node < 0 || this._snapClear) return node;
     for (let cut = SKIN; cut < need; cut += SKIN) {
-      const eased = this._snap(x, z, fit, need - cut, SNAP, lab, island);
+      const eased = this._snap(x, z, floor, need - cut, SNAP, island);
       if (this._snapClear) { this._tie = cut === SKIN ? 1 : 0; return eased; }
     }
     return node;
@@ -321,15 +505,16 @@ export class NavGrid {
   // A* from node s to node goal, both on one island. Returns the last node of
   // the path: the goal, or the node nearest the goal once maxExpansions ran
   // out (_reached says which).
-  _astar(s, goal, radius, maxExpansions) {
+  _astar(s, goal, floor, maxExpansions) {
     const { cell, nx } = this;
-    const clr = this._clr, g = this._g, parent = this._parent, seen = this._seen, closed = this._closed;
+    const { radius, lab, clr } = floor;
+    const g = this._g, parent = this._parent, seen = this._seen, closed = this._closed;
     const off = this._off, offA = this._offA, offB = this._offB, step = this._step;
     const offX = this._offX, offZ = this._offZ, hCell = cell * H_SCALE;
     let heapN = this._heapN, heapF = this._heapF, size = 0;
     const q = ++this._query;
 
-    const fitO = Math.hypot(radius, cell / 2);              // a straight move
+    const fitO = floor.fit;                                 // a straight move
     const fitD = Math.hypot(radius, cell * Math.SQRT1_2);   // a diagonal move
     const soft = radius + BIAS_RANGE;
     const k = BIAS / ((soft - fitO) * (soft - fitO));
@@ -365,13 +550,14 @@ export class NavGrid {
       if (++expansions > maxExpansions) break;
 
       const gc = g[cur];
-      const diagOK = clr[cur] >= fitD;
+      const plain = clr[cur] >= fitO, diagOK = clr[cur] >= fitD;
       for (let d = 0; d < 8; d++) {
         const nb = cur + off[d];
         const c = clr[nb];
-        if (d < 4) {
-          if (c < fitO) continue;
-        } else if (!diagOK || c < fitD || clr[cur + offA[d]] < fitO || clr[cur + offB[d]] < fitO) {
+        if (!plain || c < fitO) {
+          // in or out of a tight gap
+          if (!lab[nb] || closed[nb] === q || !this._moveClear(floor, cur, nb)) continue;
+        } else if (d > 3 && (!diagOK || c < fitD || clr[cur + offA[d]] < fitO || clr[cur + offB[d]] < fitO)) {
           continue;   // a diagonal needs both flanking nodes too: no corner cutting
         }
         if (closed[nb] === q) continue;
@@ -402,10 +588,12 @@ export class NavGrid {
 
   // A path for a circle of opts.radius from a to b:
   //   { points: [{ x, z }, ...], length, partial }
-  // or null when a has no walkable node within reach.
-  // points[0] is a itself. The last point is b when b is free and a straight
-  // clear leg ends there; otherwise the node nearest b. partial is true when b
-  // cannot be reached: the path then leads to the closest reachable node.
+  // or null when a has no walkable node within reach, or when a coordinate is
+  // not a finite number.
+  // points[0] is a itself. The last point is b when a circle fits at b; when it
+  // does not, a node beside b that it can reach. partial is true when b cannot be
+  // reached: the path then leads to the closest reachable node. It is also true
+  // for a walker shut in a pocket too tight to leave.
   //   opts.radius         default 0.45
   //   opts.canPassDoor    which closed doors the walker opens; default: any
   //                       that is neither locked nor sealed. Open doors never block.
@@ -413,9 +601,9 @@ export class NavGrid {
   findPath(ax, az, bx, bz, opts = {}) {
     const radius = opts.radius === undefined ? 0.45 : opts.radius;
     const maxExpansions = opts.maxExpansions === undefined ? Infinity : opts.maxExpansions;
+    if (!Number.isFinite(ax + az + bx + bz)) return null;
     this._syncDoors(opts.canPassDoor || defaultCanPass);
-    const { cell, minX, minZ, nx } = this;
-    const fit = Math.hypot(radius, cell / 2);
+    const { cell } = this;
     const comfort = radius + COMFORT;
     const slack = cell * 0.1;
 
@@ -443,13 +631,13 @@ export class NavGrid {
 
     // Tie the start and the goal to grid nodes. A start deep inside a solid
     // just takes the nearest node.
-    const lab = this._islands(fit);
-    const startNeed = startOK ? startFloor - TOL : -1;
+    const floor = this._floor(radius), lab = floor.lab;
+    const startNeed = startFloor - TOL;
     const goalNeed = (goalClr < radius ? goalClr : radius) - TOL;
-    let s = this._tieTo(ax, az, fit, startNeed);
+    let s = this._tieTo(ax, az, floor, startNeed);
     if (s < 0) return null;
     let startTie = this._tie;
-    let g = this._tieTo(bx, bz, fit, goalNeed);
+    let g = this._tieTo(bx, bz, floor, goalNeed);
     let goalTie = this._tie;
     let partial = false;
     if (g < 0 || lab[g] !== lab[s]) {
@@ -458,16 +646,16 @@ export class NavGrid {
       // island, then the start on the goal's, each by a leg that is at least
       // a squeeze. Failing both, the goal is out of reach: head for the node
       // nearest to it.
-      const g2 = this._tieTo(bx, bz, fit, goalNeed, lab, lab[s]);
+      const g2 = this._tieTo(bx, bz, floor, goalNeed, lab[s]);
       if (g2 >= 0 && this._tie > 0) {
         g = g2; goalTie = this._tie;
       } else {
-        const s2 = g >= 0 && startOK ? this._tieTo(ax, az, fit, startNeed, lab, lab[g]) : -1;
+        const s2 = g >= 0 ? this._tieTo(ax, az, floor, startNeed, lab[g]) : -1;
         if (s2 >= 0 && this._tie > 0) {
           s = s2; startTie = this._tie;
         } else {
           partial = true;
-          g = this._snap(bx, bz, fit, -1, Infinity, lab, lab[s]);
+          g = this._nearest(bx, bz, floor, Infinity, lab[s]);
         }
       }
     }
@@ -476,19 +664,21 @@ export class NavGrid {
     const startLeg = startOK && startTie === 2;
     let goalLeg = goalFree && goalTie === 2 && !partial;
 
-    const end = this._astar(s, g, radius, maxExpansions);
-    if (!this._reached) { partial = true; goalLeg = false; }
+    const end = this._astar(s, g, floor, maxExpansions);
+    if (!this._reached) goalLeg = false;
+    // a leg that has to cut closer than the walker is wide is no way through
+    if (!this._reached || startTie < 2 || (goalFree && !goalLeg)) partial = true;
 
     // nodes of the raw path: the start, the grid nodes, then the goal
-    const path = this._path, parent = this._parent, clr = this._clr;
+    const path = this._path, parent = this._parent;
     let count = 0;
     for (let i = end; i !== -1; i = parent[i]) path[count++] = i;
     const X = this._px, Z = this._pz, C = this._pc;
     X[0] = ax; Z[0] = az; C[0] = startClr;
     let m = 1;
     for (let i = count - 1; i >= 0; i--) {
-      const node = path[i], iz = (node / nx) | 0;
-      X[m] = minX + (node - iz * nx) * cell; Z[m] = minZ + iz * cell; C[m] = clr[node]; m++;
+      const node = path[i], at = this._place(floor, node);
+      X[m] = at.x; Z[m] = at.z; C[m] = at.c === undefined ? floor.clr[node] : at.c; m++;
     }
     if (goalLeg) { X[m] = bx; Z[m] = bz; C[m] = goalClr; m++; }
 
@@ -568,7 +758,8 @@ export class NavGrid {
   nearestFree(x, z, radius = 0.45, maxDist = SNAP, canPassDoor = defaultCanPass) {
     this._syncDoors(canPassDoor);
     if (this._clearance(x, z) >= radius - TOL) return { x, z };
-    return this._nodePoint(this._snap(x, z, Math.hypot(radius, this.cell / 2), -1, maxDist));
+    const floor = this._floor(radius);
+    return this._nodePoint(floor, this._nearest(x, z, floor, maxDist));
   }
 
   // A random spot in rect where a circle fits, on the largest stretch of floor
@@ -578,8 +769,7 @@ export class NavGrid {
     this._syncDoors(canPassDoor);
     const r = toRect(rect);
     const { cell, minX, minZ, nx, nz } = this;
-    const fit = Math.hypot(radius, cell / 2);
-    const lab = this._islands(fit);
+    const floor = this._floor(radius), lab = floor.lab;
     // the nodes of the rect, island by island; keep the biggest island
     const ix0 = Math.max(0, Math.ceil((r.minX - minX) / cell)), ix1 = Math.min(nx - 1, Math.floor((r.maxX - minX) / cell));
     const iz0 = Math.max(0, Math.ceil((r.minZ - minZ) / cell)), iz1 = Math.min(nz - 1, Math.floor((r.maxZ - minZ) / cell));
@@ -598,21 +788,21 @@ export class NavGrid {
     for (let tries = 0; tries < 32; tries++) {
       const x = r.minX + rng() * (r.maxX - r.minX), z = r.minZ + rng() * (r.maxZ - r.minZ);
       if (this._clearance(x, z) < radius) continue;
-      if (this._snap(x, z, fit, radius - TOL, cell * 2, lab, island) >= 0 && this._snapClear) return { x, z };
+      if (this._snap(x, z, floor, radius - TOL, cell * 2, island) >= 0 && this._snapClear) return { x, z };
     }
     // a crowded rect: settle for one of the island's nodes
     let pick = Math.floor(rng() * most);
     for (let iz = iz0; iz <= iz1; iz++) {
       for (let ix = ix0; ix <= ix1; ix++) {
-        if (lab[iz * nx + ix] === island && pick-- === 0) return this._nodePoint(iz * nx + ix);
+        if (lab[iz * nx + ix] === island && pick-- === 0) return this._nodePoint(floor, iz * nx + ix);
       }
     }
     return null;
   }
 
-  _nodePoint(i) {
+  _nodePoint(floor, i) {
     if (i < 0) return null;
-    const iz = (i / this.nx) | 0;
-    return { x: this.minX + (i - iz * this.nx) * this.cell, z: this.minZ + iz * this.cell };
+    const at = this._place(floor, i);
+    return { x: at.x, z: at.z };
   }
 }
