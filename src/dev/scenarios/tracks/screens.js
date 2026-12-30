@@ -423,6 +423,50 @@ scenario('pause-menu', async (t) => {
   t.expect(g.flow.save.data.stats.deaths, 'deaths after a restart').toBe(0);
 });
 
+// ------------------------------------------------------------- loading gate
+
+// A second copy of the page in a frame, with every image held back 3 s, so the
+// loading screen has something slow to wait for.
+scenario('loading-gate', async (t) => {
+  const holdImages = () => {
+    window.held = { asked: 0, in: 0 };
+    const src = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+    Object.defineProperty(HTMLImageElement.prototype, 'src', {
+      get: src.get,
+      set(url) {
+        window.held.asked++;
+        for (const kind of ['load', 'error']) this.addEventListener(kind, () => { window.held.in++; }, { once: true });
+        setTimeout(() => src.set.call(this, url), 3000);
+      },
+    });
+  };
+  const html = await (await fetch('./index.html')).text();
+  const frame = document.createElement('iframe');
+  frame.width = 960; frame.height = 540;
+  frame.srcdoc = html.replace('<head>', `<head><script>(${holdImages})()</script>`);
+  document.body.append(frame);
+  const deadline = performance.now() + 60000;
+  const doc = () => frame.contentDocument, loading = () => doc() && doc().getElementById('loading');
+  let atOpen = null, checked = 0, open = 0;
+  while (!atOpen && performance.now() < deadline) {
+    await sleep(20);
+    const held = frame.contentWindow.held;
+    if (!loading() || !held) continue;
+    if (loading().classList.contains('done')) { atOpen = { ...held }; break; }
+    const b = doc().getElementById('btnNew').getBoundingClientRect();
+    const hit = doc().elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
+    checked++;
+    if (hit && !loading().contains(hit)) open++;
+  }
+  t.info('imagesWhenTheTitleOpened', atOpen);
+  if (!atOpen) { t.fail('the loading screen never finished'); return; }
+  t.expect(atOpen.asked, 'images the page asked for').toBeGreaterThan(10);
+  t.expect(atOpen.in, 'images in when the title opened').toBe(atOpen.asked);
+  t.expect(checked, 'looks at the loading screen while it was up').toBeGreaterThan(2);
+  t.expect(open, 'looks in which NEW GAME could be clicked while loading').toBe(0);
+  frame.remove();
+});
+
 // ------------------------------------------------------------- mouse capture
 
 // The browser's pointer lock is stood in for here (the headless shell has none),
@@ -674,17 +718,6 @@ scenario('title-screen', async (t) => {
   await g.loaded;
   t.expect($('loading').classList.contains('done'), 'the loading screen is done once the assets are in').toBe(true);
   t.expect($('loadPct').textContent, 'the loading percentage at the end').toBe('100%');
-  let maps = 0, blank = 0;
-  g.scene.traverse((o) => {
-    for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) {
-      if (!m[k]) continue;
-      maps++;
-      if (!m[k].image) blank++;
-    }
-  });
-  t.info('textures', { maps, blank });
-  t.expect(maps, 'textured surfaces in the house').toBeGreaterThan(50);
-  t.expect(blank, 'surfaces whose texture had not arrived when the title opened').toBe(0);
   const title = $('startScreen');
   t.expect(title.classList.contains('hidden'), 'the title is hidden before a start').toBe(false);
   t.expect(document.body.dataset.mode, 'the mode on the title').toBe('title');

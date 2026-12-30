@@ -309,7 +309,7 @@ body:not([data-mode="playing"]) #objPointer,
 body:not([data-mode="playing"]) #objMarker { opacity: 0; }
 body[data-mode="phone"] #weaponBar,
 body[data-mode="phone"] #subtitle,
-body[data-mode="phone"] #phonePip { opacity: 0; }
+body[data-mode="phone"] #phonePip { opacity: 0; transition: none; }
 body[data-mode="paused"] #hud, body[data-mode="dead"] #hud, body[data-mode="won"] #hud, body[data-mode="title"] #hud,
 body[data-mode="card"] #hud, body[data-mode="caught"] #hud { visibility: hidden; }
 body[data-mode="reading"] #hud { opacity: 0.25; }
@@ -327,3 +327,7 @@ body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibili
 @media (prefers-reduced-motion: reduce) {
   #lockGate .gate-text, #phonePip.show, #objective.flash, .toast { animation: none; }
 }
+
+/* the serif's own figures hang below the line, and its 1 reads as an I next to
+   capitals; last in the file because every font shorthand resets it */
+.btn, .card-title, .card-sub, .card-stats dd, .confirm p { font-variant-numeric: lining-nums; }
