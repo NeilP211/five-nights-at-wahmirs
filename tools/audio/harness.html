@@ -1,0 +1,182 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>audio measuring harness</title>
+<!-- Renders the game's sounds offline, exactly as the engine would play them,
+     so tools/audio/measure.mjs can save them and analyze.py can measure them.
+     Nothing here reaches the speakers: every render is an OfflineAudioContext. -->
+<script type="module">
+import { AudioEngine } from '../../src/audio.js';
+
+const SR = 48000;
+const EAR = 1.7;
+
+function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+// a clock the spec moves by hand, so sounds can be placed in the render
+function clock(e) { const c = { t: 0 }; e.now = () => c.t; return c; }
+const at = (t, fn) => (e) => { const c = clock(e); c.t = t; fn(e, c); };
+const loop = (name, y, volume) => (d) => (e) => { e.loopAt(name, 0, y, -d, { volume }); };
+const every = (n, gap, fn) => (e) => { const c = clock(e); for (let i = 0; i < n; i++) { c.t = 0.05 + i * gap; fn(e); } };
+
+// cue(d) builds the sound d metres straight ahead of the listener
+const THREATS = {
+  cumshas_breath: { dur: 13, loop: true, cue: loop('entityBreath', 1.6, 0.9) },
+  cumshas_drag: { dur: 7, loop: true, cue: loop('entityDrag', 0.2, 0.7) },
+  cumshas_both: { dur: 13, loop: true, cue: (d) => (e) => { e.loopAt('entityBreath', 0, 1.6, -d, { volume: 0.9 }); e.loopAt('entityDrag', 0, 0.2, -d, { volume: 0.7 }); } },
+  cumshas_steps: { dur: 3.2, cue: (d) => every(4, 0.7, (e) => e.playAt('cumshasStep', 0, 0.2, -d, { volume: 1 })) },
+  cumshas_spotted: { dur: 3.2, cue: (d) => at(0.05, (e) => e.spotted(0, -d)) },
+  cumshas_lost: { dur: 3, cue: (d) => at(0.05, (e) => e.lostYou(0, -d)) },
+  jeyan_steps: { dur: 3.2, cue: (d) => every(5, 0.55, (e) => e.jeyanStep(0, -d, 1)) },
+  jeyan_growl: { dur: 12, loop: true, cue: loop('jeyanGrowl', 1.7, 0.8) },
+  jeyan_roar: { dur: 2.8, cue: (d) => at(0.05, (e) => e.jeyanRoar(0, -d)) },
+  jeyan_crash: { dur: 3.4, cue: (d) => at(0.05, (e) => e.doorAt(0, -d, 'crash')) },
+  shambler_groan: { dur: 8, loop: true, cue: loop('shamblerGroan', 1.3, 0.8) },
+  shambler_alert: { dur: 2.8, cue: (d) => at(0.05, (e) => e.shriek(0, -d, 0.7)) },
+  wet_steps: { dur: 2.6, cue: (d) => every(4, 0.55, (e) => e.playAt('wetStep', 0, 1.0, -d, { volume: 0.6 })) },
+  screamer_shriek: { dur: 3.2, cue: (d) => at(0.05, (e) => e.playAt('screamerShriek', 0, 1.5, -d, { volume: 1 })) },
+  peal_bell: { dur: 6, cue: (d) => every(3, 1.6, (e) => e.pealChime(0, 1.45, -d, Math.max(0, 1 - d / 9))) },
+};
+
+const specs = {};
+for (const name in THREATS) {
+  const th = THREATS[name];
+  for (const d of [3, 12]) {
+    specs[`threat_${name}_${d}m`] = { dur: th.dur, loop: !!th.loop, fn: th.cue(d) };
+    specs[`synth_${name}_${d}m`] = { dur: th.dur, loop: !!th.loop, synth: true, fn: th.cue(d) };
+  }
+}
+const one = (dur, fn, extra) => Object.assign({ dur, fn: at(0.05, fn) }, extra);
+Object.assign(specs, {
+  // Sickle is in the phone, not in the room
+  threat_sickle_screech: one(2.4, (e) => e.sickleScreech()),
+  threat_sickle_static: { dur: 6, loop: true, fn: (e) => e.setStatic(1) },
+  // the body
+  body_heart_low: { dur: 5, fn: (e) => { const c = clock(e); e.setHeartbeat(0.3); for (c.t = 0; c.t < 5; c.t += 1 / 60) e._updateHeart(c.t); } },
+  body_heart_high: { dur: 5, fn: (e) => { const c = clock(e); e.setHeartbeat(1.0); for (c.t = 0; c.t < 5; c.t += 1 / 60) e._updateHeart(c.t); } },
+  body_breath_rest: { dur: 9, loop: true, fn: (e) => { const c = clock(e); e.setBreathing(0.12); for (c.t = 0; c.t < 9; c.t += 1 / 60) e._updateBreath(1 / 60); } },
+  body_breath_panic: { dur: 8, loop: true, skip: 1.5, fn: (e) => { const c = clock(e); e.setBreathing(0.95); for (c.t = 0; c.t < 8; c.t += 1 / 60) e._updateBreath(1 / 60); } },
+  body_hurt: one(1.4, (e) => e.heartSpike()),
+  synth_heart_high: { dur: 5, synth: true, fn: (e) => { const c = clock(e); e.setHeartbeat(1.0); for (c.t = 0; c.t < 5; c.t += 1 / 60) e._updateHeart(c.t); } },
+  // phone and UI
+  ui_click: one(0.6, (e) => e.click()),
+  ui_dry_fire: one(0.6, (e) => e.dryFire()),
+  ui_phone_raise: one(0.6, (e) => e.phoneRaise()),
+  ui_phone_lower: one(0.6, (e) => e.phoneLower()),
+  ui_phone_ping: one(0.6, (e) => e.phonePing()),
+  ui_cumbert_chime: one(1.6, (e) => e.cumbertChime()),
+  ui_ward_pulse: one(1.6, (e) => e.wardPulse()),
+  ui_phone_reboot: one(0.9, (e) => e.phoneReboot()),
+  ui_phone_reboot_done: one(0.7, (e) => e.phoneRebootDone()),
+  // foley
+  foley_steps_wood: { dur: 3.2, fn: every(6, 0.5, (e) => e.footstep('wood', 0.8)) },
+  foley_steps_tile: { dur: 3.2, fn: every(6, 0.5, (e) => e.footstep('concrete', 0.8)) },
+  foley_steps_crouch: { dur: 3.2, fn: every(4, 0.7, (e) => e.footstep('wood', 0.4)) },
+  foley_steps_sprint: { dur: 2.6, fn: every(7, 0.32, (e) => e.footstep('wood', 1.2)) },
+  foley_door_open: one(2.2, (e) => e.door(true)),
+  foley_door_close: one(2.2, (e) => e.door(false)),
+  foley_door_locked: one(2.2, (e) => e.door(true, 'locked')),
+  foley_gate: one(3.4, (e) => e.door(true, 'gate')),
+  foley_pickup: one(1.2, (e) => e.pickup()),
+  foley_pickup_key: one(1.2, (e) => e.pickup('key')),
+  foley_note: one(1.4, (e) => e.note()),
+  // weapons
+  weapon_gunshot: one(2.2, (e) => e.gunshot()),
+  weapon_shotgun: one(2.8, (e) => e.shotgunBlast()),
+  weapon_reload_pistol: one(1.8, (e) => e.reload('pistol', 1.15)),
+  weapon_reload_shotgun: one(2.2, (e) => e.reload('shotgun', 1.5)),
+  weapon_axe_swing: one(0.8, (e) => e.melee()),
+  weapon_axe_hit: one(1.6, (e) => e.meleeHit()),
+  // stingers
+  sting_jump: one(2.6, (e) => e.stinger('jump')),
+  sting_reveal: one(6, (e) => e.stinger('reveal')),
+  sting_dread: one(7.5, (e) => e.stinger('drone')),
+  sting_catch_cumshas: one(3.2, (e) => e.catchSting('cumshas')),
+  sting_catch_jeyan: one(3.2, (e) => e.catchSting('jeyan')),
+  sting_catch_peal: one(3.2, (e) => e.catchSting('peal')),
+  sting_catch_shambler: one(3.2, (e) => e.catchSting('shambler')),
+  // the house
+  house_bed: { dur: 16, loop: true, skip: 6, fn: (e) => e.startAmbient() },
+  synth_house_bed: { dur: 16, loop: true, skip: 6, synth: true, fn: (e) => e.startAmbient() },
+  house_creak_6m: one(2, (e) => e.playAt('creak', 0, 1.2, -6, { volume: 1 })),
+  house_knock_6m: one(2, (e) => e.playAt('knock', 0, 1.2, -6, { volume: 1 })),
+  house_scratch_6m: one(3, (e) => e.playAt('scratch', 0, 1.2, -6, { volume: 1 })),
+  house_clock_strike_6m: one(4, (e) => e.clockStrike(1, 0, -6)),
+  house_clock_tick_6m: { dur: 5, loop: true, fn: (e) => { e.loopAt('clockTick', 0, 1.5, -6, { volume: 1 }); } },
+  house_door_open_6m: one(2.2, (e) => e.doorAt(0, -6, 'open')),
+  house_dawn: { dur: 12, loop: true, fn: at(0.05, (e) => e.dawn()) },
+  // space: the same cue behind a wall, and from inside a hiding place
+  space_cumshas_breath_3m_occluded: { dur: 13, loop: true, fn: (e) => { e.setOcclusionTest(() => true); e.loopAt('entityBreath', 0, 1.6, -3, { volume: 0.9 }); } },
+  space_cumshas_breath_3m_muffled: { dur: 13, loop: true, fn: (e) => { e.muffle(1); e.loopAt('entityBreath', 0, 1.6, -3, { volume: 0.9 }); } },
+  // scenes for the master chain
+  scene_bed_gunshot: { dur: 9, fn: (e) => { const c = clock(e); e.startAmbient(); c.t = 6.0; e.gunshot(); } },
+  scene_bed_shotgun: { dur: 9, fn: (e) => { const c = clock(e); e.startAmbient(); c.t = 6.0; e.shotgunBlast(); } },
+  // everything at once: bed, Cumshas at 1.5 m, heart and breath at full, a
+  // catch sting, a roar and both guns inside the same quarter second
+  scene_worst_case: { dur: 9, fn: (e) => {
+    const c = clock(e); e.startAmbient();
+    e.loopAt('entityBreath', 0, 1.6, -1.5, { volume: 0.9 }); e.loopAt('entityDrag', 0, 0.2, -1.5, { volume: 0.7 });
+    e.setHeartbeat(1); e.setBreathing(1);
+    for (c.t = 0; c.t < 9; c.t += 1 / 60) { e._updateHeart(c.t); e._updateBreath(1 / 60); }
+    c.t = 6.0; e.catchSting('cumshas'); e.jeyanRoar(0, -1.5); e.gunshot();
+    c.t = 6.1; e.shotgunBlast(); e.spotted(0, -2);
+  } },
+  // a quiet 1 kHz tone straight into the master: the chain must pass it at unity
+  chain_unity: { dur: 1, fn: (e, oac) => {
+    e.master.gain.value = 1;
+    const o = oac.createOscillator(); o.frequency.value = 1000;
+    const g = oac.createGain(); g.gain.value = 0.1;
+    o.connect(g); g.connect(e.master); o.start(0);
+  } },
+  // and a full-scale 3x overload must still stay under the ceiling
+  chain_overload: { dur: 1, fn: (e, oac) => {
+    e.master.gain.value = 1;
+    const o = oac.createOscillator(); o.frequency.value = 220;
+    const g = oac.createGain(); g.gain.value = 3;
+    o.connect(g); g.connect(e.master); o.start(0.1);
+  } },
+});
+
+function wavFloat(buf) {
+  const ch = buf.numberOfChannels, len = buf.length;
+  const ab = new ArrayBuffer(44 + len * ch * 4); const v = new DataView(ab);
+  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + len * ch * 4, true); w(8, 'WAVE'); w(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 3, true); v.setUint16(22, ch, true);
+  v.setUint32(24, buf.sampleRate, true); v.setUint32(28, buf.sampleRate * ch * 4, true); v.setUint16(32, ch * 4, true); v.setUint16(34, 32, true);
+  w(36, 'data'); v.setUint32(40, len * ch * 4, true);
+  const chans = []; for (let c = 0; c < ch; c++) chans.push(buf.getChannelData(c));
+  let o = 44;
+  for (let i = 0; i < len; i++) for (let c = 0; c < ch; c++) { v.setFloat32(o, chans[c][i], true); o += 4; }
+  const u8 = new Uint8Array(ab); let bin = '';
+  for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+async function run(name) {
+  const s = specs[name];
+  if (!s) return { error: 'no spec ' + name };
+  const oac = new OfflineAudioContext(2, Math.ceil(SR * s.dur), SR);
+  const e = new AudioEngine();
+  if (s.synth) e.bank.attach = () => Promise.resolve(e.bank);    // no recordings: the fallback path
+  const realRandom = Math.random, realTimeout = window.setTimeout;
+  Math.random = mulberry32(1234567);
+  try {
+    e.init(oac);
+    const L = oac.listener;
+    L.positionY.value = EAR; L.forwardZ.value = -1; L.upY.value = 1;
+    e._lpos.y = EAR;
+    await e.whenLoaded();
+    // the engine frees finished voices on real-time timers; an offline render
+    // has no real time, so those must not fire in the middle of it
+    window.setTimeout = () => 0;
+    s.fn(e, oac);
+  } finally { Math.random = realRandom; window.setTimeout = realTimeout; }
+  const buf = await oac.startRendering();
+  let peak = 0;
+  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; } }
+  return { name, dur: s.dur, loop: !!s.loop, skip: s.skip || 0, peak, stats: e.stats, wav: wavFloat(buf) };
+}
+
+window.__measure = { run, names: Object.keys(specs) };
+document.title = 'ready';
+</script>
