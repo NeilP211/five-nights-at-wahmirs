@@ -96,6 +96,9 @@ function writeCredits(records) {
   }
   if (left.size) throw new Error('no credits section for ' + [...left].map((w) => w.source).join(', '));
   out.push('## Engine', '', '- [three.js](https://threejs.org/) r160 by the three.js authors, [MIT License](https://github.com/mrdoob/three.js/blob/r160/LICENSE). Copyright 2010-2023 three.js authors. Loaded from a CDN, not included in this repo.', '');
+  out.push('## Fonts', '',
+    '- [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) by Christian Thalmann (Catharsis Fonts), [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repo.',
+    '- [Inter](https://fonts.google.com/specimen/Inter) by Rasmus Andersson, [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repo.', '');
   return out.join('\n');
 }
 

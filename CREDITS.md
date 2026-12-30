@@ -235,5 +235,5 @@ Sound packs, cut and mixed for the game.
 
 ## Fonts
 
-- [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) by Christian Thalmann (Catharsis Fonts), [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repository.
-- [Inter](https://fonts.google.com/specimen/Inter) by Rasmus Andersson, [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repository.
+- [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) by Christian Thalmann (Catharsis Fonts), [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repo.
+- [Inter](https://fonts.google.com/specimen/Inter) by Rasmus Andersson, [SIL Open Font License 1.1](https://openfontlicense.org/). Loaded from Google Fonts, not included in this repo.
