@@ -11,7 +11,11 @@
 //   .rooms  .playerStart {pos, yaw}
 //   .collide(x, z, r, opts)        -> {x, z} pushed out of geometry
 //   .roomAt(x, z)                  -> room name or null
-//   .randomPoint(roomName)         -> THREE.Vector3 on the floor of a room
+//   .randomPoint(roomName)         -> THREE.Vector3 on a free spot of a room's floor
+//   .spawnPoint(room, radius, opts) -> {x, z} free for that radius, or null in a
+//                                     full room; opts.minDistFrom {x, z, d}
+//   .pathDistance(ax, az, bx, bz, radius) -> meters to walk, or Infinity
+//   .nav, .rebuildNav()            -> the NavGrid, and a rebake for new furniture
 //   .nextWaypoint(fromV3, toV3)    -> THREE.Vector3 to steer toward (nav graph)
 //   .los(ax, az, bx, bz, opts)     -> true if a can see b (walls, closed doors block)
 //   .lineBlocked(aV3, bV3)         -> the opposite of los, for two vectors
@@ -73,6 +77,7 @@ export class World {
     stairwell.buildStairwell(this);
     shell.finalizeStatic(this);
     nav.buildNav(this);
+    this.rebuildNav();
   }
 
   _addCollider(minX, maxX, minZ, maxZ, door) {
@@ -93,7 +98,10 @@ export class World {
   los(ax, az, bx, bz, opts) { return nav.los(this, ax, az, bx, bz, opts); }
   lineBlocked(a, b) { return nav.lineBlocked(this, a, b); }
   roomAt(x, z) { return nav.roomAt(x, z); }
-  randomPoint(name) { return nav.randomPoint(name); }
+  randomPoint(name) { return nav.randomPoint(this, name); }
+  spawnPoint(room, radius, opts) { return nav.spawnPoint(this, room, radius, opts); }
+  pathDistance(ax, az, bx, bz, radius) { return nav.pathDistance(this, ax, az, bx, bz, radius); }
+  rebuildNav() { nav.rebuildNav(this); }
   roomCenter(name) { return nav.roomCenter(name); }
   nextWaypoint(from, to) { return nav.nextWaypoint(this, from, to); }
 
