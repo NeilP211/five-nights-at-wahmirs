@@ -44,14 +44,19 @@ export function writeGlb(path, json, bin) {
   writeFileSync(path, Buffer.concat(parts));
 }
 
-// Triangles drawn by the default scene (a mesh used by two nodes counts twice).
+// Triangles drawn by the default scene (a mesh used by two nodes counts twice;
+// nodes that are not in the scene do not count).
 export function countTriangles(json) {
   const perMesh = (json.meshes || []).map((mesh) => mesh.primitives.reduce((n, p) => {
     if (p.mode !== undefined && p.mode !== 4) return n;
     const acc = json.accessors[p.indices !== undefined ? p.indices : p.attributes.POSITION];
     return n + acc.count / 3;
   }, 0));
-  return (json.nodes || []).reduce((n, node) => n + (node.mesh !== undefined ? perMesh[node.mesh] : 0), 0);
+  const walk = (i) => {
+    const node = json.nodes[i];
+    return (node.mesh !== undefined ? perMesh[node.mesh] : 0) + (node.children || []).reduce((n, c) => n + walk(c), 0);
+  };
+  return json.scenes[json.scene || 0].nodes.reduce((n, i) => n + walk(i), 0);
 }
 
 // Meshopt quantization folds a scale and offset into every leaf node that
