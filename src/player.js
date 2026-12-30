@@ -16,7 +16,7 @@ const WALK = 2.7, SPRINT = 4.7, CROUCH_SPD = 1.45;
 const SPAWN_YAW = 0;         // from the front door, looking down the hall
 const HIDE_REACH = 1.6;      // meters from a hiding spot's way in
 const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
-const LOW_LIGHT = 15;        // percent of a cell left when the HUD warns
+const LOW_LIGHT = 20;        // percent of a cell left when the HUD warns (the beam starts to sag there)
 
 const ITEM_NAMES = {
   battery: 'battery', ammo: 'pistol rounds', shells: 'shotgun shells', pills: 'pills',

@@ -144,7 +144,7 @@ export const STAIR = {
   landing: 1.45,           // length of the cellar landing past the last step
 };
 
-export const PLAYER_START = { pos: { x: 0, y: 1.7, z: 6 }, yaw: Math.PI };
+export const PLAYER_START = { pos: { x: 0, y: 1.7, z: 6 }, yaw: 0 };   // yaw 0 looks north, down the hall
 
 // Height of the floor under (x, z): 0 everywhere but on the flight down, where
 // it drops one riser per tread to the cellar landing.

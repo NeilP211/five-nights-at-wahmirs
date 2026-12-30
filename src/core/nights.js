@@ -11,8 +11,8 @@ export const NIGHTS = {
   },
   2: {
     sub: 'Find the study key.',
-    intro: 'Night two. Sickle is in the signal now - when your screen turns to static, reboot it. The study key is in the old bedroom, deep in.',
-    objective: 'Find the study key (the master bedroom, deep north-west).',
+    intro: 'Night two. Sickle is in the signal now - when your screen turns to static, reboot it. The study key is on the master bedroom dresser.',
+    objective: 'Find the study key (the master bedroom dresser).',
     cast: ['peal', 'sickle'],
   },
   3: {
