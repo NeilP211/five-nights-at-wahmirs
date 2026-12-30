@@ -401,10 +401,17 @@ def _():
 
 # Jeyan: stomps (boots a third lower, a plank knock, a splinter), its own snarl
 JEY = [(2.165, 'plank1'), (7.772, 'plank3'), (12.801, 'plank1'), (16.517, 'plank3')]
-many('jeyan_step', 'creature_shot', JEY,
-     lambda a: peq(excite(mix((hp(rate(hit('boots', a[0], 0.26, tail=0.1), 0.7), 75), 0, 0),
-                              (fade(hp(rate(seg(a[1]), 0.85), 90), 0.002, 0.3), -2, 0.008),
-                              (fade(seg('wood_crack4'), 0.002, 0.05), -8, 0.03)), amount=1.6), 900, 5, 0.7))
+def jeyan_step(a):
+    x = mix((hp(rate(hit('boots', a[0], 0.26, tail=0.1), 0.7), 95), -3, 0),
+            (fade(hp(rate(seg(a[1]), 0.85), 150), 0.002, 0.3), 2, 0.008),
+            (fade(seg('wood_crack4'), 0.002, 0.05), -4, 0.03),
+            (fade(seg('wood_break3'), 0.002, 0.2), -9, 0.05))
+    x = peq(excite(x, amount=2.5), 700, 6, 0.7)
+    # 6 dB of saturation: the thump keeps its weight but the body fills in
+    return soft_limit(to_peak(x, 6.0), -1.0)
+
+
+many('jeyan_step', 'creature_shot', JEY, jeyan_step)
 
 
 @recipe('jeyan_growl_loop')
