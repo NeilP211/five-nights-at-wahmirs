@@ -354,7 +354,7 @@ class Actor {
   // 1 solid, 0 gone
   fade(k) {
     for (const m of this.mats) { const u = m.userData.skin; (u.uFade || u.uStrength).value = k; }
-    if (this.solid) for (const o of this.model.children) o.traverse((c) => { if (c.isMesh) c.castShadow = k > 0.5; });
+    if (this.solid) for (const o of this.model.children) o.traverse((c) => { if (c.isMesh && c.name !== 'eyes') c.castShadow = k > 0.5; });
   }
   // the light in the eyes, 1 as authored
   eyes(k) {
@@ -385,8 +385,10 @@ export const rig = {
     const loading = Promise.all([...names].map((n) => fetch(n).then((g) => files.set(n, g), () => {}))).then(async () => {
       for (const kind in CAST) {
         if (this.ready !== loading) return [];     // a newer load took over
-        const t = buildTemplate(kind, files);
-        if (t) templates.set(kind, t);
+        try {
+          const t = buildTemplate(kind, files);
+          if (t) templates.set(kind, t);
+        } catch (e) { console.warn('creature model ' + kind, e); }   // it keeps its stand-in
         await breathe();
       }
       return [...templates.keys()];

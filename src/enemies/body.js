@@ -55,6 +55,7 @@ function undress(enemy) {
 function dress(enemy) {
   const actor = rig.acquire(castOf(enemy), { seed: enemy.id % 11 * 1.7 + 1, at: enemy.id * 0.37 });
   actor.root.scale.setScalar(1 / enemy.scale);   // the models are built to size
+  actor.play('idle'); actor.update(1e-4);        // on its feet before anybody sees it
   enemy.group.add(actor.root);
   enemy.actor = actor;
   enemy.group.position.y = 0;
@@ -105,7 +106,6 @@ export function animate(enemy, dt, ctx) {
     if (v < TELEPORT) enemy._v += (v - enemy._v) * Math.min(1, dt * 12);
     was.x = x; was.z = z;
   } else enemy._at = { x, z };
-  if (!enemy.group.visible) return;
 
   a.play(stateOf(enemy, enemy._v > STILL), enemy._v);
   // a blow landed: its cooldown just jumped up

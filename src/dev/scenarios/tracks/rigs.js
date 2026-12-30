@@ -61,6 +61,7 @@ scenario('rig-clips', (t) => {
   const show = (label, type, want, set, secs = 0.6) => {
     t.clearEnemies();
     const e = t.spawn(type, 0, -20);
+    if (e.actor.clip !== CAST[e.actor.kind].clips.idle) t.fail(`${type} is not standing the moment it appears (${e.actor.clip})`);
     e.behave = function (dt) { const v = set(this, dt) || 0; this.pos.z += v * dt; this.walkAnim(dt, v ? 1 : 0, 0.3); };
     g.enemies._separate = () => {};
     t.step(secs);

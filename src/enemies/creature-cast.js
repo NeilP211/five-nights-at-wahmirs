@@ -228,7 +228,8 @@ export function skinCreature(root, kind, extra = {}) {
       applyGhostSkin(m, opts);
       if (o.name === 'eyes') o.visible = false;   // lit eyeballs read as spectacles
     }
-    o.castShadow = o.receiveShadow = opts.kind !== 'ghost';
+    o.receiveShadow = opts.kind !== 'ghost';
+    o.castShadow = o.receiveShadow && o.name !== 'eyes';
   });
   return mats;
 }
