@@ -5088,7 +5088,7 @@
    ]
   },
   {
-   "file": "textures/decrepit_wallpaper/decrepit_wallpaper_diff_1k.jpg",
+   "file": "textures/wall/decrepit_wallpaper/decrepit_wallpaper_diff_1k.jpg",
    "kind": "texture",
    "bytes": 174717,
    "sha256": "b0ebd8d7bafce785ecb5a54d6752d8f5a5b83c1b99a792d400def0a14f065b3d",
@@ -5117,7 +5117,7 @@
    ]
   },
   {
-   "file": "textures/decrepit_wallpaper/decrepit_wallpaper_nor_gl_1k.jpg",
+   "file": "textures/wall/decrepit_wallpaper/decrepit_wallpaper_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 124434,
    "sha256": "981752c4a57fbdacb30940ea9ad70510b2184846c5a7981fb01a874af9264764",
@@ -5146,7 +5146,7 @@
    ]
   },
   {
-   "file": "textures/decrepit_wallpaper/decrepit_wallpaper_arm_1k.jpg",
+   "file": "textures/wall/decrepit_wallpaper/decrepit_wallpaper_arm_1k.jpg",
    "kind": "texture",
    "bytes": 48348,
    "sha256": "cd378952db3651ba7862b15b10415dbf5ceb4c8a9bae4becf7f4d492d8617bef",
@@ -5175,7 +5175,7 @@
    ]
   },
   {
-   "file": "textures/peeling_painted_wall/peeling_painted_wall_diff_1k.jpg",
+   "file": "textures/wall/peeling_painted_wall/peeling_painted_wall_diff_1k.jpg",
    "kind": "texture",
    "bytes": 60098,
    "sha256": "c474eb6b5387d43444c0d0b2e7ed925aef9a60fa85b80fe3c1c472dfed3b45c1",
@@ -5204,7 +5204,7 @@
    ]
   },
   {
-   "file": "textures/peeling_painted_wall/peeling_painted_wall_nor_gl_1k.jpg",
+   "file": "textures/wall/peeling_painted_wall/peeling_painted_wall_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 207530,
    "sha256": "c6f0a9d22d9511efc74860a4b23e45e6599eb5ecf9a1810cd6b74078286de3f2",
@@ -5233,7 +5233,7 @@
    ]
   },
   {
-   "file": "textures/peeling_painted_wall/peeling_painted_wall_arm_1k.jpg",
+   "file": "textures/wall/peeling_painted_wall/peeling_painted_wall_arm_1k.jpg",
    "kind": "texture",
    "bytes": 109867,
    "sha256": "06515c1334924ddaedc752e1e612fdcc07bf774cadcc213af12534cdd75e7db8",
@@ -5262,7 +5262,7 @@
    ]
   },
   {
-   "file": "textures/floral_jacquard/floral_jacquard_diff_1k.jpg",
+   "file": "textures/fabric/floral_jacquard/floral_jacquard_diff_1k.jpg",
    "kind": "texture",
    "bytes": 358379,
    "sha256": "ccd45f8724f7b739d0ead5b00d078f2f2926e86e98761529a38a755ebdc25a79",
@@ -5292,7 +5292,7 @@
    ]
   },
   {
-   "file": "textures/floral_jacquard/floral_jacquard_nor_gl_1k.jpg",
+   "file": "textures/fabric/floral_jacquard/floral_jacquard_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 412120,
    "sha256": "971db4a47dc16e79f4261119ad5bddb4a616dd06150d55f674af64a224b1e665",
@@ -5322,7 +5322,7 @@
    ]
   },
   {
-   "file": "textures/floral_jacquard/floral_jacquard_arm_1k.jpg",
+   "file": "textures/fabric/floral_jacquard/floral_jacquard_arm_1k.jpg",
    "kind": "texture",
    "bytes": 302337,
    "sha256": "1cc30d916703cbc8b6e3144d7064723d1ee5ebf57f062519752a6986edacbfe3",
@@ -5352,7 +5352,7 @@
    ]
   },
   {
-   "file": "textures/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_1k.jpg",
+   "file": "textures/fabric/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_1k.jpg",
    "kind": "texture",
    "bytes": 46753,
    "sha256": "a4dc2787a0998688e774c74a1dad3813f9dd0a314c0fe1fef2b03c166fcb0aa8",
@@ -5382,7 +5382,7 @@
    ]
   },
   {
-   "file": "textures/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_nor_gl_1k.jpg",
+   "file": "textures/fabric/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 225647,
    "sha256": "4ce8539e469bd3a6584cb3d8041426a4dbbd489883277b61b36b74396781cfc2",
@@ -5412,7 +5412,7 @@
    ]
   },
   {
-   "file": "textures/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_arm_1k.jpg",
+   "file": "textures/fabric/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_arm_1k.jpg",
    "kind": "texture",
    "bytes": 198390,
    "sha256": "d6c29b58527d90fbd36fc269dd4d1e50d540972f0810ef9f2c20f26c91c6df40",
@@ -5442,7 +5442,7 @@
    ]
   },
   {
-   "file": "textures/herringbone_parquet/herringbone_parquet_diff_1k.jpg",
+   "file": "textures/floor/herringbone_parquet/herringbone_parquet_diff_1k.jpg",
    "kind": "texture",
    "bytes": 166625,
    "sha256": "bde782b9038325979c3ffbec52c6685ab26c5234a09fdf167e683b3d8f48dc88",
@@ -5472,7 +5472,7 @@
    ]
   },
   {
-   "file": "textures/herringbone_parquet/herringbone_parquet_nor_gl_1k.jpg",
+   "file": "textures/floor/herringbone_parquet/herringbone_parquet_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 36222,
    "sha256": "900ede80e69627f6aacbaa53ba8555956e13ae1826bc10084434c6fa26b672fe",
@@ -5502,7 +5502,7 @@
    ]
   },
   {
-   "file": "textures/herringbone_parquet/herringbone_parquet_arm_1k.jpg",
+   "file": "textures/floor/herringbone_parquet/herringbone_parquet_arm_1k.jpg",
    "kind": "texture",
    "bytes": 59544,
    "sha256": "af62a261254207788b5dd75878a3550c50610b4ae8a1f7cd2a71d99647b43fe1",
@@ -5532,7 +5532,7 @@
    ]
   },
   {
-   "file": "textures/dirty_carpet/dirty_carpet_diff_1k.jpg",
+   "file": "textures/fabric/dirty_carpet/dirty_carpet_diff_1k.jpg",
    "kind": "texture",
    "bytes": 259268,
    "sha256": "332681a9f9c8f4f88fc991ceacae65cd2d22b00ae1e7ca3f87a1f819cf89f880",
@@ -5561,7 +5561,7 @@
    ]
   },
   {
-   "file": "textures/dirty_carpet/dirty_carpet_nor_gl_1k.jpg",
+   "file": "textures/fabric/dirty_carpet/dirty_carpet_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 335901,
    "sha256": "e6ab435934c98728c4577ab4903e6c5c8943f1e2453e3f4c0af50acc65f12fcb",
@@ -5590,7 +5590,7 @@
    ]
   },
   {
-   "file": "textures/dirty_carpet/dirty_carpet_arm_1k.jpg",
+   "file": "textures/fabric/dirty_carpet/dirty_carpet_arm_1k.jpg",
    "kind": "texture",
    "bytes": 203297,
    "sha256": "8f15ef0b17024b3dcaf5d5974ae545316cffcc4b4850d2154822a0430ff615a5",
@@ -5619,7 +5619,7 @@
    ]
   },
   {
-   "file": "textures/velour_velvet/velour_velvet_diff_1k.jpg",
+   "file": "textures/fabric/velour_velvet/velour_velvet_diff_1k.jpg",
    "kind": "texture",
    "bytes": 133092,
    "sha256": "57c40b1ef3eb470c65c97ad129c77de2735b1fde0af53792dc9d263b250ea189",
@@ -5649,7 +5649,7 @@
    ]
   },
   {
-   "file": "textures/velour_velvet/velour_velvet_nor_gl_1k.jpg",
+   "file": "textures/fabric/velour_velvet/velour_velvet_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 152108,
    "sha256": "c136b2181aa047c4d57e3d52ba5232254466a1c767df270922949cf5ff4af4f1",
@@ -5679,7 +5679,7 @@
    ]
   },
   {
-   "file": "textures/velour_velvet/velour_velvet_arm_1k.jpg",
+   "file": "textures/fabric/velour_velvet/velour_velvet_arm_1k.jpg",
    "kind": "texture",
    "bytes": 250559,
    "sha256": "43b789b1f2c3890ca4a26ea281f5ed8f7c7fe327c80f1024777a0a3d9fb722f6",
@@ -5709,7 +5709,7 @@
    ]
   },
   {
-   "file": "textures/castle_brick_02_red/castle_brick_02_red_diff_1k.jpg",
+   "file": "textures/brick/castle_brick_02_red/castle_brick_02_red_diff_1k.jpg",
    "kind": "texture",
    "bytes": 259140,
    "sha256": "f7758edd9617b5fd22774dacd6c010d056069176afdf15b9fbf7865d52184cd4",
@@ -5738,7 +5738,7 @@
    ]
   },
   {
-   "file": "textures/castle_brick_02_red/castle_brick_02_red_nor_gl_1k.jpg",
+   "file": "textures/brick/castle_brick_02_red/castle_brick_02_red_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 481526,
    "sha256": "44c8e7d680ddb6c083b2c56bea901f9aeff8f01c1620e2267d4804cbd2a3a655",
@@ -5767,7 +5767,7 @@
    ]
   },
   {
-   "file": "textures/castle_brick_02_red/castle_brick_02_red_arm_1k.jpg",
+   "file": "textures/brick/castle_brick_02_red/castle_brick_02_red_arm_1k.jpg",
    "kind": "texture",
    "bytes": 194589,
    "sha256": "832f92782cf101a0ec042af89a95c24ef1304164c0cd949eaed2d9be432c6d6d",
@@ -5796,7 +5796,7 @@
    ]
   },
   {
-   "file": "textures/wooden_panels/wooden_panels_diff_1k.jpg",
+   "file": "textures/wood/wooden_panels/wooden_panels_diff_1k.jpg",
    "kind": "texture",
    "bytes": 129629,
    "sha256": "9fb49b1a40828e824688a538ef43e0ffda06df2f01c3e61300aa8c98ba7940bc",
@@ -5825,7 +5825,7 @@
    ]
   },
   {
-   "file": "textures/wooden_panels/wooden_panels_nor_gl_1k.jpg",
+   "file": "textures/wood/wooden_panels/wooden_panels_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 102093,
    "sha256": "71a8c3dd904dc5c754c58007fd4471dfbf89174fe3578f0bc8e5f72698e8bcac",
@@ -5854,7 +5854,7 @@
    ]
   },
   {
-   "file": "textures/wooden_panels/wooden_panels_arm_1k.jpg",
+   "file": "textures/wood/wooden_panels/wooden_panels_arm_1k.jpg",
    "kind": "texture",
    "bytes": 123406,
    "sha256": "00c5c61f288ffc5f21338bb47c3c5000a8a7659a87a10a118e02b52c6393df57",
@@ -5883,7 +5883,7 @@
    ]
   },
   {
-   "file": "textures/dark_paneled_wood/dark_paneled_wood_diff_1k.jpg",
+   "file": "textures/wood/dark_paneled_wood/dark_paneled_wood_diff_1k.jpg",
    "kind": "texture",
    "bytes": 108392,
    "sha256": "3b9bc299ae3f73b5b5b0c4306b87414f088767fa0655e13bb15ba28d650c1e8c",
@@ -5912,7 +5912,7 @@
    ]
   },
   {
-   "file": "textures/dark_paneled_wood/dark_paneled_wood_nor_gl_1k.jpg",
+   "file": "textures/wood/dark_paneled_wood/dark_paneled_wood_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 275206,
    "sha256": "1934929e1185d6b7e0ffae8b78992ae76b0e13a43910a07227990d2e667a7f5f",
@@ -5941,7 +5941,7 @@
    ]
   },
   {
-   "file": "textures/dark_paneled_wood/dark_paneled_wood_arm_1k.jpg",
+   "file": "textures/wood/dark_paneled_wood/dark_paneled_wood_arm_1k.jpg",
    "kind": "texture",
    "bytes": 162202,
    "sha256": "fa52cd0d7f49160d734b948a52393b8a408253d1619c3f08a26d5bf2176ad9c7",
@@ -5970,7 +5970,7 @@
    ]
   },
   {
-   "file": "textures/floor_tiles_06/floor_tiles_06_diff_1k.jpg",
+   "file": "textures/tile/floor_tiles_06/floor_tiles_06_diff_1k.jpg",
    "kind": "texture",
    "bytes": 121145,
    "sha256": "0d549b026b61211808b0d727819bfc65ed6e2cafbe8b3a74dc51361bba7b1096",
@@ -5999,7 +5999,7 @@
    ]
   },
   {
-   "file": "textures/floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
+   "file": "textures/tile/floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 25119,
    "sha256": "15e8d9bb9a999eb49875c22163842f680a8b7bce8c57a71006892a57af327d95",
@@ -6028,7 +6028,7 @@
    ]
   },
   {
-   "file": "textures/floor_tiles_06/floor_tiles_06_arm_1k.jpg",
+   "file": "textures/tile/floor_tiles_06/floor_tiles_06_arm_1k.jpg",
    "kind": "texture",
    "bytes": 46476,
    "sha256": "b2fd1b46600a043a1ca39de96e77750818e57466ce6d4af2d10d00144a72348c",
@@ -6057,7 +6057,7 @@
    ]
   },
   {
-   "file": "textures/white_rough_plaster/white_rough_plaster_diff_1k.jpg",
+   "file": "textures/wall/white_rough_plaster/white_rough_plaster_diff_1k.jpg",
    "kind": "texture",
    "bytes": 300709,
    "sha256": "3d75fcf83d2e38514ec045b591ceff25bd864cb030d031358130b2887b265425",
@@ -6086,7 +6086,7 @@
    ]
   },
   {
-   "file": "textures/white_rough_plaster/white_rough_plaster_nor_gl_1k.jpg",
+   "file": "textures/wall/white_rough_plaster/white_rough_plaster_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 305444,
    "sha256": "6e649a7dd0a3ef0cda867b2fc912d26749b5650cd263be6028041fa120421ee7",
@@ -6115,7 +6115,7 @@
    ]
   },
   {
-   "file": "textures/white_rough_plaster/white_rough_plaster_arm_1k.jpg",
+   "file": "textures/wall/white_rough_plaster/white_rough_plaster_arm_1k.jpg",
    "kind": "texture",
    "bytes": 137757,
    "sha256": "d2ae7f55dc682ad5d36e0936483b0d21fb0a1794dd3ebbdc6eb0fe8b618de517",
@@ -6144,7 +6144,7 @@
    ]
   },
   {
-   "file": "textures/worn_cracked_plaster/worn_cracked_plaster_diff_1k.jpg",
+   "file": "textures/wall/worn_cracked_plaster/worn_cracked_plaster_diff_1k.jpg",
    "kind": "texture",
    "bytes": 219267,
    "sha256": "63f8890825c24ed778ee9019ec853621744587295ca600574464e0ec6041a6e1",
@@ -6173,7 +6173,7 @@
    ]
   },
   {
-   "file": "textures/worn_cracked_plaster/worn_cracked_plaster_nor_gl_1k.jpg",
+   "file": "textures/wall/worn_cracked_plaster/worn_cracked_plaster_nor_gl_1k.jpg",
    "kind": "texture",
    "bytes": 150745,
    "sha256": "90ebcd3a3632d768c3e4b1e19550d69160f5bc5ff872a6d1a83def49e5486206",
@@ -6202,7 +6202,7 @@
    ]
   },
   {
-   "file": "textures/worn_cracked_plaster/worn_cracked_plaster_arm_1k.jpg",
+   "file": "textures/wall/worn_cracked_plaster/worn_cracked_plaster_arm_1k.jpg",
    "kind": "texture",
    "bytes": 73455,
    "sha256": "c666957ce6b6622600ae45f5bba9b839ca75ff3d81dafad95663df0d8ceb5ce6",
