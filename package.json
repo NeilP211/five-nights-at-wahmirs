@@ -5,6 +5,7 @@
   "description": "Browser first-person survival horror in Three.js. No build step; npm is only used to run the tests.",
   "scripts": {
     "test": "node --test",
-    "smoke": "node tools/smoke.mjs"
+    "smoke": "node tools/smoke.mjs",
+    "scenarios": "node tools/scenarios.mjs"
   }
 }
