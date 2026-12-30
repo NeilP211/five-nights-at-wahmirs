@@ -29,10 +29,11 @@ float csNoise(vec3 x) {
   return mix(mix(mix(csHash(i), csHash(i + vec3(1, 0, 0)), f.x), mix(csHash(i + vec3(0, 1, 0)), csHash(i + vec3(1, 1, 0)), f.x), f.y),
              mix(mix(csHash(i + vec3(0, 0, 1)), csHash(i + vec3(1, 0, 1)), f.x), mix(csHash(i + vec3(0, 1, 1)), csHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
+// three octaves, scaled to span 0..1 like the noise itself
 float csFbm(vec3 p) {
   float a = 0.5, s = 0.0;
-  for (int i = 0; i < 4; i++) { s += a * csNoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
-  return s;
+  for (int i = 0; i < 3; i++) { s += a * csNoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
+  return s * 1.1429;
 }
 // bump from a height in meters, no tangents needed
 vec3 csBump(vec3 pos, vec3 nrm, float h, float face) {
@@ -137,11 +138,11 @@ const CORPSE_BODY = /* glsl */`
   skin = mix(skin, uBruise, livor * 0.8);
   skin *= 0.7 + 0.6 * nFine;
   // small dark spots where the skin has started to go
-  float spots = smoothstep(0.6, 0.72, csFbm(p * 31.0 + 4.0)) * smoothstep(0.42, 0.62, nMid);
+  float spots = smoothstep(0.62, 0.78, csNoise(p * 47.0 + 4.0) * 0.7 + nFine * 0.3) * smoothstep(0.42, 0.62, nMid);
   skin = mix(skin, uStain * 1.5, spots * 0.4 * uMottle);
 
   // veins: soft, broken lengths under the skin, only in patches
-  vec3 warp = vec3(csFbm(p * 4.0), csFbm(p * 4.0 + 7.3), csFbm(p * 4.0 + 13.1)) * 2.4;
+  vec3 warp = vec3(nBig, csNoise(p * 4.0 + 7.3), csNoise(p * 4.0 + 13.1)) * 2.4;
   float trunk = smoothstep(0.04, 0.0, abs(csNoise(p * 8.0 + warp) - 0.5));
   float twig = smoothstep(0.05, 0.0, abs(csNoise(p * 21.0 + warp * 2.0) - 0.5)) * 0.6;
   float vein = max(trunk, twig) * smoothstep(0.45, 0.65, csNoise(p * 3.0 + 9.0)) * smoothstep(0.3, 0.7, csNoise(p * 11.0 + 3.0));
@@ -149,7 +150,7 @@ const CORPSE_BODY = /* glsl */`
 
   // grime gathers in the creases and darkens them
   skin = mix(skin, uStain * 1.6, crease * (0.45 + 0.4 * uGrime));
-  float dirt = smoothstep(0.5, 0.72, csFbm(p * 6.0 + 51.0)) * uGrime;
+  float dirt = smoothstep(0.5, 0.72, csNoise(p * 6.0 + 51.0) * 0.6 + nFine * 0.4) * uGrime;
   skin = mix(skin, uStain * 2.2, dirt * 0.6);
 
   // hands and feet blacken toward the tips
@@ -171,8 +172,8 @@ const CORPSE_BODY = /* glsl */`
   float socket = smoothstep(uSocketR, uSocketR * 0.42, eyeD + (nFine - 0.5) * 0.008) * uSocket;
 
   // wet dark blood: patches, plus the mouth spill
-  float patchN = csFbm(p * 5.3 + 31.7) * 0.75 + nFine * 0.25;
-  float blood = smoothstep(0.72 - uBloodAmt * 0.3, 0.76 - uBloodAmt * 0.26, patchN) * step(0.001, uBloodAmt);
+  float patchN = (csNoise(p * 5.3 + 31.7) * 0.62 + csNoise(p * 11.9 + 3.1) * 0.38) * 0.75 + nFine * 0.25;
+  float blood = smoothstep(0.80 - uBloodAmt * 0.3, 0.85 - uBloodAmt * 0.26, patchN) * step(0.001, uBloodAmt);
   blood = max(blood, spill * (0.4 + 0.6 * uBloodAmt));
 
   vec3 c = skin * shade;

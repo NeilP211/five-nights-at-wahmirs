@@ -91,7 +91,7 @@ export const CAST = {
     clips: { idle: 'zombie_idle', walk: 'zombie_walk', hunt: 'zombie_walk', windup: 'zombie_idle', attack: 'attack_scratch', stunned: 'stagger', hit: 'hit_react', death: 'death', catch: 'attack_scratch' },
   },
   shambler_b: {
-    ...M, scale: 0.9,
+    ...M, scale: 0.94,
     reshape: {
       scale: {
         pelvis: [1.15, 1, 1.2], spine_01: [1.4, 1, 1.55], spine_02: [1.25, 0.95, 1.35], neck_01: [1.1, 0.8, 1.1],
@@ -99,7 +99,7 @@ export const CAST = {
         clavicle_l: [1, 0.82, 1], lowerarm_l: [0.8, 0.9, 0.8],
         ...both('thigh', [1.2, 0.92, 1.2]), ...both('calf', [1.1, 0.92, 1.1]),
       },
-      bend: { spine_02: [-0.04, 0, -0.09], spine_03: [0, -0.12, 0], neck_01: [-0.2, 0, -0.22], clavicle_r: [0, 0, -0.2] },
+      bend: { spine_01: [-0.08, 0, 0], spine_02: [-0.16, 0, -0.09], spine_03: [0, -0.12, 0], neck_01: [-0.38, 0, -0.22], clavicle_r: [0, 0, -0.2] },
       sculpt: [
         { at: [0, 1.12, 0.12], r: 0.2, puff: 0.035 },                                 // bloated belly
         { at: [0.03, 1.72, 0.08], r: 0.05, puff: 0.012 },                             // lump over one eye

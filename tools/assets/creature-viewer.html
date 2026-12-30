@@ -312,7 +312,7 @@ else {
     fill(selClip, names, first);
     if (first) viewer.pose('a', first, 0);
     current = kind;
-    document.getElementById('stat').textContent = `${info.triangles} tris, ${info.bones} bones, ${(info.box.max[1] - info.box.min[1]).toFixed(2)} m`;
+    document.getElementById('stat').textContent = `${info.triangles} tris, ${info.bones} bones, ${viewer.measure('a').max[1].toFixed(2)} m tall in this pose`;
   };
   fill(selCast, Object.keys(CAST), qs.get('cast') || 'cumshas');
   fill(selLight, Object.keys(LIGHTS), lightMode);

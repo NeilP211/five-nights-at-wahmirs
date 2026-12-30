@@ -13,7 +13,8 @@
 //  - root is scaled by (body hip height / mannequin hip height) and pelvis by the
 //    inverse, so the mannequin's pelvis position track keeps the feet on the floor
 //  - the painted underwear is filled in with skin on the color, normal and
-//    roughness maps; textures are 1024 px WebP
+//    roughness maps; the color map is drained to a pallid grey; textures are
+//    1024 px WebP
 //  - a _RESTPOS attribute keeps each vertex's untouched position for the skin shader
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -133,6 +134,12 @@ for (const body of BODIES) {
   const mask = clothMask(color, SIZE);
   writeFileSync(join(work, body.out.replace('.glb', '_clothmask.png')), await sharp(Buffer.from(mask.map((v) => v * 255)), { raw: { width: SIZE, height: SIZE, channels: 1 } }).png().toBuffer());
   color = inpaint(color, SIZE, 3, mask);
+  // Ship the skin drained of most of its color. The corpse and ghost skins only
+  // read its shading, and a grey figure is a better fallback than a clean pink one.
+  for (let i = 0; i < SIZE * SIZE; i++) {
+    const l = 0.2126 * color[i * 3] + 0.7152 * color[i * 3 + 1] + 0.0722 * color[i * 3 + 2];
+    for (let k = 0; k < 3; k++) color[i * 3 + k] = Math.round(l + (color[i * 3 + k] - l) * 0.22);
+  }
   normal = inpaint(normal, SIZE, 3, mask, 200);
   const cavity = cavityFromNormals(normal, SIZE, 0.6);
   let orm = Buffer.alloc(SIZE * SIZE * 3);
