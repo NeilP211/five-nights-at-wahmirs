@@ -143,7 +143,7 @@ function flicker(enemy, dt, ctx) {
     a.root.rotation.y = Math.atan2(p.x - enemy.pos.x, p.z - enemy.pos.z) + 0.12 * Math.sin(t * 0.9);
     a.root.position.y = 0.07 + 0.04 * Math.sin(t * 1.3);
   } else {
-    a.fade(opacity * 9);
+    a.fade(opacity * 6);
     const n = Math.floor(t * 14), jump = Math.sin(n * 127.1) * 43758.5453;
     a.root.position.x = (jump - Math.floor(jump) - 0.5) * 0.14;
     a.root.rotation.y = n * 2.4;

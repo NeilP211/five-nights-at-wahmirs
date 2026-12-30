@@ -122,9 +122,9 @@ try {
     }, n);
     await page.waitForFunction((f) => window.__ashgrove.frame >= f, target, { timeout: 30000 });
   };
-  const shot = async (group, name) => {
+  const shot = async (group, name, clip) => {
     const file = name + '.png';
-    await page.screenshot({ path: join(outDir, file), animations: 'disabled' });
+    await page.screenshot({ path: join(outDir, file), animations: 'disabled', clip });
     (groups[group] = groups[group] || []).push(file);
   };
 
@@ -188,29 +188,61 @@ try {
   });
 
   if (only.includes('creatures')) {
-    // in the hall, near its south end, looking north at the creature
+    // in the hall, near its south end, looking north at the creature: once in the
+    // flashlight, once with the light off and a lamp behind it, for its outline
     const cam = await hallSpot();
-    const types = ['shambler', 'screamer', 'stalker', 'jeyan', 'cumshas', 'peal', 'sickle'];
-    for (const type of types) {
-      const ok = await page.evaluate(({ type, cam }) => {
-        const g = window.__ashgrove;
-        g.enemies.clearAll();
-        g.state.flashlightOn = true; g.state.battery = 100;
-        g.tp(cam.x, cam.z, 0, 0);
-        const e = g.enemies.spawnType(type, cam.x, cam.z - 4.2);
-        if (!e) return false;
-        e.behave = function (dt) {               // hold still, facing the camera, walking in place
-          if (this.walkAnim && this.parts && this.parts.legL) this.walkAnim(dt, 0.6, 0.3);
-          this.group.rotation.y = 0;
+    await page.evaluate(async ({ x, z }) => {
+      const g = window.__ashgrove, { rig } = await import('/src/enemies/rig.js');
+      await rig.ready;
+      g.cumbert.flush();
+      g.cumbert._appear = false; g.cumbert._tutStep = 99;   // he comes when he is called
+      const lamp = window.__shots.lamp = new g.THREE.PointLight(0xcfd8e6, 0, 14, 1.2);
+      lamp.position.set(x, 1.5, z - 6.5);
+      const sheet = window.__shots.sheet = new g.THREE.Mesh(new g.THREE.PlaneGeometry(4, 3.2), new g.THREE.MeshStandardMaterial({ color: 0x8a9096, roughness: 1 }));
+      sheet.position.set(x, 1.6, z - 8);
+      g.scene.add(lamp, sheet);
+    }, cam);
+    const poses = [   // what it is doing, and how far off
+      ['shambler', 3.4, { kind: 'shambler' }], ['shambler', 3.4, { kind: 'shambler_b' }], ['shambler', 3.4, { kind: 'shambler_c' }],
+      ['screamer', 3.2, { mode: 'dormant' }], ['screamer', 3.2, { mode: 'rush', mind: 'hunt', speed: 5 }],
+      ['stalker', 3.8, {}], ['jeyan', 3.6, { animState: 'walk', speed: 1.4 }], ['jeyan', 3.6, { animState: 'windup' }],
+      ['cumshas', 3.4, { mind: 'patrol' }], ['cumshas', 3.4, { mind: 'hunt', speed: 3 }], ['cumshas', 2.6, { mind: 'hunt', blow: true }],
+      ['peal', 3, {}], ['sickle', 3.6, {}], ['cumbert', 3.6, {}],
+    ];
+    for (const light of ['flash', 'back']) for (const [type, away, pose] of poses) {
+      await page.evaluate(({ type, away, pose, cam, light }) => {
+        const g = window.__ashgrove, z = cam.z - away;
+        g.enemies.clearAll(); g.cumbert.flush(); g.cumbert.opacity = 0;
+        g.state.flashlightOn = light === 'flash'; g.state.battery = 100;
+        window.__shots.lamp.intensity = light === 'back' ? 14 : 0;
+        window.__shots.sheet.visible = light === 'back';
+        g.tp(cam.x, cam.z, 0, -0.1);
+        if (type === 'cumbert') { g.cumbert.manifest(cam.x, z, 60); return; }
+        let e;
+        do { if (e) e.remove(); e = g.enemies.spawnType(type, cam.x, z); g.enemies.enemies.length = 0; } while (pose.kind && e.actor && e.actor.kind !== pose.kind);
+        g.enemies.enemies.push(e);
+        g.enemies._separate = () => {};
+        if (pose.mode) e.mode = pose.mode;
+        if (pose.animState) e.animState = pose.animState;
+        let t = 0;
+        e.behave = function (dt) {               // on the spot, facing the camera
+          if (this.brain) { this.brain.mode = pose.mind || 'patrol'; this.brain.sees = pose.mode !== 'dormant'; }
+          this.pos.set(cam.x, 0, z);
+          this.group.rotation.y = this.facing = 0;
           this.group.visible = true;
-          this.group.traverse((o) => { if (o.material && o.material.transparent && type === 'stalker') o.material.opacity = 1; });
+          this._v = pose.speed || 0; this._at = null;
+          this.walkAnim(dt, pose.speed ? 1 : 0, 0.3);
+          if (type === 'stalker') this.mat.opacity = 0.85;
+          if (type === 'peal') this.parts.core.material.opacity = 0.1;
+          if (type === 'sickle') this.parts.core.material.opacity = 0.08;
+          if (pose.blow && (t += dt) > 0.32) { pose.blow = false; this.attackCd = this.attackInterval; }
         };
-        return true;
-      }, { type, cam });
-      if (!ok) continue;
+      }, { type, away, pose, cam, light });
       await frames(30);
-      await shot('creatures', `creature-${type}`);
+      await shot('creatures-' + light, `creature-${pose.kind || type}${pose.animState || pose.mode || pose.mind ? '-' + (pose.blow ? 'blow' : pose.animState || pose.mode || pose.mind) : ''}-${light}`,
+        { x: W * 0.22, y: H * 0.06, width: W * 0.56, height: H * 0.84 });
     }
+    await page.evaluate(() => { const g = window.__ashgrove; g.scene.remove(window.__shots.lamp, window.__shots.sheet); g.cumbert.flush(); });
     await page.evaluate(() => window.__ashgrove.enemies.clearAll());
   }
 

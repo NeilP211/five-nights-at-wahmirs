@@ -129,6 +129,7 @@ const CORPSE_DEFAULTS = {
   eyes: 'black',           // 'black' wet orbs, 'dead' clouded, 'glint' black with a lit pupil
   eyeColor: 0xd8dcc8,      // glint color
   eyeGlow: 1.6,            // glint strength (above 1 it blooms)
+  pupil: 0.86,             // where the glint starts, 1 at the very middle of the eye
   // the rags it was buried in: { shirt, trousers: colors, hem, collar, sleeve: meters
   // in rest space, torn: 0..1 }. Without a shirt color they end at the collar height.
   cloth: null,
@@ -178,7 +179,7 @@ const CORPSE_FRAG_PARS = CLOTH_SEED + /* glsl */`
 varying vec3 vRest;
 uniform vec3 uShirtColor, uTrouserColor;
 uniform vec3 uTint, uSkinA, uSkinB, uBruise, uVein, uStain, uBlood, uEye, uMouth, uEyeColor;
-uniform float uMottle, uVeins, uGrime, uStainAmt, uWet, uBloodAmt, uMouthAmt, uSocket, uSocketR, uHandX, uSeed, uFade, uEyeGlow, uEyeMode;
+uniform float uMottle, uVeins, uGrime, uStainAmt, uWet, uBloodAmt, uMouthAmt, uSocket, uSocketR, uHandX, uSeed, uFade, uEyeGlow, uEyeMode, uPupil;
 ` + NOISE + BUMP + CLOTH;
 
 const CORPSE_BODY = /* glsl */`
@@ -285,7 +286,7 @@ const CORPSE_EYE = /* glsl */`
   vec3 black = vec3(0.004);
   diffuseColor.rgb = (uEyeMode < 0.5 ? black : (uEyeMode < 1.5 ? dead : black)) * uTint;
   csWet = 1.0;
-  csGlint = uEyeMode > 1.5 ? smoothstep(0.86, 0.97, front) : 0.0;
+  csGlint = uEyeMode > 1.5 ? smoothstep(uPupil, uPupil + 0.11, front) : 0.0;
 }
 `;
 
@@ -302,7 +303,7 @@ export function applyCorpseSkin(material, opts = {}) {
     uTint: { value: color(o.tint) }, uSkinA: { value: color(o.skin) }, uSkinB: { value: color(o.skinAlt) },
     uBruise: { value: color(o.bruise) }, uVein: { value: color(o.vein) }, uStain: { value: color(o.stain) }, uBlood: { value: color(o.bloodColor) },
     uEye: { value: new THREE.Vector3(...marks.eye) }, uMouth: { value: new THREE.Vector3(...marks.mouth) },
-    uEyeColor: { value: color(o.eyeColor) }, uEyeGlow: { value: o.eyeGlow },
+    uEyeColor: { value: color(o.eyeColor) }, uEyeGlow: { value: o.eyeGlow }, uPupil: { value: o.pupil },
     uEyeMode: { value: o.eyes === 'dead' ? 1 : (o.eyes === 'glint' ? 2 : 0) },
     uMottle: { value: o.mottle }, uVeins: { value: o.veins }, uGrime: { value: o.grime }, uStainAmt: { value: o.stainAmount }, uWet: { value: o.wetness },
     uBloodAmt: { value: o.blood }, uMouthAmt: { value: o.mouth }, uSocket: { value: o.socket }, uSocketR: { value: o.socketRadius },

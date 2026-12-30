@@ -182,7 +182,7 @@ class Actor {
       this._face = new THREE.Vector3(0, 0, 1).applyQuaternion(this.bones.head.getWorldQuaternion(_q).invert());
     }
     this._bent = new Map();         // bones turned by hand after the clips -> how the clips left them
-    for (const n of ['head', 'jaw', 'upper_jaw', 'upperarm_l', 'upperarm_r']) if (this.bones[n]) this._bent.set(this.bones[n], this.bones[n].quaternion.clone());
+    for (const n of ['neck', 'head', 'jaw', 'upper_jaw', 'upperarm_l', 'upperarm_r']) if (this.bones[n]) this._bent.set(this.bones[n], this.bones[n].quaternion.clone());
     this._look = new THREE.Quaternion();
     this.reset({});
   }
@@ -321,10 +321,12 @@ class Actor {
     _q.setFromEuler(_e.set(-pitch, yaw, roll, 'YXZ'));
     this._look.slerp(_q, Math.min(1, dt * 7));
     if (Math.abs(this._look.w) > 0.99999) return;
-    // body-space turn -> the head's parent space
-    head.parent.getWorldQuaternion(_q).premultiply(this.root.getWorldQuaternion(_q2).invert());
+    // body-space turn -> the parent space of the bone that carries the face
+    // (Cumshas' jaws hang off its neck, not its head)
+    const turned = this.bones.jaw ? this.bones.neck : head;
+    turned.parent.getWorldQuaternion(_q).premultiply(this.root.getWorldQuaternion(_q2).invert());
     _q2.copy(_q).invert().multiply(this._look).multiply(_q);
-    head.quaternion.premultiply(_q2);
+    turned.quaternion.premultiply(_q2);
   }
 
   // the fall was made for a thinner body: lift each arm until it lies on the floor
