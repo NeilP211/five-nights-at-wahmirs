@@ -5,7 +5,7 @@
 
 const NOTES = {
   intro: {
-    title: 'Folded note, foyer floor',
+    title: 'Folded note, foyer stand',
     body: `If you have come in off the road looking for a place to sleep: do not.
 
 This was a Wahmir house. Five of them. You will not have heard of us. We keep to ourselves, or we did.

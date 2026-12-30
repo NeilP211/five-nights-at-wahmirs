@@ -409,6 +409,13 @@ export class HUD {
     while (this._toasts.length > 3) this._toasts.shift().el.remove();
   }
 
+  // take down every toast and the subtitle (a night is starting over)
+  clearNotices() {
+    for (const t of this._toasts.splice(0)) t.el.remove();
+    this.subtitle.classList.remove('show');
+    this._msgTimer = 0;
+  }
+
   phonePip(on) { this.pip.classList.toggle('show', !!on); }
 
   _set(key, value, write) {

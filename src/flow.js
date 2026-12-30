@@ -163,6 +163,11 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     for (const k in weapons.models) weapons.models[k].visible = k === key;
     weapons.reloadT = 0;
     phone.lower();
+    // nothing of the last try carries over: a night starts with the light on, a clear screen and no old notices
+    state.flashlightOn = true;
+    player.damageFlash = 0;
+    player.lastHurt = null;
+    hud.clearNotices();
   }
   night.onRestore = syncHands;
 
