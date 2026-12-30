@@ -1,6 +1,6 @@
 // smoke.js - the scripted five-night playthrough behind tools/smoke.mjs. main.js
-// loads it only with ?dev=1&smoke=1. With god mode on it teleports next to each
-// errand target and presses E through the real input path, checks that a catch
+// loads it only with ?dev=1&smoke=1. With god mode on it looks each errand target
+// up in the live world, teleports next to it and presses E through the real input path, checks that a catch
 // on Night 4 costs a life without finishing the night (and that the hunter waits
 // under the night card), and ends on the escape screen. It fails on any console
 // error, a frame loop that stops, a night that does not hand over, or a missing
@@ -8,6 +8,8 @@
 //
 // Progress and the verdict go to window.__smoke = { done, ok, step, failure,
 // errors, log }, and document.title becomes SMOKE PASS or SMOKE FAIL.
+
+import { freeSpotIn, standNear } from './dev/scenarios/harness.js';
 
 const NIGHT_SECS = 60;   // real seconds a night may take to hand over to the next
 
@@ -40,8 +42,18 @@ export async function runSmoke(g) {
   const press = (code) => {
     for (const type of ['keydown', 'keyup']) document.body.dispatchEvent(new KeyboardEvent(type, { code, bubbles: true }));
   };
-  // stand at (x, z) facing yaw, give the interact scan a few frames, press E
-  async function useAt(x, z, yaw) { g.tp(x, z, yaw); await frames(3); press('KeyE'); await frames(2); }
+  // find a target in the world, stand where a player could reach it, give the
+  // interact scan a few frames, press E
+  async function use(what, match) {
+    const target = g.world.interactables.find(match);
+    if (!target) throw new Error(`${what} is not in the world`);
+    const at = standNear(target);
+    if (!at) throw new Error(`nowhere to stand to reach ${what}`);
+    g.tp(at.x, at.z, at.yaw);
+    await frames(3);
+    press('KeyE');
+    await frames(2);
+  }
   const nightIs = (n) => until(`night ${n}`, () => g.state.night === n && !g.night.transitioning, NIGHT_SECS);
 
   try {
@@ -51,7 +63,7 @@ export async function runSmoke(g) {
     await nightIs(1);
 
     step('night 1: read the foyer note');
-    await useAt(4.6, 5.4, Math.PI);
+    await use('the intro note', (i) => i.type === 'note' && i.noteId === 'intro');
     await until('the note to open', () => g.story.isOpen(), 5);
     await frames(30);
     if (g.night.transitioning) throw new Error('dawn started behind the open note');
@@ -60,13 +72,13 @@ export async function runSmoke(g) {
     await nightIs(2);
 
     step('night 2: take the study key');
-    await useAt(-13.3, -18.0, 0);
+    await use('the study key', (i) => i.type === 'pickup' && i.item === 'studyKey');
     await until('the study key', () => g.state.items.studyKey, 5);
     await nightIs(3);
 
     step('night 3: unlock the study, take the cellar key');
-    await useAt(4.5, -27.2, Math.PI);
-    await useAt(10.3, -20.6, 0);
+    await use('the study door', (i) => i.type === 'door' && i.id === 'study');
+    await use('the cellar key', (i) => i.type === 'pickup' && i.item === 'cellarKey');
     await until('the cellar key', () => g.state.items.cellarKey, 5);
     await nightIs(4);
 
@@ -83,13 +95,16 @@ export async function runSmoke(g) {
     if (g.state.night !== 4 || g.night.transitioning) throw new Error('dying completed night 4');
 
     step('night 4: carry the cellar key to the foyer');
-    g.tp(0, 4, Math.PI);
+    const foyer = freeSpotIn('foyer');
+    if (!foyer) throw new Error('no free floor in the foyer');
+    g.tp(foyer.x, foyer.z, Math.PI);
     await nightIs(5);
 
     step('night 5: open the gate and go down');
-    await useAt(5.8, 3.5, -Math.PI / 2);
+    await use('the gate', (i) => i.type === 'gate');
     await until('the gate to open', () => !g.world.doors.find((d) => d.isGate).locked, 5);
-    g.tp(10, 4.8, Math.PI);
+    const { aabb } = g.world.triggers.find((t) => t.kind === 'descend');
+    g.tp((aabb.minX + aabb.maxX) / 2, (aabb.minZ + aabb.maxZ) / 2, Math.PI);
     await until('the escape screen', () => shown('escapeScreen'), 10);
     if (shown('deathScreen')) throw new Error('the death screen is up at the end');
     await frames(10);
