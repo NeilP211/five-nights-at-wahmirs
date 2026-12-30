@@ -324,6 +324,13 @@ body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibili
 #vig { position: fixed; inset: 0; z-index: 17; pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.55) 100%); }
 
+/* smaller windows: the subtitle keeps clear of the readouts, and the toasts of
+   an objective that takes two lines */
+@media (max-width: 1099px) {
+  #subtitle { left: 19.5rem; right: 1.4rem; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
+}
+@media (max-width: 899px) { #toasts { top: 5.8rem; } }
+
 @media (prefers-reduced-motion: reduce) {
   #lockGate .gate-text, #phonePip.show, #objective.flash, .toast { animation: none; }
 }
