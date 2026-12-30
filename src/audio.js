@@ -769,13 +769,14 @@ export class AudioEngine {
     const h = {
       name, sound, voice: v, node: v.panner, path: null, part: null,
       setPosition: (nx, ny, nz) => {
+        if (!this._loops.has(h)) return;     // stopped: its owner may still hold the handle
         v.x = nx; v.y = ny; v.z = nz;
         const tt = ctx.currentTime;
         v.panner.positionX.setTargetAtTime(nx, tt, 0.03);
         v.panner.positionY.setTargetAtTime(ny, tt, 0.03);
         v.panner.positionZ.setTargetAtTime(nz, tt, 0.03);
       },
-      setVolume: (vol) => { v.volume = Math.max(0, vol); this._place(v, false); },
+      setVolume: (vol) => { if (this._loops.has(h)) { v.volume = Math.max(0, vol); this._place(v, false); } },
       stop: () => {
         if (!this._loops.delete(h)) return;
         v.input.gain.cancelScheduledValues(ctx.currentTime);
