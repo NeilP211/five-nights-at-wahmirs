@@ -9,6 +9,11 @@ import * as THREE from 'three';
 import { WARD_RANGE } from './enemies/peal.js';
 
 const RADAR_RANGE = 17;   // meters shown on the tracker
+const W = 256, H = 420;   // the screen's own units; the canvas has twice as many pixels
+const RES = 2;
+const STRIP_ROWS = 9;     // rows of text kept free for messages
+const ROW_H = 12;
+const IN_REACH = 1 - WARD_RANGE / 9;   // pealAlert (1 at the player, 0 at 9 m) at the ward's edge
 const BATTERY_DRAIN = 1;      // percent per second raised
 const BATTERY_REFILL = 0.5;   // percent per second lowered
 const WARD_ARM = 1;       // seconds the phone must be up before the ward works
@@ -26,8 +31,9 @@ export class Phone {
     this.t = 0;                 // 0 down, 1 up
     this._redraw = 0;
     this._flicker = 1;
-    this.message = null;        // {text, corrupt} latest Cumbert message (phase 5)
-    this._msgT = 0;
+    this.messages = [];         // the last three from Cumbert, newest first: { text, corrupt }
+    this.header = {};           // { clock, objective, room }, see setHeader
+    this._static = 0;           // the static bed's level right now
     this.pealAlert = 0;         // 0..1 how close Peal is (phase 3 sets this)
     this.rebooting = false;     // clearing Sickle's sabotage (phase 4)
     this.rebootT = 0;
@@ -35,8 +41,9 @@ export class Phone {
 
     // canvas screen
     this.cv = document.createElement('canvas');
-    this.cv.width = 256; this.cv.height = 420;
+    this.cv.width = W * RES; this.cv.height = H * RES;
     this.ctx = this.cv.getContext('2d');
+    this.ctx.scale(RES, RES);
     this.tex = new THREE.CanvasTexture(this.cv);
     this.tex.colorSpace = THREE.SRGBColorSpace;
     this.tex.minFilter = THREE.LinearFilter;
@@ -56,7 +63,7 @@ export class Phone {
     camera.add(this.group);
 
     this._down = { pos: new THREE.Vector3(0.34, -0.66, -0.52), rot: new THREE.Euler(0.8, -0.45, 0.35) };
-    this._up = { pos: new THREE.Vector3(0.0, -0.05, -0.31), rot: new THREE.Euler(-0.18, 0.02, 0) };
+    this._up = { pos: new THREE.Vector3(0.0, -0.02, -0.34), rot: new THREE.Euler(-0.18, 0.02, 0) };
     this.group.position.copy(this._down.pos);
     this.group.rotation.copy(this._down.rot);
     this.group.visible = false;
@@ -83,12 +90,15 @@ export class Phone {
     if (!this.audio || !this.audio.phoneLower) this.audio && this.audio.click();
   }
 
-  // a Cumbert message (phase 5); corrupt=true means Sickle spoofed it
+  // a Cumbert message; corrupt=true means Sickle spoofed it (Cumbert rings the
+  // chime, so nothing sounds here)
   setMessage(text, corrupt = false) {
-    this.message = { text, corrupt };
-    this._msgT = 14;
-    if (this.up) this.audio && this.audio.phonePing && this.audio.phonePing();
+    this.messages.unshift({ text, corrupt });
+    this.messages.length = Math.min(3, this.messages.length);
   }
+
+  // what the top of the screen shows; any field may be left out
+  setHeader({ clock = '', objective = '', room = '' } = {}) { this.header = { clock, objective, room }; }
 
   // start a reboot to clear Sickle's sabotage. The phone is dead for ~3 tense
   // seconds while it runs (no radar, no ward) - a real cost when threats close in.
@@ -142,13 +152,16 @@ export class Phone {
       if (st.wardCharge < 100) st.wardCharge = Math.min(100, st.wardCharge + dt * 7);
     }
     if (this._wardFlash > 0) this._wardFlash -= dt;
-    if (this._msgT > 0) this._msgT -= dt;
 
     // reboot countdown clears Sickle's sabotage
-    if (this.rebooting) {
+    if (this.rebooting && live) {
       this.rebootT -= dt;
       if (this.rebootT <= 0) { this.rebooting = false; st.phoneSabotage = 0; this._fakeBlips.length = 0; this.audio && this.audio.phoneRebootDone && this.audio.phoneRebootDone(); }
     }
+
+    // static hisses out of a corrupted phone, muffled while it is put away
+    const hiss = this.rebooting ? 0 : (st.phoneSabotage || 0) * (this.up ? 1 : 0.3);
+    if (hiss !== this._static) { this._static = hiss; this.audio && this.audio.setStatic(hiss); }
 
     // glow follows phone state
     this.glow.intensity = (this.up ? 0.8 : 0) * this.t * (st.phoneBattery > 0 ? 1 : 0.15);
@@ -162,7 +175,7 @@ export class Phone {
 
   // ---------------------------------------------------------------- screen draw
   _draw() {
-    const ctx = this.ctx, W = this.cv.width, H = this.cv.height, st = this.state;
+    const ctx = this.ctx, st = this.state;
     const dead = st.phoneBattery <= 0;
     // base
     ctx.fillStyle = '#04060a';
@@ -186,30 +199,24 @@ export class Phone {
     const green = `rgba(126,163,63,${(0.9 * this._flicker).toFixed(2)})`;
     const dim = 'rgba(90,120,55,0.55)';
 
-    // header bar
-    ctx.fillStyle = 'rgba(20,30,16,0.9)'; ctx.fillRect(0, 0, W, 30);
-    ctx.fillStyle = green; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'left';
-    ctx.fillText('WAHMIR-LINK', 8, 20);
-    // signal bars
-    for (let i = 0; i < 4; i++) {
-      ctx.fillStyle = i < 3 ? green : 'rgba(90,120,55,0.25)';
-      ctx.fillRect(W - 64 + i * 8, 20 - i * 3 - 4, 5, i * 3 + 6);
-    }
-    // battery icon
-    const bp = st.phoneBattery / 100;
-    ctx.strokeStyle = dim; ctx.lineWidth = 1; ctx.strokeRect(W - 26, 9, 18, 11);
-    ctx.fillStyle = dim; ctx.fillRect(W - 8, 12, 2, 5);
-    ctx.fillStyle = bp < 0.2 ? '#b23a2a' : green; ctx.fillRect(W - 25, 10, 16 * bp, 9);
+    const headerH = this._drawHeader(green, dim);
+    const stripH = this._drawMessages(headerH);
 
-    // radar
-    const cx = W / 2, cy = 175, R = 112;
+    // the radar fills what is left above the ward bar
+    const wy = 378;
+    const top = headerH + stripH + 7, bottom = wy - 15;
+    const R = Math.min(112, (bottom - top) / 2);
+    const cx = W / 2, cy = (top + bottom) / 2;
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = 'rgba(10,20,10,0.85)'; ctx.fillRect(0, 40, W, 290);
+    ctx.fillStyle = 'rgba(10,20,10,0.85)'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
     // grid rings
     ctx.strokeStyle = 'rgba(90,140,60,0.18)'; ctx.lineWidth = 1;
     for (let r = R / 3; r <= R; r += R / 3) { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); }
     ctx.beginPath(); ctx.moveTo(cx, cy - R); ctx.lineTo(cx, cy + R); ctx.moveTo(cx - R, cy); ctx.lineTo(cx + R, cy); ctx.stroke();
+    // how far a ward reaches
+    ctx.strokeStyle = 'rgba(207,232,255,0.35)'; ctx.setLineDash([3, 5]);
+    ctx.beginPath(); ctx.arc(cx, cy, R * WARD_RANGE / RADAR_RANGE, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
     // sweep line
     const sweep = (performance.now() * 0.0012) % (Math.PI * 2);
     ctx.strokeStyle = 'rgba(126,163,63,0.5)'; ctx.beginPath(); ctx.moveTo(cx, cy);
@@ -227,46 +234,90 @@ export class Phone {
     ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx - 5, cy + 5); ctx.lineTo(cx + 5, cy + 5); ctx.closePath(); ctx.fill();
 
     // ward bar
-    const wy = 312;
-    ctx.fillStyle = dim; ctx.font = '10px monospace';
+    ctx.fillStyle = green; ctx.font = '10px monospace';
     ctx.fillText(this.upT < WARD_ARM ? 'WARD  ARMING' : 'WARD  [ LMB ]', 8, wy);
     ctx.strokeStyle = dim; ctx.strokeRect(8, wy + 6, W - 16, 12);
     const wc = st.wardCharge / 100;
-    ctx.fillStyle = (this._wardFlash > 0) ? '#dfe9c0' : (this.pealAlert > 0.5 ? '#d6b23a' : green);
+    ctx.fillStyle = (this._wardFlash > 0) ? '#dfe9c0' : (this.pealAlert > IN_REACH ? '#d6b23a' : green);
     ctx.fillRect(9, wy + 7, (W - 18) * wc, 10);
-    if (this.pealAlert > 0.5) {
+    if (this.pealAlert > IN_REACH) {
       ctx.fillStyle = `rgba(214,60,40,${(0.5 + Math.sin(performance.now() * 0.02) * 0.4).toFixed(2)})`;
-      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'center';
-      ctx.fillText('! SIGNAL CLOSE !', W / 2, wy - 4); ctx.textAlign = 'left';
-    }
-
-    // messages strip (Cumbert, phase 5)
-    ctx.fillStyle = 'rgba(16,24,14,0.9)'; ctx.fillRect(0, 350, W, 70);
-    ctx.strokeStyle = 'rgba(90,140,60,0.3)'; ctx.beginPath(); ctx.moveTo(0, 350); ctx.lineTo(W, 350); ctx.stroke();
-    if (this.message && this._msgT > 0) {
-      const c = this.message.corrupt;
-      ctx.fillStyle = c ? '#b23a2a' : '#c8b56a';
-      ctx.font = '9px monospace';
-      ctx.fillText(c ? '> ??????' : '> CUMBERT', 8, 366);
-      ctx.fillStyle = c ? 'rgba(178,58,42,0.9)' : 'rgba(200,181,106,0.92)';
-      this._wrap(this.message.text, 8, 380, W - 16, 12);
-    } else {
-      ctx.fillStyle = 'rgba(90,120,55,0.4)'; ctx.font = '10px monospace';
-      ctx.fillText('> no new messages', 8, 372);
+      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
+      ctx.fillText('! SIGNAL CLOSE !', W - 8, wy); ctx.textAlign = 'left';
     }
 
     if (sab > 0.25) {
-      ctx.fillStyle = `rgba(178,58,42,${(0.6 + Math.sin(performance.now() * 0.02) * 0.4).toFixed(2)})`;
-      ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center';
-      ctx.fillText('[ R ] REBOOT', W / 2, 410); ctx.textAlign = 'left';
       this._glitch(sab);
+      // the way out stays readable through the static
+      ctx.fillStyle = 'rgba(4,6,10,0.85)'; ctx.fillRect(cx - 62, cy + 16, 124, 20);
+      ctx.fillStyle = `rgba(214,74,52,${(0.75 + Math.sin(performance.now() * 0.02) * 0.25).toFixed(2)})`;
+      ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
+      ctx.fillText('[ R ] REBOOT', cx, cy + 30);
+      if (Math.random() < 0.7) { ctx.font = 'bold 12px monospace'; ctx.fillText('SIGNAL CORRUPTED', cx, cy - 20); }
+      ctx.textAlign = 'left';
     }
 
     this._scanlines();
   }
 
+  // the bar at the top: the clock (or the maker's name), the room, signal and
+  // battery, then the objective. Returns its height.
+  _drawHeader(green, dim) {
+    const ctx = this.ctx, { clock, objective, room } = this.header;
+    ctx.font = '10px monospace';
+    const goal = objective ? this._rows(objective, W - 16) : [];
+    const h = 30 + (goal.length ? goal.length * ROW_H + 4 : 0);
+    ctx.fillStyle = 'rgba(20,30,16,0.9)'; ctx.fillRect(0, 0, W, h);
+    ctx.fillStyle = '#d3dcb4';
+    goal.forEach((row, i) => ctx.fillText(row, 8, 36 + i * ROW_H));
+    if (room) { ctx.fillStyle = green; ctx.textAlign = 'right'; ctx.fillText(room, W - 72, 20); ctx.textAlign = 'left'; }
+    ctx.fillStyle = green; ctx.font = 'bold 12px monospace';
+    ctx.fillText(clock || 'WAHMIR-LINK', 8, 20);
+    // signal bars
+    for (let i = 0; i < 4; i++) {
+      ctx.fillStyle = i < 3 ? green : 'rgba(90,120,55,0.25)';
+      ctx.fillRect(W - 64 + i * 8, 20 - i * 3 - 4, 5, i * 3 + 6);
+    }
+    // battery icon
+    const bp = this.state.phoneBattery / 100;
+    ctx.strokeStyle = dim; ctx.lineWidth = 1; ctx.strokeRect(W - 26, 9, 18, 11);
+    ctx.fillStyle = dim; ctx.fillRect(W - 8, 12, 2, 5);
+    ctx.fillStyle = bp < 0.2 ? '#b23a2a' : green; ctx.fillRect(W - 25, 10, 16 * bp, 9);
+    return h;
+  }
+
+  // The message strip under the header. The newest line is always whole; the two
+  // before it share the rows that are left. Returns the strip's height.
+  _drawMessages(y0) {
+    const ctx = this.ctx;
+    ctx.font = '10px monospace';
+    const rows = this.messages.map((m) => this._rows((m.corrupt ? '?????? ' : '> ') + m.text, W - 16));
+    let free = Math.max(2, STRIP_ROWS - (rows[0] ? rows[0].length : 0));
+    for (let i = 1; i < rows.length; i++) {
+      const most = free - (rows.length - 1 - i);     // leave a row for each one after it
+      if (rows[i].length > most) {
+        rows[i].length = most;
+        rows[i][most - 1] = rows[i][most - 1].slice(0, 36) + ' ...';
+      }
+      free -= rows[i].length;
+    }
+    const total = rows.reduce((n, r) => n + r.length, 0);
+    const h = Math.max(STRIP_ROWS, total) * ROW_H + 12;
+    ctx.fillStyle = 'rgba(16,24,14,0.9)'; ctx.fillRect(0, y0, W, h);
+    ctx.strokeStyle = 'rgba(90,140,60,0.3)'; ctx.lineWidth = 1;
+    for (const y of [y0, y0 + h]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke(); }
+    if (!rows.length) { ctx.fillStyle = 'rgba(90,120,55,0.6)'; ctx.fillText('> no new messages', 8, y0 + 15); }
+    let y = y0 + 14;
+    rows.forEach((lines, i) => {
+      const a = i ? 0.55 : 1;
+      ctx.fillStyle = this.messages[i].corrupt ? `rgba(214,74,52,${a})` : `rgba(226,204,124,${a})`;
+      for (const line of lines) { ctx.fillText(line, 8, y); y += ROW_H; }
+    });
+    return h;
+  }
+
   _drawReboot() {
-    const ctx = this.ctx, W = this.cv.width, H = this.cv.height;
+    const ctx = this.ctx;
     ctx.fillStyle = '#04070a'; ctx.fillRect(0, 0, W, H);
     const prog = 1 - this.rebootT / 3;
     ctx.fillStyle = '#7ea33f'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
@@ -282,22 +333,18 @@ export class Phone {
 
   // datamosh / static glitch when Sickle is in the signal
   _glitch(sab) {
-    const ctx = this.ctx, W = this.cv.width, H = this.cv.height;
+    const ctx = this.ctx;
     // displaced horizontal slices (copied from the canvas itself)
     const n = Math.floor(sab * 7);
     for (let i = 0; i < n; i++) {
       const y = Math.random() * H, h = 3 + Math.random() * 22;
       const dx = (Math.random() - 0.5) * 36 * sab;
-      try { ctx.drawImage(this.cv, 0, y, W, h, dx, y, W, h); } catch (e) {}
+      try { ctx.drawImage(this.cv, 0, y * RES, W * RES, h * RES, dx, y, W, h); } catch (e) {}
     }
     // static specks
     for (let i = 0; i < sab * 45; i++) {
       ctx.fillStyle = Math.random() < 0.5 ? 'rgba(126,163,63,0.45)' : 'rgba(0,0,0,0.5)';
       ctx.fillRect(Math.random() * W, Math.random() * H, 2 + Math.random() * 22, 1 + Math.random() * 3);
-    }
-    if (Math.random() < 0.7) {
-      ctx.fillStyle = '#b23a2a'; ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center';
-      ctx.fillText('SIGNAL CORRUPTED', W / 2, 60); ctx.textAlign = 'left';
     }
   }
 
@@ -343,7 +390,7 @@ export class Phone {
   }
 
   _scanlines() {
-    const ctx = this.ctx, W = this.cv.width, H = this.cv.height;
+    const ctx = this.ctx;
     ctx.fillStyle = 'rgba(0,0,0,0.16)';
     for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
     // edge vignette
@@ -352,14 +399,15 @@ export class Phone {
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
-  _wrap(text, x, y, maxW, lh) {
-    const ctx = this.ctx, words = text.split(' ');
-    let line = '', yy = y;
-    for (const w of words) {
-      const test = line + w + ' ';
-      if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, yy); line = w + ' '; yy += lh; }
-      else line = test;
+  // text broken into rows no wider than maxW in the current font
+  _rows(text, maxW) {
+    const rows = [];
+    let line = '';
+    for (const w of text.split(' ')) {
+      const test = line ? line + ' ' + w : w;
+      if (line && this.ctx.measureText(test).width > maxW) { rows.push(line); line = w; } else line = test;
     }
-    ctx.fillText(line, x, yy);
+    rows.push(line);
+    return rows;
   }
 }
