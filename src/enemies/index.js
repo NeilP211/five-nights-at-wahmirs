@@ -13,10 +13,14 @@ import { Peal } from './peal.js';
 import { Sickle } from './sickle.js';
 import { Jeyan } from './jeyan.js';
 import { separateCircles } from '../core/geom.js';
+import { NOISE } from '../core/perception.js';
+import { warn } from './base.js';
 
 const BODILESS = ['peal', 'sickle'];   // these pass through others and through the player
 const PLAYER_GAP = 0.45;               // a creature's edge stays this far from the player's center
 const SEPARATE_ROUNDS = 3;             // pushing apart can push into a wall, and back out of it into another
+const BEAM_RANGE = 22;                 // how far the flashlight gives the player away
+const BEAM_COS = 0.82;                 // and how wide: about 35 degrees to each side
 
 export class EnemyManager {
   constructor(world, audio) {
@@ -29,13 +33,15 @@ export class EnemyManager {
     this.stalker = null;
     this.kitchenShamblers = [];
     this._posCache = [];
+    this._noises = [];             // heard by every creature on the next update
     this._fwd = new THREE.Vector3();
     this.directorEnabled = true;   // NightManager sets false and drives spawns itself
   }
 
   clearAll() {
-    for (const e of this.enemies) { try { e.remove(); } catch (err) {} }
+    for (const e of this.enemies) { try { e.remove(); } catch (err) { warn('remove ' + e.type, err); } }
     this.enemies.length = 0;
+    this._noises.length = 0;
     this.entity = null;
     this.parlorScreamer = null;
     this.kitchenShamblers = [];
@@ -74,6 +80,27 @@ export class EnemyManager {
     this._posCache.length = 0;
     for (const e of this.enemies) if (e.alive && e.group.visible) this._posCache.push(e.pos);
     return this._posCache;
+  }
+
+  // something made a noise at (x, z) that carries `radius` meters
+  noise(x, z, radius, kind) { this._noises.push({ x, z, radius, kind }); }
+
+  // the noise the player makes by moving or by holding the phone up
+  _playerNoise({ player, state, playerPos: { x, z } }) {
+    if (player.moving && !state.hidden) {
+      const gait = player.crouching ? 'crouch' : player.sprinting ? 'sprint' : 'walk';
+      this.noise(x, z, NOISE[gait], gait);
+    }
+    if (state.phoneUp) this.noise(x, z, NOISE.phone, 'phone');
+  }
+
+  // The lit flashlight as core/perception.js wants it, with the spot of wall it
+  // falls on, or null when it is off or shut in with a hiding player.
+  _flashlight({ camera, state, playerPos: { x, z } }) {
+    if (!state.flashlightOn || state.hidden) return null;
+    const f = camera.getWorldDirection(this._fwd), flat = Math.hypot(f.x, f.z) || 1, dx = f.x / flat, dz = f.z / flat;
+    const hit = this.world.firstHit(x, z, x + dx * BEAM_RANGE, z + dz * BEAM_RANGE) * BEAM_RANGE, d = hit - 0.05;
+    return { x, z, dx, dz, range: BEAM_RANGE, cos: BEAM_COS, spot: hit <= BEAM_RANGE ? { x: x + dx * d, z: z + dz * d } : null };
   }
 
   // weapon hitscan: nearest enemy along the ray within maxDist. The bullet ends
@@ -209,7 +236,11 @@ export class EnemyManager {
 
     if (this.directorEnabled) this._director(dt, ctx);
 
+    this._playerNoise(ctx);
+    ctx.noises = this._noises;
+    ctx.light = this._flashlight(ctx);
     for (const e of this.enemies) e.update(dt, ctx);
+    this._noises = [];
     this._separate(ctx.playerPos);
 
     let threat = 0;

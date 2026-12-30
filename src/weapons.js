@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import * as MAT from './materials.js';
+import { NOISE } from './core/perception.js';
 
 export class Weapons {
   constructor(deps) {
@@ -114,6 +115,7 @@ export class Weapons {
     if ((this.state.ammo[w] || 0) <= 0) { this.audio && this.audio.dryFire(); this.cd = 0.25; return; }
     this.state.ammo[w]--;
     this.state.noise = 1.0;                 // gunfire is loud: it draws the Entity
+    this.enemies.noise(this.camera.position.x, this.camera.position.z, NOISE.gunshot, 'gunshot');
     this.recoil = 1; this.shake = 1;
     this._flash(w === 'shotgun' ? 38 : 26);
 
