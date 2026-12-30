@@ -105,7 +105,7 @@ canvas { display: block; }
 }
 .controls {
   margin-top: clamp(0.9rem, 3.2vh, 2.2rem); width: 100%;
-  display: grid; grid-template-columns: 1.05fr 0.95fr 1.3fr 1.3fr; gap: 0 2.2rem;
+  display: grid; grid-template-columns: repeat(4, auto); justify-content: space-between; gap: 0 2rem;
   padding: 1.05rem 0 0.2rem; border-top: 1px solid var(--hair);
   text-align: left;
 }
@@ -188,7 +188,7 @@ canvas { display: block; }
 .pause-foot { margin-top: 2rem; font: 400 0.7rem/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-3); }
 
 /* ---- the mouse is not captured: one click takes it back */
-#lockGate { z-index: 56; background: rgba(2, 3, 4, 0.82); cursor: pointer; }
+#lockGate { z-index: 62; background: rgba(2, 3, 4, 0.82); cursor: pointer; }
 #lockGate .gate-text { font: 500 2rem/1 var(--display); letter-spacing: 0.3em; margin-left: 0.3em; text-transform: uppercase; color: var(--bone); animation: breathe 2.8s ease-in-out infinite; }
 #lockGate .gate-sub { margin-top: 1rem; font: 400 0.74rem/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-2); }
 @keyframes breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
@@ -283,7 +283,8 @@ canvas { display: block; }
 #phonePip { position: absolute; bottom: 1.3rem; right: 1.4rem; padding: 0.6rem 0.85rem; display: none; align-items: center; gap: 0.6rem; }
 #phonePip.show { display: flex; animation: pip 1.6s ease-in-out infinite; }
 #phonePip svg { width: 0.9rem; height: 1.35rem; }
-#phonePip span { font: 500 0.72rem/1 var(--ui); color: var(--bone); letter-spacing: 0.08em; }
+#phonePip > span { font: 500 0.76rem/1 var(--ui); color: var(--bone); letter-spacing: 0.04em; }
+#phonePip .key { margin-left: 0.35rem; }
 @keyframes pip { 0%, 100% { border-color: rgba(233, 226, 208, 0.09); } 50% { border-color: var(--amber); box-shadow: 0 0 1rem rgba(210, 171, 92, 0.35); } }
 
 #interactPrompt {

@@ -508,7 +508,7 @@ export class HUD {
     }
 
     // out of view: the direction to turn. Behind the player it is left or right.
-    let dx = front ? nx : x, dy = front ? ny : y * 0.25;
+    let dx = front ? nx : (x < 0 ? -1 : 1), dy = front ? ny : 0;
     const len = Math.hypot(dx, dy);
     if (len < 1e-5) { dx = 1; dy = 0; } else { dx /= len; dy /= len; }
     this._set('ptr', 'pointer', () => { this.marker.classList.remove('show'); this.pointer.classList.add('show'); });
@@ -523,7 +523,7 @@ export class HUD {
     const cx = W / 2, cy = (top + bottom) / 2;
     const hw = (right - left) / 2, hh = (bottom - top) / 2;
     // out from the centre of that box to its edge (a box with no height or width only has the other pair of edges)
-    const k = Math.min(hw > 1 && dx ? hw / Math.abs(dx) : Infinity, hh > 1 && dy ? hh / Math.abs(dy) : Infinity);
+    const k = Math.min(hw > 1 && Math.abs(dx) > 1e-3 ? hw / Math.abs(dx) : Infinity, hh > 1 && Math.abs(dy) > 1e-3 ? hh / Math.abs(dy) : Infinity);
     const px = Number.isFinite(k) ? cx + dx * k : cx, py = Number.isFinite(k) ? cy - dy * k : cy;
     this.pointer.style.transform = `translate(${(px - pw / 2).toFixed(1)}px, ${(py - ph / 2).toFixed(1)}px)`;
     this.pointerArrow.style.transform = `rotate(${(-Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg)`;
