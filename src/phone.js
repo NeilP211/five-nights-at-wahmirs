@@ -9,6 +9,8 @@ import * as THREE from 'three';
 import { WARD_RANGE } from './enemies/peal.js';
 
 const RADAR_RANGE = 17;   // meters shown on the tracker
+const BATTERY_DRAIN = 1;      // percent per second raised
+const BATTERY_REFILL = 0.5;   // percent per second lowered
 const WARD_ARM = 1;       // seconds the phone must be up before the ward works
 
 export class Phone {
@@ -129,11 +131,16 @@ export class Phone {
 
     st.phoneUp = this.up && this.t > 0.5;
 
-    if (this.up) this.upT += dt;
-
-    // battery drains while up; ward charge regenerates slowly
-    if (this.up && st.phoneBattery > 0) st.phoneBattery = Math.max(0, st.phoneBattery - dt * 2.4);
-    if (st.wardCharge < 100) st.wardCharge = Math.min(100, st.wardCharge + dt * 7);
+    // the phone keeps time only while the game runs: no charging behind a
+    // pause, a note or an end screen
+    const live = st.started && !st.paused && !st.reading && !st.dead && !st.won;
+    if (live) {
+      if (this.up) this.upT += dt;
+      // the battery drains while up and refills at half that rate while down
+      const power = st.phoneBattery + dt * (this.up ? -BATTERY_DRAIN : BATTERY_REFILL);
+      st.phoneBattery = Math.max(0, Math.min(st.maxPhoneBattery, power));
+      if (st.wardCharge < 100) st.wardCharge = Math.min(100, st.wardCharge + dt * 7);
+    }
     if (this._wardFlash > 0) this._wardFlash -= dt;
     if (this._msgT > 0) this._msgT -= dt;
 
