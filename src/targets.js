@@ -33,7 +33,9 @@ export function resolveTarget(world, spec) {
   else if (kind === 'door') { it = find((i) => i.type === 'door' && i.id === id); room = roomName(id) ? roomName(id) + ' door' : 'Door'; }
   else if (kind === 'gate') { it = find((i) => i.type === 'gate'); room = 'Cellar gate'; }
   else if (world.rooms[kind]) {
-    const c = world.roomCenter(kind);
+    // the cellar stairs are won on the way down, not in the middle of the landing
+    const down = kind === 'stair' && world.triggers.find((t) => t.kind === 'descend');
+    const c = down ? { x: (down.aabb.minX + down.aabb.maxX) / 2, z: (down.aabb.minZ + down.aabb.maxZ) / 2 } : world.roomCenter(kind);
     return { target: { x: c.x, z: c.z }, room: roomName(kind) };
   }
   if (!it) return none;
