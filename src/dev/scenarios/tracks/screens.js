@@ -425,7 +425,7 @@ scenario('pause-menu', async (t) => {
 
 // ------------------------------------------------------------- loading gate
 
-// A second copy of the page in a frame, with every image held back 3 s, so the
+// A second copy of the page in a frame, with every image held back 8 s, so the
 // loading screen has something slow to wait for.
 scenario('loading-gate', async (t) => {
   const holdImages = () => {
@@ -436,9 +436,14 @@ scenario('loading-gate', async (t) => {
       set(url) {
         window.held.asked++;
         for (const kind of ['load', 'error']) this.addEventListener(kind, () => { window.held.in++; }, { once: true });
-        setTimeout(() => src.set.call(this, url), 3000);
+        setTimeout(() => src.set.call(this, url), 8000);
       },
     });
+    // the count at the very moment the loading screen lets go
+    new MutationObserver(() => {
+      const l = document.getElementById('loading');
+      if (l && l.classList.contains('done') && !window.atOpen) window.atOpen = { ...window.held };
+    }).observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   };
   const html = await (await fetch('./index.html')).text();
   const frame = document.createElement('iframe');
@@ -450,9 +455,9 @@ scenario('loading-gate', async (t) => {
   let atOpen = null, checked = 0, open = 0;
   while (!atOpen && performance.now() < deadline) {
     await sleep(20);
-    const held = frame.contentWindow.held;
-    if (!loading() || !held) continue;
-    if (loading().classList.contains('done')) { atOpen = { ...held }; break; }
+    if (!loading() || !frame.contentWindow.held) continue;
+    atOpen = frame.contentWindow.atOpen || null;
+    if (atOpen) break;
     const b = doc().getElementById('btnNew').getBoundingClientRect();
     const hit = doc().elementFromPoint(b.left + b.width / 2, b.top + b.height / 2);
     checked++;
