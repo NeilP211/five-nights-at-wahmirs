@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import { ROOMS, LINKS, PLAYER_START } from './layout.js';
-import { losClear, resolveCircle } from '../core/geom.js';
+import { EYE_HEIGHT, losClear, resolveCircle, segmentHit } from '../core/geom.js';
 import { NavGrid } from '../core/nav.js';
 
 const CREATURE_RADII = [0.3, 0.45, 0.6];
@@ -20,6 +20,18 @@ export function collide(world, x, z, r, opts) {
 // h is full height. opts are those of losClear.
 export function los(world, ax, az, bx, bz, opts) {
   return losClear(ax, az, bx, bz, world.colliders, opts);
+}
+
+// Where the segment from a to b first meets something los() stops at: t in
+// [0, 1], or Infinity when it gets all the way.
+export function firstHit(world, ax, az, bx, bz) {
+  let first = Infinity;
+  for (const c of world.colliders) {
+    if ((c.door && !c.door.closed) || (c.h != null && c.h < EYE_HEIGHT)) continue;
+    const t = segmentHit(ax, az, bx, bz, c);
+    if (t >= 0 && t < first) first = t;
+  }
+  return first;
 }
 
 // the older question, asked with two vectors
