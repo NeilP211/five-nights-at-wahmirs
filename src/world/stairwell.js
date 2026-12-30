@@ -53,6 +53,9 @@ export function buildStairwell(world) {
   addPart(world, 'cellar', quad([topX, head, z0], [x1, head - drop, z0], [x1, head - drop, z1], [topX, head, z1],
     [0, z0, Math.hypot(x1 - topX, drop), z0, Math.hypot(x1 - topX, drop), z1, 0, z1]));
   addPart(world, 'cellar', quad([x1, head - drop, z0], [x2, head - drop, z0], [x2, head - drop, z1], [x1, head - drop, z1], [x1, z0, x2, z0, x2, z1, x1, z1]));
+  // closed in under the treads, so the slits beside the strings show nothing
+  addPart(world, 'cellar', quad([topX, -under, z1], [x1, -drop - under, z1], [x1, -drop - under, z0], [topX, -under, z0],
+    [0, z1, Math.hypot(x1 - topX, drop), z1, Math.hypot(x1 - topX, drop), z0, 0, z0]));
   // the cellar landing and the wall that ends it
   addPart(world, 'concrete', quad([x1, -drop, z1], [x2, -drop, z1], [x2, -drop, z0], [x1, -drop, z0], [x1, z1, x2, z1, x2, z0, x1, z0]));
   addPart(world, 'brick', quad([x2, -drop, z0], [x2, -drop, z1], [x2, -drop + head, z1], [x2, -drop + head, z0], [z0, -drop, z1, -drop, z1, -drop + head, z0, -drop + head]));

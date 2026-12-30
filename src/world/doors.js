@@ -147,7 +147,7 @@ function nailedShut(world, spec, side) {
   const x = spec.isH ? spec.c : spec.fixed, z = spec.isH ? spec.fixed : spec.c;
   const boards = fit.boardedDoor({ width: spec.w, height: LEAF.height, seed: 22 }).slots;
   const grey = boards.doorWood.attributes.color;   // the kit's planks are pale: these have hung in the damp for years
-  for (let i = 0; i < grey.array.length; i++) grey.array[i] *= 0.5;
+  for (let i = 0; i < grey.array.length; i++) grey.array[i] *= [0.62, 0.5, 0.4][i % 3];
   addSlots(world, kit.place(boards, at(x + out[0] * (WT / 2 + 0.1), 0, z + out[1] * (WT / 2 + 0.1), yawOf(out))));
 }
 
