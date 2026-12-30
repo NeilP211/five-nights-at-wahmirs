@@ -25,8 +25,6 @@ export class EnemyManager {
     this.kitchenShamblers = [];
     this._posCache = [];
     this._fwd = new THREE.Vector3();
-    this._a = new THREE.Vector3();
-    this._b = new THREE.Vector3();
     this.directorEnabled = true;   // NightManager sets false and drives spawns itself
   }
 
@@ -69,24 +67,24 @@ export class EnemyManager {
     return this._posCache;
   }
 
-  // weapon hitscan: nearest enemy along the ray within maxDist, wall-occluded
+  // weapon hitscan: nearest enemy along the ray within maxDist. The bullet ends
+  // at the first wall or closed door it meets.
   shoot(origin, dir, damage, maxDist, ctx) {
     let best = null, bestT = Infinity;
+    const ox = origin.x, oy = origin.y, oz = origin.z;
+    const stop = this.world.firstHit(ox, oz, ox + dir.x * maxDist, oz + dir.z * maxDist) * maxDist;
     for (const e of this.enemies) {
       if (!e.alive) continue;
       const cx = e.pos.x, cy = 1.2 * e.scale, cz = e.pos.z;
-      const ox = origin.x, oy = origin.y, oz = origin.z;
-      const t = (cx - ox) * dir.x + (cy - oy) * dir.y + (cz - oz) * dir.z;
+      let t = (cx - ox) * dir.x + (cy - oy) * dir.y + (cz - oz) * dir.z;
       if (t < 0 || t > maxDist) continue;
+      t = Math.min(t, stop - 0.01);     // as near as the bullet gets to it
       const px = ox + dir.x * t, py = oy + dir.y * t, pz = oz + dir.z * t;
       const d2 = (px - cx) ** 2 + (py - cy) ** 2 + (pz - cz) ** 2;
       const hitR = (e.radius + 0.3) * (e.type === 'entity' ? 1.5 : 1.1);
-      if (d2 < hitR * hitR && t < bestT) {
-        // do not shoot through walls (reuse scratch vectors, no per-candidate alloc)
-        this._a.set(ox, 1.5, oz); this._b.set(cx, 1.5, cz);
-        if (this.world.lineBlocked(this._a, this._b)) continue;
-        bestT = t; best = e;
-      }
+      // hitR is wider than a wall is thick, so a bullet in this room can be that
+      // near to an enemy in the next one: nothing may stand between them
+      if (d2 < hitR * hitR && t < bestT && this.world.los(px, pz, cx, cz)) { bestT = t; best = e; }
     }
     if (best) {
       best.takeDamage(damage, ctx);
@@ -96,7 +94,8 @@ export class EnemyManager {
     return null;
   }
 
-  // melee: hit all enemies in a short arc in front of the player
+  // melee: hit all enemies in a short arc in front of the player, but none
+  // behind a wall or a closed door
   melee(origin, dir, damage, range, ctx) {
     let hit = 0;
     for (const e of this.enemies) {
@@ -105,7 +104,7 @@ export class EnemyManager {
       const dist = Math.hypot(dx, dz);
       if (dist > range) continue;
       const dot = (dx / dist) * dir.x + (dz / dist) * dir.z;
-      if (dot < 0.4) continue;
+      if (dot < 0.4 || !this.world.los(origin.x, origin.z, e.pos.x, e.pos.z)) continue;
       e.takeDamage(damage, ctx);
       hit++;
     }

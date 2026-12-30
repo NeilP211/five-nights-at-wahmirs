@@ -1,52 +1,42 @@
-// world/collide.js - collision against the wall, door and furniture boxes, line
-// of sight, room lookup, and the room graph the creatures path over.
+// world/collide.js - the World's side of core/geom.js and core/nav.js: collision
+// against the wall, door and furniture boxes, line of sight, the walkable grid
+// and free spots on it, room lookup, and the room graph creatures path over.
 
 import * as THREE from 'three';
-import { ROOMS, LINKS } from './layout.js';
+import { ROOMS, LINKS, PLAYER_START } from './layout.js';
+import { EYE_HEIGHT, losClear, resolveCircle, segmentHit } from '../core/geom.js';
+import { NavGrid } from '../core/nav.js';
 
-export function collide(world, x, z, r, opts = {}) {
-  const forEnemy = !!opts.forEnemy;
-  let px = x, pz = z;
-  for (let iter = 0; iter < 3; iter++) {
-    for (const c of world.colliders) {
-      const door = c.door;
-      if (door) {
-        if (!door.closed) continue;                  // open door does not block
-        if (forEnemy && !door.locked && !door.sealed) continue; // enemies pass unlocked doors
-      }
-      const cx = Math.max(c.minX, Math.min(px, c.maxX));
-      const cz = Math.max(c.minZ, Math.min(pz, c.maxZ));
-      const dx = px - cx, dz = pz - cz;
-      const d2 = dx * dx + dz * dz;
-      if (d2 < r * r) {
-        if (d2 > 1e-6) {
-          const d = Math.sqrt(d2);
-          px = cx + (dx / d) * r; pz = cz + (dz / d) * r;
-        } else {
-          // center inside the box: push out along least penetration axis
-          const toL = px - c.minX, toR = c.maxX - px, toD = pz - c.minZ, toU = c.maxZ - pz;
-          const m = Math.min(toL, toR, toD, toU);
-          if (m === toL) px = c.minX - r; else if (m === toR) px = c.maxX + r;
-          else if (m === toD) pz = c.minZ - r; else pz = c.maxZ + r;
-        }
-      }
-    }
-  }
-  return { x: px, z: pz };
+const CREATURE_RADII = [0.3, 0.45, 0.6];
+const DOOR_REACH = 0.2;     // how far a door's box sticks out into a room, and a bit
+const SPAWN_TRIES = 40;
+
+export function collide(world, x, z, r, opts) {
+  return resolveCircle(x, z, r, world.colliders, opts);
 }
 
-export function lineBlocked(world, a, b) {
-  // sample the segment against wall colliders (ignore doors/furniture for LOS)
-  const steps = Math.max(2, Math.ceil(a.distanceTo(b) / 0.6));
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
-    for (const c of world.colliders) {
-      if (c.door) continue;
-      if (x > c.minX - 0.05 && x < c.maxX + 0.05 && z > c.minZ - 0.05 && z < c.maxZ + 0.05) return true;
-    }
+// Can (ax, az) see (bx, bz)? Walls and closed doors block. An open door does
+// not, nor does a collider with a height h below eye level (1.2 m); one without
+// h is full height. opts are those of losClear.
+export function los(world, ax, az, bx, bz, opts) {
+  return losClear(ax, az, bx, bz, world.colliders, opts);
+}
+
+// Where the segment from a to b first meets something los() stops at: t in
+// [0, 1], or Infinity when it gets all the way.
+export function firstHit(world, ax, az, bx, bz) {
+  let first = Infinity;
+  for (const c of world.colliders) {
+    if ((c.door && !c.door.closed) || (c.h != null && c.h < EYE_HEIGHT)) continue;
+    const t = segmentHit(ax, az, bx, bz, c);
+    if (t >= 0 && t < first) first = t;
   }
-  return false;
+  return first;
+}
+
+// the older question, asked with two vectors
+export function lineBlocked(world, a, b) {
+  return !los(world, a.x, a.z, b.x, b.z);
 }
 
 export function roomAt(x, z) {
@@ -57,13 +47,51 @@ export function roomAt(x, z) {
   return null;
 }
 
-export function randomPoint(name) {
-  const r = ROOMS[name] || ROOMS.hall;
-  return new THREE.Vector3(
-    r.x0 + 1 + Math.random() * (r.x1 - r.x0 - 2),
-    0,
-    r.z0 + 1 + Math.random() * (r.z1 - r.z0 - 2),
-  );
+// Bake world.nav from the colliders as they are now. Call it again after adding
+// or moving furniture; doors need no rebake, their state is read live.
+export function rebuildNav(world) {
+  const rooms = Object.values(ROOMS);
+  world.nav = new NavGrid(world.colliders, {
+    rooms,
+    bounds: {
+      minX: Math.min(...rooms.map((r) => r.x0)) - 1, maxX: Math.max(...rooms.map((r) => r.x1)) + 1,
+      minZ: Math.min(...rooms.map((r) => r.z0)) - 1, maxZ: Math.max(...rooms.map((r) => r.z1)) + 1,
+    },
+  });
+  // the first path of each size is the slow one: take that hit now
+  const from = PLAYER_START.pos, to = roomCenter('kitchen');
+  for (const radius of CREATURE_RADII) world.nav.findPath(from.x, from.z, to.x, to.z, { radius });
+}
+
+// A random { x, z } in a room where a circle of `radius` fits, clear of walls,
+// furniture and the doors in its doorways. With opts.minDistFrom { x, z, d } it
+// is at least d away from (x, z); when no try manages that, the farthest one.
+export function spawnPoint(world, name, radius = 0.45, opts = {}) {
+  const r = ROOMS[name], inset = radius + DOOR_REACH;
+  const rect = { x0: r.x0 + inset, x1: r.x1 - inset, z0: r.z0 + inset, z1: r.z1 - inset };
+  const away = opts.minDistFrom;
+  let best = null, bestD = -1;
+  for (let i = 0; i < SPAWN_TRIES; i++) {
+    const p = world.nav.randomFree(rect, radius);
+    if (!p || !away) return p;
+    const d = Math.hypot(p.x - away.x, p.z - away.z);
+    if (d >= away.d) return p;
+    if (d > bestD) { bestD = d; best = p; }
+  }
+  return best;
+}
+
+// How far a circle of `radius` walks from a to b; Infinity when it cannot.
+export function pathDistance(world, ax, az, bx, bz, radius = 0.45) {
+  const path = world.nav.findPath(ax, az, bx, bz, { radius });
+  return path && !path.partial ? path.length : Infinity;
+}
+
+// a spot on the floor of a room with space for the biggest creature
+export function randomPoint(world, name) {
+  const room = ROOMS[name] ? name : 'hall';
+  const p = spawnPoint(world, room, Math.max(...CREATURE_RADII));
+  return p ? new THREE.Vector3(p.x, 0, p.z) : roomCenter(room);
 }
 
 export function roomCenter(name) {
