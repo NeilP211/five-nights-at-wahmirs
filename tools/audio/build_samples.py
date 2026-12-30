@@ -6,7 +6,8 @@
 <cache_dir> is the folder of raw downloads (one subfolder per source, see
 SOURCES below). It is read as data only: every file is decoded by ffmpeg and
 nothing in it is executed. <out_dir> receives the finished .mp3 files plus
-index.json (what the game's loader reads: file sizes and loop points).
+index.json (what the game's loader reads: file sizes and loop points) and
+CREDITS.md (the source list that ships beside them).
 <manifest.json> receives the license record of every staged file.
 
 Needs ffmpeg with libmp3lame, numpy and scipy. Nothing here is committed as
@@ -21,6 +22,7 @@ import json
 import os
 import subprocess
 import sys
+import urllib.parse
 
 import numpy as np
 from scipy import signal
@@ -51,7 +53,7 @@ OGA = 'https://opengameart.org/content/%s'
 
 def fs(sid, user, title, folder=None):
     return dict(file='%s/%s-hq.mp3' % (folder or 'freesound_' + sid, sid), raw=None,
-                url=FS % (user, sid), author=user, title=title, license='CC0 1.0', site='Freesound')
+                url=FS % (user, sid), author=urllib.parse.unquote(user), title=title, license='CC0 1.0', site='Freesound')
 
 
 def oga(folder, raw, member, slug, author, title):
@@ -892,7 +894,28 @@ def main():
                 'files': [records[k] for k in sorted(records)]}
     with open(manifest_path, 'w') as f:
         json.dump(manifest, f, indent=1)
+    write_credits(os.path.join(out_dir, 'CREDITS.md'), manifest)
     print('%d files, %d bytes' % (len(index['files']), index['total_bytes']))
+
+
+def write_credits(path, manifest):
+    """The source list that ships beside the files."""
+    by_url = {}
+    for rec in manifest['files']:
+        for s in rec['sources']:
+            by_url.setdefault(s['source_url'], (s, []))[1].append(rec['file'])
+    lines = ['# Sound credits', '',
+             'Every sound in this folder is cut from recordings released under CC0 1.0 (public domain',
+             'dedication). No credit is required; this list is here so each file can be traced.',
+             'Licenses were last checked on the source pages on %s. Built by tools/audio/build_samples.py.' % manifest['date_checked'], '']
+    for url in sorted(by_url, key=lambda u: (by_url[u][0]['site'], by_url[u][0]['author'].lower(), u)):
+        s, files = by_url[url]
+        lines.append('- %s, "%s" (%s, CC0 1.0): %s' % (s['author'], s['title'], s['site'], url))
+        lines.append('  used in: %s' % ', '.join(sorted(set(f[:-4] for f in files))))
+    text = '\n'.join(lines) + '\n'
+    assert '\u2014' not in text and '\u2013' not in text
+    with open(path, 'w') as f:
+        f.write(text)
 
 
 if __name__ == '__main__':
