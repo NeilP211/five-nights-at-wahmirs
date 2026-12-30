@@ -1,8 +1,7 @@
-// story.js - the fractured account of what happened in Ashgrove manor, told
-// through notes the player reads (E to pick up, shown in an overlay), plus the
-// readable overlay logic. Restraint: what is withheld scares more than what is
-// stated. By the end of the floor the player knows one concrete thing (the
-// father's "cure" is what makes the dead rise) and has a reason to go down.
+// story.js - what happened to the Wahmirs, told through the notes the player
+// reads, and the overlay a note opens in. E or a click puts a note down
+// (flow.js routes both here through core/input.js). Restraint: what is withheld
+// scares more than what is stated.
 
 const NOTES = {
   intro: {
@@ -85,12 +84,8 @@ export class Story {
     this.titleEl = document.getElementById('noteTitle');
     this.bodyEl = document.getElementById('noteBody');
     this.open = false;
+    this._onOpen = null;
     this._onClose = null;
-    this._keyHandler = (e) => {
-      if (!this.open) return;
-      if (e.code === 'KeyE' || e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); this.hide(); }
-    };
-    window.addEventListener('keydown', this._keyHandler, true);
   }
 
   isOpen() { return this.open; }
@@ -101,13 +96,18 @@ export class Story {
     const n = NOTES[id];
     if (!n) return;
     this.titleEl.textContent = n.title;
-    this.bodyEl.innerHTML = n.body.split('\n\n').map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+    this.bodyEl.replaceChildren(...n.body.split('\n\n').map((text) => {
+      const p = document.createElement('p');
+      p.textContent = text.replace(/\n/g, ' ');
+      return p;
+    }));
     this.overlay.classList.add('show');
     this.open = true;
     if (this._onOpen) this._onOpen(id);
   }
 
   hide() {
+    if (!this.open) return;
     this.overlay.classList.remove('show');
     this.open = false;
     if (this._onClose) this._onClose();

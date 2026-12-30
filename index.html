@@ -2,274 +2,172 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>FIVE NIGHTS AT WAHMIRS</title>
-<style>
-  :root {
-    --ash-black: #05070a;
-    --ash-bone: #c9c2b0;
-    --ash-blood: #6e1411;
-    --ash-sick: #5b7a3a;
-    --ash-dim: #2a2f33;
-  }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-  html, body {
-    width: 100%; height: 100%; overflow: hidden;
-    background: #000; color: var(--ash-bone);
-    font-family: Georgia, "Times New Roman", serif;
-    cursor: default;
-    -webkit-font-smoothing: antialiased;
-  }
-  #game { position: fixed; inset: 0; display: block; }
-  canvas { display: block; }
-
-  /* Generic full-screen overlay */
-  .screen {
-    position: fixed; inset: 0; z-index: 30;
-    display: flex; flex-direction: column;
-    align-items: center; justify-content: center;
-    text-align: center;
-    background: radial-gradient(ellipse at center, rgba(8,10,12,0.72) 0%, rgba(2,3,4,0.96) 75%);
-    user-select: none;
-  }
-  .screen.hidden { display: none; }
-
-  /* Title */
-  #startScreen .title-pre {
-    font-size: clamp(15px, 2.4vw, 30px);
-    letter-spacing: 0.62em; color: #7e8a6a; font-weight: 400;
-    margin-left: 0.62em; margin-bottom: 0.5em; text-transform: uppercase;
-  }
-  #startScreen h1 {
-    font-size: clamp(48px, 11vw, 150px);
-    letter-spacing: 0.3em;
-    font-weight: 400;
-    color: #cdd6b8;
-    text-shadow: 0 0 34px rgba(90,140,60,0.4), 0 0 30px rgba(110,20,17,0.4), 0 0 4px rgba(0,0,0,0.9);
-    margin-left: 0.3em; /* compensate letter-spacing */
-    animation: titleFlicker 6.5s infinite steps(1);
-  }
-  @keyframes titleFlicker {
-    0%, 100% { opacity: 0.92; }
-    41% { opacity: 0.92; }
-    42% { opacity: 0.28; }
-    43% { opacity: 0.92; }
-    77% { opacity: 0.92; }
-    78% { opacity: 0.12; }
-    79.4% { opacity: 0.92; }
-    80% { opacity: 0.5; }
-    80.6% { opacity: 0.92; }
-  }
-  #startScreen .sub {
-    margin-top: 2.4em;
-    font-size: clamp(13px, 1.6vw, 18px);
-    letter-spacing: 0.45em;
-    color: #8a8474;
-    animation: breathe 3.2s ease-in-out infinite;
-    text-transform: uppercase;
-  }
-  @keyframes breathe { 0%,100% { opacity: 0.35; } 50% { opacity: 0.85; } }
-  #startScreen .hints {
-    margin-top: 3.4em;
-    font-size: 12.5px; line-height: 2.0;
-    letter-spacing: 0.16em;
-    color: #5a564c;
-    max-width: 540px;
-  }
-  #startScreen .hints b { color: #8f897a; font-weight: 400; }
-  .tagline {
-    position: fixed; bottom: 26px; left: 0; right: 0;
-    text-align: center; font-size: 11px; letter-spacing: 0.3em;
-    color: #3b3832; z-index: 31;
-  }
-
-  /* Death screen */
-  #deathScreen { background: #000; }
-  #deathScreen h2, #escapeScreen h2 {
-    font-size: clamp(30px, 6vw, 64px);
-    letter-spacing: 0.3em; color: #5c1714; font-weight: 400;
-    text-shadow: 0 0 26px rgba(110,20,17,0.5);
-  }
-  #deathScreen .deathline, #escapeScreen .deathline {
-    margin-top: 2.2em; font-size: 15px; letter-spacing: 0.22em;
-    color: #4f4a42; font-style: italic; max-width: 540px; line-height: 1.9;
-  }
-  #deathScreen .retry, #escapeScreen .retry {
-    margin-top: 3em; font-size: 13px; letter-spacing: 0.4em;
-    color: #7a7466; text-transform: uppercase; animation: breathe 3s ease-in-out infinite;
-  }
-
-  /* Pause */
-  #pauseScreen { background: rgba(2,3,4,0.86); }
-  #pauseScreen h2 { font-size: 40px; letter-spacing: 0.3em; color: #9a9484; font-weight: 400; }
-  #pauseScreen .menu { margin-top: 2.4em; font-size: 14px; letter-spacing: 0.25em; color: #6a655a; line-height: 2.4; }
-  .settings { margin-top: 2.4em; display: flex; flex-direction: column; gap: 14px; align-items: center; }
-  .settings label { font-size: 12px; letter-spacing: 0.2em; color: #6a655a; display: flex; gap: 14px; align-items: center; text-transform: uppercase; }
-  .settings input[type=range] { width: 220px; accent-color: #6e4a4a; }
-
-  /* Note / journal reading overlay */
-  #noteOverlay {
-    position: fixed; inset: 0; z-index: 40; display: none;
-    align-items: center; justify-content: center;
-    background: rgba(2,3,4,0.9);
-  }
-  #noteOverlay.show { display: flex; }
-  .note-paper {
-    max-width: 620px; width: 86%; padding: 54px 56px;
-    background: linear-gradient(180deg, #1a1712 0%, #15120e 100%);
-    border: 1px solid #2c271d;
-    box-shadow: 0 0 80px rgba(0,0,0,0.9), inset 0 0 120px rgba(0,0,0,0.6);
-    color: #b8ad93; font-size: 17px; line-height: 1.85;
-    letter-spacing: 0.02em;
-    position: relative;
-    font-family: "Courier New", Courier, monospace;
-  }
-  .note-paper .note-title { font-family: Georgia, serif; font-size: 13px; letter-spacing: 0.3em; color: #7b7259; text-transform: uppercase; margin-bottom: 1.6em; }
-  .note-paper p { margin-bottom: 1.1em; }
-  .note-paper .dismiss { margin-top: 2em; font-size: 11px; letter-spacing: 0.3em; color: #5d5644; text-transform: uppercase; }
-
-  /* Minimal diegetic HUD */
-  #hud { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: none; }
-  #hud.show { display: block; }
-  .readout {
-    position: fixed; bottom: 22px; left: 26px;
-    font-family: "Courier New", monospace; font-size: 13px;
-    letter-spacing: 0.12em; color: #6f6a5c; text-shadow: 0 0 8px rgba(0,0,0,0.9);
-  }
-  .readout .row { display: flex; align-items: center; gap: 9px; margin-top: 5px; }
-  .readout .lab { color: #4c483f; width: 16px; }
-  .bar { width: 84px; height: 5px; background: rgba(255,255,255,0.06); position: relative; }
-  .bar > i { position: absolute; left: 0; top: 0; bottom: 0; display: block; }
-  #batBar > i { background: #b8a23a; }
-  #stamBar > i { background: #4d6e7a; }
-  #ammoText { color: #8a8474; }
-  #objective {
-    position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-    font-size: 12px; letter-spacing: 0.22em; color: #5c5749;
-    opacity: 0; transition: opacity 1.6s ease; text-align: center;
-    text-shadow: 0 0 10px rgba(0,0,0,0.9); max-width: 80%;
-  }
-  #objective.show { opacity: 0.8; }
-  #interactPrompt {
-    position: fixed; bottom: 46%; left: 50%; transform: translateX(-50%);
-    font-size: 13px; letter-spacing: 0.18em; color: #b6ad95;
-    opacity: 0; transition: opacity 0.18s; text-shadow: 0 0 9px #000;
-  }
-  #interactPrompt.show { opacity: 0.85; }
-  /* center reticle: a faint dot, barely there */
-  #reticle {
-    position: fixed; top: 50%; left: 50%; width: 4px; height: 4px;
-    margin: -2px 0 0 -2px; border-radius: 50%;
-    background: rgba(200,190,170,0.22); z-index: 21; pointer-events: none; display: none;
-  }
-  #reticle.show { display: block; }
-  #subtitle {
-    position: fixed; bottom: 70px; left: 50%; transform: translateX(-50%);
-    font-style: italic; font-size: 14px; color: #6c6657; letter-spacing: 0.08em;
-    opacity: 0; transition: opacity 0.6s; text-align: center; max-width: 70%;
-    text-shadow: 0 0 8px #000;
-  }
-  #subtitle.show { opacity: 0.75; }
-
-  /* weapon inventory toolbar */
-  #weaponBar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 21; display: flex; gap: 8px; pointer-events: none; }
-  .wslot { width: 90px; padding: 5px 4px 7px; border: 1px solid rgba(120,140,90,0.2); background: rgba(8,12,8,0.5); text-align: center; font-family: "Courier New", monospace; border-radius: 2px; }
-  .wslot .wk { display: block; font-size: 10px; color: #514e45; letter-spacing: 0.1em; }
-  .wslot .wn { display: block; font-size: 11px; letter-spacing: 0.12em; color: #42403a; }
-  .wslot.owned .wn { color: #9a9480; }
-  .wslot.owned .wk { color: #6c6557; }
-  .wslot.current { border-color: #b8a23a; background: rgba(44,38,16,0.6); box-shadow: 0 0 14px rgba(184,162,58,0.22); }
-  .wslot.current .wn { color: #e2dabe; }
-
-  /* damage / low-health vignette layer (DOM, augments postfx) */
-  #bloodVignette {
-    position: fixed; inset: 0; z-index: 18; pointer-events: none;
-    box-shadow: inset 0 0 200px 40px rgba(90,8,6,0.0);
-    transition: box-shadow 0.25s ease;
-  }
-
-  /* Loading */
-  #loading {
-    position: fixed; inset: 0; z-index: 60; background: #000;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    color: #4a463c; letter-spacing: 0.4em; font-size: 13px;
-  }
-  #loading .l { animation: breathe 2.4s ease-in-out infinite; }
-  #loading.hidden { display: none; }
-
-  /* faint scanline / grain handled by postfx; this is a fallback film tint */
-  #vig { position: fixed; inset: 0; z-index: 17; pointer-events: none;
-    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 42%, rgba(0,0,0,0.55) 100%); }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600&display=swap" />
+<link rel="stylesheet" href="./styles.css" />
 </head>
-<body>
+<body data-mode="title">
   <canvas id="game"></canvas>
 
   <div id="vig"></div>
   <div id="bloodVignette"></div>
 
-  <!-- HUD -->
+  <!-- HUD: always on while playing -->
   <div id="hud">
-    <div id="objective"></div>
-    <div class="readout">
-      <div id="nightText" style="color:#8a9a6a;letter-spacing:0.18em;margin-bottom:4px;">NIGHT 1</div>
-      <div id="ammoText">- / -</div>
-      <div class="row"><span class="lab">B</span><span class="bar" id="batBar"><i style="width:100%"></i></span></div>
-      <div class="row"><span class="lab">S</span><span class="bar" id="stamBar"><i style="width:100%"></i></span></div>
+    <div id="hudTop" class="plate"><span id="nightText">NIGHT 1</span><span id="clockText"></span></div>
+
+    <div id="objective" class="plate"><span class="obj-label">Objective</span><span id="objectiveText"></span></div>
+    <div id="toasts"></div>
+    <div id="objPointer" class="plate">
+      <svg viewBox="0 0 16 16" id="objArrow" aria-hidden="true"><path d="M2 8h10M8 3.5 12.5 8 8 12.5" fill="none" stroke="#d2ab5c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="objPointerText"></span>
     </div>
-    <div id="subtitle"></div>
+    <div id="objMarker" class="plate"><i></i><span id="objMarkerText"></span></div>
+
+    <div class="readout plate">
+      <span class="lab">LIGHT</span><span class="bar" id="batBar"><i style="width:100%"></i></span><span class="val" id="spareText">1 spare</span>
+      <span class="lab">STAMINA</span><span class="bar" id="stamBar"><i style="width:100%"></i></span><span class="val"></span>
+      <span class="lab">HEALTH</span><span class="bar" id="healthBar"><i style="width:100%"></i></span><span class="val"></span>
+      <span class="lab row-off" data-row="phone">PHONE</span><span class="bar row-off" id="phoneBar" data-row="phone"><i style="width:100%"></i></span><span class="val row-off" data-row="phone"></span>
+      <span class="lab">PILLS</span><span class="val wide" id="pillsText">1 <span class="key">Q</span></span>
+      <span class="lab row-off" data-row="ammo" id="ammoLabel">PISTOL</span><span class="val wide row-off" data-row="ammo" id="ammoText"></span>
+    </div>
+
+    <div id="subtitle" class="plate"></div>
     <div id="weaponBar">
-      <div class="wslot" data-w="pistol"><span class="wk">1</span><span class="wn">PISTOL</span></div>
-      <div class="wslot" data-w="melee"><span class="wk">2</span><span class="wn">AXE</span></div>
-      <div class="wslot" data-w="shotgun"><span class="wk">3</span><span class="wn">SHOTGUN</span></div>
+      <div class="wslot plate" data-w="pistol"><span class="key">1</span><span class="wn">PISTOL</span></div>
+      <div class="wslot plate" data-w="melee"><span class="key">2</span><span class="wn">AXE</span></div>
+      <div class="wslot plate" data-w="shotgun"><span class="key">3</span><span class="wn">SHOTGUN</span></div>
+    </div>
+    <div id="phonePip" class="plate">
+      <svg viewBox="0 0 12 18" aria-hidden="true"><rect x="1" y="1" width="10" height="16" rx="1.6" fill="none" stroke="#e9e2d0" stroke-width="1.4"/><path d="M4.5 14.2h3" stroke="#e9e2d0" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <span>Cumbert <span class="key">TAB</span></span>
     </div>
   </div>
   <div id="reticle"></div>
-  <div id="interactPrompt"></div>
+  <div id="interactPrompt" class="plate"><span class="key">E</span><span id="promptText"></span></div>
 
-  <!-- Start -->
+  <!-- Title -->
   <div id="startScreen" class="screen">
-    <div class="title-pre">Five Nights at</div>
-    <h1>WAHMIRS</h1>
-    <div class="sub">Click to enter</div>
-    <div class="hints">
-      <b>WASD</b> move &nbsp;&nbsp; <b>MOUSE</b> look &nbsp;&nbsp; <b>SHIFT</b> run &nbsp;&nbsp; <b>CTRL</b> crouch<br>
-      <b>F</b> flashlight &nbsp;&nbsp; <b>TAB</b> / <b>RMB</b> raise phone &nbsp;&nbsp; <b>E</b> interact<br>
-      <b>LMB</b> fire / strike &nbsp;&nbsp; <b>R</b> reload &nbsp;&nbsp; <b>1</b>/<b>2</b>/<b>3</b> weapon &nbsp;&nbsp; <b>ESC</b> pause<br>
-      <span style="color:#46423a">Five of them lived here. Do not eat anything you find. Headphones on, lights off.</span>
+    <div class="title-wrap">
+      <div class="title-pre">Five Nights at</div>
+      <h1>WAHMIRS</h1>
+      <div class="tagline">they were a family, once</div>
+      <p class="premise">
+        You took shelter in the Wahmir house. Five of them lived here, and something they ate turned four of them into monsters.
+        The fifth, Cumbert, will text you on the phone you found and help you survive five nights and reach the cellar door.
+      </p>
+      <div class="controls">
+        <div>
+          <h3>Move</h3>
+          <ul>
+          <li><span class="keys"><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span></span> walk</li>
+          <li><span class="key">Shift</span> run</li>
+          <li><span class="key">C</span> crouch</li>
+          </ul>
+        </div>
+        <div>
+          <h3>See</h3>
+          <ul>
+          <li><span class="key">Mouse</span> look</li>
+          <li><span class="key">F</span> flashlight</li>
+          <li><span class="key">Esc</span> pause</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Phone</h3>
+          <ul>
+          <li><span class="key">Tab</span> or <span class="key">Right mouse</span> raise it</li>
+          <li><span class="key">Left mouse</span> ward, phone up</li>
+          <li><span class="key">R</span> reboot, phone up</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Act</h3>
+          <ul>
+          <li><span class="key">E</span> use, read and hide</li>
+          <li><span class="key">Q</span> take pills</li>
+          <li><span class="keys"><span class="key">1</span><span class="key">2</span><span class="key">3</span></span> weapons</li>
+          <li><span class="key">Left mouse</span> fire <span class="key">R</span> reload</li>
+          </ul>
+        </div>
+      </div>
+      <div class="title-buttons" id="titleButtons">
+        <button class="btn primary" id="btnContinue" hidden>Continue Night 2</button>
+        <button class="btn" id="btnNew">New Game</button>
+      </div>
+      <div class="confirm" id="newConfirm" hidden>
+        <p id="newConfirmText">Start over from Night 1? Your saved night will be erased.</p>
+        <div class="row">
+          <button class="btn" id="btnNewYes">Erase and start</button>
+          <button class="btn primary" id="btnNewNo">Keep my save</button>
+        </div>
+      </div>
+      <div class="title-foot">Headphones on, lights off. F11 for fullscreen.</div>
     </div>
   </div>
-  <div class="tagline" id="tagline" style="display:none">they were a family, once</div>
 
-  <!-- Night title card -->
-  <div id="nightCard" class="screen hidden" style="background:#000;">
-    <div class="title-pre" id="nightCardSmall" style="color:#6f7a5a">The house does not sleep</div>
-    <h1 id="nightCardTitle" style="font-size:clamp(40px,9vw,120px)">NIGHT 1</h1>
-    <div class="sub" id="nightCardSub" style="margin-top:2em">Survive until morning</div>
+  <!-- A phone, a tablet or a window too small to play in -->
+  <div id="touchScreen" class="screen hidden">
+    <div class="title-pre">Five Nights at</div>
+    <h1>WAHMIRS</h1>
+    <h2>Keyboard and mouse needed</h2>
+    <p id="touchLine">This is a first-person game for a desktop or laptop computer. Open this page there to play.</p>
   </div>
 
-  <!-- Escape / victory -->
-  <div id="escapeScreen" class="screen hidden" style="background:radial-gradient(ellipse at center, rgba(20,16,8,0.9), #000 80%);">
-    <h2 id="escapeTitle" style="color:#b89a4a;text-shadow:0 0 30px rgba(180,150,70,0.5)">YOU GOT OUT</h2>
-    <div class="deathline" id="escapeLine" style="color:#9a8f6a">The cold air outside does not feel like relief. Somewhere behind you, a warm light goes out for good.</div>
-    <div class="retry">Click to wake</div>
-  </div>
-
-  <!-- Death -->
-  <div id="deathScreen" class="screen hidden">
-    <h2>THEY FOUND YOU</h2>
-    <div class="deathline" id="deathLine">You are the sixth thing that haunts this place now.</div>
-    <div class="retry">Click to wake</div>
+  <!-- The one card: night, dawn, the house keeps you, death, escape -->
+  <div id="card" class="screen hidden" data-kind="night">
+    <div class="card-over" id="cardOver"></div>
+    <h2 class="card-title" id="cardTitle"></h2>
+    <div class="card-rule"></div>
+    <div class="card-sub" id="cardSub"></div>
+    <div class="card-lines" id="cardLines"></div>
+    <dl class="card-stats" id="cardStats"></dl>
+    <div class="card-buttons" id="cardButtons"></div>
   </div>
 
   <!-- Pause -->
   <div id="pauseScreen" class="screen hidden">
-    <h2>STILLNESS</h2>
-    <div class="settings">
-      <label>Sensitivity <input type="range" id="sensRange" min="0.4" max="3" step="0.05" value="1"></label>
-      <label>Volume <input type="range" id="volRange" min="0" max="1" step="0.02" value="0.85"></label>
+    <div class="pause-panel">
+      <h2>Paused</h2>
+      <div class="pause-objective"><b>Objective</b><span id="pauseObjective"></span></div>
+      <div class="pause-cols">
+        <div class="pause-menu">
+          <button class="btn primary" id="btnResume">Resume</button>
+          <button class="btn" id="btnRestart">Restart Night</button>
+          <button class="btn" id="btnQuit">Quit to Title</button>
+        </div>
+        <div class="settings">
+          <span class="lab" id="sensLab">Sensitivity</span>
+          <input type="range" id="sensRange" min="0.4" max="3" step="0.05" value="1" aria-labelledby="sensLab">
+          <output id="sensOut">1.00</output>
+          <span class="lab" id="volLab">Volume</span>
+          <input type="range" id="volRange" min="0" max="1" step="0.01" value="0.85" aria-labelledby="volLab">
+          <output id="volOut">85%</output>
+          <span class="lab" id="brightLab">Brightness</span>
+          <input type="range" id="brightRange" min="0.6" max="1.6" step="0.02" value="1" aria-labelledby="brightLab">
+          <output id="brightOut">100%</output>
+          <span class="lab">Crouch</span>
+          <div class="seg" id="crouchSeg">
+            <button class="btn small" data-crouch="c" aria-pressed="true">C</button>
+            <button class="btn small" data-crouch="ctrl" aria-pressed="false">C or Ctrl</button>
+          </div>
+          <p class="warn" id="ctrlWarn" hidden>Careful: Ctrl and W together close the browser tab on Windows and Linux.</p>
+          <span class="lab">Display</span>
+          <div class="seg"><button class="btn small" id="btnFullscreen">Enter fullscreen</button></div>
+        </div>
+      </div>
+      <div class="pause-foot">Esc resumes</div>
     </div>
-    <div class="menu">Click to continue &nbsp;|&nbsp; ESC to resume</div>
+  </div>
+
+  <!-- The mouse is not captured -->
+  <div id="lockGate" class="screen hidden">
+    <div class="gate-text" id="lockGateText">Click to resume</div>
+    <div class="gate-sub">The game needs your mouse</div>
   </div>
 
   <!-- Note reading -->
@@ -277,12 +175,17 @@
     <div class="note-paper">
       <div class="note-title" id="noteTitle"></div>
       <div id="noteBody"></div>
-      <div class="dismiss">Press E or ESC to put it down</div>
+      <div class="dismiss"><span class="key">E</span> or click to put it down</div>
     </div>
   </div>
 
   <!-- Loading -->
-  <div id="loading"><div class="l">WAHMIRS</div></div>
+  <div id="loading">
+    <div class="load-pre">Five Nights at</div>
+    <div class="load-title">WAHMIRS</div>
+    <div class="load-bar"><i id="loadFill"></i></div>
+    <div class="load-pct" id="loadPct">0%</div>
+  </div>
 
   <script type="importmap">
   {

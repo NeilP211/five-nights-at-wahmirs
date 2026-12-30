@@ -1,155 +1,532 @@
-// hud.js - minimal, mostly diegetic HUD plus the start / death / pause screens
-// and the interaction prompt + subtitle messages. Health is implied by screen
-// state (desaturation, blood vignette, heartbeat) more than a number; only a
-// small ammo / battery / stamina readout is shown.
+// hud.js - everything drawn over the picture: the HUD (night and clock, the
+// objective and where it is, the readouts, toasts, subtitles, the interact
+// prompt, the phone pip), the one card every full-screen moment uses, and the
+// title, pause, loading and "click to play" screens. It holds no game rules:
+// flow.js and night.js tell it what to show.
+//
+// What other systems call:
+//   hud.setObjective({ text, target, room })   target: { x, z } in the world, or null
+//   hud.setClock(label)                        '2 AM'; '' hides it
+//   hud.showCard({ kind, over, title, sub, lines, stats, buttons, duration })
+//   hud.showDeathCard({ creature, title, tip, stats })
+//   hud.toast(text, seconds)                   a short notice, top centre
+//   hud.message(text, seconds)                 a subtitle, bottom centre
+//   hud.phonePip(on)                           Cumbert has sent a line not yet seen
+//   hud.cardUp() / hud.nightCardUp()           a card is on screen: the night waits
+
+const FADE = 1;              // seconds a timed card takes to fade out
+const NIGHT_CARD = 2.5;      // seconds a night card stays before it fades
+const TOAST_SECS = 4.5;
+const NEAR = 2.2;            // meters: this close, the interact prompt takes over from the marker
+
+// What caught you, and how to beat it next time. flow.js passes the creature's
+// type; a catch scene can pass its own title and tip instead.
+const CAUGHT_BY = {
+  cumshas: {
+    title: 'Cumshas found you',
+    tip: 'It hunts what it sees and hears. When the cold comes, turn the light off, crouch, and get into a wardrobe or under a bed before it reaches the room.',
+  },
+  jeyan: {
+    title: 'Jeyan ran you down',
+    tip: 'When it stomps it has chosen its line. Step sideways and it charges past you.',
+  },
+  peal: {
+    title: 'Peal reached you',
+    tip: 'Only the phone can see it. When the bell is close, raise the phone and ward it with the left mouse.',
+  },
+  shambler: {
+    title: 'A shambler caught you',
+    tip: 'They are slow, and they groan before they swing. Back away, or put them down with the pistol or the axe.',
+  },
+  screamer: {
+    title: 'A screamer caught you',
+    tip: 'It sprints, but it is frail: two pistol shots stop it. Give closed wardrobes a wide berth.',
+  },
+  stalker: {
+    title: 'The tall one took you',
+    tip: 'It closes in while you look away. Turn and face it, and it is gone.',
+  },
+  unknown: {
+    title: 'The house took you',
+    tip: 'Stay low, keep the light off when you can, and read what Cumbert sends to the phone.',
+  },
+};
+
+const CARD_DEFAULTS = {
+  dawn: { title: 'Dawn', sub: '6 AM. You lived.', duration: 3 },
+  replay: { title: 'The house keeps you', sub: '6 AM came and the errand was not done. The night begins again.', duration: 4 },
+  escape: { title: 'You got out', sub: 'The cold air outside does not feel like relief. Somewhere behind you, a warm light goes out for good.' },
+};
+
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
 
 export class HUD {
   constructor() {
-    this.startScreen = document.getElementById('startScreen');
-    this.deathScreen = document.getElementById('deathScreen');
-    this.pauseScreen = document.getElementById('pauseScreen');
-    this.hudRoot = document.getElementById('hud');
-    this.reticle = document.getElementById('reticle');
-    this.prompt = document.getElementById('interactPrompt');
-    this.subtitle = document.getElementById('subtitle');
-    this.objective = document.getElementById('objective');
-    this.ammoText = document.getElementById('ammoText');
-    this.nightText = document.getElementById('nightText');
+    const $ = (id) => document.getElementById(id);
+    this.startScreen = $('startScreen');
+    this.touchScreen = $('touchScreen');
+    this.pauseScreen = $('pauseScreen');
+    this.loading = $('loading');
+    this.gate = $('lockGate');
+    this.card = $('card');
+    this.hudRoot = $('hud');
+    this.reticle = $('reticle');
+    this.prompt = $('interactPrompt');
+    this.promptText = $('promptText');
+    this.subtitle = $('subtitle');
+    this.objective = $('objective');
+    this.objectiveText = $('objectiveText');
+    this.pointer = $('objPointer');
+    this.pointerText = $('objPointerText');
+    this.pointerArrow = $('objArrow');
+    this.marker = $('objMarker');
+    this.markerText = $('objMarkerText');
+    this.toasts = $('toasts');
+    this.pip = $('phonePip');
+    this.nightText = $('nightText');
+    this.clockText = $('clockText');
+    this.ammoText = $('ammoText');
+    this.ammoLabel = $('ammoLabel');
+    this.spareText = $('spareText');
+    this.pillsText = $('pillsText');
     this.weaponSlots = Array.from(document.querySelectorAll('#weaponBar .wslot'));
     this.batBar = document.querySelector('#batBar > i');
     this.stamBar = document.querySelector('#stamBar > i');
-    this.blood = document.getElementById('bloodVignette');
-    this.deathLine = document.getElementById('deathLine');
-    this.tagline = document.getElementById('tagline');
-    this.nightCard = document.getElementById('nightCard');
-    this.nightCardTitle = document.getElementById('nightCardTitle');
-    this.nightCardSub = document.getElementById('nightCardSub');
-    this.escapeScreen = document.getElementById('escapeScreen');
-    this.escapeTitle = document.getElementById('escapeTitle');
-    this.escapeLine = document.getElementById('escapeLine');
+    this.healthBar = document.querySelector('#healthBar > i');
+    this.phoneBar = document.querySelector('#phoneBar > i');
+    this.rows = { phone: document.querySelectorAll('[data-row="phone"]'), ammo: document.querySelectorAll('[data-row="ammo"]') };
+    this.blood = $('bloodVignette');
 
-    this.sens = document.getElementById('sensRange');
-    this.vol = document.getElementById('volRange');
-    this._nightTimer = 0;
-
+    this._shown = {};            // last value written to each readout, so the DOM is only touched on a change
     this._msgTimer = 0;
-    this._objTimer = 0;
-    this._lastObjective = '';
+    this._toasts = [];           // { el, text, t }
+    this._objText = '';
+    this._objTarget = null;
+    this._objRoom = '';
+    this._cardT = 0;             // seconds a timed card has left, then it fades
+    this._fadeT = 0;
+    this._cardKind = null;
+    this._cardButtons = false;
+    this._pendingCard = null;    // a card asked for while a note was open
+    this._mode = 'title';
 
-    this.onStart = null;
-    this.onRetry = null;
+    // what flow.js listens for
+    this.onNewGame = null;
+    this.onContinue = null;
     this.onResume = null;
-    this.onSens = null;
-    this.onVol = null;
+    this.onRestart = null;
+    this.onRetry = null;
+    this.onQuit = null;
+    this.onPlayAgain = null;
+    this.onSetting = null;       // (key, value)
+    this.onFullscreen = null;
+    this.onGate = null;
+    this.onDeathCard = null;     // (info) => stats; called as the death card goes up
 
-    this.startScreen.addEventListener('click', () => { if (this.onStart) this.onStart(); });
-    this.deathScreen.addEventListener('click', () => { if (this.onRetry) this.onRetry(); });
-    if (this.escapeScreen) this.escapeScreen.addEventListener('click', () => { if (this.onRetry) this.onRetry(); });
-    this.pauseScreen.addEventListener('click', (e) => {
-      if (e.target === this.sens || e.target === this.vol) return;
-      if (this.onResume) this.onResume();
+    this._wireTitle($);
+    this._wirePause($);
+    this.gate.addEventListener('click', () => this.onGate && this.onGate());
+  }
+
+  // ------------------------------------------------------------------ title
+  _wireTitle($) {
+    this.btnContinue = $('btnContinue');
+    this.btnNew = $('btnNew');
+    this.titleButtons = $('titleButtons');
+    this.newConfirm = $('newConfirm');
+    this._continueNight = 0;
+    this.btnContinue.addEventListener('click', () => this.onContinue && this.onContinue());
+    this.btnNew.addEventListener('click', () => {
+      if (!this._continueNight) { if (this.onNewGame) this.onNewGame(); return; }
+      // a save exists: ask once before it is wiped
+      $('newConfirmText').textContent = `Start over from Night 1? Your save at Night ${this._continueNight} will be erased.`;
+      this.titleButtons.hidden = true;
+      this.newConfirm.hidden = false;
     });
-    if (this.sens) this.sens.addEventListener('input', () => this.onSens && this.onSens(parseFloat(this.sens.value)));
-    if (this.vol) this.vol.addEventListener('input', () => this.onVol && this.onVol(parseFloat(this.vol.value)));
+    $('btnNewYes').addEventListener('click', () => this.onNewGame && this.onNewGame());
+    $('btnNewNo').addEventListener('click', () => { this.newConfirm.hidden = true; this.titleButtons.hidden = false; });
+  }
+
+  // the title's buttons: CONTINUE NIGHT n when there is a save to continue
+  setTitle({ continueNight = 0 } = {}) {
+    this._continueNight = continueNight;
+    this.btnContinue.hidden = !continueNight;
+    this.btnContinue.textContent = 'Continue Night ' + continueNight;
+    this.btnNew.classList.toggle('primary', !continueNight);
+    this.newConfirm.hidden = true;
+    this.titleButtons.hidden = false;
   }
 
   hideStart() {
     this.startScreen.classList.add('hidden');
     this.hudRoot.classList.add('show');
     this.reticle.classList.add('show');
-    if (this.tagline) this.tagline.style.display = 'block';
   }
 
-  showNightCard(title, sub, dur = 3.8) {
-    if (!this.nightCard) return;
-    this.nightCardTitle.textContent = title;
-    if (sub != null) this.nightCardSub.textContent = sub;
-    this.nightCard.classList.remove('hidden');
-    this._nightTimer = dur;
+  // a phone, a tablet or a tiny window: say what the game needs instead of a broken title
+  setTouchNotice(on, line) {
+    this.touchScreen.classList.toggle('hidden', !on);
+    if (line) document.getElementById('touchLine').textContent = line;
   }
 
-  nightCardUp() { return !!this.nightCard && !this.nightCard.classList.contains('hidden'); }
-
-  // hide the card now and zero its timer
-  hideNightCard() {
-    if (this.nightCard) this.nightCard.classList.add('hidden');
-    this._nightTimer = 0;
+  // ---------------------------------------------------------------- loading
+  setLoading(frac) {
+    const pct = Math.round(Math.max(0, Math.min(1, frac)) * 100);
+    document.getElementById('loadFill').style.width = pct + '%';
+    document.getElementById('loadPct').textContent = pct + '%';
   }
 
-  showEscape(title, line) {
-    if (title && this.escapeTitle) this.escapeTitle.textContent = title;
-    if (line && this.escapeLine) this.escapeLine.textContent = line;
-    if (this.escapeScreen) this.escapeScreen.classList.remove('hidden');
-    if (this.nightCard) { this.nightCard.classList.add('hidden'); this._nightTimer = 0; }   // never behind the escape card
-    this.reticle.classList.remove('show');
+  hideLoading() {
+    this.setLoading(1);
+    this.loading.classList.add('done');
+    setTimeout(() => this.loading.classList.add('hidden'), 750);
   }
 
-  showDeath(line) {
-    if (line && this.deathLine) this.deathLine.textContent = line;
-    this.deathScreen.classList.remove('hidden');
-    this.reticle.classList.remove('show');
-  }
-  hideDeath() { this.deathScreen.classList.add('hidden'); }
+  // ------------------------------------------------------------------ cards
+  // One card at a time. A card with a duration fades after it and holds the
+  // night meanwhile; a card with buttons stays until one is clicked.
+  //   kind      'night', 'dawn', 'replay', 'death', 'escape' (sets the look)
+  //   over      a small line above the title
+  //   lines     paragraphs under the sub; { label, text } gives one a small heading
+  //   stats     { Label: value, ... }
+  //   buttons   [{ label, action, primary }]
+  showCard(opts = {}) {
+    const timed = !(opts.buttons && opts.buttons.length);
+    if (timed && this._mode === 'reading') { this._pendingCard = opts; return; }   // never behind a note
+    const o = { ...(CARD_DEFAULTS[opts.kind] || {}), ...opts };
+    const c = this.card, $ = (id) => document.getElementById(id);
+    c.dataset.kind = o.kind || 'night';
+    $('cardOver').textContent = o.over || '';
+    $('cardTitle').textContent = o.title || '';
+    $('cardSub').textContent = o.sub || '';
 
-  showPause() { this.pauseScreen.classList.remove('hidden'); }
+    const lines = $('cardLines');
+    lines.replaceChildren();
+    for (const line of o.lines || []) {
+      const p = el('p');
+      if (line && typeof line === 'object') { p.append(el('b', null, line.label), line.text); } else p.textContent = line;
+      lines.append(p);
+    }
+
+    const stats = $('cardStats');
+    stats.replaceChildren();
+    for (const [label, value] of Object.entries(o.stats || {})) {
+      const d = el('div');
+      d.append(el('dt', null, label), el('dd', null, String(value)));
+      stats.append(d);
+    }
+
+    const buttons = $('cardButtons');
+    buttons.replaceChildren();
+    for (const b of o.buttons || []) {
+      const btn = el('button', 'btn' + (b.primary ? ' primary' : ''), b.label);
+      btn.addEventListener('click', () => b.action && b.action());
+      buttons.append(btn);
+    }
+    this._cardButtons = !!(o.buttons && o.buttons.length);
+    // a card with buttons needs the cursor back
+    if (this._cardButtons && document.pointerLockElement) document.exitPointerLock();
+
+    c.classList.remove('hidden', 'fading');
+    this._cardKind = c.dataset.kind;
+    this._cardT = this._cardButtons ? 0 : (o.duration > 0 ? o.duration : NIGHT_CARD);
+    this._fadeT = 0;
+  }
+
+  hideCard() {
+    this.card.classList.add('hidden');
+    this.card.classList.remove('fading');
+    this._cardKind = null; this._cardButtons = false;
+    this._cardT = 0; this._fadeT = 0;
+    this._pendingCard = null;
+  }
+
+  cardUp() { return this._cardKind !== null; }
+  cardKind() { return this._cardKind; }
+  cardInteractive() { return this._cardButtons; }
+
+  // the night card and the names older callers use for it
+  showNightCard(title, sub, dur = NIGHT_CARD) { this.showCard({ kind: 'night', title, sub: sub || '', duration: dur }); }
+  nightCardUp() { return this.cardUp(); }
+  hideNightCard() { this.hideCard(); }
+
+  // The death card names what caught you and how to beat it next time. Anything
+  // left out is filled in from the creature's type.
+  showDeathCard({ creature = 'unknown', title, tip, stats } = {}) {
+    const known = CAUGHT_BY[creature] || CAUGHT_BY.unknown;
+    const info = { creature, title: title || known.title, tip: tip || known.tip, stats };
+    const counted = this.onDeathCard ? this.onDeathCard(info) : null;
+    this._pendingCard = null;
+    this.showCard({
+      kind: 'death',
+      title: info.title,
+      lines: [{ label: 'Next time', text: info.tip }],
+      stats: stats || counted || {},
+      buttons: [
+        { label: 'Retry Night', primary: true, action: () => this.onRetry && this.onRetry() },
+        { label: 'Quit to Title', action: () => this.onQuit && this.onQuit() },
+      ],
+    });
+  }
+
+  showEscapeCard({ title, sub, stats } = {}) {
+    this._pendingCard = null;
+    this.showCard({
+      kind: 'escape', ...(title ? { title } : {}), ...(sub ? { sub } : {}), stats: stats || {},
+      buttons: [
+        { label: 'Play Again', primary: true, action: () => this.onPlayAgain && this.onPlayAgain() },
+        { label: 'Quit to Title', action: () => this.onQuit && this.onQuit() },
+      ],
+    });
+  }
+
+  // older names, still used by tools/shots.mjs
+  showDeath() { this.showDeathCard(); }
+  hideDeath() { this.hideCard(); }
+  showEscape(title, sub) { this.showEscapeCard({ title, sub }); }
+
+  // ------------------------------------------------------------------ pause
+  _wirePause($) {
+    const range = (id, key, out, show) => {
+      const input = $(id);
+      const paint = () => { $(out).textContent = show(parseFloat(input.value)); };
+      input.addEventListener('input', () => { paint(); if (this.onSetting) this.onSetting(key, parseFloat(input.value)); });
+      return { input, paint };
+    };
+    const pct = (v) => Math.round(v * 100) + '%';
+    this._ranges = {
+      sensitivity: range('sensRange', 'sensitivity', 'sensOut', (v) => v.toFixed(2)),
+      volume: range('volRange', 'volume', 'volOut', pct),
+      brightness: range('brightRange', 'brightness', 'brightOut', pct),
+    };
+    this._crouchButtons = Array.from(document.querySelectorAll('#crouchSeg [data-crouch]'));
+    for (const b of this._crouchButtons) {
+      b.addEventListener('click', () => { this._paintCrouch(b.dataset.crouch); if (this.onSetting) this.onSetting('crouchKey', b.dataset.crouch); });
+    }
+    // only the buttons act: the backdrop and the labels do nothing
+    $('btnResume').addEventListener('click', () => this.onResume && this.onResume());
+    this._confirming($('btnRestart'), 'Restart Night', 'Click again to restart', () => this.onRestart && this.onRestart());
+    this._confirming($('btnQuit'), 'Quit to Title', 'Click again to quit', () => this.onQuit && this.onQuit());
+    this.btnFullscreen = $('btnFullscreen');
+    this.btnFullscreen.addEventListener('click', () => this.onFullscreen && this.onFullscreen());
+    document.addEventListener('fullscreenchange', () => {
+      this.btnFullscreen.textContent = document.fullscreenElement ? 'Leave fullscreen' : 'Enter fullscreen';
+    });
+  }
+
+  // a button that asks for a second click before it throws the night away
+  _confirming(btn, label, ask, action) {
+    let timer = 0;
+    const reset = () => { clearTimeout(timer); btn.textContent = label; btn.classList.remove('armed'); };
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('armed')) { reset(); action(); return; }
+      btn.textContent = ask; btn.classList.add('armed');
+      timer = setTimeout(reset, 3500);
+    });
+    (this._resets = this._resets || []).push(reset);
+  }
+
+  _paintCrouch(key) {
+    for (const b of this._crouchButtons) b.setAttribute('aria-pressed', String(b.dataset.crouch === key));
+    document.getElementById('ctrlWarn').hidden = key !== 'ctrl';
+  }
+
+  // show the saved settings on the pause menu's controls
+  setSettings(s) {
+    for (const key in this._ranges) {
+      if (s[key] == null) continue;
+      this._ranges[key].input.value = s[key];
+      this._ranges[key].paint();
+    }
+    this._paintCrouch(s.crouchKey || 'c');
+  }
+
+  showPause() {
+    for (const reset of this._resets || []) reset();
+    document.getElementById('pauseObjective').textContent = this._objText || 'Survive the night';
+    this.pauseScreen.classList.remove('hidden');
+  }
   hidePause() { this.pauseScreen.classList.add('hidden'); }
+
+  // "Click to play" / "Click to resume": the browser would not give us the mouse
+  showGate(text) {
+    document.getElementById('lockGateText').textContent = text;
+    this.gate.classList.remove('hidden');
+  }
+  hideGate() { this.gate.classList.add('hidden'); }
+  gateUp() { return !this.gate.classList.contains('hidden'); }
+
+  // -------------------------------------------------------------------- HUD
+  // The line at the top and what it points at. target is a world point
+  // { x, z } (y optional) or null; room is the name printed by the arrow.
+  setObjective({ text = '', target = null, room = '' } = {}) {
+    if (text !== this._objText) {
+      this._objText = text;
+      this.objectiveText.textContent = text;
+      this.objective.style.display = text ? '' : 'none';
+      this.objective.classList.remove('flash');
+      void this.objective.offsetWidth;        // restart the flash
+      if (text) this.objective.classList.add('flash');
+    }
+    this._objTarget = target ? { x: target.x, y: target.y != null ? target.y : 1.2, z: target.z } : null;
+    this._objRoom = room || '';
+  }
+
+  setClock(label) { this._set('clock', label || '', (v) => { this.clockText.textContent = v; }); }
 
   setPrompt(text, show) {
     if (show && text) {
-      if (this.prompt.dataset.t !== text) { this.prompt.textContent = '[ E ]  ' + text; this.prompt.dataset.t = text; }
+      this._set('prompt', text, (v) => { this.promptText.textContent = v; });
       this.prompt.classList.add('show');
     } else {
       this.prompt.classList.remove('show');
-      this.prompt.dataset.t = '';
     }
   }
 
-  // transient line of text low on screen (pickup flavor, lore beats)
+  // a subtitle low on the screen (pickup lines, Cumbert with the phone down).
+  // With the phone up it becomes a toast, clear of the phone.
   message(text, dur = 4.2) {
     if (!text) return;
+    if (this._mode === 'phone') { this.toast(text, dur); return; }
     this.subtitle.textContent = text;
     this.subtitle.classList.add('show');
     this._msgTimer = dur;
   }
 
-  showObjective(text) {
+  // a short notice under the objective
+  toast(text, dur = TOAST_SECS) {
     if (!text) return;
-    this.objective.textContent = text;
-    this.objective.classList.add('show');
-    this._objTimer = 5;
-    this._lastObjective = text;
+    const same = this._toasts.find((t) => t.text === text);
+    if (same) { same.t = dur; return; }
+    const node = el('div', 'toast plate', text);
+    this.toasts.append(node);
+    this._toasts.push({ el: node, text, t: dur });
+    while (this._toasts.length > 3) this._toasts.shift().el.remove();
   }
 
-  update(dt, state) {
+  phonePip(on) { this.pip.classList.toggle('show', !!on); }
+
+  _set(key, value, write) {
+    if (this._shown[key] === value) return;
+    this._shown[key] = value;
+    write(value);
+  }
+
+  // dt in game seconds; camera is the player's (for the objective pointer)
+  update(dt, state, camera) {
+    const mode = state.mode || 'title';
+    if (mode !== this._mode) { this._mode = mode; document.body.dataset.mode = mode; }
+    if (this._pendingCard && mode !== 'reading') { const c = this._pendingCard; this._pendingCard = null; this.showCard(c); }
+
     // readouts
-    const w = state.currentWeapon;
-    if (w === 'none') this.ammoText.textContent = 'UNARMED';
-    else if (w === 'melee') this.ammoText.textContent = 'AXE';
-    else this.ammoText.textContent = `${state.ammo[w] || 0} / ${state.reserve[w] || 0}`;
-    if (this.nightText) this.nightText.textContent = 'NIGHT ' + (state.night || 1) + '   ' + '♠'.repeat(Math.max(0, state.lives || 0));
-    // weapon toolbar: light owned weapons, highlight the held one
-    for (const slot of this.weaponSlots) {
-      const sw = slot.dataset.w;
-      const owned = !!state.weapons[sw];
-      slot.classList.toggle('owned', owned);
-      slot.classList.toggle('current', owned && w === sw);
+    const w = state.currentWeapon, gun = w === 'pistol' || w === 'shotgun';
+    this._set('night', 'NIGHT ' + (state.night || 1), (v) => { this.nightText.textContent = v; });
+    this._set('ammoRow', gun, (v) => { for (const e of this.rows.ammo) e.classList.toggle('row-off', !v); });
+    if (gun) {
+      this._set('ammoLabel', w.toUpperCase(), (v) => { this.ammoLabel.textContent = v; });
+      this._set('ammo', `${state.ammo[w] || 0} / ${state.reserve[w] || 0}`, (v) => { this.ammoText.textContent = v; });
     }
-    if (this.batBar) this.batBar.style.width = (state.flashlightOn || state.battery > 0 ? state.battery : 0) + '%';
-    if (this.stamBar) this.stamBar.style.width = state.stamina + '%';
+    const spares = state.spareBatteries || 0;
+    this._set('spares', spares === 0 ? 'no spare' : spares === 1 ? '1 spare' : spares + ' spares', (v) => { this.spareText.textContent = v; });
+    this._set('pills', state.pills || 0, (v) => { this.pillsText.firstChild.textContent = v + ' '; });
+    this._set('bat', Math.round(state.battery), (v) => { this.batBar.style.width = v + '%'; });
+    this._set('stam', Math.round(state.stamina), (v) => { this.stamBar.style.width = v + '%'; });
+    this._set('health', Math.round(state.healthFrac() * 100), (v) => { this.healthBar.style.width = v + '%'; });
+    this._set('phoneRow', mode === 'phone', (v) => { for (const e of this.rows.phone) e.classList.toggle('row-off', !v); });
+    if (mode === 'phone') this._set('phone', Math.round(state.phoneBattery), (v) => { this.phoneBar.style.width = v + '%'; });
+    for (const slot of this.weaponSlots) {
+      const sw = slot.dataset.w, owned = !!state.weapons[sw];
+      this._set('own-' + sw, owned, (v) => slot.classList.toggle('owned', v));
+      this._set('cur-' + sw, owned && w === sw, (v) => slot.classList.toggle('current', v));
+    }
 
-    // objective changes surface briefly
-    if (state.objective && state.objective !== this._lastObjective) this.showObjective(state.objective);
+    this._updatePointer(mode === 'playing' ? camera : null);
 
-    // blood vignette from low health + recent damage
+    // blood vignette from low health and recent damage
     const dmg = state.damageFlash || 0;
     const lowHealth = 1 - state.healthFrac();
     const blur = 40 + lowHealth * 80 + dmg * 120;
     const alpha = Math.min(0.92, lowHealth * 0.55 + dmg * 0.8);
-    this.blood.style.boxShadow = `inset 0 0 ${blur}px ${20 + dmg * 60}px rgba(90,8,6,${alpha.toFixed(3)})`;
+    this._set('blood', `inset 0 0 ${blur.toFixed(0)}px ${(20 + dmg * 60).toFixed(0)}px rgba(90,8,6,${alpha.toFixed(2)})`, (v) => { this.blood.style.boxShadow = v; });
 
-    // timers
+    // timers: nothing runs out behind the pause menu or a note
+    if (mode === 'paused' || mode === 'reading') return;
     if (this._msgTimer > 0) { this._msgTimer -= dt; if (this._msgTimer <= 0) this.subtitle.classList.remove('show'); }
-    if (this._objTimer > 0) { this._objTimer -= dt; if (this._objTimer <= 0) this.objective.classList.remove('show'); }
-    if (this._nightTimer > 0 && !state.reading) { this._nightTimer -= dt; if (this._nightTimer <= 0 && this.nightCard) this.nightCard.classList.add('hidden'); }
+    for (const t of this._toasts) { t.t -= dt; if (t.t <= 0.4) t.el.classList.add('out'); }
+    while (this._toasts.length && this._toasts[0].t <= 0) this._toasts.shift().el.remove();
+    if (this._cardKind && !this._cardButtons) {
+      if (this._cardT > 0) {
+        this._cardT -= dt;
+        if (this._cardT <= 0) { this._fadeT = FADE; this.card.classList.add('fading'); }
+      } else if (this._fadeT > 0) {
+        this._fadeT -= dt;
+        if (this._fadeT <= 0) this.hideCard();
+      }
+    }
+  }
+
+  // one rem in pixels (the HUD is sized in rem), measured again after a resize
+  _rem() {
+    if (!this._remPx) {
+      this._remPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+      window.addEventListener('resize', () => { this._remPx = 0; this._shown.pointerText = this._shown.markerText = null; }, { once: true });
+    }
+    return this._remPx;
+  }
+
+  // An arrow on the screen edge when the objective is out of view, a small mark
+  // over it when it is in view, nothing when the player is standing at it.
+  _updatePointer(camera) {
+    const t = this._objTarget;
+    const hide = () => { this._set('ptr', 'none', () => { this.pointer.classList.remove('show'); this.marker.classList.remove('show'); }); };
+    if (!t || !camera) { hide(); return; }
+    const dist = Math.hypot(t.x - camera.position.x, t.z - camera.position.z);
+    if (dist < NEAR) { hide(); return; }
+
+    camera.updateMatrixWorld();
+    const e = camera.matrixWorldInverse.elements, p = camera.projectionMatrix.elements;
+    const x = e[0] * t.x + e[4] * t.y + e[8] * t.z + e[12];
+    const y = e[1] * t.x + e[5] * t.y + e[9] * t.z + e[13];
+    const z = e[2] * t.x + e[6] * t.y + e[10] * t.z + e[14];
+    const W = window.innerWidth, H = window.innerHeight;
+    const rem = this._rem();
+    const meters = Math.max(1, Math.round(dist)) + ' m';
+    const front = z < -0.1;
+    const nx = front ? (x * p[0]) / -z : 0, ny = front ? (y * p[5]) / -z : 0;
+
+    if (front && Math.abs(nx) < 0.9 && Math.abs(ny) < 0.8) {
+      this._set('ptr', 'marker', () => { this.pointer.classList.remove('show'); this.marker.classList.add('show'); });
+      this._set('markerText', meters, (v) => { this.markerText.textContent = v; this._markerW = this.marker.offsetWidth; });
+      const sx = (nx * 0.5 + 0.5) * W, sy = (-ny * 0.5 + 0.5) * H;
+      this.marker.style.transform = `translate(${(sx - (this._markerW || 0) / 2).toFixed(1)}px, ${(sy - 3.4 * rem).toFixed(1)}px)`;
+      return;
+    }
+
+    // out of view: the direction to turn. Behind the player it is left or right.
+    let dx = front ? nx : x, dy = front ? ny : y * 0.25;
+    const len = Math.hypot(dx, dy);
+    if (len < 1e-5) { dx = 1; dy = 0; } else { dx /= len; dy /= len; }
+    this._set('ptr', 'pointer', () => { this.marker.classList.remove('show'); this.pointer.classList.add('show'); });
+    this._set('pointerText', this._objRoom ? `${this._objRoom}, ${meters}` : meters, (v) => {
+      this.pointerText.textContent = v;
+      this._ptrW = this.pointer.offsetWidth; this._ptrH = this.pointer.offsetHeight;
+    });
+    const pw = this._ptrW || 0, ph = this._ptrH || 0;
+    // the box the plate's centre may sit in, clear of the HUD's corners
+    const left = 1.4 * rem + pw / 2, right = W - 1.4 * rem - pw / 2;
+    const top = 5.4 * rem + ph / 2, bottom = H - 11.5 * rem - ph / 2;
+    const cx = W / 2, cy = (top + bottom) / 2;
+    const k = Math.min(
+      dx > 0 ? (right - cx) / dx : dx < 0 ? (left - cx) / dx : Infinity,
+      dy > 0 ? (cy - top) / dy : dy < 0 ? (cy - bottom) / dy : Infinity,
+    );
+    const px = cx + dx * k, py = cy - dy * k;
+    this.pointer.style.transform = `translate(${(px - pw / 2).toFixed(1)}px, ${(py - ph / 2).toFixed(1)}px)`;
+    this.pointerArrow.style.transform = `rotate(${(-Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg)`;
   }
 }

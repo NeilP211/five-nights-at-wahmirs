@@ -1,126 +1,376 @@
-// flow.js - game flow and input: starting, fullscreen + pointer lock, pause,
-// pills, death, the descent, the hud callbacks, and the pointer-lock, mouse and
-// key listeners.
+// flow.js - the game's flow and every input. Starting and continuing a run, the
+// save, the settings, pause, the mouse capture, death and retry, the win, and
+// the one place keys and mouse buttons turn into actions (core/input.js decides
+// what each one may do in the current mode, so nothing acts while the game is
+// paused, a note is open, a card is up or the player is dead).
 
-// wires the listeners and returns { startGame, requestImmersive, togglePause,
-// usePills, die, descend }
-export function createFlow({ canvas, state, hud, audio, story, world, player, enemies, weapons, phone, night }) {
-  let deathShown = false;
-  let settleUntil = 0;   // window after entering fullscreen where lock drops are bounces, not Esc
+import { actionFor, actionIn } from './core/input.js';
+import { SaveStore, browserStorage, defaultSave } from './core/save.js';
+import { makeSnapshot, applySnapshot } from './core/nights2.js';
+import { indexWorld, restoreWorld } from './worldstate.js';
 
-  function startGame(lock = true) {
+const TIME_KEY = 'wahmirs.playtime.v1';   // seconds played this run; the save itself has no room for it
+const HELD = new Set(['forward', 'back', 'left', 'right', 'sprint', 'crouch']);
+const ESC_ECHO_MS = 300;                  // an Esc this soon after a pause is the same key press, not a resume
+
+// wires the listeners and returns the flow's surface (see the return below)
+export function createFlow({ canvas, renderer, camera, state, hud, audio, story, world, player, enemies, weapons, phone, night, isDev = false }) {
+  const warn = (what, e) => { if (isDev) console.warn('[wahmirs] ' + what, e || ''); };
+
+  // ------------------------------------------------------- save and settings
+  const save = new SaveStore(browserStorage());
+  save.load();
+  night.save = save;
+  indexWorld(world);
+  const freshStart = makeSnapshot(state);   // what a new game carries, for PLAY AGAIN
+  let playSeconds = 0;
+
+  const baseExposure = renderer.toneMappingExposure;
+  function applySettings(s) {
+    player.controls.pointerSpeed = s.sensitivity;
+    state.masterVolume = s.volume;
+    audio.setMasterVolume(s.volume);
+    renderer.toneMappingExposure = baseExposure * s.brightness;
+    hud.setSettings(s);
+  }
+  applySettings(save.data.settings);
+  hud.onSetting = (key, value) => applySettings(save.updateSettings({ [key]: value }));
+
+  function loadTime() {
+    try { return Math.max(0, Number(browserStorage().getItem(TIME_KEY)) || 0); } catch (e) { warn('play time not read', e); return 0; }
+  }
+  function persistTime() {
+    try { browserStorage().setItem(TIME_KEY, String(Math.round(playSeconds))); } catch (e) { warn('play time not saved', e); }
+  }
+  window.addEventListener('pagehide', () => { if (state.started) persistTime(); });
+
+  const clockTime = (secs) => {
+    const m = Math.floor(secs / 60), s = Math.floor(secs % 60);
+    return m + ':' + String(s).padStart(2, '0');
+  };
+
+  // ------------------------------------------------------------------- mode
+  // which of core/input.js's modes the game is in right now
+  function mode() {
+    if (!state.started) return 'title';
+    if (state.won) return 'won';
+    if (state.dead) return 'dead';
+    if (state.caught) return 'caught';
+    if (state.paused) return 'paused';
+    if (story.isOpen()) return 'reading';
+    if (hud.cardUp()) return 'card';
+    if (phone.up) return 'phone';
+    return 'playing';
+  }
+
+  // once per tick, before anything else moves
+  function update(dt) {
+    const m = mode();
+    if (m !== state.mode) {
+      if (m !== 'playing' && m !== 'phone') player.releaseAll();
+      state.mode = m;
+    }
+    if (m === 'playing' || m === 'phone' || m === 'reading' || m === 'card') playSeconds += dt;
+  }
+
+  // -------------------------------------------------------- the mouse capture
+  // The pointer lock is asked for first, inside the click, and the game only
+  // goes on once the browser grants it. If it is refused, one more click on the
+  // "Click to play" screen asks again: the player is never left in a night
+  // they cannot look around in.
+  let wantLock = true;      // false when a tool drives the game without a mouse
+  let afterLock = null;     // what to do once the lock arrives
+
+  function requestLock(then) {
+    if (then) afterLock = then;
+    if (!wantLock || document.pointerLockElement === canvas) { lockArrived(); return; }
+    let asked;
+    try { asked = canvas.requestPointerLock(); } catch (e) { lockRefused(e); return; }
+    if (asked && typeof asked.catch === 'function') asked.catch(lockRefused);
+  }
+
+  function lockArrived() {
+    hud.hideGate();
+    const then = afterLock;
+    afterLock = null;
+    if (then) then();
+  }
+
+  function lockRefused(e) {
+    if (document.pointerLockElement === canvas) return;
+    warn('the browser refused the mouse', e);
+    if (state.paused) hud.hidePause();
+    hud.showGate(state.started ? 'Click to resume' : 'Click to play');
+  }
+
+  player.controls.addEventListener('lock', lockArrived);
+  document.addEventListener('pointerlockerror', lockRefused);
+  hud.onGate = () => requestLock();
+
+  // losing the lock (Esc, a switch to another window) pauses, wherever it happens
+  player.controls.addEventListener('unlock', () => {
+    player.releaseAll();
+    const m = mode();
+    if ((m === 'playing' || m === 'phone' || m === 'reading' || m === 'card') && !hud.cardInteractive()) pause();
+  });
+  window.addEventListener('blur', () => player.releaseAll());
+
+  // --------------------------------------------------------- start a run
+  // CONTINUE and NEW GAME: sound and the mouse are taken inside the click
+  function begin(kind) {
+    if (state.started) return;
+    audio.init();
+    audio.resume();
+    requestLock(() => startGame(kind));
+  }
+
+  function startGame(kind = 'new') {
     if (state.started) return;
     state.started = true;
     hud.hideStart();
     audio.init();
     audio.resume();
-    audio.setMasterVolume(state.masterVolume != null ? state.masterVolume : 0.85);
+    audio.setMasterVolume(save.data.settings.volume);
     audio.startAmbient();
     if (world.axePickup) world.axePickup.locked = false;   // melee available in the v2 loop
-    night.begin();
-    if (lock) requestImmersive();
-  }
-
-  // Enter real browser fullscreen AND pointer lock from the same user gesture.
-  // On macOS, Chrome animates into a fullscreen "space" which briefly drops the
-  // pointer lock we just took; the unlock handler treats drops inside settleUntil
-  // as a transition bounce and silently re-locks instead of opening the pause menu.
-  function requestImmersive() {
-    try {
-      const el = document.documentElement;
-      if (el.requestFullscreen && !document.fullscreenElement) el.requestFullscreen();
-    } catch (e) {}
-    player.lock();
-    settleUntil = performance.now() + 1800;
-  }
-
-  function togglePause(forceState) {
-    if (!state.started || state.dead || state.won) return;
-    const want = forceState != null ? forceState : !state.paused;
-    state.paused = want;
-    if (want) { hud.showPause(); audio.duckAmbient(0.12, 0.3); phone.lower(); }
-    else { hud.hidePause(); audio.duckAmbient(0.5, 0.6); requestImmersive(); }
-  }
-
-  hud.onStart = () => startGame(true);
-  hud.onRetry = () => location.reload();
-  hud.onResume = () => togglePause(false);
-  hud.onSens = (v) => { player.controls.pointerSpeed = v; };
-  hud.onVol = (v) => { state.masterVolume = v; audio.setMasterVolume(v); };
-
-  // pointer lock loss => pause (including while hidden, so losing lock can never soft-lock)
-  player.controls.addEventListener('unlock', () => {
-    if (!state.started || state.dead || state.won || story.isOpen()) return;
-    if (!state.paused && performance.now() < settleUntil) {
-      // pointer lock dropped during the fullscreen transition: re-lock once,
-      // do not pause (Chrome allows a no-gesture re-lock briefly after exit)
-      settleUntil = 0;
-      setTimeout(() => { if (!player.locked && !state.paused && !story.isOpen()) { try { player.lock(); } catch (e) {} } }, 90);
-      return;
-    }
-    togglePause(true);
-  });
-
-  // mouse: LMB fires / wards, RMB raises the phone. Also recover pointer lock.
-  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  canvas.addEventListener('mousedown', (e) => {
-    if (!state.started || state.dead || state.won || state.paused || story.isOpen()) return;
-    if (!player.locked) { player.lock(); return; }   // re-acquire lock instead of acting
-    if (e.button === 2) { phone.toggle(); return; }   // right mouse raises/lowers the phone
-    if (e.button !== 0) return;
-    if (player.hidden) return;
-    if (phone.up) { phone.ward(); return; }           // LMB wards Peal while the phone is up
-    weapons.fire();
-  });
-  window.addEventListener('keydown', (e) => {
-    if (!state.started) return;
-    if (e.code === 'Escape' && !story.isOpen()) { /* pointer unlock handles pause */ }
-    if (e.code === 'Digit1' && weapons) weapons.select('pistol');
-    if (e.code === 'Digit2' && weapons) weapons.select('melee');
-    if (e.code === 'Digit3' && weapons) weapons.select('shotgun');
-    if (e.code === 'KeyR') { if (phone.up) phone.startReboot(); else weapons.reload(); }
-    if (e.code === 'KeyQ') usePills();
-    if (e.code === 'Tab') { e.preventDefault(); if (!state.paused && !story.isOpen()) phone.toggle(); }
-  });
-
-  function usePills() {
-    if (state.pills > 0 && state.health < state.maxHealth) {
-      state.pills--; state.heal(40);
-      hud.message('You swallow the pills dry. The shaking eases.');
-      audio.pickup();
+    const snap = kind === 'continue' ? save.continueNight() : null;
+    if (snap) {
+      playSeconds = loadTime();
+      restore(snap);
+      night.begin(snap.n);
+    } else {
+      newRun();
+      night.begin(1);
     }
   }
 
-  function die() {
-    if (deathShown) return;
+  // forget the last run's progress and stats; the settings stay
+  function newRun() {
+    save.data = { ...defaultSave(), settings: save.data.settings };
+    playSeconds = 0;
+    persistTime();
+  }
+
+  // put a snapshot's inventory and the house back, and the weapon in the hand
+  function restore(snap) {
+    applySnapshot(state, snap);
+    restoreWorld(world, state);
+    syncHands();
+  }
+
+  function syncHands() {
+    const key = state.currentWeapon === 'melee' ? 'axe' : state.currentWeapon;
+    for (const k in weapons.models) weapons.models[k].visible = k === key;
+    weapons.reloadT = 0;
     phone.lower();
-    if (enemies.entity) enemies.entity.silence();
-    // the night may absorb the death (a life lost, restart the night)
-    if (night.onDeath()) { deathShown = false; return; }
-    deathShown = true;
-    state.dead = true;
-    audio.duckAmbient(0.0, 0.5);
-    audio.stinger('drone');
-    const lines = [
-      'You are the sixth thing that haunts this place now.',
-      'They were a family once. Now there are six of you.',
-      'Cumbert could not save you either.',
-    ];
-    hud.showDeath(lines[Math.floor(Math.random() * lines.length)]);
-    player.unlock();
+  }
+  night.onRestore = syncHands;
+
+  function refreshTitle() {
+    const snap = save.continueNight();
+    hud.setTitle({ continueNight: snap ? snap.n : 0 });
+  }
+  hud.onNewGame = () => begin('new');
+  hud.onContinue = () => begin('continue');
+  refreshTitle();
+
+  // a phone, a tablet or a window too small to play in gets a plain notice
+  function checkScreen() {
+    if (state.started) return;
+    const touchOnly = window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches;
+    const small = !isDev && (window.innerWidth < 760 || window.innerHeight < 430);
+    hud.setTouchNotice(touchOnly || small, touchOnly
+      ? 'This is a first-person game for a desktop or laptop computer. Open this page there to play.'
+      : 'This window is too small to play in. Make it larger, or open the page on a desktop or laptop computer.');
+  }
+  window.addEventListener('resize', checkScreen);
+  checkScreen();
+
+  // ------------------------------------------------------------------ pause
+  let pausedAt = 0;
+
+  function pause() {
+    if (!state.started || state.paused || state.dead || state.won || state.caught) return;
+    state.paused = true;
+    pausedAt = Date.now();
+    player.releaseAll();
+    phone.lower();
+    hud.showPause();
+    audio.duckAmbient(0.12, 0.3, Infinity);
+    persistTime();
+    if (document.pointerLockElement) document.exitPointerLock();
   }
 
+  // the game goes on only once the mouse is ours again
+  function resume() {
+    if (!state.paused) return;
+    requestLock(unpause);
+  }
+
+  function unpause() {
+    state.paused = false;
+    hud.hidePause();
+    audio.duckAmbient(0.5, 0.6);
+  }
+
+  // kept for tools and older callers: togglePause(true) pauses, (false) resumes
+  function togglePause(forceState) {
+    const want = forceState != null ? forceState : !state.paused;
+    if (want) pause(); else resume();
+  }
+
+  hud.onResume = resume;
+  hud.onRestart = () => requestLock(() => { unpause(); retry(); });
+  hud.onQuit = () => { persistTime(); window.location.reload(); };   // the title, with CONTINUE waiting
+  hud.onFullscreen = () => {
+    try {
+      const asked = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+      if (asked && typeof asked.catch === 'function') asked.catch((e) => warn('fullscreen refused', e));
+    } catch (e) { warn('fullscreen refused', e); }
+  };
+
+  // ------------------------------------------------------- death and retry
+  let deathShown = false;
+
+  // which creature did it: the one nearest to where the last blow came from
+  function killer() {
+    const from = player.lastHurt || camera.position;
+    let type = 'unknown', nearest = 6;
+    for (const e of enemies.enemies) {
+      if (e.dying || e.type === 'sickle') continue;
+      const d = Math.hypot(e.pos.x - from.x, e.pos.z - from.z);
+      if (d < nearest) { nearest = d; type = e.type; }
+    }
+    return type;
+  }
+
+  // every tick while state.dead: the death card goes up once. A catch scene
+  // (state.caught) shows the card itself when it is over.
+  function die() {
+    if (deathShown || state.caught) return;
+    hud.showDeathCard({ creature: killer() });
+  }
+
+  // the card is going up, whoever asked for it: stop the world and count the death
+  hud.onDeathCard = () => {
+    if (!deathShown) {
+      deathShown = true;
+      state.dead = true;
+      state.caught = false;
+      player.releaseAll();
+      phone.lower();
+      if (enemies.entity) enemies.entity.silence();
+      audio.endScreen();
+      audio.stinger('drone');
+      save.recordDeath();
+      persistTime();
+    }
+    return { Night: state.night, Deaths: save.data.stats.deaths };
+  };
+
+  // back to the start of this night, with what the player carried then
+  function retry() {
+    deathShown = false;
+    hud.hideCard();
+    night.retryNight();
+    audio.startAmbient();
+  }
+  hud.onRetry = () => requestLock(retry);
+
+  // -------------------------------------------------------------------- win
   let winShown = false;
+
   function descend() {
     if (winShown) return;
     winShown = true;
     state.won = true;
-    audio.duckAmbient(0.0, 1.2);
+    player.releaseAll();
+    phone.lower();
     if (enemies.entity) enemies.entity.silence();
+    audio.endScreen();
     audio.stinger('reveal');
-    player.unlock();
-    hud.showEscape();   // the escape card and its copy live in index.html
+    persistTime();
+    hud.showEscapeCard({ stats: { Nights: state.night, Deaths: save.data.stats.deaths, Time: clockTime(playSeconds) } });
   }
 
-  return { startGame, requestImmersive, togglePause, usePills, die, descend };
+  // PLAY AGAIN: Night 1 from scratch, without a page load
+  hud.onPlayAgain = () => requestLock(() => {
+    winShown = false; deathShown = false;
+    state.won = false; state.dead = false;
+    hud.hideCard();
+    newRun();
+    restore(freshStart);
+    night.begin(1);
+    audio.startAmbient();
+  });
+
+  // ------------------------------------------------------------------ input
+  function usePills() {
+    if (state.pills <= 0) { hud.toast('No pills left'); return; }
+    if (state.health >= state.maxHealth) { hud.toast('You are not hurt'); return; }
+    state.pills--; state.heal(40);
+    hud.message('You swallow the pills dry. The shaking eases.');
+    audio.pickup();
+  }
+
+  function act(action) {
+    switch (action) {
+      case 'interact': player.tryInteract(); break;
+      case 'flashlight': player.toggleFlashlight(); break;
+      case 'pills': usePills(); break;
+      case 'phone': phone.toggle(); break;
+      case 'reload': weapons.reload(); break;
+      case 'reboot': phone.startReboot(); break;
+      case 'pistol': case 'melee': case 'shotgun': weapons.select(action); break;
+      case 'fire': if (!player.hidden) weapons.fire(); break;
+      case 'ward': phone.ward(); break;
+      case 'close': story.hide(); break;
+      case 'pause': pause(); break;
+      case 'resume': if (Date.now() - pausedAt > ESC_ECHO_MS) resume(); break;
+      default: break;
+    }
+  }
+
+  window.addEventListener('keydown', (e) => {
+    const m = mode();
+    const action = actionIn(m, e.code, save.data.settings);
+    if (m !== 'title' && (action || e.code === 'Tab')) e.preventDefault();   // Tab must not move focus, Ctrl+S must not save the page
+    if (!action) return;
+    if (HELD.has(action)) player.setHeld(action, true);
+    else if (!e.repeat) act(action);
+  });
+  window.addEventListener('keyup', (e) => {
+    const action = actionFor(e.code, { crouchKey: 'ctrl' });   // a release always counts, whatever the mode
+    if (HELD.has(action)) player.setHeld(action, false);
+  });
+
+  // the mouse: left fires or wards, right raises the phone, either puts a note down
+  window.addEventListener('contextmenu', (e) => { if (state.started) e.preventDefault(); });
+  window.addEventListener('mousedown', (e) => {
+    const m = mode();
+    const code = e.button === 0 ? 'Mouse0' : e.button === 2 ? 'Mouse2' : '';
+    const action = actionIn(m, code, save.data.settings);
+    if (m === 'reading') { if (action) act(action); return; }   // a click anywhere puts the note down
+    if (e.target !== canvas) return;                            // a button or a slider, not the game
+    if (m !== 'playing' && m !== 'phone') return;
+    if (wantLock && !player.locked) { requestLock(); return; }  // take the mouse back before acting
+    if (action) act(action);
+  });
+
+  return {
+    save,
+    mode,
+    update,
+    begin,
+    startGame,
+    // tools start the game without a mouse: nothing waits for the pointer lock
+    startDev(kind = 'new') { wantLock = false; startGame(kind); },
+    refreshTitle,
+    pause, resume, togglePause,
+    retry,
+    usePills,
+    die,
+    descend,
+    playSeconds: () => playSeconds,
+  };
 }

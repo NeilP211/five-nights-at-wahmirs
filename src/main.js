@@ -1,6 +1,7 @@
-// main.js - composition, the frame loop and the dev hooks. Builds the world,
-// player, audio, post fx, hud and story into a playable floor of Ashgrove.
-// The renderer and scene come from gfx.js; game flow and input live in flow.js.
+// main.js - composition, the frame loop, the loading gate and the dev hooks.
+// Builds the world, player, audio, post fx, hud and story into the Wahmir
+// house. The renderer and scene come from gfx.js; game flow, the save and all
+// input live in flow.js.
 
 import * as THREE from 'three';
 import { createGfx } from './gfx.js';
@@ -49,17 +50,18 @@ player.onPickup = (item) => {
 };
 
 // Developer overlay + test shortcuts, only with ?dev=1 in the URL (backtick
-// hides the panel). Remove dev.js and these two lines to revert.
+// shows the panel). Remove dev.js and these lines to revert.
 const query = new URLSearchParams(location.search);
 const DEV_MODE = query.get('dev') === '1';
 const dev = DEV_MODE ? new DevMode({ scene, camera, state, player, world, enemies, weapons, audio, hud }) : null;
 
-const flow = createFlow({ canvas, state, hud, audio, story, world, player, enemies, weapons, phone, night });
+const flow = createFlow({ canvas, renderer, camera, state, hud, audio, story, world, player, enemies, weapons, phone, night, isDev: DEV_MODE });
+if (dev) dev.canAct = () => flow.mode() === 'playing';   // the test keys obey pause, notes and cards too
 
 // ----------------------------------------------------------------- loop
 const clock = new THREE.Clock();
 let frame = 0;
-const loadingEl = document.getElementById('loading');
+const titleYaw = camera.rotation.y;
 
 // The tick clock. sim.time is game time in seconds and only tick() advances
 // it, so game logic never reads the wall clock. While sim.paused is true the
@@ -77,7 +79,8 @@ function tick(dt) {
   sim.time += dt;
   const t = sim.time;
 
-  const active = state.started && !state.paused && !state.dead && !state.won;
+  flow.update(dt);   // the input mode, before anything acts on it
+  const active = state.started && !state.paused && !state.dead && !state.won && !state.caught;
   state.reading = story.isOpen();
 
   if (active) {
@@ -87,9 +90,9 @@ function tick(dt) {
     // one frame context for every system (Cumbert used to get one without
     // playerPos and threw every frame once Cumshas walked: the Night 4 freeze)
     const ctx = { dt, time: t, camera, playerPos: camera.position, player, world, state, audio, hud, phone, enemies, night };
-    // creatures wait while the black night card is up, so a night start or a
-    // restart never kills a player who cannot see yet
-    if (!hud.nightCardUp()) enemies.update(dt, ctx);
+    // creatures wait while any card is up, so a night start or a restart never
+    // kills a player who cannot see yet
+    if (!hud.cardUp()) enemies.update(dt, ctx);
     cumbert.update(dt, ctx);
     night.update(dt, ctx);
     weapons.update(dt);
@@ -110,7 +113,7 @@ function tick(dt) {
   state.damageFlash = player.damageFlash;   // mirror for the HUD blood vignette
   phone.update(dt);
   if (audio.ready) audio.update(dt, camera);
-  hud.update(dt, state);
+  hud.update(dt, state, camera);
 }
 
 // the picture: post fx driven by game state, then the render
@@ -123,6 +126,9 @@ function draw(dt) {
   const damage = Math.min(1, player.damageFlash + state.entityNear * 0.12);
   postfx.update(dt, { ca, vignette, grain, damage, grade: 0.55 });
 
+  // behind the title the camera drifts a little, so the house is not a still
+  if (!state.started) camera.rotation.y = titleYaw + Math.sin(performance.now() * 0.00017) * 0.07;
+
   if (dev) dev.update();
   postfx.render(dt);
 }
@@ -134,25 +140,68 @@ function frameLoop() {
   draw(dt);
 
   frame++;   // counted at the end, so a frame that throws midway does not count
-  if (frame === 2 && loadingEl) loadingEl.classList.add('hidden');
 }
 frameLoop();
 
-// dev hooks for visual verification (no pointer lock required)
-window.__ashgrove = {
-  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, cumbert, night, dev, THREE,
+// ---------------------------------------------------------- loading gate
+// The title, and so the start buttons, stay behind the loading screen until
+// the assets are in. src/loading.js ({ progress, ready, onChange }) reports
+// them when it exists; without it the texture and model loads are watched
+// through three's own loading manager. Either way the wait is capped, so a
+// file that never arrives cannot keep the player out.
+const LOAD_CAP_MS = 25000;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+function watchLoads() {
+  const m = THREE.DefaultLoadingManager;
+  let loaded = 0, total = 0, done;
+  const ready = new Promise((r) => { done = r; });
+  m.onStart = m.onProgress = (url, l, t) => { loaded = l; total = t; hud.setLoading(t ? (l / t) * 0.95 : 0); };
+  m.onLoad = () => done();
+  m.onError = (url) => { if (DEV_MODE) console.warn('[wahmirs] did not load: ' + url); };
+  setTimeout(() => { if (total === 0) done(); }, 1500);   // nothing was ever asked for
+  return ready;
+}
+
+async function loadGate() {
+  let ready;
+  try {
+    const mod = await import('./loading.js');
+    const loading = mod.loading || mod.default || mod;
+    const show = () => hud.setLoading((typeof loading.progress === 'function' ? loading.progress() : loading.progress) * 0.95);
+    if (loading.onChange) loading.onChange(show);
+    show();
+    ready = Promise.resolve(loading.ready);
+  } catch (e) {
+    ready = watchLoads();
+  }
+  const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
+  await Promise.race([Promise.all([ready, fonts, audio.whenLoaded()]), sleep(LOAD_CAP_MS)]);
+  // a few frames with everything in, so shaders compile behind the loading screen
+  const f = frame;
+  while (frame < f + 4) await sleep(30);
+  flow.refreshTitle();
+  hud.hideLoading();
+}
+const loaded = loadGate();
+
+// dev hooks for tools and visual checks (no pointer lock required)
+window.__wahmirs = {
+  scene, camera, renderer, world, player, postfx, state, audio, hud, story, enemies, weapons, phone, cumbert, night, flow, dev, THREE,
   sim,
+  loaded,
   get frame() { return frame; },
-  startDev() { flow.startGame(false); },
+  startDev(kind) { flow.startDev(kind); },
   tp(x, z, yaw, pitch = 0) {
     camera.position.set(x, 1.7, z);
     camera.rotation.set(pitch, yaw, 0, 'YXZ');
   },
 };
+window.__ashgrove = window.__wahmirs;   // the name the tools still use
 
 // the scripted five-night smoke run behind npm run smoke (?dev=1&smoke=1)
 if (DEV_MODE && query.get('smoke') === '1') {
-  import('./smoke.js').then((m) => m.runSmoke(window.__ashgrove));
+  import('./smoke.js').then((m) => m.runSmoke(window.__wahmirs));
 }
 
 // one scripted scenario behind npm run scenarios (?dev=1&scenario=<name>)

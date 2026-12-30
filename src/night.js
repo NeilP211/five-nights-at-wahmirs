@@ -1,12 +1,33 @@
-// night.js - the 5-night escape structure. Each night has a Cumbert-given
-// objective that advances the escape; completing it earns the dawn and the next
-// night. The named cast escalates each night (Night 1 is a near-tutorial; by
-// Night 5 all five are in play and Cumshas hunts hard). Being caught costs a
-// life and restarts the current night (progress kept), so a 5-night run stays
-// winnable but tense. Reaching the way out on Night 5 is the win.
+// night.js - the five nights. Each night has an errand that advances the
+// escape; finishing it earns the dawn, a save and the next night. The named
+// cast escalates each night (Night 1 is a near-tutorial; by Night 5 all of them
+// are in play and Cumshas hunts hard). A catch is not the end: the death card
+// offers RETRY NIGHT, which puts the player and the house back the way this
+// night began. Reaching the cellar stairs on Night 5 is the win.
 
 import * as THREE from 'three';
-import { NIGHTS, nightDone, RESPAWN_ROOM } from './core/nights.js';
+import { NIGHTS, nightDone } from './core/nights.js';
+import { NIGHTS as PLAN, makeSnapshot, applySnapshot } from './core/nights2.js';
+import { restoreWorld } from './worldstate.js';
+import { resolveTarget, roomName } from './targets.js';
+
+// What the HUD asks for on each night, a step at a time, and where it points
+// (targets as in core/nights2.js). These follow tonight's rules in
+// core/nights.js; the night clock and its errands will take this over.
+const ERRANDS = {
+  1: [{ line: 'Read the note on the stand in the foyer', target: 'note:intro', done: (st) => st.notesRead.size >= 1 }],
+  2: [{ line: 'Take the study key from the master bedroom dresser', target: 'pickup:studyKey', done: (st) => st.items.studyKey }],
+  3: [
+    { line: 'Unlock the study door, off the back hall', target: 'door:study', done: (st) => st.doorsUnlocked.has('study') },
+    { line: 'Take the cellar key from the study desk', target: 'pickup:cellarKey', done: (st) => st.items.cellarKey },
+  ],
+  4: [{ line: 'Carry the cellar key back to the foyer', target: 'foyer', done: () => false }],
+  5: [
+    { line: 'Open the cellar gate in the foyer', target: 'gate', done: (st) => st.doorsUnlocked.has('gate') },
+    { line: 'Go down the cellar stairs', target: 'stair', done: () => false },
+  ],
+};
+const DAWN_SECS = 3;         // the dawn card, then the next night's card cuts in
 
 // A night never starts with a creature in the player's face.
 const START_GAP = 12;        // meters from the player, and out of sight, for every one of them
@@ -18,19 +39,21 @@ const SPAWN_TRIES = 200;
 
 export class NightManager {
   constructor(deps) {
-    Object.assign(this, deps); // state, world, enemies, hud, cumbert, phone, player, camera, audio
+    Object.assign(this, deps); // state, world, enemies, hud, cumbert, phone, player, camera, audio, save
     this.active = false;
+    this.nightStart = null;     // the snapshot RETRY NIGHT goes back to
+    this.onRestore = null;      // flow.js: called after a snapshot is put back
     this.transitioning = false;
     this._transT = 0;
     this._next = 1;
     this._tmp = new THREE.Vector3();
   }
 
-  begin() {
-    this.state.lives = 3;
+  // start the run at night n (1 for a new game, the saved night for a continue)
+  begin(n = 1) {
     this.active = true;
     this.enemies.directorEnabled = false;   // the night director drives all spawns now
-    this.startNight(1, { first: true, reposition: true });
+    this.startNight(n, { first: n === 1, reposition: true });
   }
 
   startNight(n, opts = {}) {
@@ -43,16 +66,22 @@ export class NightManager {
     this.state.phoneSabotage = 0;
     this.phone && this.phone.lower();
     if (opts.reposition) {
-      const room = RESPAWN_ROOM[n] || 'foyer';
-      const s = room === 'foyer' ? this.world.playerStart : { pos: this.world.roomCenter(room), yaw: Math.PI };
-      this.player.respawn(s.pos.x, s.pos.z, s.yaw);
+      // never a room where the errand is already done, and never facing a wall
+      const { room, yaw } = PLAN[n].spawn;
+      const c = room === 'foyer' ? this.world.playerStart.pos : this.world.roomCenter(room);
+      const pos = this.world.nav.nearestFree(c.x, c.z, 0.45) || c;
+      this.player.respawn(pos.x, pos.z, yaw);
     }
     this.state.health = this.state.maxHealth;
     this.state.battery = 100; this.state.phoneBattery = 100; this.state.stamina = 100;
+    this.state.wardCharge = 100;
+
+    // what RETRY NIGHT and CONTINUE go back to
+    this.nightStart = makeSnapshot(this.state);
+    if (this.save) this.save.startNight(this.nightStart);
 
     this.hud.showNightCard('NIGHT ' + n, def.sub);
-    this.state.objective = def.objective;
-    this.hud.showObjective(def.objective);
+    this._showObjective();
     this.cumbert.flush();
     if (def.intro) this.cumbert.say(def.intro);
     if (opts.first) this.cumbert.startTutorial();
@@ -110,19 +139,32 @@ export class NightManager {
     return best;
   }
 
-  // returns true if the death was absorbed (respawn), false if it is game over
-  onDeath() {
-    if (!this.active) return false;
-    this.state.lives = (this.state.lives || 1) - 1;
-    if (this.state.lives <= 0) return false;     // out of lives -> real game over
-    // hid until morning failed... restart the current night, keep items/progress
-    this.state.dead = false;
-    this.audio && this.audio.stinger && this.audio.stinger('drone');
-    setTimeout(() => {
-      this.hud.message('You were caught. ' + this.state.lives + ' ' + (this.state.lives === 1 ? 'life' : 'lives') + ' left. The night begins again.', 6);
-    }, 200);
+  // RETRY NIGHT and RESTART NIGHT: the inventory and the house go back to how
+  // this night began, and it starts again.
+  retryNight() {
+    if (!this.active || !this.nightStart) return false;
+    applySnapshot(this.state, this.nightStart);
+    restoreWorld(this.world, this.state);
+    this.state.dead = false; this.state.caught = false;
+    if (this.onRestore) this.onRestore();
     this.startNight(this.state.night, { reposition: true });
     return true;
+  }
+
+  // the name callers used before the death card: the same retry
+  onDeath() { return this.retryNight(); }
+
+  // the step of tonight's errand still to do, on the HUD and the phone
+  _showObjective() {
+    const st = this.state, steps = ERRANDS[st.night] || [];
+    const step = steps.find((s) => !s.done(st)) || steps[steps.length - 1];
+    if (!step) return;
+    st.objective = step.line;
+    this.hud.setObjective({ text: step.line, ...resolveTarget(this.world, step.target) });
+    if (this.phone && this.phone.setHeader) {
+      const p = this.camera.position;
+      this.phone.setHeader({ objective: step.line, room: roomName(this.world.roomAt(p.x, p.z)) });
+    }
   }
 
   update(dt, ctx) {
@@ -133,6 +175,7 @@ export class NightManager {
       if (this._transT <= 0) { this.transitioning = false; this.startNight(this._next, { reposition: false }); }
       return;
     }
+    this._showObjective();
     const def = NIGHTS[this.state.night];
     if (!def) return;
 
@@ -155,10 +198,12 @@ export class NightManager {
     if (nightDone(this.state.night, facts)) {
       if (this.state.night >= 5) return;          // night 5 done == won, handled by descend()
       // dawn: survived the night
-      this.transitioning = true; this._transT = 5.0; this._next = this.state.night + 1;
+      this.transitioning = true; this._transT = DAWN_SECS; this._next = this.state.night + 1;
       this.enemies.clearAll();
       this.state.phoneSabotage = 0;
-      this.hud.showNightCard('DAWN', 'You hid until the light came. One night closer to out.', 4.6);
+      // the save is written now, so quitting under the dawn card keeps the night
+      if (this.save) this.save.startNight({ ...makeSnapshot(this.state), n: this._next, battery: 100 });
+      this.hud.showCard({ kind: 'dawn', duration: DAWN_SECS });
       this.cumbert.flush();
       this.cumbert.say('Morning. You made it. Rest while the light holds - it never holds long here.');
       this.audio && this.audio.cumbertChime && this.audio.cumbertChime();

@@ -1,15 +1,18 @@
-// dev.js - TEMPORARY developer/test overlay. Self-contained so it can be
-// removed later: delete this file and the three DEV_MODE lines in main.js.
+// dev.js - the developer overlay, only built with ?dev=1 in the URL.
+// Self-contained so it can be removed later: delete this file and the DEV_MODE
+// lines in main.js.
 //
-// Shows a live state panel and binds test shortcuts. Toggle the panel with the
-// backtick/grave key ( ` ).
+// A live state panel plus test shortcuts. Both start off: the backtick key ( ` )
+// turns them on and off together, and the shortcuts only act while the game is
+// being played (not paused, not behind a note or a card).
 
 import * as THREE from 'three';
 
 export class DevMode {
   constructor(refs) {
     Object.assign(this, refs); // scene, camera, state, player, world, enemies, weapons, audio, hud
-    this.enabled = true;
+    this.enabled = false;        // backtick turns the panel and the test keys on
+    this.canAct = null;          // main.js: () => true while the game is being played
     this.lightsOn = false;
     this._ri = -1;
     this._v = new THREE.Vector3();
@@ -21,7 +24,7 @@ export class DevMode {
       'font:11px/1.45 "Courier New",monospace', 'color:#9fd8a0',
       'background:rgba(4,8,6,0.78)', 'border:1px solid #244', 'padding:10px 12px',
       'width:300px', 'white-space:pre-wrap', 'pointer-events:none',
-      'text-shadow:0 0 4px #000', 'border-radius:3px',
+      'text-shadow:0 0 4px #000', 'border-radius:3px', 'display:none',
     ].join(';');
     document.body.appendChild(p);
     this.panel = p;
@@ -31,7 +34,7 @@ export class DevMode {
 
   _onKey(e) {
     if (e.code === 'Backquote') { this.enabled = !this.enabled; this.panel.style.display = this.enabled ? 'block' : 'none'; return; }
-    if (!this.enabled) return;
+    if (!this.enabled || (this.canAct && !this.canAct())) return;
     switch (e.code) {
       case 'KeyG': this.god(); break;
       case 'KeyH': this.heal(); break;
@@ -85,7 +88,7 @@ export class DevMode {
   spawnPeal() {
     const p = this._ahead(16);
     this.enemies.spawnType('peal', p.x, p.z);
-    this._msg('Peal is on the line. Raise the phone (TAB), ward with LMB');
+    this._msg('Peal is on the line. Raise the phone (Tab), ward with the left mouse');
   }
 
   // Sickle: corrupt the phone now so you can test the glitch + reboot (R)
@@ -129,7 +132,7 @@ export class DevMode {
     const near = this.player.nearInteract ? (this.player.nearInteract.type + (this.player.nearInteract.item ? ':' + this.player.nearInteract.item : '')) : '-';
 
     this.panel.textContent =
-`ASHGROVE  DEV  [ \` hide ]
+`WAHMIRS DEV  [ \` hide ]
 god:${this.player.godMode ? ' ON' : ' off'}   lights:${this.lightsOn ? ' FULL' : ' atmos'}
 room: ${room}   xz: ${cam.position.x.toFixed(1)}, ${cam.position.z.toFixed(1)}
 hp ${Math.round(s.health)}  bat ${Math.round(s.battery)}  stam ${Math.round(s.stamina)}  fear ${s.fear.toFixed(2)}
@@ -146,7 +149,7 @@ P peal  Y sabotage(Sickle)  X clear  T teleport  L lights
 ------------- CONTROLS --------------
 WASD move  mouse look  F light  E use/read/hide
 TAB/RMB phone  LMB fire (or ward w/ phone up)
-R reload  1/2/3 weapon  Q pills  Shift run  Ctrl crouch
+R reload  1/2/3 weapon  Q pills  Shift run  C crouch
 objective: ${s.objective || '-'}`;
   }
 }
