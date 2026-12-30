@@ -170,6 +170,7 @@ class Actor {
     for (const m of this.mats) {
       const u = m.userData.skin;
       if (u.uSeed) u.uSeed.value = seed != null ? seed : (this.recipe.skin.seed || 1);
+      if (u.uClothSeed) u.uClothSeed.value = u.uSeed.value;
       if (u.uBloodAmt) u.uBloodAmt.value = this.recipe.skin.blood;
       m.emissive.setHex(0);
     }

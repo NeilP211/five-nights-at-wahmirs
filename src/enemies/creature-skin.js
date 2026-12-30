@@ -35,6 +35,8 @@ float csFbm(vec3 p) {
   for (int i = 0; i < 3; i++) { s += a * csNoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
   return s * 1.1429;
 }
+`;
+const BUMP = /* glsl */`
 // bump from a height in meters, no tangents needed
 vec3 csBump(vec3 pos, vec3 nrm, float h, float face) {
   vec3 sx = dFdx(pos), sy = dFdy(pos);
@@ -94,9 +96,31 @@ const CORPSE_DEFAULTS = {
   eyes: 'black',           // 'black' wet orbs, 'dead' clouded, 'glint' black with a lit pupil
   eyeColor: 0xd8dcc8,      // glint color
   eyeGlow: 1.6,            // glint strength (above 1 it blooms)
+  // the rags it was buried in: { shirt, trousers: colors, hem, collar, sleeve: meters
+  // in rest space, torn: 0..1 }. Without a shirt color they end at the collar height.
+  cloth: null,
   seed: 1,                 // moves every blotch: one per creature
   fade: 1,                 // 1 solid .. 0 dissolved away
 };
+
+// What is left of its clothes: 1 where cloth covers a rest-space point, 0 on
+// bare skin, ragged at the hem, the cuffs and the collar and torn through.
+const CLOTH = /* glsl */`
+uniform vec4 uCut;      // hem height, collar height, sleeve length, how torn
+uniform float uShirt;   // 1 covers the shoulders too, 0 ends at the waist
+float csCloth(vec3 r) {
+  vec3 q = r + uClothSeed * vec3(2.3, 0.7, 1.1);
+  float shred = csNoise(q * vec3(26.0, 5.0, 26.0)) * 0.6 + csNoise(q * 61.0) * 0.4 - 0.5;
+  float x = abs(r.x);
+  float hem = smoothstep(-0.012, 0.012, r.y + shred * 0.34 - uCut.x);
+  float collar = smoothstep(-0.01, 0.01, uCut.y + uShirt * 0.3 * smoothstep(0.05, 0.13, x) - r.y + shred * 0.05);
+  float cuff = smoothstep(-0.01, 0.01, uCut.z - x + shred * 0.2);
+  float hole = csNoise(q * 7.0 + 3.0) * 0.7 + csNoise(q * 23.0) * 0.3;
+  float whole = 1.0 - smoothstep(0.0, 0.03, hole - (1.0 - uCut.w));
+  return hem * collar * cuff * whole;
+}
+`;
+const CLOTH_SEED = 'uniform float uClothSeed;\n';
 
 const CORPSE_VERT_PARS = /* glsl */`
 attribute vec3 _restpos;
@@ -104,24 +128,30 @@ varying vec3 vRest;
 uniform vec3 uEye;
 uniform float uSocketR;
 uniform float uSink;
-`;
+` + CLOTH_SEED + NOISE + CLOTH;
 const CORPSE_VERT = /* glsl */`
 vRest = _restpos;
 {
   float csD = min(distance(_restpos, uEye), distance(_restpos, uEye * vec3(-1.0, 1.0, 1.0)));
   transformed.z -= uSink * smoothstep(uSocketR, uSocketR * 0.4, csD);
+  // cloth hangs a little off the body, in folds
+  float csC = uCut.z > 0.0 ? csCloth(_restpos) : 0.0;
+  if (csC > 0.0) transformed += objectNormal * csC * (0.008 + 0.022 * csNoise(_restpos * vec3(17.0, 5.0, 17.0) + uClothSeed));
 }
 `;
 
-const CORPSE_FRAG_PARS = /* glsl */`
+const CORPSE_FRAG_PARS = CLOTH_SEED + /* glsl */`
 varying vec3 vRest;
+uniform vec3 uShirtColor, uTrouserColor;
 uniform vec3 uTint, uSkinA, uSkinB, uBruise, uVein, uStain, uBlood, uEye, uMouth, uEyeColor;
 uniform float uMottle, uVeins, uGrime, uStainAmt, uWet, uBloodAmt, uMouthAmt, uSocket, uSocketR, uHandX, uSeed, uFade, uEyeGlow, uEyeMode;
-` + NOISE;
+` + NOISE + BUMP + CLOTH;
 
 const CORPSE_BODY = /* glsl */`
 {
   if (uFade < 1.0 && csNoise(vRest * 70.0 + uSeed) > uFade * 1.02 - 0.01) discard;
+  vec3 clothColor = vec3(0.0);
+  float clothHeight = 0.0, clothBlood = 0.0;
   vec3 p = vRest + uSeed * vec3(3.71, 1.93, 2.57);
   float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
   float shade = pow(clamp(lum / 0.22, 0.2, 1.25), 1.4);          // the paint's own shading, deepened
@@ -131,6 +161,24 @@ const CORPSE_BODY = /* glsl */`
     float cavity = 1.0;
   #endif
   float crease = 1.0 - smoothstep(0.25, 0.95, cavity);
+  float cloth = uCut.z > 0.0 ? csCloth(vRest) : 0.0;
+  if (cloth > 0.0) {
+    // coarse cloth: threads, folds, dirt that climbs from the hem, old blood
+    vec3 q = vRest + uClothSeed * vec3(2.3, 0.7, 1.1);
+    float fold = csNoise(vRest * vec3(17.0, 5.0, 17.0) + uClothSeed) * 0.6 + csNoise(q * vec3(47.0, 13.0, 47.0)) * 0.4;
+    float thread = csNoise(q * vec3(420.0, 90.0, 420.0)) * 0.5 + csNoise(q * vec3(110.0, 420.0, 110.0)) * 0.5;
+    float muck = csNoise(q * 5.0 + 11.0) * 0.6 + csNoise(q * 19.0) * 0.4;
+    vec3 w = vRest.y > 1.0 + (fold - 0.5) * 0.03 && uShirt > 0.0 ? uShirtColor : uTrouserColor;
+    w *= (0.45 + 0.75 * fold) * (0.7 + 0.6 * thread);
+    w = mix(w, uStain * 0.9, smoothstep(0.42, 0.72, muck + 0.25 * smoothstep(0.7, 0.1, vRest.y)) * 0.8);
+    clothBlood = smoothstep(0.78 - uBloodAmt * 0.3, 0.86 - uBloodAmt * 0.26, csNoise(q * 4.3 + 31.7) * 0.7 + thread * 0.3) * step(0.001, uBloodAmt);
+    w = mix(w, uBlood * 0.9, clothBlood * 0.85);
+    clothColor = w * mix(0.5, 1.0, smoothstep(0.0, 0.9, cloth));    // a frayed, darker edge
+    clothHeight = fold * 0.006 + thread * 0.0005 + cloth * 0.003;
+  }
+  vec3 c = vec3(0.0);
+  float blood = 0.0, mouth = 0.0, socket = 0.0;
+  if (cloth < 1.0) {
   float nBig = csFbm(p * 3.1), nMid = csFbm(p * 9.0 + 5.0), nFine = csFbm(p * 43.0);
 
   vec3 skin = mix(uSkinA, uSkinB, smoothstep(0.32, 0.68, nBig));
@@ -161,7 +209,7 @@ const CORPSE_BODY = /* glsl */`
 
   // mouth: a black stain, and what ran out of it down the chin and chest
   vec3 dm = (vRest - uMouth) * vec3(0.62, 1.25, 0.7);
-  float mouth = smoothstep(0.036, 0.012, length(dm) + (nFine - 0.5) * 0.014) * uMouthAmt;
+  mouth = smoothstep(0.036, 0.012, length(dm) + (nFine - 0.5) * 0.014) * uMouthAmt;
   float below = uMouth.y - vRest.y;
   float run = csNoise(vec3(vRest.x * 55.0, vRest.y * 7.0, uSeed));
   float spill = smoothstep(0.05 + below * 0.22, 0.0, abs(vRest.x) + (run - 0.5) * 0.05) * smoothstep(0.5, 0.0, below) * step(0.0, below) * smoothstep(-0.06, 0.02, vRest.z) * uMouthAmt;
@@ -169,21 +217,24 @@ const CORPSE_BODY = /* glsl */`
 
   // sockets
   float eyeD = min(length((vRest - uEye) * vec3(0.78, 1.0, 1.0)), length((vRest - uEye * vec3(-1.0, 1.0, 1.0)) * vec3(0.78, 1.0, 1.0)));
-  float socket = smoothstep(uSocketR, uSocketR * 0.42, eyeD + (nFine - 0.5) * 0.008) * uSocket;
+  socket = smoothstep(uSocketR, uSocketR * 0.42, eyeD + (nFine - 0.5) * 0.008) * uSocket;
 
   // wet dark blood: patches, plus the mouth spill
   float patchN = (csNoise(p * 5.3 + 31.7) * 0.62 + csNoise(p * 11.9 + 3.1) * 0.38) * 0.75 + nFine * 0.25;
-  float blood = smoothstep(0.80 - uBloodAmt * 0.3, 0.85 - uBloodAmt * 0.26, patchN) * step(0.001, uBloodAmt);
+  blood = smoothstep(0.80 - uBloodAmt * 0.3, 0.85 - uBloodAmt * 0.26, patchN) * step(0.001, uBloodAmt);
   blood = max(blood, spill * (0.4 + 0.6 * uBloodAmt));
 
-  vec3 c = skin * shade;
+  c = skin * shade;
   c = mix(c, uBlood * (0.4 + 0.9 * nFine), blood * 0.95);
   c = mix(c, uStain * 0.5, mouth);
   c = mix(c, vec3(0.006, 0.004, 0.005), socket * 0.97);
-  diffuseColor.rgb = c * uTint;
-
   csWet = clamp(uWet * (0.3 + 0.9 * smoothstep(0.35, 0.7, nMid)) + blood * 0.95 + mouth * 0.8 + socket * 0.5, 0.0, 1.0);
   csHeight = nFine * 0.0011 + csNoise(p * 120.0) * 0.0003 + vein * uVeins * 0.0004 - blood * 0.0003 - spots * 0.0004;
+  }
+  diffuseColor.rgb = mix(c, clothColor, cloth) * uTint;
+  csWet = mix(csWet, 0.35 * clothBlood, cloth);
+  csHeight = mix(csHeight, clothHeight, cloth);
+  csRough = cloth;
 }
 `;
 
@@ -208,6 +259,7 @@ export function applyCorpseSkin(material, opts = {}) {
   const o = { ...CORPSE_DEFAULTS, ...opts };
   const marks = BODY_MARKS[o.body] || BODY_MARKS.male;
   const isEye = /eye/i.test(material.name);
+  const w = { shirt: null, trousers: 0x141312, hem: 0.3, collar: 1.02, sleeve: 0.5, torn: 0.2, ...o.cloth };
   const u = {
     uTint: { value: color(o.tint) }, uSkinA: { value: color(o.skin) }, uSkinB: { value: color(o.skinAlt) },
     uBruise: { value: color(o.bruise) }, uVein: { value: color(o.vein) }, uStain: { value: color(o.stain) }, uBlood: { value: color(o.bloodColor) },
@@ -217,6 +269,8 @@ export function applyCorpseSkin(material, opts = {}) {
     uMottle: { value: o.mottle }, uVeins: { value: o.veins }, uGrime: { value: o.grime }, uStainAmt: { value: o.stainAmount }, uWet: { value: o.wetness },
     uBloodAmt: { value: o.blood }, uMouthAmt: { value: o.mouth }, uSocket: { value: o.socket }, uSocketR: { value: o.socketRadius },
     uSink: { value: o.sink }, uHandX: { value: marks.handX }, uSeed: { value: o.seed }, uFade: { value: o.fade },
+    uClothSeed: { value: o.seed }, uCut: { value: new THREE.Vector4(w.hem, w.collar, o.cloth && !isEye ? w.sleeve : 0, w.torn) },
+    uShirt: { value: w.shirt == null ? 0 : 1 }, uShirtColor: { value: color(w.shirt || 0) }, uTrouserColor: { value: color(w.trousers) },
   };
   if (isEye) { material.roughness = 0.06; material.metalness = 0; material.envMapIntensity = 1.0; }
   else { material.color.set(0xffffff); material.envMapIntensity = 0.35; }
@@ -225,11 +279,11 @@ export function applyCorpseSkin(material, opts = {}) {
     shader.vertexShader = after(shader.vertexShader, '#include <begin_vertex>', CORPSE_VERT);
     let f = shader.fragmentShader;
     f = after(f, '#include <common>', CORPSE_FRAG_PARS);
-    f = after(f, 'void main() {', 'float csWet = 0.0; float csHeight = 0.0; float csGlint = 0.0;');
+    f = after(f, 'void main() {', 'float csWet = 0.0; float csHeight = 0.0; float csGlint = 0.0; float csRough = 0.0;');
     f = after(f, '#include <map_fragment>', isEye ? CORPSE_EYE : CORPSE_BODY);
     f = after(f, '#include <roughnessmap_fragment>', isEye
       ? 'roughnessFactor = 0.06;'
-      : 'roughnessFactor = mix(clamp(roughnessFactor, 0.5, 1.0), 0.14, csWet);');
+      : 'roughnessFactor = mix(mix(clamp(roughnessFactor, 0.5, 1.0), 0.95, csRough), 0.14, csWet);');
     if (!isEye) f = after(f, '#include <normal_fragment_maps>', 'normal = csBump(-vViewPosition, normal, csHeight, faceDirection);');
     f = after(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += uEyeColor * uEyeGlow * csGlint;');
     shader.fragmentShader = f;
@@ -255,7 +309,7 @@ const HUNTER_FRAG_PARS = /* glsl */`
 varying vec3 vRest;
 uniform vec3 uTint, uFoldColor;
 uniform float uWet, uBloodAmt, uFolds, uContrast, uSeed, uFade;
-` + NOISE;
+` + NOISE + BUMP;
 
 const HUNTER_BODY = /* glsl */`
 {

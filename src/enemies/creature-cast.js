@@ -54,7 +54,8 @@ export const CAST = {
         { at: [0.05, 1.6, 0.07], r: 0.06, move: [0.008, -0.006, 0.006], mirror: true },   // broad jaw
       ],
     },
-    skin: { kind: 'corpse', skin: 0x51433c, skinAlt: 0x67544a, bruise: 0x2c1a22, vein: 0x120d10, veins: 1, grime: 0.9, blood: 0.5, wetness: 0.45, mottle: 1, mouth: 0.55, eyes: 'glint', eyeColor: 0xd9701f, eyeGlow: 2.6, seed: 4 },
+    skin: { kind: 'corpse', skin: 0x51433c, skinAlt: 0x67544a, bruise: 0x2c1a22, vein: 0x120d10, veins: 1, grime: 0.9, blood: 0.5, wetness: 0.45, mottle: 1, mouth: 0.55, eyes: 'glint', eyeColor: 0xd9701f, eyeGlow: 2.6, seed: 4,
+      cloth: { trousers: 0x2a241d, hem: 0.24, collar: 1.03, torn: 0.2 } },
     clips: { idle: 'idle', walk: 'walk', windup: 'stagger', charge: 'sprint', attack: 'attack_swing', stunned: 'crouch_idle', recover: 'zombie_idle', hit: 'hit_react', death: 'death' },
     rate: { idle: 0.8, windup: 0.8, stunned: 1.4, recover: 1.5 },
     gait: { walk: 1.15, sprint: 11.1 }, fast: 1.6,
@@ -78,7 +79,8 @@ export const CAST = {
         { at: [0, 1.59, 0.08], r: 0.05, move: [0, -0.022, -0.004] },                  // long jaw
       ],
     },
-    skin: { kind: 'corpse', skin: 0x8b8d84, skinAlt: 0xa3a299, bruise: 0x4a4756, mottle: 0.45, veins: 1, blood: 0, wetness: 0.15, socketRadius: 0.056, sink: 0.01, eyes: 'glint', eyeColor: 0xd2dad6, eyeGlow: 1.2, seed: 7 },
+    skin: { kind: 'corpse', skin: 0x8b8d84, skinAlt: 0xa3a299, bruise: 0x4a4756, mottle: 0.45, veins: 1, blood: 0, wetness: 0.15, socketRadius: 0.056, sink: 0.01, eyes: 'glint', eyeColor: 0xd2dad6, eyeGlow: 1.2, seed: 7,
+      cloth: { shirt: 0x17181a, trousers: 0x121314, hem: 0.2, collar: 1.4, sleeve: 0.52, torn: 0.36 } },
     clips: { idle: 'idle', walk: 'walk', attack: 'attack_scratch' },
     rate: { idle: 0.4 },
     gait: { walk: 1.2 }, fast: 2,
@@ -101,7 +103,8 @@ export const CAST = {
         { at: [-0.047, 1.64, 0.07], r: 0.04, move: [0.008, 0, -0.008] },              // one caved cheek
       ],
     },
-    skin: { kind: 'corpse', blood: 0.55, wetness: 0.4, eyes: 'dead', seed: 2 },
+    skin: { kind: 'corpse', blood: 0.55, wetness: 0.4, eyes: 'dead', seed: 2,
+      cloth: { shirt: 0x4b4636, trousers: 0x1f1c1a, hem: 0.3, collar: 1.4, sleeve: 0.45, torn: 0.36 } },
     clips: { idle: 'zombie_idle', walk: 'zombie_walk', hunt: 'zombie_walk', attack: 'attack_scratch', hit: 'hit_react', death: 'death' },
     rate: { idle: 0.7 },
     gait: { zombie_walk: 0.95 }, fast: 2,
@@ -121,7 +124,8 @@ export const CAST = {
         { at: [0.03, 1.72, 0.08], r: 0.05, puff: 0.012 },                             // lump over one eye
       ],
     },
-    skin: { kind: 'corpse', skin: 0x6e6b50, skinAlt: 0x7f795f, bruise: 0x452d3b, blood: 0.35, wetness: 0.55, eyes: 'dead', seed: 5 },
+    skin: { kind: 'corpse', skin: 0x6e6b50, skinAlt: 0x7f795f, bruise: 0x452d3b, blood: 0.35, wetness: 0.55, eyes: 'dead', seed: 5,
+      cloth: { trousers: 0x2b2a26, hem: 0.42, collar: 1.04, torn: 0.24 } },
     clips: { idle: 'zombie_idle', walk: 'zombie_walk', hunt: 'zombie_walk', attack: 'attack_scratch', hit: 'hit_react', death: 'death' },
     rate: { idle: 0.7 },
     gait: { zombie_walk: 0.85 }, fast: 2,
@@ -140,7 +144,8 @@ export const CAST = {
         { at: [0.075, 1.285, 0.1], r: 0.09, move: [-0.006, 0.01, -0.045], mirror: true },    // flat, starved chest
       ],
     },
-    skin: { kind: 'corpse', skin: 0x5f665a, skinAlt: 0x78776b, blood: 0.6, wetness: 0.35, eyes: 'black', seed: 9 },
+    skin: { kind: 'corpse', skin: 0x5f665a, skinAlt: 0x78776b, blood: 0.6, wetness: 0.35, eyes: 'black', seed: 9,
+      cloth: { shirt: 0x46443c, trousers: 0x46443c, hem: 0.62, collar: 1.3, sleeve: 0.24, torn: 0.3 } },
     clips: { idle: 'zombie_idle', walk: 'zombie_walk', hunt: 'zombie_walk', attack: 'attack_scratch', hit: 'hit_react', death: 'death' },
     rate: { idle: 0.7 },
     gait: { zombie_walk: 0.9 }, fast: 2,
@@ -164,7 +169,8 @@ export const CAST = {
         { at: [0, 1.12, 0.1], r: 0.14, move: [0, 0, -0.03] },                          // sunken belly
       ],
     },
-    skin: { kind: 'corpse', skin: 0x93928a, skinAlt: 0xa9a79f, bruise: 0x4c3f50, mottle: 0.55, blood: 0.3, wetness: 0.2, mouth: 1, socketRadius: 0.058, sink: 0.011, eyes: 'black', seed: 3 },
+    skin: { kind: 'corpse', skin: 0x93928a, skinAlt: 0xa9a79f, bruise: 0x4c3f50, mottle: 0.55, blood: 0.3, wetness: 0.2, mouth: 1, socketRadius: 0.058, sink: 0.011, eyes: 'black', seed: 3,
+      cloth: { shirt: 0x5a574c, trousers: 0x5a574c, hem: 0.58, collar: 1.3, sleeve: 0.22, torn: 0.34 } },
     clips: { idle: 'crouch_idle', walk: 'zombie_walk', hunt: 'run', ready: 'idle_alert', search: 'idle_alert', windup: 'stagger', attack: 'attack_hook', hit: 'hit_head', death: 'death' },
     rate: { windup: 1.6, ready: 1.5 },
     gait: { zombie_walk: 0.98, run: 5.5 }, fast: 2,
