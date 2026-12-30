@@ -165,7 +165,8 @@ export class LightRig {
       active.push(f);
     }
     active.sort((a,b) => b.local-a.local || a.score-b.score);
-    assign(this.points,active.slice(0,this.points.length),dt,this.white);
+    // A fixture with spill:0 is all beam (moonlight) and takes no point light.
+    assign(this.points,active.filter(f => f.def.spill !== 0).slice(0,this.points.length),dt,this.white);
     assign(this.spots,active.filter(f => f.def.shadow).slice(0,this.spots.length),dt,this.white);
   }
 
