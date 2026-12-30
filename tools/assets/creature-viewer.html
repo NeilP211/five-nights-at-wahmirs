@@ -1,0 +1,335 @@
+<!doctype html>
+<!-- tools/assets/creature-viewer.html - look at a creature the way the game
+     lights it: near-black ambient, one warm practical, a cold rim and the
+     player's flashlight from 3 m, ACES tone mapping, the game's fog, on the
+     game's wood floor in front of a 2.45 m doorway.
+
+     Serve the repo with `python3 serve.py` and open
+       /tools/assets/creature-viewer.html?base=<folder with the .glb files>&cast=stalker&clip=walk&light=flash
+     cast:  cumshas | jeyan | stalker | shambler | shambler_b | screamer | cumbert | raw_m | raw_f | raw_cumshas
+     light: flash | back | dark | studio | wall
+     Drag to orbit, wheel to zoom. tools/assets/creatures/sheets.mjs drives the
+     same page through window.viewer to render the contact sheets. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>creature viewer</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; font: 12px/1.4 ui-monospace, Menlo, monospace; color: #bbb; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #ui { position: fixed; left: 8px; top: 8px; background: rgba(0, 0, 0, .55); padding: 6px 8px; border-radius: 4px; }
+  #ui select { background: #111; color: #ccc; border: 1px solid #333; font: inherit; margin-right: 6px; }
+  #ui.hidden { display: none; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+  <select id="selCast"></select><select id="selClip"></select><select id="selLight"></select>
+  <span id="stat"></span>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { CAST, dressCreature } from './creature-cast.js';
+
+const qs = new URLSearchParams(location.search);
+const BASE = (qs.get('base') || '../../assets/creatures/').replace(/\/?$/, '/');
+const TEX = '../../textures/';
+
+const canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.0;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+const scene = new THREE.Scene();
+const FOG_COLOR = 0x070a0c;
+scene.background = new THREE.Color(FOG_COLOR);
+scene.fog = new THREE.FogExp2(FOG_COLOR, 0.085);
+
+const camera = new THREE.PerspectiveCamera(50, 1, 0.05, 60);
+scene.add(camera);
+const controls = new OrbitControls(camera, canvas);
+
+// ---- the game's lights ----
+const ambient = new THREE.AmbientLight(0x10161a, 0.16);
+const hemi = new THREE.HemisphereLight(0x0e151a, 0x05070a, 0.08);
+scene.add(ambient, hemi);
+
+const flashlight = new THREE.SpotLight(0xf3ead2, 62, 26, Math.PI * 0.20, 0.62, 1.4);   // src/player.js
+flashlight.position.set(0.18, -0.12, 0.1);
+flashlight.castShadow = true;
+flashlight.shadow.mapSize.set(1024, 1024);
+flashlight.shadow.camera.near = 0.2; flashlight.shadow.camera.far = 20;
+flashlight.shadow.bias = -0.0004;
+const flashTarget = new THREE.Object3D();
+flashTarget.position.set(0.05, -0.05, -1);
+camera.add(flashlight, flashTarget);
+flashlight.target = flashTarget;
+
+// a wall lamp to the left, a moonlit window behind and to the right
+const practical = new THREE.PointLight(0xffa860, 5, 9, 2);
+practical.position.set(-2.3, 1.85, 0.9);
+practical.castShadow = true; practical.shadow.mapSize.set(512, 512); practical.shadow.bias = -0.002;
+const rim = new THREE.SpotLight(0x7f9fd0, 40, 14, Math.PI * 0.22, 0.7, 1.6);
+rim.position.set(2.6, 2.7, -2.9);
+rim.target.position.set(0, 1.2, 0);
+rim.castShadow = true; rim.shadow.mapSize.set(512, 512); rim.shadow.bias = -0.002;
+// the room behind the doorway, for the silhouette shots
+const backRoom = new THREE.PointLight(0xc8d4e8, 0, 12, 1.6);
+backRoom.position.set(0.4, 1.7, -4.6);
+// a row of lamps between the cast and the wall, for the lineup silhouettes
+const wallLamps = [-4.5, -1.5, 1.5, 4.5].map((x) => {
+  const l = new THREE.PointLight(0xcfd8e6, 0, 7, 1.4);
+  l.position.set(x, 1.4, -0.75);
+  scene.add(l);
+  return l;
+});
+const studioKey = new THREE.DirectionalLight(0xffffff, 0);
+studioKey.position.set(2, 4, 5);
+const studioFill = new THREE.HemisphereLight(0xffffff, 0x555555, 0);
+scene.add(practical, rim, rim.target, backRoom, studioKey, studioFill);
+
+const LIGHTS = {
+  // flashlight on the creature, the lamp and the moon only shaping its edges
+  flash: { flash: 62, practical: 5, rim: 40, back: 0, studio: 0, fog: 0.085 },
+  // flashlight off: the lit room behind the doorway makes the outline
+  back: { flash: 0, practical: 0.6, rim: 6, back: 26, studio: 0, fog: 0.085 },
+  // flashlight off, lamp and moon only
+  dark: { flash: 0, practical: 5, rim: 40, back: 0, studio: 0, fog: 0.085 },
+  // even light, to check a mesh for distortion
+  studio: { flash: 0, practical: 0, rim: 0, back: 0, studio: 2.2, fog: 0 },
+  // only the wall behind is lit: pure outlines
+  wall: { flash: 0, practical: 0, rim: 0, back: 0, studio: 0, wall: 9, fog: 0.03 },
+};
+let lightMode = 'flash';
+function setLight(mode) {
+  const l = LIGHTS[mode] || LIGHTS.flash;
+  lightMode = mode;
+  flashlight.intensity = l.flash; flashlight.visible = l.flash > 0;
+  practical.intensity = l.practical; rim.intensity = l.rim; backRoom.intensity = l.back;
+  studioKey.intensity = l.studio; studioFill.intensity = l.studio * 0.5;
+  for (const lamp of wallLamps) lamp.intensity = l.wall || 0;
+  scene.fog.density = l.fog;
+  ambient.intensity = mode === 'studio' ? 1.2 : 0.16;
+  scene.background.set(mode === 'studio' ? 0x2a2d30 : FOG_COLOR);
+  scene.fog.color.copy(scene.background);
+}
+
+// ---- set: wood floor, a wall with a 2.45 m doorway, the room behind it ----
+const texLoader = new THREE.TextureLoader();
+function pbr(folder, name, repeat, extra = {}) {
+  const load = (suffix, srgb) => {
+    const t = texLoader.load(`${TEX}${folder}/${name}/${name}_${suffix}_1k.jpg`);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(repeat[0], repeat[1]);
+    t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = 8;
+    return t;
+  };
+  const arm = load('arm', false);
+  return new THREE.MeshStandardMaterial({ map: load('diff', true), normalMap: load('nor_gl', false), aoMap: arm, roughnessMap: arm, metalnessMap: arm, envMapIntensity: 0.3, ...extra });
+}
+const DOOR_W = 1.1, DOOR_H = 2.45, WALL_Z = -1.1, WALL_H = 3.0;
+{
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(14, 14), pbr('floor', 'wood_floor_worn', [7, 7]));
+  floor.rotation.x = -Math.PI / 2; floor.position.z = -2; floor.receiveShadow = true;
+  scene.add(floor);
+  const wallMat = pbr('wall', 'painted_plaster_wall', [2, 1.5], { color: 0xc8c4ba, envMapIntensity: 0.25 });
+  const wall = (w, h, x, y, z) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.16), wallMat);
+    m.position.set(x, y, z); m.receiveShadow = true; m.castShadow = true; scene.add(m); return m;
+  };
+  const side = (14 - DOOR_W) / 2;
+  wall(side, WALL_H, -(DOOR_W + side) / 2, WALL_H / 2, WALL_Z);
+  wall(side, WALL_H, (DOOR_W + side) / 2, WALL_H / 2, WALL_Z);
+  wall(DOOR_W, WALL_H - DOOR_H, 0, DOOR_H + (WALL_H - DOOR_H) / 2, WALL_Z);
+  wall(14, WALL_H, 0, WALL_H / 2, -6.2);   // far wall of the room behind
+  const frameMat = pbr('wood', 'dark_wood', [1, 3], { envMapIntensity: 0.3 });
+  const post = (w, h, x, y) => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.24), frameMat);
+    m.position.set(x, y, WALL_Z); m.castShadow = true; m.receiveShadow = true; scene.add(m);
+  };
+  post(0.09, DOOR_H, -(DOOR_W / 2 + 0.045), DOOR_H / 2);
+  post(0.09, DOOR_H, DOOR_W / 2 + 0.045, DOOR_H / 2);
+  post(DOOR_W + 0.18, 0.1, 0, DOOR_H + 0.05);
+  // height ticks every half meter on the left jamb
+  for (let h = 0.5; h < DOOR_H; h += 0.5) {
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.012, 0.25), new THREE.MeshBasicMaterial({ color: h % 1 === 0 ? 0x8a8a80 : 0x4a4a44 }));
+    tick.position.set(-(DOOR_W / 2 + 0.045), h, WALL_Z); scene.add(tick);
+  }
+}
+new RGBELoader().load(TEX + 'env/moonless_golf_1k.hdr', (hdr) => {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  hdr.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = pmrem.fromEquirectangular(hdr).texture;
+  hdr.dispose(); pmrem.dispose();
+  viewer.envReady = true;
+});
+
+// ---- creatures ----
+const gltfLoader = new GLTFLoader();
+const files = new Map();   // url -> Promise<gltf>
+const loadGlb = (name) => {
+  const url = /^(https?:|\/)/.test(name) ? name : BASE + name;
+  if (!files.has(url)) files.set(url, gltfLoader.loadAsync(url));
+  return files.get(url);
+};
+const actors = new Map();   // id -> { root, mixer, clips, action }
+const _box = new THREE.Box3(), _v = new THREE.Vector3();
+
+function measure(root) {
+  root.updateMatrixWorld(true);
+  _box.makeEmpty();
+  root.traverse((o) => {
+    if (!o.isSkinnedMesh || !o.visible) return;
+    o.skeleton.update();
+    const pos = o.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      _v.fromBufferAttribute(pos, i);
+      o.applyBoneTransform(i, _v);
+      _box.expandByPoint(_v.applyMatrix4(o.matrixWorld));
+    }
+  });
+  return { min: _box.min.toArray(), max: _box.max.toArray() };
+}
+
+const viewer = window.viewer = {
+  THREE, scene, camera, renderer, actors, envReady: false, CAST,
+
+  clear() {
+    for (const a of actors.values()) scene.remove(a.root);
+    actors.clear();
+  },
+
+  // opts: { id, cast, x, z, yaw, clip, t, skin (false = leave the source materials) }
+  async add(opts) {
+    const kind = opts.cast || 'cumshas';
+    const recipe = CAST[kind];
+    if (!recipe) throw new Error('unknown cast member ' + kind);
+    const model = await loadGlb(recipe.file);
+    const anims = recipe.anims ? await loadGlb(recipe.anims) : model;
+    const root = SkeletonUtils.clone(model.scene);
+    dressCreature(root, kind, { skin: opts.skin !== false, reshape: opts.reshape !== false });
+    root.traverse((o) => { if (o.isMesh) { o.castShadow = !o.material.transparent; o.receiveShadow = !o.material.transparent; } });
+    const holder = new THREE.Group();
+    holder.add(root);
+    holder.position.set(opts.x || 0, 0, opts.z || 0);
+    holder.rotation.y = opts.yaw || 0;
+    scene.add(holder);
+    const actor = { root: holder, model: root, kind, mixer: new THREE.AnimationMixer(root), clips: anims.animations, action: null, clip: null };
+    const id = opts.id || kind;
+    if (actors.has(id)) scene.remove(actors.get(id).root);
+    actors.set(id, actor);
+    if (opts.clip) this.pose(id, opts.clip, opts.t || 0);
+    return this.info(id);
+  },
+
+  // put an actor at time t of a clip (a state name from its recipe, or a raw clip name)
+  pose(id, clipName, t = 0) {
+    const a = actors.get(id);
+    const name = (CAST[a.kind].clips && CAST[a.kind].clips[clipName]) || clipName;
+    const clip = a.clips.find((c) => c.name === name);
+    if (!clip) throw new Error(`${id}: no clip ${name}`);
+    if (a.clip !== clip) {
+      a.mixer.stopAllAction();
+      a.action = a.mixer.clipAction(clip);
+      a.action.play();
+      a.clip = clip;
+    }
+    a.mixer.setTime(Math.min(t, clip.duration * 0.9999));
+    return clip.duration;
+  },
+
+  info(id) {
+    const a = actors.get(id);
+    let tris = 0, bones = 0;
+    a.model.traverse((o) => {
+      if (o.isSkinnedMesh) { tris += (o.geometry.index ? o.geometry.index.count : o.geometry.attributes.position.count) / 3; bones = Math.max(bones, o.skeleton.bones.length); }
+    });
+    return { id, kind: a.kind, clips: a.clips.map((c) => ({ name: c.name, duration: c.duration, tracks: c.tracks.length })), triangles: tris, bones, box: measure(a.root) };
+  },
+  measure(id) { return measure(actors.get(id).root); },
+
+  light: setLight,
+  camera_(pos, target, fov) {
+    camera.position.set(pos[0], pos[1], pos[2]);
+    controls.target.set(target[0], target[1], target[2]);
+    if (fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
+    controls.update();
+  },
+  // Aim the camera at an actor from 3 m, where the game's flashlight sits.
+  // 'full' is the game's view; 'bust' and 'face' zoom in from the same spot.
+  frame(id, mode = 'full', yaw = 0) {
+    const a = actors.get(id);
+    const box = measure(a.root), top = box.max[1], cx = a.root.position.x, cz = a.root.position.z;
+    const head = a.model.getObjectByName('Head') || a.model.getObjectByName('head');
+    const hp = new THREE.Vector3(cx, top - 0.1, cz);
+    if (head) head.getWorldPosition(hp);
+    const eye = [cx + Math.sin(yaw) * 3, 1.6, cz + Math.cos(yaw) * 3];
+    if (mode === 'face') this.camera_(eye, [hp.x, hp.y + 0.06, hp.z], 9);
+    else if (mode === 'bust') this.camera_(eye, [hp.x, hp.y - 0.2, hp.z], 20);
+    else this.camera_(eye, [cx, Math.max(1.0, top * 0.5), cz], 50);
+  },
+  render() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (canvas.width !== w || canvas.height !== h) { renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+    for (const a of actors.values()) if (a.onFrame) a.onFrame();
+    renderer.render(scene, camera);
+  },
+  auto: qs.get('auto') !== '0',
+};
+
+setLight(qs.get('light') || 'flash');
+viewer.camera_([0, 1.6, 3], [0, 1.15, 0], Number(qs.get('fov')) || 50);
+
+// ---- interactive use ----
+const ui = document.getElementById('ui');
+if (!viewer.auto) ui.classList.add('hidden');
+else {
+  const selCast = document.getElementById('selCast'), selClip = document.getElementById('selClip'), selLight = document.getElementById('selLight');
+  const fill = (sel, names, cur) => { sel.innerHTML = names.map((n) => `<option${n === cur ? ' selected' : ''}>${n}</option>`).join(''); };
+  let current = null;
+  const show = async (kind, clip) => {
+    viewer.clear();
+    const info = await viewer.add({ id: 'a', cast: kind });
+    const names = info.clips.map((c) => c.name);
+    const first = clip && names.includes(clip) ? clip : (names.includes('idle') ? 'idle' : names[0]);
+    fill(selClip, names, first);
+    if (first) viewer.pose('a', first, 0);
+    current = kind;
+    document.getElementById('stat').textContent = `${info.triangles} tris, ${info.bones} bones, ${viewer.measure('a').max[1].toFixed(2)} m tall in this pose`;
+  };
+  fill(selCast, Object.keys(CAST), qs.get('cast') || 'cumshas');
+  fill(selLight, Object.keys(LIGHTS), lightMode);
+  selCast.onchange = () => show(selCast.value);
+  selClip.onchange = () => viewer.pose('a', selClip.value, 0);
+  selLight.onchange = () => setLight(selLight.value);
+  show(qs.get('cast') || 'cumshas', qs.get('clip')).catch((e) => { document.getElementById('stat').textContent = String(e.message || e); });
+  const clock = new THREE.Clock();
+  const tick = () => {
+    const dt = clock.getDelta();
+    for (const a of actors.values()) a.mixer.update(dt);
+    viewer.render();
+    requestAnimationFrame(tick);
+  };
+  tick();
+}
+viewer.ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<!-- tools/assets/creatures/fbx-export.html - loads FBX files with three r160's
+     FBXLoader and hands them to build-cumshas.mjs. Opened only by that script. -->
+<html>
+<head>
+<meta charset="utf-8">
+<title>fbx export</title>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
+
+// This rig reuses bone names (two "joint6", six "joint22", ...) and FBXLoader
+// names animation tracks by bone name, so stock three binds both legs' tracks
+// to one leg. Load a copy of FBXLoader that appends each model's FBX id to its
+// name and to its track names; the build script renames them afterwards.
+const CDN = 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/';
+let src = await (await fetch(CDN + 'loaders/FBXLoader.js')).text();
+const swap = (from, to, times) => {
+  if (src.split(from).length !== times + 1) throw new Error('FBXLoader patch matched the wrong number of times: ' + from);
+  src = src.split(from).join(to);
+};
+swap("model.name = node.attrName ? PropertyBinding.sanitizeNodeName( node.attrName ) : '';",
+  "model.name = ( node.attrName ? PropertyBinding.sanitizeNodeName( node.attrName ) : '' ) + '__' + id;", 1);
+swap("bone.name = name ? PropertyBinding.sanitizeNodeName( name ) : '';",
+  "bone.name = ( name ? PropertyBinding.sanitizeNodeName( name ) : '' ) + '__' + id;", 1);
+swap("modelName: rawModel.attrName ? PropertyBinding.sanitizeNodeName( rawModel.attrName ) : '',",
+  "modelName: ( rawModel.attrName ? PropertyBinding.sanitizeNodeName( rawModel.attrName ) : '' ) + '__' + rawModel.id,", 2);
+src = src.replace(/from '\.\.\//g, "from '" + CDN);
+const { FBXLoader } = await import(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
+
+const loader = new FBXLoader();
+// the FBX files point at textures that are not shipped; keep the loader quiet
+loader.manager.setURLModifier((url) => (/\.(png|jpg|jpeg|tga|tif|tiff|psd)$/i.test(url) ? 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==' : url));
+
+window.THREE = THREE;
+window.loadFbx = (url) => loader.loadAsync(url);
+window.exportGlb = (object, animations) => new Promise((resolve, reject) => {
+  new GLTFExporter().parse(object, (buf) => {
+    const bytes = new Uint8Array(buf);
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+    resolve(btoa(s));
+  }, reject, { binary: true, animations, onlyVisible: false, truncateDrawRange: false });
+});
+window.ready = true;
+</script>
+</body>
+</html>
