@@ -87,6 +87,31 @@ function feelers(root) {
   return out;
 }
 
+// A clip with a longer stride: the thighs swing `k` times as far about the middle
+// of their swing. The hunter's run was made for half the speed it hunts at.
+function longerStride(clip, k) {
+  const out = clip.clone();
+  for (const track of out.tracks) {
+    if (!/^thigh_[lr]\.quaternion$/.test(track.name)) continue;
+    const v = track.values, mid = new THREE.Quaternion(0, 0, 0, 0);
+    for (let i = 0; i < v.length; i += 4) {
+      _q.fromArray(v, i);
+      const s = _q.dot(mid) < 0 ? -1 : 1;
+      mid.set(mid.x + s * _q.x, mid.y + s * _q.y, mid.z + s * _q.z, mid.w + s * _q.w);
+    }
+    mid.normalize();
+    for (let i = 0; i < v.length; i += 4) {
+      // mid * (mid^-1 * q)^k
+      _q.fromArray(v, i).premultiply(_q2.copy(mid).invert());
+      if (_q.w < 0) _q.set(-_q.x, -_q.y, -_q.z, -_q.w);
+      const half = Math.acos(Math.min(1, _q.w)), sin = Math.sin(half);
+      if (sin > 1e-5) { const f = Math.sin(half * k) / sin; _q.set(_q.x * f, _q.y * f, _q.z * f, Math.cos(half * k)); }
+      _q.premultiply(mid).toArray(v, i);
+    }
+  }
+  return out;
+}
+
 // Play a clip through once: how low and high the body gets at each moment, and
 // when it reaches farthest forward (the moment a blow lands).
 function measure(root, mixer, clip, points, lying) {
@@ -125,8 +150,9 @@ function buildTemplate(kind, files) {
   if (skinned) {
     const probe = SkeletonUtils.clone(root), mixer = new THREE.AnimationMixer(probe), points = feelers(probe), done = new Map();
     for (const [state, name] of Object.entries(recipe.clips)) {
-      const clip = THREE.AnimationClip.findByName(anims.animations, name);
+      let clip = THREE.AnimationClip.findByName(anims.animations, name);
       if (!clip) throw new Error(`${kind}: no clip ${name}`);
+      if (recipe.stride && recipe.stride[name] && !done.has(name)) clip = longerStride(clip, recipe.stride[name]);
       if (!done.has(name)) done.set(name, { clip, ...measure(probe, mixer, clip, points, state === 'death') });
       clips.set(state, done.get(name));
     }

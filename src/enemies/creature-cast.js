@@ -7,6 +7,7 @@
 //          recover, attack, hit, death. A state without a clip plays idle.
 //   rate   state -> playback speed of a clip that is not a gait
 //   gait   clip -> meters per second its feet cover at speed 1, for this body
+//   stride clip -> how many times as far the thighs swing as in the file
 //   fast   the most a gait may be sped up
 //
 // Bone scales are [x, y, z] in the bone's own axes. On the humanoid rig y runs
@@ -34,7 +35,8 @@ export const CAST = {
     scale: 0.97,   // 2.33 m at the top of its bound: under every lintel
     clips: { idle: 'idle', walk: 'walk', hunt: 'run', search: 'listen', attack: 'attack', stunned: 'roar', catch: 'lunge' },
     rate: { search: 0.8, stunned: 1.6 },
-    gait: { walk: 0.9, run: 0.94 }, fast: 2.5,
+    stride: { walk: 1.15, run: 1.3 },
+    gait: { walk: 1.2, run: 1.8 }, fast: 2.5,
     jaw: { hunt: 0.55, ready: 0.8, attack: 1, stunned: 0.9, search: 0.12 },
   },
 
@@ -171,7 +173,7 @@ export const CAST = {
     },
     skin: { kind: 'corpse', skin: 0x74736b, skinAlt: 0x8b8981, bruise: 0x4c3f50, mottle: 0.55, blood: 0.3, wetness: 0.2, mouth: 1, socketRadius: 0.058, sink: 0.011, eyes: 'black', seed: 3,
       cloth: { shirt: 0x5a574c, trousers: 0x5a574c, hem: 0.58, collar: 1.3, sleeve: 0.22, torn: 0.34 } },
-    clips: { idle: 'crouch_idle', walk: 'zombie_walk', hunt: 'run', ready: 'idle_alert', search: 'idle_alert', windup: 'stagger', attack: 'attack_hook', hit: 'hit_head', death: 'death' },
+    clips: { idle: 'crouch_idle', walk: 'zombie_walk', hunt: 'run', ready: 'idle_alert', search: 'idle_alert', windup: 'stagger', attack: 'attack_scratch', hit: 'hit_head', death: 'death' },
     rate: { windup: 1.6, ready: 1.5 },
     gait: { zombie_walk: 0.98, run: 5.5 }, fast: 2,
   },

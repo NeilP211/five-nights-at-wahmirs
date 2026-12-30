@@ -21,22 +21,26 @@ const DISSOLVE_SECS = 1.5;   // then is gone in this long
 const FALL_BACK = 1.8;       // meters of floor behind it that a body of 1.8 m falls onto
 
 // ---- dressing -----------------------------------------------------------
-const castOf = (enemy) => (enemy.type === 'shambler' ? SHAMBLERS[enemy.id % SHAMBLERS.length] : enemy.type);
-
-export function build(enemy) {
-  const kind = castOf(enemy);
-  if (rig.has(kind)) { dress(enemy, kind); return; }
-  if (BODILESS.includes(enemy.type)) enemy.parts = signal();
-  else enemy.buildStandIn();
-  dressLater(enemy, kind);
+// the cast member an enemy plays; the shamblers take turns between those there are
+function castOf(enemy) {
+  if (enemy.type !== 'shambler') return enemy.type;
+  const there = SHAMBLERS.filter((k) => rig.has(k));
+  return there.length ? there[enemy.id % there.length] : SHAMBLERS[0];
 }
 
-function dressLater(enemy, kind) {
+export function build(enemy) {
+  if (rig.has(castOf(enemy))) { dress(enemy); return; }
+  if (BODILESS.includes(enemy.type)) enemy.parts = signal();
+  else enemy.buildStandIn();
+  dressLater(enemy);
+}
+
+function dressLater(enemy) {
   const loading = rig.ready;
   loading.then(() => {
     if (enemy.gone || enemy.dying) return;
-    if (rig.ready !== loading) dressLater(enemy, kind);
-    else if (rig.has(kind)) { undress(enemy); dress(enemy, kind); }
+    if (rig.ready !== loading) dressLater(enemy);
+    else if (rig.has(castOf(enemy))) { undress(enemy); dress(enemy); }
   });
 }
 
@@ -48,8 +52,8 @@ function undress(enemy) {
   }
 }
 
-function dress(enemy, kind) {
-  const actor = rig.acquire(kind, { seed: enemy.id % 11 * 1.7 + 1, at: enemy.id * 0.37 });
+function dress(enemy) {
+  const actor = rig.acquire(castOf(enemy), { seed: enemy.id % 11 * 1.7 + 1, at: enemy.id * 0.37 });
   actor.root.scale.setScalar(1 / enemy.scale);   // the models are built to size
   enemy.group.add(actor.root);
   enemy.actor = actor;

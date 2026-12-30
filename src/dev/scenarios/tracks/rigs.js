@@ -92,7 +92,7 @@ scenario('rig-clips', (t) => {
   show('cumshas driven off', 'cumshas', 'run', (e) => { e.brain.mode = 'patrol'; e.fleeT = 9; return 3; });
 
   // one-shots: a blow, a hit, and back to what it was doing
-  for (const [type, blow] of [['shambler', 'attack_scratch'], ['screamer', 'attack_hook'], ['jeyan', 'attack_swing'], ['cumshas', 'attack']]) {
+  for (const [type, blow] of [['shambler', 'attack_scratch'], ['screamer', 'attack_scratch'], ['jeyan', 'attack_swing'], ['cumshas', 'attack']]) {
     const e = show(`${type} before a blow`, type, seen[{ shambler: 'shambler patrol, standing', screamer: 'screamer hunt, standing', jeyan: 'jeyan idle', cumshas: 'cumshas patrol, standing' }[type]], (x) => { if (x.type === 'screamer') { x.brain.mode = 'hunt'; x.mode = 'rush'; } });
     e.attackCd = e.attackInterval;
     t.step(DT * 2);
@@ -204,7 +204,7 @@ scenario('rig-footslide', (t) => {
   for (const [label, type, speed, mode, most] of [
     ['shambler patrol', 'shambler', 0.9, 'patrol', 0.25], ['shambler hunt', 'shambler', 1.5, 'hunt', 0.25], ['screamer rush', 'screamer', 5.3, 'hunt', 0.25],
     ['stalker', 'stalker', 2.3, null, 0.25], ['jeyan walk', 'jeyan', 1.45, 'walk', 0.25], ['jeyan charge', 'jeyan', 7.6, 'charge', 0.25],
-    ['cumshas patrol', 'cumshas', 2.07, 'patrol', 0.25], ['cumshas hunt', 'cumshas', 2.95, 'hunt', 0.35]]) {
+    ['cumshas patrol', 'cumshas', 2.07, 'patrol', 0.25], ['cumshas hunt', 'cumshas', 2.95, 'hunt', 0.35], ['cumshas hunt on Night 5', 'cumshas', 4.23, 'hunt', 0.35]]) {
     const e = t.spawn(type, 0, -26);
     e.behave = function (dt) {
       if (this.brain) this.brain.mode = mode; else if (mode) this.animState = mode;
