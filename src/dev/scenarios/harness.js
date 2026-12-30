@@ -73,6 +73,73 @@ export function place(x, z, yaw = 0) {
   g.player.vel.set(0, 0, 0);
 }
 
+const closedDoorsBlock = () => false;   // for nav queries: no standing in a shut doorway
+const STAND = 0.4;                      // a little more room than the player's own radius
+
+// The free spot of a room nearest to (x, z), by default its center: { x, z },
+// or null in a full room. Closed doors count as walls.
+export function freeSpotIn(name, x, z, radius = 0.45) {
+  const { world } = game(), r = world.rooms[name];
+  if (x == null) x = (r.x0 + r.x1) / 2;
+  if (z == null) z = (r.z0 + r.z1) / 2;
+  const near = world.nav.nearestFree(x, z, radius, 3, closedDoorsBlock);
+  if (near && world.roomAt(near.x, near.z) === name) return near;
+  // the nearest one is through a wall: look over this room's floor only
+  let best = null, bestD = Infinity;
+  for (let px = r.x0 + radius; px <= r.x1 - radius; px += 0.1) {
+    for (let pz = r.z0 + radius; pz <= r.z1 - radius; pz += 0.1) {
+      const d = Math.hypot(px - x, pz - z);
+      if (d < bestD && world.nav.isFree(px, pz, radius, closedDoorsBlock)) { bestD = d; best = { x: px, z: pz }; }
+    }
+  }
+  return best;
+}
+
+// Where a player can stand to use an entry of world.interactables, facing it:
+// { x, z, yaw }, or null when there is no such spot. The spot is free floor
+// within the target's range, in its room (either side of a door), with a clear
+// line to it, and can be walked to from the player start with the doors locked
+// as they are now. Spots where E would pick this target over its neighbours win.
+export function standNear(target) {
+  const { world, player, camera } = game();
+  const { x: tx, z: tz } = target.pos;
+  const room = target.door ? null : world.roomAt(tx, tz);
+  // its own door, and the furniture it lies on, do not hide it
+  const ignore = (c) => (target.door ? c.door === target.door
+    : tx >= c.minX && tx <= c.maxX && tz >= c.minZ && tz <= c.maxZ);
+  const reach = target.range - 0.05;
+  const spots = [];
+  for (let d = 0.5; d <= reach; d += 0.15) {
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      const p = world.nav.nearestFree(tx + Math.sin(a) * d, tz + Math.cos(a) * d, STAND, 0.3, closedDoorsBlock);
+      if (!p) continue;
+      const dist = Math.hypot(tx - p.x, tz - p.z);
+      if (dist < 0.3 || dist > reach) continue;
+      if (room && world.roomAt(p.x, p.z) !== room) continue;
+      if (!world.los(p.x, p.z, tx, tz, { ignore })) continue;
+      spots.push({ x: p.x, z: p.z, yaw: Math.atan2(p.x - tx, p.z - tz), off: Math.abs(dist - 1) });
+    }
+  }
+  spots.sort((a, b) => a.off - b.off);   // about a meter away is best
+
+  const start = world.playerStart.pos;
+  const pos = camera.position.clone(), rot = camera.quaternion.clone();
+  let pick = null;
+  for (const { x, z, yaw } of spots) {
+    camera.position.set(x, pos.y, z);
+    camera.rotation.set(0, yaw, 0, 'YXZ');
+    const used = player._scanInteract() === target;
+    if (!used && pick) continue;
+    if (world.pathDistance(start.x, start.z, x, z, STAND) === Infinity) continue;
+    pick = { x, z, yaw };
+    if (used) break;
+  }
+  camera.position.copy(pos);
+  camera.quaternion.copy(rot);
+  return pick;
+}
+
 // spawn a creature by type name (shambler, screamer, stalker, cumshas, peal,
 // sickle, jeyan) and return it
 export function spawn(type, x, z) {
