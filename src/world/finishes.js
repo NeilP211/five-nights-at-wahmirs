@@ -49,7 +49,7 @@ export const SURFACES = {
   // joinery and fittings (the slots of archkit.js and fittings.js)
   trimWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xa08874, roughness: 0.82, normalScale: 0.6, env: 0.3 },
   doorWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xb89c88, roughness: 0.8, normalScale: 0.55, env: 0.3 },
-  paintWood: { flat: 0x69665a, roughness: 0.88 },
+  paintWood: { flat: 0x524f46, roughness: 0.95 },
   plaster:   { scan: ['wall', 'painted_plaster_wall'], tile: 2.1, color: 0x858176, normalScale: 0.5, env: 0.15 },
   stone:     { scan: ['concrete', 'concrete_floor_worn_001'], tile: 1.6, color: 0x77726a, env: 0.2 },
   metal:     { flat: 0x9c7440, roughness: 0.42, metalness: 0.7, env: 0.6 },
