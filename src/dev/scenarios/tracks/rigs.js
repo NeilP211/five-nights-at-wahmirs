@@ -265,6 +265,7 @@ scenario('rig-death', async (t) => {
 
 scenario('rig-restarts', async (t) => {
   const g = t.start({ seed: 606, god: true }), { memory } = g.renderer.info, counts = [], secs = [];
+  await g.loaded;   // the furniture arrives room by room: count only once the house is whole
   for (let n = 0; n <= 10; n++) {
     const t0 = performance.now();
     g.night.startNight(5, { reposition: true });
