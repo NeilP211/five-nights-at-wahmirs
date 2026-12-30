@@ -277,6 +277,11 @@ function buildExterior(world) {
   const lawn = new THREE.Mesh(kit.mergeSlots(yard).ground, ext.materials.ground);
   lawn.name = 'yard';
   ext.group.add(lawn);
+  // the sky is only seen through the glass: draw it after the house, at the far
+  // plane, so it is shaded where a window shows it and nowhere else
+  const sky = ext.group.getObjectByName('sky');
+  sky.material.depthTest = true;
+  sky.renderOrder = 100;
   ext.group.traverse((o) => { o.userData.shell = true; });
   world.group.add(ext.group);
   world.exterior = ext;                         // LIGHT calls world.exterior.flash() on a lightning strike
@@ -308,6 +313,16 @@ export function finalizeStatic(world) {
     mesh.castShadow = key === 'core';
     mesh.receiveShadow = key !== 'glass';
     world.group.add(mesh);
+    if (key === 'core') {
+      // Every finish is one mesh for the whole house, so nothing sorts near
+      // rooms before far ones. The core drawn first into depth alone lets the
+      // GPU skip whatever stands behind a wall before it is shaded.
+      const depth = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ colorWrite: false }));
+      depth.name = 'shell:depth';
+      depth.userData.shell = true;
+      depth.renderOrder = -100;
+      world.group.add(depth);
+    }
   }
   world._shell.parts = null;
 }
