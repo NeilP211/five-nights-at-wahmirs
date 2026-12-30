@@ -19,6 +19,12 @@ two pick lists are committed. Run from the repo root, in this order:
 5. `node tools/assets/build-catalog.mjs ...`: writes the catalog the room
    dressers read and the provenance manifest, and fails on any gap.
 
+After any change to the files or records under `assets/` or `textures/`, run
+`node tools/assets/build-manifest.mjs`. It checks every binary against the
+per-track manifests (`assets/manifest-*.json`) and rewrites
+`assets/manifest.json` and `CREDITS.md`; `tests/assets.test.js` fails until it
+has been run.
+
 `viewer.html` also works by hand: `python3 serve.py 8137`, then open
 `/tools/assets/viewer.html?model=/models/gothicbed_01.glb`.
 

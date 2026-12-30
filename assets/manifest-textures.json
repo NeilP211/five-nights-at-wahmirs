@@ -1,0 +1,513 @@
+{
+ "generated": "2026-12-30",
+ "source": "Poly Haven (https://polyhaven.com). The six surface sets and the night HDRI the game has used from the start; every file matched the md5 the API lists for it on the day it was checked.",
+ "license": "CC0 1.0 for every file (https://polyhaven.com/license); the API names the authors, the license is site-wide",
+ "files": [
+  {
+   "file": "textures/floor/wood_floor_worn/wood_floor_worn_diff_1k.jpg",
+   "kind": "texture",
+   "bytes": 629271,
+   "sha256": "db386853009b92b9edd7255b35c9f7b0d4b7de16837a7a9da8422148754bc758",
+   "slug": "wood_floor_worn",
+   "title": "Wood Floor Worn",
+   "sourceUrl": "https://polyhaven.com/a/wood_floor_worn",
+   "authors": [
+    "Dimitrios Savva"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/wood_floor_worn",
+    "https://api.polyhaven.com/info/wood_floor_worn"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_diff_1k.jpg",
+     "md5": "160b2c683907f592dee214a23d8dfa1e"
+    }
+   ]
+  },
+  {
+   "file": "textures/floor/wood_floor_worn/wood_floor_worn_nor_gl_1k.jpg",
+   "kind": "texture",
+   "bytes": 636603,
+   "sha256": "f428496e5d6c726d17d9ecea29c0acd8660348630acf791cea7bdd7f3c6e262b",
+   "slug": "wood_floor_worn",
+   "title": "Wood Floor Worn",
+   "sourceUrl": "https://polyhaven.com/a/wood_floor_worn",
+   "authors": [
+    "Dimitrios Savva"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/wood_floor_worn",
+    "https://api.polyhaven.com/info/wood_floor_worn"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_nor_gl_1k.jpg",
+     "md5": "b273afec89ec38d3b8e9f9790635f3eb"
+    }
+   ]
+  },
+  {
+   "file": "textures/floor/wood_floor_worn/wood_floor_worn_arm_1k.jpg",
+   "kind": "texture",
+   "bytes": 671349,
+   "sha256": "8f31ddb74422fa9b11817851e902418cf692e5fb804ee41baaaa3560064649b0",
+   "slug": "wood_floor_worn",
+   "title": "Wood Floor Worn",
+   "sourceUrl": "https://polyhaven.com/a/wood_floor_worn",
+   "authors": [
+    "Dimitrios Savva"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/wood_floor_worn",
+    "https://api.polyhaven.com/info/wood_floor_worn"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_floor_worn/wood_floor_worn_arm_1k.jpg",
+     "md5": "bd33ebe5d18422d19af388b5a9f84f2b"
+    }
+   ]
+  },
+  {
+   "file": "textures/wood/dark_wood/dark_wood_diff_1k.jpg",
+   "kind": "texture",
+   "bytes": 754754,
+   "sha256": "d68da31655bf47024af893156a6a01a6c95bb60f55d97e2dc9bdd47be320e5b5",
+   "slug": "dark_wood",
+   "title": "Dark Wood",
+   "sourceUrl": "https://polyhaven.com/a/dark_wood",
+   "authors": [
+    "Dario Barresi",
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/dark_wood",
+    "https://api.polyhaven.com/info/dark_wood"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg",
+     "md5": "47fa883f1bb33acc5711245f64b75975"
+    }
+   ]
+  },
+  {
+   "file": "textures/wood/dark_wood/dark_wood_nor_gl_1k.jpg",
+   "kind": "texture",
+   "bytes": 344338,
+   "sha256": "c42541f1bda0a14b39f120c24407eeba699af8ac85b371c7cef98ffd7d7b13bf",
+   "slug": "dark_wood",
+   "title": "Dark Wood",
+   "sourceUrl": "https://polyhaven.com/a/dark_wood",
+   "authors": [
+    "Dario Barresi",
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/dark_wood",
+    "https://api.polyhaven.com/info/dark_wood"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_nor_gl_1k.jpg",
+     "md5": "ca74ffa4c1b7ff5afe7316bbfa87f9a0"
+    }
+   ]
+  },
+  {
+   "file": "textures/wood/dark_wood/dark_wood_arm_1k.jpg",
+   "kind": "texture",
+   "bytes": 618801,
+   "sha256": "01553cfe4659fa391ca05e0baf6e4f7f239927715ae2fd2cebec1413a69da1d6",
+   "slug": "dark_wood",
+   "title": "Dark Wood",
+   "sourceUrl": "https://polyhaven.com/a/dark_wood",
+   "authors": [
+    "Dario Barresi",
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/dark_wood",
+    "https://api.polyhaven.com/info/dark_wood"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_arm_1k.jpg",
+     "md5": "5fcd59b788282269a279fef1d8fb3300"
+    }
+   ]
+  },
+  {
+   "file": "textures/wall/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+   "kind": "texture",
+   "bytes": 686726,
+   "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c",
+   "slug": "painted_plaster_wall",
+   "title": "Painted Plaster Wall",
+   "sourceUrl": "https://polyhaven.com/a/painted_plaster_wall",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/painted_plaster_wall",
+    "https://api.polyhaven.com/info/painted_plaster_wall"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+     "md5": "15ba8c1f63a5ab412b1eabe31728540a"
+    }
+   ]
+  },
+  {
+   "file": "textures/wall/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+   "kind": "texture",
+   "bytes": 900461,
+   "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d",
+   "slug": "painted_plaster_wall",
+   "title": "Painted Plaster Wall",
+   "sourceUrl": "https://polyhaven.com/a/painted_plaster_wall",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/painted_plaster_wall",
+    "https://api.polyhaven.com/info/painted_plaster_wall"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+     "md5": "43fff290583dbdfc9bfa088a2750e840"
+    }
+   ]
+  },
+  {
+   "file": "textures/wall/painted_plaster_wall/painted_plaster_wall_arm_1k.jpg",
+   "kind": "texture",
+   "bytes": 511105,
+   "sha256": "2f13ed444e3e8f13087bca0890969d30795ed074bcfb11737d1ad6f5f0b53992",
+   "slug": "painted_plaster_wall",
+   "title": "Painted Plaster Wall",
+   "sourceUrl": "https://polyhaven.com/a/painted_plaster_wall",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/painted_plaster_wall",
+    "https://api.polyhaven.com/info/painted_plaster_wall"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_arm_1k.jpg",
+     "md5": "a4c1ff7470669daec9e274d915471246"
+    }
+   ]
+  },
+  {
+   "file": "textures/metal/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
+   "kind": "texture",
+   "bytes": 564932,
+   "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9",
+   "slug": "rusty_metal_02",
+   "title": "Rusty Metal 02",
+   "sourceUrl": "https://polyhaven.com/a/rusty_metal_02",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/rusty_metal_02",
+    "https://api.polyhaven.com/info/rusty_metal_02"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
+     "md5": "476bff9959bc727bd4b83c0a9ac4aeaa"
+    }
+   ]
+  },
+  {
+   "file": "textures/metal/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
+   "kind": "texture",
+   "bytes": 403156,
+   "sha256": "995197a62cac6fbb000e6e6591a3330a3b77ef069c4ac58f505b586b9bdbd97b",
+   "slug": "rusty_metal_02",
+   "title": "Rusty Metal 02",
+   "sourceUrl": "https://polyhaven.com/a/rusty_metal_02",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/rusty_metal_02",
+    "https://api.polyhaven.com/info/rusty_metal_02"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
+     "md5": "8d6dc7e26f2708ec59e2a739711c612b"
+    }
+   ]
+  },
+  {
+   "file": "textures/metal/rusty_metal_02/rusty_metal_02_arm_1k.jpg",
+   "kind": "texture",
+   "bytes": 153031,
+   "sha256": "2982943ffe3273a65bf788b77fc0c7a4fd8227824386d065d13a8c8c0e07db10",
+   "slug": "rusty_metal_02",
+   "title": "Rusty Metal 02",
+   "sourceUrl": "https://polyhaven.com/a/rusty_metal_02",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/rusty_metal_02",
+    "https://api.polyhaven.com/info/rusty_metal_02"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rusty_metal_02/rusty_metal_02_arm_1k.jpg",
+     "md5": "888da78afd9bfc9fd3dafbbf2a5b8134"
+    }
+   ]
+  },
+  {
+   "file": "textures/tile/dirty_tiles/dirty_tiles_diff_1k.jpg",
+   "kind": "texture",
+   "bytes": 585084,
+   "sha256": "33b9caead078f88174553d1ba5fdbb627464cb6ff0b56e7eaee7c01fa2464958",
+   "slug": "dirty_tiles",
+   "title": "Dirty Tiles",
+   "sourceUrl": "https://polyhaven.com/a/dirty_tiles",
+   "authors": [
+    "Matterfield",
+    "Jenelle van Heerden"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/dirty_tiles",
+    "https://api.polyhaven.com/info/dirty_tiles"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_tiles/dirty_tiles_diff_1k.jpg",
+     "md5": "3ba790fecdc93e37e4fe84f2e416b63f"
+    }
+   ]
+  },
+  {
+   "file": "textures/tile/dirty_tiles/dirty_tiles_nor_gl_1k.jpg",
+   "kind": "texture",
+   "bytes": 543981,
+   "sha256": "1074a89efb3ac073edfc03fb50f34ce5ebc6330c1a7c937d2d6dfc1279f21d84",
+   "slug": "dirty_tiles",
+   "title": "Dirty Tiles",
+   "sourceUrl": "https://polyhaven.com/a/dirty_tiles",
+   "authors": [
+    "Matterfield",
+    "Jenelle van Heerden"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/dirty_tiles",
+    "https://api.polyhaven.com/info/dirty_tiles"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_tiles/dirty_tiles_nor_gl_1k.jpg",
+     "md5": "add70d968ca5634d564e8e78962fef98"
+    }
+   ]
+  },
+  {
+   "file": "textures/tile/dirty_tiles/dirty_tiles_arm_1k.jpg",
+   "kind": "texture",
+   "bytes": 620406,
+   "sha256": "bbf0d1be6fe4fbe84528ab69393f66ac6f6afd96b35a95c43a75beb0c44a74de",
+   "slug": "dirty_tiles",
+   "title": "Dirty Tiles",
+   "sourceUrl": "https://polyhaven.com/a/dirty_tiles",
+   "authors": [
+    "Matterfield",
+    "Jenelle van Heerden"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/dirty_tiles",
+    "https://api.polyhaven.com/info/dirty_tiles"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dirty_tiles/dirty_tiles_arm_1k.jpg",
+     "md5": "a7671e0be50e4ccf1323eaad73ee3b8f"
+    }
+   ]
+  },
+  {
+   "file": "textures/concrete/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg",
+   "kind": "texture",
+   "bytes": 118806,
+   "sha256": "6e40c0fc908f4d66431836f5abe203f3a4eb064e88824378a91a46a26e2f464c",
+   "slug": "concrete_floor_worn_001",
+   "title": "Concrete Floor Worn 001",
+   "sourceUrl": "https://polyhaven.com/a/concrete_floor_worn_001",
+   "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/concrete_floor_worn_001",
+    "https://api.polyhaven.com/info/concrete_floor_worn_001"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg",
+     "md5": "e35597cca586150b1ab2aa9a331a39c5"
+    }
+   ]
+  },
+  {
+   "file": "textures/concrete/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg",
+   "kind": "texture",
+   "bytes": 110906,
+   "sha256": "523bd94a1be5dd2f11c2ae2b7d7c77445cf5bd9e41604db515a7c8364dcba067",
+   "slug": "concrete_floor_worn_001",
+   "title": "Concrete Floor Worn 001",
+   "sourceUrl": "https://polyhaven.com/a/concrete_floor_worn_001",
+   "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/concrete_floor_worn_001",
+    "https://api.polyhaven.com/info/concrete_floor_worn_001"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg",
+     "md5": "9de6626758f8793b71182b892c110827"
+    }
+   ]
+  },
+  {
+   "file": "textures/concrete/concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg",
+   "kind": "texture",
+   "bytes": 152919,
+   "sha256": "b21e63637d04b969894bd40a45df185d77671ed74b8955cd6e403c34ed465043",
+   "slug": "concrete_floor_worn_001",
+   "title": "Concrete Floor Worn 001",
+   "sourceUrl": "https://polyhaven.com/a/concrete_floor_worn_001",
+   "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/concrete_floor_worn_001",
+    "https://api.polyhaven.com/info/concrete_floor_worn_001"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg",
+     "md5": "8174fe8a5c982edef079c3c3775e5377"
+    }
+   ]
+  },
+  {
+   "file": "textures/env/moonless_golf_1k.hdr",
+   "kind": "hdri",
+   "bytes": 1672754,
+   "sha256": "4f597078024bd81429431e872d466d8808653ad62a8bc8c61d8052af7466c3aa",
+   "slug": "moonless_golf",
+   "title": "Moonless Golf",
+   "sourceUrl": "https://polyhaven.com/a/moonless_golf",
+   "authors": [
+    "Greg Zaal"
+   ],
+   "license": "CC0-1.0",
+   "licenseUrl": "https://polyhaven.com/license",
+   "dateChecked": "2026-12-30",
+   "api": [
+    "https://api.polyhaven.com/files/moonless_golf",
+    "https://api.polyhaven.com/info/moonless_golf"
+   ],
+   "changes": "none",
+   "raw": [
+    {
+     "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/moonless_golf_1k.hdr",
+     "md5": "da9edde9ad39465900a7935dc15ab8d7"
+    }
+   ]
+  }
+ ]
+}

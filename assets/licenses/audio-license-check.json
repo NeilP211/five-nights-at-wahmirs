@@ -1,0 +1,827 @@
+{
+ "https://freesound.org/people/Smice_6/sounds/536528/": {
+  "site": "Freesound",
+  "author": "Smice_6",
+  "title": "Chop Off Head With Axe.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "34172a201c11fd0e9cfc44a4bb380a65ff63920a10581806ad05234f3ba308ed",
+  "page_bytes": 41450,
+  "checked": "2026-12-30T11:59:17-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "axe_hit_1.mp3",
+   "axe_hit_2.mp3"
+  ]
+ },
+ "https://freesound.org/people/qubodup/sounds/59998/": {
+  "site": "Freesound",
+  "author": "qubodup",
+  "title": "Weapon Swing Air Sound",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "a62b975e4c7e9f5f386abdd196cef3c46635750e71b211eccc056859373876ce",
+  "page_bytes": 54844,
+  "checked": "2026-12-30T11:59:21-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "axe_swing_1.mp3"
+  ]
+ },
+ "https://freesound.org/people/Project_Trident/sounds/128103/": {
+  "site": "Freesound",
+  "author": "Project_Trident",
+  "title": "Wooden Floor Body Slams",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "bc6ff52f8821fbb28e5264b013f13e7003ff90662c228c2a2727bf821056d70d",
+  "page_bytes": 46273,
+  "checked": "2026-12-30T11:59:24-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "body_fall.mp3",
+   "sting_jump.mp3"
+  ]
+ },
+ "https://freesound.org/people/casiba842/sounds/554307/": {
+  "site": "Freesound",
+  "author": "casiba842",
+  "title": "Scared Male Heavy Breathing",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "e9ceeb787a5247bb5699cbc6dc6bca050e2c24d1c79a562192145b5b0b0283d9",
+  "page_bytes": 44884,
+  "checked": "2026-12-30T11:59:28-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "breath_panic_loop.mp3",
+   "hurt_1.mp3",
+   "hurt_2.mp3"
+  ]
+ },
+ "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/": {
+  "site": "Freesound",
+  "author": "Rudmer_Rotteveel",
+  "title": "Creaking Wood 4 Steps",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "37d39fe9314194ee2a7e34087b699abb0b95d11a08eba6329f8b1d45197d5472",
+  "page_bytes": 51552,
+  "checked": "2026-12-30T11:59:31-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "creak_1.mp3",
+   "creak_2.mp3",
+   "creak_3.mp3",
+   "creak_4.mp3"
+  ]
+ },
+ "https://freesound.org/people/qubodup/sounds/802576/": {
+  "site": "Freesound",
+  "author": "qubodup",
+  "title": "Creaking Floorboards 04",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "f80802dc8b4f6607353282ea877aa6cde7d7eccb72f5f10526e848826e51b33d",
+  "page_bytes": 46040,
+  "checked": "2026-12-30T11:59:35-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "creak_5.mp3"
+  ]
+ },
+ "https://freesound.org/people/Karma-Ron/sounds/486596/": {
+  "site": "Freesound",
+  "author": "Karma-Ron",
+  "title": "SFX - Dragon Low Growls Breathing.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "4737ba474c55b55cdf728b47a5d95ffb30b8bb6e0169902b79889a509818f1f6",
+  "page_bytes": 45049,
+  "checked": "2026-12-30T11:59:39-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "cumshas_breath_loop.mp3",
+   "cumshas_lost.mp3"
+  ]
+ },
+ "https://freesound.org/people/Khrinx/sounds/565024/": {
+  "site": "Freesound",
+  "author": "Khrinx",
+  "title": "Monster screech",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "a47b1c4f65989a20ee256775f238c113c2000fb015de604fa5367d51d3bdd908",
+  "page_bytes": 41699,
+  "checked": "2026-12-30T11:59:42-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "cumshas_catch.mp3"
+  ]
+ },
+ "https://freesound.org/people/fattirewhitey/sounds/397127/": {
+  "site": "Freesound",
+  "author": "fattirewhitey",
+  "title": "SFX - Scratches on Wood.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "cdcf2d5f385cbdb3f3f6e0e5a79225b27220c695f0c4d849aee493d13c999c23",
+  "page_bytes": 39133,
+  "checked": "2026-12-30T11:59:46-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "cumshas_drag_loop.mp3",
+   "scratch_1.mp3",
+   "scratch_2.mp3"
+  ]
+ },
+ "https://freesound.org/people/nick121087/sounds/333832/": {
+  "site": "Freesound",
+  "author": "nick121087",
+  "title": "Demonic Woman Scream.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "463328d9fd75e8f93123a1facb9e3929e6cbd6753412a3a1ea0bb20e7bbdfa9a",
+  "page_bytes": 49671,
+  "checked": "2026-12-30T11:59:49-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "cumshas_spotted.mp3"
+  ]
+ },
+ "https://freesound.org/people/taure/sounds/362777/": {
+  "site": "Freesound",
+  "author": "taure",
+  "title": "Walking_Wood.mp3",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "a1498a60fc0484c833df0a01f2f9662519300018a3c48949d75dcfa328543b00",
+  "page_bytes": 45378,
+  "checked": "2026-12-30T11:59:53-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "cumshas_step_1.mp3",
+   "cumshas_step_2.mp3",
+   "cumshas_step_3.mp3",
+   "cumshas_step_4.mp3",
+   "jeyan_step_1.mp3",
+   "jeyan_step_2.mp3",
+   "jeyan_step_3.mp3",
+   "jeyan_step_4.mp3",
+   "wet_step_1.mp3",
+   "wet_step_2.mp3",
+   "wet_step_3.mp3"
+  ]
+ },
+ "https://freesound.org/people/squashy555/sounds/573080/": {
+  "site": "Freesound",
+  "author": "squashy555",
+  "title": "Dawn Chorus Birdsong",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "b561110d9e4da516808709de9482f38572faf48bad60e4b5fb7f59545a5a18f5",
+  "page_bytes": 47803,
+  "checked": "2026-12-30T11:59:56-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "dawn_chorus.mp3"
+  ]
+ },
+ "https://freesound.org/people/HowardV/sounds/393800/": {
+  "site": "Freesound",
+  "author": "HowardV",
+  "title": "short creaks creek creaky door open close.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "bdfc97b75fc122f5e3abb45c4cc328967580ccda2e4dad752750749f68b70cfb",
+  "page_bytes": 51788,
+  "checked": "2026-12-30T12:00:00-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "door_creak_1.mp3",
+   "door_creak_2.mp3",
+   "door_creak_3.mp3",
+   "door_slam.mp3"
+  ]
+ },
+ "https://freesound.org/people/CastIronCarousel/sounds/216869/": {
+  "site": "Freesound",
+  "author": "CastIronCarousel",
+  "title": "Doorknob rattle 1.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "f0dd49604e4cb221eb2e2ee8ff8d09674736973e0f67bb35cbe7a8c03391a53a",
+  "page_bytes": 37859,
+  "checked": "2026-12-30T12:00:03-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "door_locked_2.mp3"
+  ]
+ },
+ "https://freesound.org/people/ZHR%C3%98/sounds/551437/": {
+  "site": "Freesound",
+  "author": "ZHR%C3%98",
+  "title": "heartbeat.mp3",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "0b3e40787539e6fc2b6c1737a4f2809bfa5f7fdfc3990a2864527d81076e8bf9",
+  "page_bytes": 37623,
+  "checked": "2026-12-30T12:00:07-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "heartbeat.mp3"
+  ]
+ },
+ "https://freesound.org/people/qubodup/sounds/218890/": {
+  "site": "Freesound",
+  "author": "qubodup",
+  "title": "Door Smash 1",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "5bc39bd90d591f8aaf092e58809d99ddf398c086b21a2820b6dfc5daf8ce4de4",
+  "page_bytes": 46580,
+  "checked": "2026-12-30T12:00:10-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "jeyan_crash.mp3"
+  ]
+ },
+ "https://freesound.org/people/khenshom/sounds/479333/": {
+  "site": "Freesound",
+  "author": "khenshom",
+  "title": "Angry door knocks - Wooden door.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "0a884a9000cb7a7644b06ac631a7b555bf1218dc5c7a356b9f25fa499c19abf9",
+  "page_bytes": 39218,
+  "checked": "2026-12-30T12:00:14-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "knock_1.mp3",
+   "knock_2.mp3"
+  ]
+ },
+ "https://freesound.org/people/acarney2019/sounds/489437/": {
+  "site": "Freesound",
+  "author": "acarney2019",
+  "title": "Paper Rustling.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "ce1c6cbf78ccb8144252adc6e539c37b8b0d26c1bc0e3203e7160efe268c1738",
+  "page_bytes": 35539,
+  "checked": "2026-12-30T12:00:18-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "paper_1.mp3",
+   "paper_2.mp3"
+  ]
+ },
+ "https://freesound.org/people/Vrymaa/sounds/739753/": {
+  "site": "Freesound",
+  "author": "Vrymaa",
+  "title": "Bell - Japanese, small",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "e27600b6a17815bf76cc28c7321e0bc5bd62723849213646ea3ca4fa52859477",
+  "page_bytes": 42008,
+  "checked": "2026-12-30T12:00:21-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "peal_bell_1.mp3",
+   "peal_bell_2.mp3",
+   "peal_bell_3.mp3",
+   "peal_catch.mp3"
+  ]
+ },
+ "https://freesound.org/people/Sojan/sounds/353233/": {
+  "site": "Freesound",
+  "author": "Sojan",
+  "title": "Ship Bell Single Ring",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "463295e05f394c2eb4144cc687774944ee224467706e464aa8081d8f0d98db00",
+  "page_bytes": 44186,
+  "checked": "2026-12-30T12:00:25-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "peal_bell_1.mp3",
+   "peal_bell_2.mp3",
+   "peal_bell_3.mp3",
+   "peal_catch.mp3",
+   "sting_reveal.mp3"
+  ]
+ },
+ "https://freesound.org/people/WeeJee_vdH/sounds/267711/": {
+  "site": "Freesound",
+  "author": "WeeJee_vdH",
+  "title": "Picking Up Keys",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "fb39e23c058080144ea8859699f783c9598e27b30546f7d149ec59d88d6eb2c7",
+  "page_bytes": 45795,
+  "checked": "2026-12-30T12:00:28-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "pickup_keys.mp3"
+  ]
+ },
+ "https://freesound.org/people/acidsnowflake/sounds/402789/": {
+  "site": "Freesound",
+  "author": "acidsnowflake",
+  "title": "Small pistol gunshot indoors",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "9ba2e8336a343ec1b4ca6218c25e8c482d343fc5743d264b15f3a01a0c6ea102",
+  "page_bytes": 44428,
+  "checked": "2026-12-30T12:00:32-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "pistol_shot_1.mp3",
+   "pistol_shot_2.mp3"
+  ]
+ },
+ "https://freesound.org/people/Kinoton/sounds/558840/": {
+  "site": "Freesound",
+  "author": "Kinoton",
+  "title": "Room Tone, Corridor, Howling Wind",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "3b6a583f540cf57b79457b98262b375c4e88eb86a1675ba259a042483c792e3a",
+  "page_bytes": 44597,
+  "checked": "2026-12-30T12:00:36-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "room_tone_loop.mp3"
+  ]
+ },
+ "https://freesound.org/people/SamsterBirdies/sounds/580320/": {
+  "site": "Freesound",
+  "author": "SamsterBirdies",
+  "title": "Scary horror terror shriek",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "4f132ba8d7cc0de338fde60a0d74a70d45308d1b4e05de427e3fb8a130c6fe75",
+  "page_bytes": 47078,
+  "checked": "2026-12-30T12:00:39-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "screamer_shriek.mp3"
+  ]
+ },
+ "https://freesound.org/people/Thimblerig/sounds/620124/": {
+  "site": "Freesound",
+  "author": "Thimblerig",
+  "title": "Interference Static.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "1c52eadf4c20b6552387d6b33ff0ae8df8e858853ba2629e541e7227b9fc07af",
+  "page_bytes": 37152,
+  "checked": "2026-12-30T12:00:43-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "sickle_glitch_1.mp3",
+   "sickle_glitch_2.mp3",
+   "sickle_glitch_3.mp3",
+   "sickle_screech.mp3",
+   "sickle_static_loop.mp3"
+  ]
+ },
+ "https://freesound.org/people/JavierSerrat/sounds/470111/": {
+  "site": "Freesound",
+  "author": "JavierSerrat",
+  "title": "Microphone feedback.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "dd4bec4f40f14655b4b5cf060c5060b2ae8828853cc0dd3c492ce935fb708905",
+  "page_bytes": 48240,
+  "checked": "2026-12-30T12:00:46-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "sickle_screech.mp3"
+  ]
+ },
+ "https://freesound.org/people/Rickmk2/sounds/164315/": {
+  "site": "Freesound",
+  "author": "Rickmk2",
+  "title": "Footsteps on wooden flooring.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "188ab85225958450d61b5a4696581cf71fa464d7814241f09eb502263f5eb32a",
+  "page_bytes": 46882,
+  "checked": "2026-12-30T12:00:50-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "step_soft_1.mp3",
+   "step_soft_2.mp3",
+   "step_soft_3.mp3",
+   "step_soft_4.mp3",
+   "step_wood_1.mp3",
+   "step_wood_2.mp3",
+   "step_wood_3.mp3",
+   "step_wood_4.mp3",
+   "step_wood_5.mp3"
+  ]
+ },
+ "https://freesound.org/people/RutgerMuller/sounds/50725/": {
+  "site": "Freesound",
+  "author": "RutgerMuller",
+  "title": "Footsteps on Tiles.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "3bfcb89fe3cd2512b18358dd678d6eadeb5a3b744015bd4bf5dd41aa0b9b293e",
+  "page_bytes": 49911,
+  "checked": "2026-12-30T12:00:53-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "step_tile_1.mp3",
+   "step_tile_2.mp3",
+   "step_tile_3.mp3",
+   "step_tile_4.mp3",
+   "step_tile_5.mp3"
+  ]
+ },
+ "https://freesound.org/people/Breviceps/sounds/587354/": {
+  "site": "Freesound",
+  "author": "Breviceps",
+  "title": "Jumpscare Scream",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "3516e0cc67425f7d586937a47b5b479418cb51b07eda167a39878266c03b3324",
+  "page_bytes": 46251,
+  "checked": "2026-12-30T12:00:57-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "sting_jump.mp3"
+  ]
+ },
+ "https://freesound.org/people/SpliceSound/sounds/260186/": {
+  "site": "Freesound",
+  "author": "SpliceSound",
+  "title": "Young boy, frightened breathing.wav",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "feef0d5f65e66ab5f7e48933461315a7285064a7ef4ce61ef04a925bb35b255d",
+  "page_bytes": 44073,
+  "checked": "2026-12-30T12:01:01-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "whisper_loop.mp3"
+  ]
+ },
+ "https://freesound.org/people/squashy555/sounds/331892/": {
+  "site": "Freesound",
+  "author": "squashy555",
+  "title": "wind whistling spooky haunted howling",
+  "http_status": "200",
+  "license_found": "creativecommons.org/publicdomain/zero/1.0",
+  "is_cc0": true,
+  "page_sha256": "508cd7cd8db8b22edd5708e1b950cac9a08add0e13630a9b5d89b47bb8e21aff",
+  "page_bytes": 51466,
+  "checked": "2026-12-30T12:01:04-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "wind_loop.mp3"
+  ]
+ },
+ "https://kenney.nl/assets/rpg-audio": {
+  "site": "Kenney",
+  "author": "Kenney",
+  "title": "RPG Audio",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "950fc44c41c92661b8c38085c6f4f751967f3275f981d38e7b79f6fe20f693ee",
+  "page_bytes": 17028,
+  "checked": "2026-12-30T12:01:08-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "axe_hit_2.mp3",
+   "creak_6.mp3",
+   "dry_fire.mp3",
+   "pickup_item.mp3",
+   "pickup_item.mp3",
+   "pickup_item.mp3"
+  ]
+ },
+ "https://kenney.nl/assets/impact-sounds": {
+  "site": "Kenney",
+  "author": "Kenney",
+  "title": "Impact Sounds",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "a808a8ff20767cad041f7c948c5c953d19c08a211dbb22765fe7001b7a2b5f70",
+  "page_bytes": 16757,
+  "checked": "2026-12-30T12:01:11-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "clock_strike.mp3",
+   "clock_tick_loop.mp3",
+   "hurt_1.mp3",
+   "hurt_2.mp3",
+   "jeyan_step_1.mp3",
+   "jeyan_step_2.mp3",
+   "jeyan_step_3.mp3",
+   "jeyan_step_4.mp3",
+   "sting_jump.mp3",
+   "sting_reveal.mp3",
+   "sting_spotted.mp3"
+  ]
+ },
+ "https://kenney.nl/assets/interface-sounds": {
+  "site": "Kenney",
+  "author": "Kenney",
+  "title": "Interface Sounds",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "3d5ed21926a3b0d00b0492b1ab21f4a4d79cda72559beb1e65d8edabb0a887bf",
+  "page_bytes": 18043,
+  "checked": "2026-12-30T12:01:15-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "clock_tick_loop.mp3",
+   "cumbert_chime.mp3",
+   "phone_lower.mp3",
+   "phone_ping.mp3",
+   "phone_raise.mp3",
+   "sickle_glitch_1.mp3",
+   "sickle_glitch_1.mp3",
+   "sickle_glitch_1.mp3",
+   "sickle_glitch_1.mp3",
+   "sickle_glitch_2.mp3",
+   "sickle_glitch_2.mp3",
+   "sickle_glitch_2.mp3",
+   "sickle_glitch_2.mp3",
+   "sickle_glitch_2.mp3",
+   "sickle_glitch_3.mp3",
+   "sickle_glitch_3.mp3",
+   "sickle_glitch_3.mp3",
+   "ui_click_1.mp3",
+   "ui_click_2.mp3"
+  ]
+ },
+ "https://opengameart.org/content/rpg-sound-pack": {
+  "site": "OpenGameArt",
+  "author": "artisticdude",
+  "title": "RPG Sound Pack",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "25423051b5090dcf806380305814e9726137705f26f53cf3ce5a1ae30b45b1cd",
+  "page_bytes": 139367,
+  "checked": "2026-12-30T12:01:22-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "axe_swing_2.mp3",
+   "shambler_alert.mp3",
+   "shambler_groan_loop_3.mp3",
+   "shambler_groan_loop_3.mp3",
+   "shambler_hit.mp3"
+  ]
+ },
+ "https://opengameart.org/content/bell-dingschimes": {
+  "site": "OpenGameArt",
+  "author": "PWL",
+  "title": "Bell dings/chimes",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "2438ff847553a533cd12f4060eccec3279b6b41cc773bb4ce5d7b59e34b38209",
+  "page_bytes": 21089,
+  "checked": "2026-12-30T12:01:34-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "clock_strike.mp3",
+   "sting_reveal.mp3"
+  ]
+ },
+ "https://opengameart.org/content/100-cc0-sfx-2": {
+  "site": "OpenGameArt",
+  "author": "rubberduck",
+  "title": "100 CC0 SFX #2",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "ea7876f0ef3338e588839b4b432bd98b81ac5081b0da09c3158f4af989afaa54",
+  "page_bytes": 35843,
+  "checked": "2026-12-30T12:01:46-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "cumshas_step_1.mp3",
+   "cumshas_step_2.mp3",
+   "cumshas_step_3.mp3",
+   "cumshas_step_4.mp3",
+   "wet_step_1.mp3",
+   "wet_step_2.mp3",
+   "wet_step_3.mp3"
+  ]
+ },
+ "https://opengameart.org/content/door-open-door-close-set": {
+  "site": "OpenGameArt",
+  "author": "qubodup",
+  "title": "Door Open, Door Close Set",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "22d331f3d2b4ef8dc76cbc237ff9d3f4d12633d911249fcef47e29d07f4452c6",
+  "page_bytes": 34778,
+  "checked": "2026-12-30T12:01:58-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "door_close_1.mp3",
+   "door_close_2.mp3",
+   "door_close_3.mp3",
+   "door_open_1.mp3",
+   "door_open_2.mp3",
+   "door_open_3.mp3"
+  ]
+ },
+ "https://opengameart.org/content/door-lock-sounds": {
+  "site": "OpenGameArt",
+  "author": "Cough-E",
+  "title": "Door Lock Sounds",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "bee87bc6c6c83bce7f389f29837a203e74f649a71f3760e52d74f38a882feb21",
+  "page_bytes": 23556,
+  "checked": "2026-12-30T12:02:09-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "door_locked_1.mp3",
+   "key_turn.mp3"
+  ]
+ },
+ "https://opengameart.org/content/100-cc0-metal-and-wood-sfx": {
+  "site": "OpenGameArt",
+  "author": "rubberduck",
+  "title": "100 CC0 metal and wood SFX",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "bb3e7a46ba6b10167ebe195c3bd1f6835dfb284ca8bd102a964ef52587d052ec",
+  "page_bytes": 30997,
+  "checked": "2026-12-30T12:02:21-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "gate_open.mp3",
+   "gate_open.mp3",
+   "gate_open.mp3",
+   "jeyan_crash.mp3",
+   "jeyan_step_1.mp3",
+   "jeyan_step_2.mp3",
+   "jeyan_step_3.mp3",
+   "jeyan_step_4.mp3",
+   "sting_spotted.mp3"
+  ]
+ },
+ "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx": {
+  "site": "OpenGameArt",
+  "author": "rubberduck",
+  "title": "75 CC0 breaking falling hit sfx",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "334c56a7ef36f089cbdd1fc66f6ace921226c55da14410a5886f436e71190755",
+  "page_bytes": 27205,
+  "checked": "2026-12-30T12:02:33-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "jeyan_crash.mp3",
+   "jeyan_step_1.mp3",
+   "jeyan_step_2.mp3",
+   "jeyan_step_3.mp3",
+   "jeyan_step_4.mp3"
+  ]
+ },
+ "https://opengameart.org/content/monster-snarls": {
+  "site": "OpenGameArt",
+  "author": "Darsycho",
+  "title": "Monster Snarls",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "e8f6fab12c1ab2c06980881d1a0aebf58b710fe1d4a21b3ea16874abceb01c3c",
+  "page_bytes": 27257,
+  "checked": "2026-12-30T12:02:44-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "jeyan_growl_loop.mp3",
+   "jeyan_roar.mp3",
+   "jeyan_roar.mp3"
+  ]
+ },
+ "https://opengameart.org/content/handgun-reload-sound-effect": {
+  "site": "OpenGameArt",
+  "author": "zer0_sol",
+  "title": "Handgun Reload Sound Effect",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "b08dae1df14dcb9d8d2ad6a3dcfcfdf78a4bcf2310548b56de24165e95d1b6fc",
+  "page_bytes": 20585,
+  "checked": "2026-12-30T12:02:56-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "pistol_mag.mp3",
+   "pistol_slide.mp3"
+  ]
+ },
+ "https://opengameart.org/content/the-free-firearm-sound-library": {
+  "site": "OpenGameArt",
+  "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+  "title": "The Free Firearm Sound Library",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "ce82ce0f26d3028b70063f08c1e5b18806baae54c219a46eb5ea227c1fde1be5",
+  "page_bytes": 43079,
+  "checked": "2026-12-30T12:03:08-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "pistol_shot_1.mp3",
+   "pistol_shot_2.mp3",
+   "shotgun_blast.mp3"
+  ]
+ },
+ "https://opengameart.org/content/ghost-monster-voice-moaning-growling": {
+  "site": "OpenGameArt",
+  "author": "qubodup",
+  "title": "Ghost / Monster Voice Moaning Growling",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "185e7982f0294a6e6d1f848116aed1a742137ed9df0aa9c317c2bc636063e27c",
+  "page_bytes": 30036,
+  "checked": "2026-12-30T12:03:20-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "shambler_death.mp3",
+   "shambler_groan_loop_1.mp3",
+   "shambler_groan_loop_2.mp3"
+  ]
+ },
+ "https://opengameart.org/content/shotgun-reload-sound-effects": {
+  "site": "OpenGameArt",
+  "author": "zer0_sol",
+  "title": "Shotgun Reload Sound effects",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "51691140baf58ddefafb590f8d8f861bb7a22281777da295687f6ca545bcd242",
+  "page_bytes": 20666,
+  "checked": "2026-12-30T12:03:31-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "shotgun_rack.mp3",
+   "shotgun_shell.mp3"
+  ]
+ },
+ "https://opengameart.org/content/4-atmospheric-ghostly-loops": {
+  "site": "OpenGameArt",
+  "author": "Independent.nu",
+  "title": "4 Atmospheric Ghostly Loops",
+  "http_status": "200",
+  "license_found": "CC0",
+  "is_cc0": true,
+  "page_sha256": "e6382ba813b37eb2f7bed1ab83995467a20da65ceec41dc4f291eb0143ba3476",
+  "page_bytes": 26146,
+  "checked": "2026-12-30T12:03:43-0500",
+  "user_agent": "threejs-asset-fetch/1.0",
+  "used_by": [
+   "sting_dread.mp3",
+   "sting_dread.mp3"
+  ]
+ }
+}

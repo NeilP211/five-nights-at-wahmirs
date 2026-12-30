@@ -240,22 +240,19 @@ const SRC = {
     raw: [raw('quaternius_UAL2_standard/upload_17958478.bin')],
   },
 };
-const OWN = { title: 'written for this project', author: 'project', license: 'same as the repository', checked: date };
 const entry = (file, sources, changes) => ({ file, bytes: size(join(stage, file)), sha256: sha(join(stage, file)), sources, changes });
 const manifest = {
   generated: date,
   note: 'All creature sources are CC0 1.0. No CC-BY material, no Mixamo data (no bone named mixamorig in any staged file). The itch zips are stored in the cache under their upload id.',
-  totalBytes: verify.totalBytes,
+  totalBytes: 0,   // filled in below: the .glb files only
   files: [
     entry('cumshas.glb', [SRC.monster], 'Five FBX files merged into one mesh, skeleton and clip set; bones renamed; meters; bind pose as rest pose; arms, claws, calves and neck lengthened; lunge re-based and lifted to the floor; three clips composed from the key poses in Poses.fbx; textures 2048 to 1024 px WebP; Unity MetallicSmoothness repacked to occlusion-roughness-metallic.'),
     entry('humanoid.glb', [SRC.ubc, SRC.ual1], 'Hair and eyebrow cards removed; rest pose matched to the animation library mannequin (its rest rotations come from the UAL1 file); underwear painted out; textures 2048 to 1024 px WebP; eye texture clouded and shrunk to 128 px.'),
     entry('humanoid_f.glb', [SRC.ubc, SRC.ual1], 'Same treatment as humanoid.glb.'),
     entry('humanoid_anims.glb', [SRC.ual1, SRC.ual2], '29 of the 85 clips, renamed; mannequin mesh, scale tracks and constant position tracks dropped; keys reduced without changing the motion; beckon re-centered over the feet.'),
-    entry('creature-skin.js', [OWN], null),
-    entry('creature-rig.js', [OWN], null),
-    entry('creature-cast.js', [OWN], null),
   ],
 };
+manifest.totalBytes = manifest.files.reduce((n, f) => n + f.bytes, 0);
 writeFileSync(resolve(args('manifest')), JSON.stringify(manifest, null, 1));
 console.log('catalog', resolve(args('catalog')), size(resolve(args('catalog'))), 'bytes');
 console.log('manifest', resolve(args('manifest')), size(resolve(args('manifest'))), 'bytes');

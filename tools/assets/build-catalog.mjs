@@ -152,7 +152,7 @@ for (const entry of finishes) {
     files[map] = `${entry.slug}/${name}`;
     total += bytes;
     manifest.push({
-      file: `textures/${entry.slug}/${name}`, kind: 'texture', bytes, sha256: sha256(path),
+      file: `textures/${entry.folder}/${entry.slug}/${name}`, kind: 'texture', bytes, sha256: sha256(path),
       slug: entry.slug, title: record.title, sourceUrl: record.sourceUrl, authors: record.authors,
       license: 'CC0-1.0', licenseUrl: 'https://polyhaven.com/license', dateChecked: record.dateChecked, api: record.api,
       changes: bytes < raw.bytes ? 're-encoded as JPEG quality 80' : 'none',

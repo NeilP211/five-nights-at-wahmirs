@@ -1,7 +1,7 @@
 {
  "generated": "2026-12-30",
  "note": "All creature sources are CC0 1.0. No CC-BY material, no Mixamo data (no bone named mixamorig in any staged file). The itch zips are stored in the cache under their upload id.",
- "totalBytes": 4470107,
+ "totalBytes": 4430240,
  "files": [
   {
    "file": "cumshas.glb",
@@ -171,48 +171,6 @@
     }
    ],
    "changes": "29 of the 85 clips, renamed; mannequin mesh, scale tracks and constant position tracks dropped; keys reduced without changing the motion; beckon re-centered over the feet."
-  },
-  {
-   "file": "creature-skin.js",
-   "bytes": 17842,
-   "sha256": "0acf3dfb0afc3425b270086224d93f397bd9dabd08f6efb8118b015469c4dbc4",
-   "sources": [
-    {
-     "title": "written for this project",
-     "author": "project",
-     "license": "same as the repository",
-     "checked": "2026-12-30"
-    }
-   ],
-   "changes": null
-  },
-  {
-   "file": "creature-rig.js",
-   "bytes": 11182,
-   "sha256": "ad29199aca0c57e39864f68172ae92316df5c7218bb45fb5c08da7295ca12807",
-   "sources": [
-    {
-     "title": "written for this project",
-     "author": "project",
-     "license": "same as the repository",
-     "checked": "2026-12-30"
-    }
-   ],
-   "changes": null
-  },
-  {
-   "file": "creature-cast.js",
-   "bytes": 10843,
-   "sha256": "838c5b1b93324726f479e9a7d8acc4c445886b2df4eb95910eea709cc00c9f1c",
-   "sources": [
-    {
-     "title": "written for this project",
-     "author": "project",
-     "license": "same as the repository",
-     "checked": "2026-12-30"
-    }
-   ],
-   "changes": null
   }
  ]
 }

@@ -1,0 +1,2862 @@
+[
+ {
+  "file": "assets/audio/axe_hit_1.mp3",
+  "bytes": 10971,
+  "sha256": "2021d4d01b988c89f5e4ca61860410aa6f574cb389e207a0916ea50e18dc2c52",
+  "title": "Chop Off Head With Axe.wav",
+  "author": "Smice_6",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Smice_6/sounds/536528/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/axe_hit_2.mp3",
+  "bytes": 9717,
+  "sha256": "7e9dcafd1be8dda717860e6a6afa97e094b37a35ac591dfc18dfc9e4f9b34c3c",
+  "title": "Chop Off Head With Axe.wav | RPG Audio",
+  "author": "Smice_6 | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Smice_6/sounds/536528/ | https://kenney.nl/assets/rpg-audio",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/axe_swing_1.mp3",
+  "bytes": 4702,
+  "sha256": "9d3d019baa4eaa7ef706c8740528c8ba98e316f6d92a7152101978c500c217c5",
+  "title": "Weapon Swing Air Sound",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/qubodup/sounds/59998/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/axe_swing_2.mp3",
+  "bytes": 4388,
+  "sha256": "1a51832c0addc1e41bcf21ac46fedfb9319301ae35203cfe3364111aecfacea7",
+  "title": "RPG Sound Pack",
+  "author": "artisticdude",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/rpg-sound-pack",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/body_fall.mp3",
+  "bytes": 10344,
+  "sha256": "c3190dcf3224424f86e62d88ba8f2bcd9018418f593c3b2bc163f3c081b5e158",
+  "title": "Wooden Floor Body Slams",
+  "author": "Project_Trident",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Project_Trident/sounds/128103/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/breath_panic_loop.mp3",
+  "bytes": 83069,
+  "sha256": "9fd21f7cf33f438201b0c2dd826a13cdd427f01988a6ae1a590259d6e46d6c4f",
+  "title": "Scared Male Heavy Breathing",
+  "author": "casiba842",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/casiba842/sounds/554307/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/clock_strike.mp3",
+  "bytes": 36675,
+  "sha256": "b7c158acf58f786d42243f177fde71a0e75bd09b8db778d9b5481eda052c65e1",
+  "title": "Bell dings/chimes | Impact Sounds",
+  "author": "PWL | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/bell-dingschimes | https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/clock_tick_loop.mp3",
+  "bytes": 28839,
+  "sha256": "3cfdc33c978cd867afc3864e1ad1a28b1a57a72ea7cef0818aede35ff6a9f9c5",
+  "title": "Interface Sounds | Impact Sounds",
+  "author": "Kenney | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/creak_1.mp3",
+  "bytes": 9717,
+  "sha256": "5186f22255206693a6ed300cb4b51b58b3bb010794e32824bbeb624aedb54aad",
+  "title": "Creaking Wood 4 Steps",
+  "author": "Rudmer_Rotteveel",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/creak_2.mp3",
+  "bytes": 9090,
+  "sha256": "e5ee4609cd27fe7f90386359cc155ca019f9614a2590d473562e3319f2171a9f",
+  "title": "Creaking Wood 4 Steps",
+  "author": "Rudmer_Rotteveel",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/creak_3.mp3",
+  "bytes": 13479,
+  "sha256": "cef631689508dba2235138f62ea34062e525c9824ee8b7cce712b6265d49cb4c",
+  "title": "Creaking Wood 4 Steps",
+  "author": "Rudmer_Rotteveel",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/creak_4.mp3",
+  "bytes": 12852,
+  "sha256": "a396b932a57b9436c12c2964e4776dce80ec0740ff11276eb75d476ddcfd62c8",
+  "title": "Creaking Wood 4 Steps",
+  "author": "Rudmer_Rotteveel",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/creak_5.mp3",
+  "bytes": 7209,
+  "sha256": "c6dfea37f0e1f7f330e56fd39b53c9940d847aabcc3846f7bad32d2228d1a4a1",
+  "title": "Creaking Floorboards 04",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/qubodup/sounds/802576/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/creak_6.mp3",
+  "bytes": 13165,
+  "sha256": "cbc037b215f6325ac5e095c681e0efe4a30584f70a2f8b1c625a542279fa164c",
+  "title": "RPG Audio",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/rpg-audio",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumbert_chime.mp3",
+  "bytes": 4388,
+  "sha256": "bfbb8587fe08857ded8d25641b6568d9ae4a44064bd7b2d12ea4358aaee08755",
+  "title": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_breath_loop.mp3",
+  "bytes": 159869,
+  "sha256": "3e01260ab23e9b61515836ec563a0fb80fb8a207ca9d72ecaaa8654de7ae5022",
+  "title": "SFX - Dragon Low Growls Breathing.wav",
+  "author": "Karma-Ron",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Karma-Ron/sounds/486596/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_catch.mp3",
+  "bytes": 28525,
+  "sha256": "ebaf02c93afdee30146b55aeadc8af09fbeae59a381dccf3137f463d93d2a428",
+  "title": "Monster screech",
+  "author": "Khrinx",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Khrinx/sounds/565024/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_drag_loop.mp3",
+  "bytes": 72724,
+  "sha256": "00a14da4eb3c5e9456659cc7e58da074b3b6a860e36c1de59df707b4fff9a736",
+  "title": "SFX - Scratches on Wood.wav",
+  "author": "fattirewhitey",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/fattirewhitey/sounds/397127/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_lost.mp3",
+  "bytes": 26018,
+  "sha256": "a59a42bd768f7b97991d77b9a637da16b25a4a40c131352a60194721f119a365",
+  "title": "SFX - Dragon Low Growls Breathing.wav",
+  "author": "Karma-Ron",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Karma-Ron/sounds/486596/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_spotted.mp3",
+  "bytes": 27898,
+  "sha256": "e6f511191f362844fa6b1035c5b85c9e1a6792fa07b43cde8113f6215924aff3",
+  "title": "Demonic Woman Scream.wav",
+  "author": "nick121087",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/nick121087/sounds/333832/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_step_1.mp3",
+  "bytes": 6269,
+  "sha256": "d4f62c010424103ac37bac301d4d6f6ce2f7e295985771f036ded628b3d23d83",
+  "title": "Walking_Wood.mp3 | 100 CC0 SFX #2",
+  "author": "taure | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://opengameart.org/content/100-cc0-sfx-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_step_2.mp3",
+  "bytes": 6582,
+  "sha256": "0ae9f04e8fbd40100a427648bad53ef647bb747ace73518f6bd73527449e48d8",
+  "title": "Walking_Wood.mp3 | 100 CC0 SFX #2",
+  "author": "taure | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://opengameart.org/content/100-cc0-sfx-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_step_3.mp3",
+  "bytes": 6896,
+  "sha256": "8f03f5c37aa1575b28837f5cd78475932659cedb8a0c2ace3cc9af703398e313",
+  "title": "Walking_Wood.mp3 | 100 CC0 SFX #2",
+  "author": "taure | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://opengameart.org/content/100-cc0-sfx-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/cumshas_step_4.mp3",
+  "bytes": 7523,
+  "sha256": "98ddd87e2474c3043d072aae64e5b02116f715f17e6d4351093790600169e4a2",
+  "title": "Walking_Wood.mp3 | 100 CC0 SFX #2",
+  "author": "taure | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://opengameart.org/content/100-cc0-sfx-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/dawn_chorus.mp3",
+  "bytes": 417122,
+  "sha256": "dde27b6e8ce7c13b624c792feef07033ef3b886abb85c78a7bc0aafddf54f49f",
+  "title": "Dawn Chorus Birdsong",
+  "author": "squashy555",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/squashy555/sounds/573080/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_close_1.mp3",
+  "bytes": 12852,
+  "sha256": "4bbfbf1d6994e30033abeab78c1bb2de1b65510dc20890c28f487f2657823b5b",
+  "title": "Door Open, Door Close Set",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-open-door-close-set",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_close_2.mp3",
+  "bytes": 12852,
+  "sha256": "a2d447bebefd6e63048aeb7dc80b482b66cbc8e3a11441ebc53abcda4b62ee89",
+  "title": "Door Open, Door Close Set",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-open-door-close-set",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_close_3.mp3",
+  "bytes": 12852,
+  "sha256": "5330576c9edcab45926761fca4d1d44ca3f9f5eaef3afc3d6e2aed998d06a016",
+  "title": "Door Open, Door Close Set",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-open-door-close-set",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_creak_1.mp3",
+  "bytes": 10344,
+  "sha256": "bf1b59ca572db38592e98ba3bf399bb51232aceb4ee3cbbdf3f4df0ceb98135c",
+  "title": "short creaks creek creaky door open close.wav",
+  "author": "HowardV",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/HowardV/sounds/393800/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_creak_2.mp3",
+  "bytes": 14733,
+  "sha256": "fa9366ac90cf6d06ddda5b1b54b164db425d47798716f59e4e71e7a109885fc1",
+  "title": "short creaks creek creaky door open close.wav",
+  "author": "HowardV",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/HowardV/sounds/393800/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_creak_3.mp3",
+  "bytes": 9717,
+  "sha256": "841bba49d354df60e00ca8c7dd6a79e635c8f4506e7d577ae41554de53110829",
+  "title": "short creaks creek creaky door open close.wav",
+  "author": "HowardV",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/HowardV/sounds/393800/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_locked_1.mp3",
+  "bytes": 11911,
+  "sha256": "86019c54ab2b5bac45decaa81d208e0e51334e9f3789f8cd7b4e4b7c21c40fde",
+  "title": "Door Lock Sounds",
+  "author": "Cough-E",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-lock-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_locked_2.mp3",
+  "bytes": 18181,
+  "sha256": "6b70ec2c46f05070cd57e542bb5657c5d454713176f459f57f125f98ceff94ca",
+  "title": "Doorknob rattle 1.wav",
+  "author": "CastIronCarousel",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/CastIronCarousel/sounds/216869/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_open_1.mp3",
+  "bytes": 12852,
+  "sha256": "744ae0d0f55272580f2f56f255e968f2fc83d64cde8419d721a71d5d96ae8fed",
+  "title": "Door Open, Door Close Set",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-open-door-close-set",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_open_2.mp3",
+  "bytes": 12852,
+  "sha256": "9ba9cf19f6c7245696013b05d3c1770b2af7c3aa8a157201f49710df2b55db8a",
+  "title": "Door Open, Door Close Set",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-open-door-close-set",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_open_3.mp3",
+  "bytes": 12852,
+  "sha256": "f094d746cdad68e373a6267f5b560a484570b838a91d503776b9cceb02486130",
+  "title": "Door Open, Door Close Set",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-open-door-close-set",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/door_slam.mp3",
+  "bytes": 8777,
+  "sha256": "785dbdfbece0d663853d71e3636d4e44a1be97b3facbb0631acc47c8735eb34c",
+  "title": "short creaks creek creaky door open close.wav",
+  "author": "HowardV",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/HowardV/sounds/393800/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/dry_fire.mp3",
+  "bytes": 3448,
+  "sha256": "7005edc9e1416fadeb5cf64dc8a32d07175510e467a75d0785e2356b2e288b9a",
+  "title": "RPG Audio",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/rpg-audio",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/gate_open.mp3",
+  "bytes": 29466,
+  "sha256": "992d9774b7f2527d13e5f7d4fad7e961a550683fca81e263494014a1d57764f8",
+  "title": "100 CC0 metal and wood SFX | 100 CC0 metal and wood SFX | 100 CC0 metal and wood SFX",
+  "author": "rubberduck | rubberduck | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/heartbeat.mp3",
+  "bytes": 7523,
+  "sha256": "9de00ed7c2d6fac32e1339002fd7327a4b386021d7e249fca7eb114d1e616f47",
+  "title": "heartbeat.mp3",
+  "author": "ZHRØ",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/ZHR%C3%98/sounds/551437/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/hurt_1.mp3",
+  "bytes": 8777,
+  "sha256": "03d95ee5a3e2becb15adb1195009292647eb9810a6a3609e82794947df399dab",
+  "title": "Scared Male Heavy Breathing | Impact Sounds",
+  "author": "casiba842 | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/casiba842/sounds/554307/ | https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/hurt_2.mp3",
+  "bytes": 8777,
+  "sha256": "6d8d7c3193e4dc6da27fec9e6f34a0c0f6a0b6bf7fdbbce7a8f1460b7592fbaf",
+  "title": "Scared Male Heavy Breathing | Impact Sounds",
+  "author": "casiba842 | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/casiba842/sounds/554307/ | https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/jeyan_crash.mp3",
+  "bytes": 28839,
+  "sha256": "92b10cc672600a8c89697200af1c27d34ada12b6e3d57be9e3ba919df27a254f",
+  "title": "Door Smash 1 | 100 CC0 metal and wood SFX | 75 CC0 breaking falling hit sfx",
+  "author": "qubodup | rubberduck | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/qubodup/sounds/218890/ | https://opengameart.org/content/100-cc0-metal-and-wood-sfx | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/jeyan_growl_loop.mp3",
+  "bytes": 144509,
+  "sha256": "a9f0bd3f819801f6af19ff053f296c4b6a903ccfb4224d4a9f23edbb70cacfb7",
+  "title": "Monster Snarls",
+  "author": "Darsycho",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/monster-snarls",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/jeyan_roar.mp3",
+  "bytes": 22569,
+  "sha256": "019e32d7c6af4b82d06f1d4831115690b98f53d9c9f93f21a3bf4486ae22af26",
+  "title": "Monster Snarls | Monster Snarls",
+  "author": "Darsycho | Darsycho",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/monster-snarls | https://opengameart.org/content/monster-snarls",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/jeyan_step_1.mp3",
+  "bytes": 11911,
+  "sha256": "c673c7a3386c4c970b2df5ad04a55a94f8fe4b0958805846a234a11ade4033fc",
+  "title": "Walking_Wood.mp3 | Impact Sounds | 75 CC0 breaking falling hit sfx | 100 CC0 metal and wood SFX",
+  "author": "taure | Kenney | rubberduck | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://kenney.nl/assets/impact-sounds | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/jeyan_step_2.mp3",
+  "bytes": 11911,
+  "sha256": "971448f54e08bc474c7ea1be301a4af4d41efa066a3eaec855b60cd7f20acc25",
+  "title": "Walking_Wood.mp3 | Impact Sounds | 75 CC0 breaking falling hit sfx | 100 CC0 metal and wood SFX",
+  "author": "taure | Kenney | rubberduck | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://kenney.nl/assets/impact-sounds | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/jeyan_step_3.mp3",
+  "bytes": 11911,
+  "sha256": "226af04e2647b1591d6778ff193af5ce9b1c9eef5d3f52f67e72e383eae01ed3",
+  "title": "Walking_Wood.mp3 | Impact Sounds | 75 CC0 breaking falling hit sfx | 100 CC0 metal and wood SFX",
+  "author": "taure | Kenney | rubberduck | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://kenney.nl/assets/impact-sounds | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/jeyan_step_4.mp3",
+  "bytes": 11911,
+  "sha256": "f5e705de2ff1382be10da45ce7c9fa7733f97bf61796f28069b9c8818fc2934b",
+  "title": "Walking_Wood.mp3 | Impact Sounds | 75 CC0 breaking falling hit sfx | 100 CC0 metal and wood SFX",
+  "author": "taure | Kenney | rubberduck | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://kenney.nl/assets/impact-sounds | https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx | https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/key_turn.mp3",
+  "bytes": 7523,
+  "sha256": "b858e167b09f8a43498e1ff27fe417302d6f4c97ae37a027a95b9243725f5a2d",
+  "title": "Door Lock Sounds",
+  "author": "Cough-E",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/door-lock-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/knock_1.mp3",
+  "bytes": 10971,
+  "sha256": "b77563ae8647192b8b32854f29bf2ce476688b9adba9ad2e07769813cbcbaddb",
+  "title": "Angry door knocks - Wooden door.wav",
+  "author": "khenshom",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/khenshom/sounds/479333/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/knock_2.mp3",
+  "bytes": 13479,
+  "sha256": "d5a804faa5d83402bd8beaf7e4ccd90eaed815d950146fcb0bcb2af68b35edda",
+  "title": "Angry door knocks - Wooden door.wav",
+  "author": "khenshom",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/khenshom/sounds/479333/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/paper_1.mp3",
+  "bytes": 11598,
+  "sha256": "4c6eefee15f9c6c49cc5184f1075ebe2f30b0beffb956a3acf20a1151eb425a0",
+  "title": "Paper Rustling.wav",
+  "author": "acarney2019",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/acarney2019/sounds/489437/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/paper_2.mp3",
+  "bytes": 6896,
+  "sha256": "4998bf315724863753389387c2f1384b4e8006f44dd839752e832603440cd2e6",
+  "title": "Paper Rustling.wav",
+  "author": "acarney2019",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/acarney2019/sounds/489437/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/peal_bell_1.mp3",
+  "bytes": 24764,
+  "sha256": "72f730db9a91f3ef8f7c04f0e9c90a14a88ed9705b28ece8b2b3ac63c509b8e9",
+  "title": "Bell - Japanese, small | Ship Bell Single Ring",
+  "author": "Vrymaa | Sojan",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Vrymaa/sounds/739753/ | https://freesound.org/people/Sojan/sounds/353233/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/peal_bell_2.mp3",
+  "bytes": 24764,
+  "sha256": "00a2a90a195eb49323d1f32d529882c8a3f1eaeee945c49fd8bdb99f533c84c1",
+  "title": "Bell - Japanese, small | Ship Bell Single Ring",
+  "author": "Vrymaa | Sojan",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Vrymaa/sounds/739753/ | https://freesound.org/people/Sojan/sounds/353233/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/peal_bell_3.mp3",
+  "bytes": 24764,
+  "sha256": "1f06ed7709176e76c8b5cc24f6a54a2d12ecb571d2c4543a3404ac13f8c09f0b",
+  "title": "Bell - Japanese, small | Ship Bell Single Ring",
+  "author": "Vrymaa | Sojan",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Vrymaa/sounds/739753/ | https://freesound.org/people/Sojan/sounds/353233/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/peal_catch.mp3",
+  "bytes": 27271,
+  "sha256": "8e6df35a89e71877fa376d96b426da126c6c51ebb85bdb4774a36d1b33a1c0d7",
+  "title": "Bell - Japanese, small | Ship Bell Single Ring",
+  "author": "Vrymaa | Sojan",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Vrymaa/sounds/739753/ | https://freesound.org/people/Sojan/sounds/353233/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/phone_lower.mp3",
+  "bytes": 3448,
+  "sha256": "0aafb5733a312bf60f9d525605363b1eaed3a1ba0ce0abd0cd2b0f834e2b524c",
+  "title": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/phone_ping.mp3",
+  "bytes": 2194,
+  "sha256": "38876d35f0243e2e2fda8e9c264600c9042dff3e1de0ec44b2786ef6bcfc3c1a",
+  "title": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/phone_raise.mp3",
+  "bytes": 3448,
+  "sha256": "0af63ff4053ad7542ea59f962326b591f244c4e00f408f489880e0a43763079d",
+  "title": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/pickup_item.mp3",
+  "bytes": 6269,
+  "sha256": "c237c0dcdc14514f971d21a7781d3d04f2e7fd2dc1b2d4ddfd78bbc703ad5fee",
+  "title": "RPG Audio | RPG Audio | RPG Audio",
+  "author": "Kenney | Kenney | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/rpg-audio | https://kenney.nl/assets/rpg-audio | https://kenney.nl/assets/rpg-audio",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/pickup_keys.mp3",
+  "bytes": 7836,
+  "sha256": "81ad8216bfcf7d72072a1ba26c9fd43aff90a8e7d83e2a194b71f157e8351c52",
+  "title": "Picking Up Keys",
+  "author": "WeeJee_vdH",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/WeeJee_vdH/sounds/267711/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/pistol_mag.mp3",
+  "bytes": 3761,
+  "sha256": "4f99656f8dd4a67805b958a99919536ebaeca7ae55fbdfa37516dc45d9efb4d7",
+  "title": "Handgun Reload Sound Effect",
+  "author": "zer0_sol",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/handgun-reload-sound-effect",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/pistol_shot_1.mp3",
+  "bytes": 9717,
+  "sha256": "984d24d031657b7972c6c8f61522751a1260a741926631288ac60af2a302474c",
+  "title": "Small pistol gunshot indoors | The Free Firearm Sound Library",
+  "author": "acidsnowflake | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/acidsnowflake/sounds/402789/ | https://opengameart.org/content/the-free-firearm-sound-library",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/pistol_shot_2.mp3",
+  "bytes": 9717,
+  "sha256": "872b814bbf843468575f51499845d3193cb6e71a8f54f65d1f0a97b988b43f64",
+  "title": "Small pistol gunshot indoors | The Free Firearm Sound Library",
+  "author": "acidsnowflake | Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/acidsnowflake/sounds/402789/ | https://opengameart.org/content/the-free-firearm-sound-library",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/pistol_slide.mp3",
+  "bytes": 5015,
+  "sha256": "f96aba81b415e658a4bab351284533b2bc067d5b35859b5b5ea2e438faa67939",
+  "title": "Handgun Reload Sound Effect",
+  "author": "zer0_sol",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/handgun-reload-sound-effect",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/room_tone_loop.mp3",
+  "bytes": 454738,
+  "sha256": "874a9999162addc2c9b146780b503413ea6eff27cf2333209b60a5398a18018a",
+  "title": "Room Tone, Corridor, Howling Wind",
+  "author": "Kinoton",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Kinoton/sounds/558840/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/scratch_1.mp3",
+  "bytes": 14733,
+  "sha256": "0f725188f8fcae9262ab7a57b738c8724ad2f6d32b0543d1f8b774f7f1d48838",
+  "title": "SFX - Scratches on Wood.wav",
+  "author": "fattirewhitey",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/fattirewhitey/sounds/397127/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/scratch_2.mp3",
+  "bytes": 22883,
+  "sha256": "3fd1c7591633dd6e52f514d1008fbb6b49c6f0bcf84f21d00dde3c7438ccbf8a",
+  "title": "SFX - Scratches on Wood.wav",
+  "author": "fattirewhitey",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/fattirewhitey/sounds/397127/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/screamer_shriek.mp3",
+  "bytes": 27898,
+  "sha256": "dbcd3c08161354f4e00b11cb432ffe362668675227161efb931f5404f25476af",
+  "title": "Scary horror terror shriek",
+  "author": "SamsterBirdies",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/SamsterBirdies/sounds/580320/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shambler_alert.mp3",
+  "bytes": 24137,
+  "sha256": "7d0ea1e2311a00a3cb864833024f42dd49ea6022a327ac188745c5323fb4ef46",
+  "title": "RPG Sound Pack",
+  "author": "artisticdude",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/rpg-sound-pack",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shambler_death.mp3",
+  "bytes": 25391,
+  "sha256": "61f86a1f7af3d66489b04d5fc6bc7040221f558d42bedd031f77466bbbfbbe2c",
+  "title": "Ghost / Monster Voice Moaning Growling",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shambler_groan_loop_1.mp3",
+  "bytes": 86831,
+  "sha256": "e8c66301bb058548ea44edba6547445ae9ec229903a6f116611aa1fdccafd924",
+  "title": "Ghost / Monster Voice Moaning Growling",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shambler_groan_loop_2.mp3",
+  "bytes": 82755,
+  "sha256": "9bd317851c55619cb7fea466de0f332b9cf2524ecbf46175eca4ffd74d260bf1",
+  "title": "Ghost / Monster Voice Moaning Growling",
+  "author": "qubodup",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shambler_groan_loop_3.mp3",
+  "bytes": 87144,
+  "sha256": "e06021bd0fa1bc8f0a64f23cd04e749f398f9411ce041f4637eb87c9baf67299",
+  "title": "RPG Sound Pack | RPG Sound Pack",
+  "author": "artisticdude | artisticdude",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/rpg-sound-pack | https://opengameart.org/content/rpg-sound-pack",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shambler_hit.mp3",
+  "bytes": 8463,
+  "sha256": "39cbc071f21addc6643bb7b49ab0ad0e9acaf96ef995735f18f4b3bf2a4817bf",
+  "title": "RPG Sound Pack",
+  "author": "artisticdude",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/rpg-sound-pack",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shotgun_blast.mp3",
+  "bytes": 16927,
+  "sha256": "fd5613354a3b4fbb5f84ec1b78bfa906f5d70db2e4be9a7f338b929c53a0389e",
+  "title": "The Free Firearm Sound Library",
+  "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/the-free-firearm-sound-library",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shotgun_rack.mp3",
+  "bytes": 6269,
+  "sha256": "1c8c4f3b9425bbf54105c5073eecc5004c77c35da468227b617ccc1c39f346b7",
+  "title": "Shotgun Reload Sound effects",
+  "author": "zer0_sol",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/shotgun-reload-sound-effects",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/shotgun_shell.mp3",
+  "bytes": 7523,
+  "sha256": "d609578d608d7863df41d7b99068e497ed9e08dd4d921acd318c7c265dbffcfb",
+  "title": "Shotgun Reload Sound effects",
+  "author": "zer0_sol",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/shotgun-reload-sound-effects",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sickle_glitch_1.mp3",
+  "bytes": 6896,
+  "sha256": "73795f38a2d18c4d78c4d5796c9d1bc15f3635463b02103c2d62b13d6982df20",
+  "title": "Interference Static.wav | Interface Sounds | Interface Sounds | Interface Sounds | Interface Sounds",
+  "author": "Thimblerig | Kenney | Kenney | Kenney | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Thimblerig/sounds/620124/ | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sickle_glitch_2.mp3",
+  "bytes": 6896,
+  "sha256": "c56870661f5c0646fd3ad3a9ec97f25defc66ba91ca93a6652a64cdab1ca5631",
+  "title": "Interference Static.wav | Interface Sounds | Interface Sounds | Interface Sounds | Interface Sounds | Interface Sounds",
+  "author": "Thimblerig | Kenney | Kenney | Kenney | Kenney | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Thimblerig/sounds/620124/ | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sickle_glitch_3.mp3",
+  "bytes": 6896,
+  "sha256": "06ca20433b40912f4a9937f12ddfa1e0b0b77e54ef66f2fda231d2ce74c22fc7",
+  "title": "Interference Static.wav | Interface Sounds | Interface Sounds | Interface Sounds",
+  "author": "Thimblerig | Kenney | Kenney | Kenney",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Thimblerig/sounds/620124/ | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds | https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sickle_screech.mp3",
+  "bytes": 18181,
+  "sha256": "5eb3168af304832c224c6ea73227a30e080e4a6fb2ed791ea68b3c36ac5711b8",
+  "title": "Microphone feedback.wav | Interference Static.wav",
+  "author": "JavierSerrat | Thimblerig",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/JavierSerrat/sounds/470111/ | https://freesound.org/people/Thimblerig/sounds/620124/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sickle_static_loop.mp3",
+  "bytes": 106893,
+  "sha256": "65aa1dc020ac6c7a9da97552a23a97401c41600a894ded16e4138409d876df5c",
+  "title": "Interference Static.wav",
+  "author": "Thimblerig",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Thimblerig/sounds/620124/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_soft_1.mp3",
+  "bytes": 4075,
+  "sha256": "6ade2ee7ec2d007d503d6b2a0b769c2a6a197a0bd7b760bb299dd265293cc225",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_soft_2.mp3",
+  "bytes": 4075,
+  "sha256": "6479e45ffba97f85f9b418a06498255f3982ba8da273340074410b9ada190d7a",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_soft_3.mp3",
+  "bytes": 4075,
+  "sha256": "d10f997a33ee20b39555b3a7827efaa549ed2affee4bb51ff64a59c210f3e5e8",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_soft_4.mp3",
+  "bytes": 4075,
+  "sha256": "3f855d568b9bb250e4c690b80db42dad469c8c57b62d383b639b265e8bbdb94c",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_tile_1.mp3",
+  "bytes": 4388,
+  "sha256": "ea1283428d087782b728687ee18ee91e96d0a3ec1b2f0e1285cb3b88cd53e8ee",
+  "title": "Footsteps on Tiles.wav",
+  "author": "RutgerMuller",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_tile_2.mp3",
+  "bytes": 4388,
+  "sha256": "00df16c3ca782bd9c4c395a9bb014b146b92df3312e259872fef5157ca16cdce",
+  "title": "Footsteps on Tiles.wav",
+  "author": "RutgerMuller",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_tile_3.mp3",
+  "bytes": 4388,
+  "sha256": "ba1835396660f1c528cfa996b985284b91b4c530cd9cb48e09407674a3741ac0",
+  "title": "Footsteps on Tiles.wav",
+  "author": "RutgerMuller",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_tile_4.mp3",
+  "bytes": 4388,
+  "sha256": "ef9cb4e0c1fb93802a360600266361f20aa1f99f5b37d92d00be7cf0c62ce854",
+  "title": "Footsteps on Tiles.wav",
+  "author": "RutgerMuller",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_tile_5.mp3",
+  "bytes": 4388,
+  "sha256": "2975e716ae56b581622a6578ebfc2979a9172a7416afe91fbaf3abfcde6e132b",
+  "title": "Footsteps on Tiles.wav",
+  "author": "RutgerMuller",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_wood_1.mp3",
+  "bytes": 4388,
+  "sha256": "3d1d8ba7fa0c8037bd7d97ed28ac79e4a0e350ef6e46ffccab2a208dafd6b849",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_wood_2.mp3",
+  "bytes": 4388,
+  "sha256": "58175b98fa2f8dbf4141658e5c45efc262cd46714b9ca3d38b1e59f632cb87c3",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_wood_3.mp3",
+  "bytes": 4388,
+  "sha256": "834f088724367b14f3efbedf8f3f841f2ce9c36b104fed7dadb6b2ed11feec6a",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_wood_4.mp3",
+  "bytes": 4388,
+  "sha256": "8b6dd12d61012fb9d278cdcc781db75584116cd8a6d7949a3f510db4a8df4806",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_wood_5.mp3",
+  "bytes": 4388,
+  "sha256": "aa67dae9f414b0901006a1f474df527b5fa9c2a5f471de125abb2c1f3a254a1d",
+  "title": "Footsteps on wooden flooring.wav",
+  "author": "Rickmk2",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sting_dread.mp3",
+  "bytes": 78680,
+  "sha256": "b2dc29250042797840151f2b111d3ae957035675b7ba7dd4ddfa41ab2a900d80",
+  "title": "4 Atmospheric Ghostly Loops | 4 Atmospheric Ghostly Loops",
+  "author": "Independent.nu | Independent.nu",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/4-atmospheric-ghostly-loops | https://opengameart.org/content/4-atmospheric-ghostly-loops",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sting_jump.mp3",
+  "bytes": 16300,
+  "sha256": "b90e396924bca3d3fd0348c4fc5d687da2778bda76c75f112aa18b8dcb055c03",
+  "title": "Jumpscare Scream | Impact Sounds | Wooden Floor Body Slams",
+  "author": "Breviceps | Kenney | Project_Trident",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Breviceps/sounds/587354/ | https://kenney.nl/assets/impact-sounds | https://freesound.org/people/Project_Trident/sounds/128103/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sting_reveal.mp3",
+  "bytes": 55484,
+  "sha256": "cdccb4b30dbebcdfb236c081e0de844fb71e272ea25890fb011e16599091c7ef",
+  "title": "Bell dings/chimes | Impact Sounds | Ship Bell Single Ring",
+  "author": "PWL | Kenney | Sojan",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/bell-dingschimes | https://kenney.nl/assets/impact-sounds | https://freesound.org/people/Sojan/sounds/353233/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/sting_spotted.mp3",
+  "bytes": 6269,
+  "sha256": "8e9993af1303f59e55cdf69d063b357aaf455944284aed93dea48b0e0061ef9b",
+  "title": "Impact Sounds | 100 CC0 metal and wood SFX",
+  "author": "Kenney | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds | https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/ui_click_1.mp3",
+  "bytes": 3761,
+  "sha256": "15ad5822fd6ab80cbb181835b0d250c81b1748230879cd89d7d273aa57041b35",
+  "title": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/ui_click_2.mp3",
+  "bytes": 3448,
+  "sha256": "32fdca2469900256e56b683f5c701875318a1ceecacaf2d136bedbdad906df5e",
+  "title": "Interface Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/interface-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/wet_step_1.mp3",
+  "bytes": 4388,
+  "sha256": "013b41c5c0f4301ef231b72d75269b01b0030030d3b28bf6136e457bc6bb7f69",
+  "title": "Walking_Wood.mp3 | 100 CC0 SFX #2",
+  "author": "taure | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://opengameart.org/content/100-cc0-sfx-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/wet_step_2.mp3",
+  "bytes": 5642,
+  "sha256": "88ff6df726fb7c2d0ac65d0455e68cbe039ef7ae6bcbc3c89b28a623d2e308fa",
+  "title": "Walking_Wood.mp3 | 100 CC0 SFX #2",
+  "author": "taure | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://opengameart.org/content/100-cc0-sfx-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/wet_step_3.mp3",
+  "bytes": 5642,
+  "sha256": "97f8fbd635bf64c9ca6f72e8abc495935c771a5a5b71827b9d2f56722f04c4dd",
+  "title": "Walking_Wood.mp3 | 100 CC0 SFX #2",
+  "author": "taure | rubberduck",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/taure/sounds/362777/ | https://opengameart.org/content/100-cc0-sfx-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/whisper_loop.mp3",
+  "bytes": 83069,
+  "sha256": "ceb1c06b136f76383f602ad54a3dfb52247b6c9145ad8641fbee25c2a75a07ba",
+  "title": "Young boy, frightened breathing.wav",
+  "author": "SpliceSound",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/SpliceSound/sounds/260186/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/wind_loop.mp3",
+  "bytes": 293093,
+  "sha256": "6d2ba8953fb58d8da32ef4226ddf85d2a30caa535ceafc86b043cf1f7896da68",
+  "title": "wind whistling spooky haunted howling",
+  "author": "squashy555",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/squashy555/sounds/331892/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/creatures/cumshas.glb",
+  "bytes": 1502216,
+  "sha256": "5c96e584c60b015b8c5688e307d7b10843a27c511acc17a2438397d52cdb1719",
+  "title": "3D Horror Game Monster",
+  "author": "City Building Game Art (HorrorGameMaker.com)",
+  "license": "CC0-1.0",
+  "source": "https://opengameart.org/content/3d-horror-game-monster",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/creatures/humanoid.glb",
+  "bytes": 862372,
+  "sha256": "490a4783f04792460584cf8b9f63c5fdcaaca023b016e83d840eac818cf6e70a",
+  "title": "Universal Base Characters (Standard) | Universal Animation Library (Standard)",
+  "author": "Quaternius | Quaternius",
+  "license": "CC0-1.0",
+  "source": "https://quaternius.itch.io/universal-base-characters | https://quaternius.itch.io/universal-animation-library",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/creatures/humanoid_anims.glb",
+  "bytes": 1230704,
+  "sha256": "a655301fefcc786c1e152104a0bede0df8e5b3e5b63765329d2aa8cd54b68ae5",
+  "title": "Universal Animation Library (Standard) | Universal Animation Library 2 (Standard)",
+  "author": "Quaternius | Quaternius",
+  "license": "CC0-1.0",
+  "source": "https://quaternius.itch.io/universal-animation-library | https://quaternius.itch.io/universal-animation-library-2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/creatures/humanoid_f.glb",
+  "bytes": 834948,
+  "sha256": "40de66a997918de21f77a9494fe70d666d4b59ff458f103e56ed7b229445d859",
+  "title": "Universal Base Characters (Standard) | Universal Animation Library (Standard)",
+  "author": "Quaternius | Quaternius",
+  "license": "CC0-1.0",
+  "source": "https://quaternius.itch.io/universal-base-characters | https://quaternius.itch.io/universal-animation-library",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/antique_ceramic_vase_01.glb",
+  "bytes": 68456,
+  "sha256": "396970327a35c6b3c7f27da5c4335522398749d05f27cfddf2755e95532a5811",
+  "title": "Antique Ceramic Vase 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/armchair_01.glb",
+  "bytes": 476536,
+  "sha256": "4425d8298739c0abee0a70aab58d8a2f91df92feca97406a63b35f64f61d9da2",
+  "title": "Arm Chair 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/ArmChair_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/binder_notebook.glb",
+  "bytes": 87360,
+  "sha256": "26426ea93a5756e89e71314d5b46dd1da329ee58d7b666804a84d188cbd1a5fb",
+  "title": "Binder Notebook",
+  "author": "DaDrood",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/binder_notebook",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/book_encyclopedia_set_01.glb",
+  "bytes": 415728,
+  "sha256": "7182d2f02c50a73a8f113d7b1d03b69b16dec0baafe6b669f1faebc77602deaf",
+  "title": "Book Encyclopedia Set 01",
+  "author": "John Malcolm",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/brass_candleholders.glb",
+  "bytes": 614316,
+  "sha256": "44f8c07a60cbeeff0adf4bb09b231767b8af255a43e28a01f926379e600a10ca",
+  "title": "Brass Candleholders",
+  "author": "Tina",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/brass_candleholders",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/brass_goblets.glb",
+  "bytes": 215256,
+  "sha256": "381a20bdbf47db60cfbb561a0138e1b0b5ea2c23d289c940b81fb0e014941bdd",
+  "title": "Brass Goblets",
+  "author": "Tina",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/brass_goblets",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/brass_pan_01.glb",
+  "bytes": 79012,
+  "sha256": "ecae0443d7a70cfc3b36c5eee8e8e1faa885f1a16f0fa819cc0d0ea0c3fb595b",
+  "title": "Brass Pan 01",
+  "author": "Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/brass_pan_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/brass_pot_01.glb",
+  "bytes": 69344,
+  "sha256": "d52e45d5713b51591ddc9271b9500f8970b2ef491226968a944e6ff1b02dd74f",
+  "title": "Brass Pot 01",
+  "author": "Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/brass_pot_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/brass_vase_01.glb",
+  "bytes": 66268,
+  "sha256": "2acfb0c1ae0e60288532d0689c430461bf992deccd3244900dfa8cbb36a4b650",
+  "title": "Brass Vase 01",
+  "author": "Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/brass_vase_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/carved_wooden_plate.glb",
+  "bytes": 72052,
+  "sha256": "8710f9c464dd2f7d56ee4140a944c95249a995c096c4c5e9a5dca885edf54f4b",
+  "title": "Carved Wooden Plate",
+  "author": "Jan Martens",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/carved_wooden_plate",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/ceramic_pot.glb",
+  "bytes": 94636,
+  "sha256": "426c5fe4d008358d9badac22084636ebc1bd517f24fccfc5197849612b202a79",
+  "title": "Ceramic Pot",
+  "author": "Aron Łyczek",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/ceramic_pot",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/ceramic_vase_01.glb",
+  "bytes": 43176,
+  "sha256": "527c61fdd557c8cc940cc4ede795eea87f4b09f9977a24d8656d23538c8c939a",
+  "title": "Ceramic Vase 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/ceramic_vase_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/chandelier_01.glb",
+  "bytes": 444372,
+  "sha256": "92d665c03e1bda1c4eb789cbf4df9e8e79b01f5c1e6518c5417584290decaa27",
+  "title": "Chandelier 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Chandelier_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/chandelier_02.glb",
+  "bytes": 205176,
+  "sha256": "8697e8fc7cc520589b713bf3bf783427390d9b5503f4a75c2b5eb30cb706fc3f",
+  "title": "Chandelier 02",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Chandelier_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/chandelier_03.glb",
+  "bytes": 205524,
+  "sha256": "963c0e0ddf821eef1ba74ac86dcf68d3e3cfba2477e222f8258ad8425e2d4637",
+  "title": "Chandelier 03",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Chandelier_03",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/cheesebox_01.glb",
+  "bytes": 75668,
+  "sha256": "ed6e755a9d6b9c446999dd94db55de525f31c85e12bc5653c1fe797a0306258a",
+  "title": "CheeseBox_01",
+  "author": "Gabriel Radić",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/CheeseBox_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/chess_set.glb",
+  "bytes": 350364,
+  "sha256": "c7d673a647b0d369406a3578553acf921a57194af0e44c49298e08442d10852e",
+  "title": "Chess Set",
+  "author": "Riley Queen",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/chess_set",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/classicconsole_01.glb",
+  "bytes": 375252,
+  "sha256": "4db5d90ec90cdaa83722a60a6a0e9ffa6030834f90db9e4a0f6ee159bdb2a2b8",
+  "title": "Classic Console 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/ClassicConsole_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/classicnightstand_01.glb",
+  "bytes": 183076,
+  "sha256": "321995ff9800fb73087144942ba6a302a31d3cae2ec29ea33a9bacffd28fd748",
+  "title": "Classic Nightstand 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/ClassicNightstand_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/dining_chair_02.glb",
+  "bytes": 229492,
+  "sha256": "1f12bdc250b5d9d84236fa79df154ecce9eea107c74f0fbe419181f4d230b601",
+  "title": "Dining Chair 02",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dining_chair_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/dining_table.glb",
+  "bytes": 329268,
+  "sha256": "8b00bf47a82286799e92d4a9419a27cbc1d7e242d128e172cb4afbb964fc2d09",
+  "title": "Dining Table",
+  "author": "Aron Łyczek",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dining_table",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/fancy_picture_frame_01.glb",
+  "bytes": 104124,
+  "sha256": "1b90a158c73141ebfa799169fc67ff9dd890d414c2ab6b93c93703ccd8ff5904",
+  "title": "Fancy Picture Frame 01",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/fancy_picture_frame_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/fancy_picture_frame_02.glb",
+  "bytes": 197672,
+  "sha256": "3dbefd8073508360d352d311bbb687130ba7b61a673f67b5c14832401bf87800",
+  "title": "Fancy Picture Frame 02",
+  "author": "Rob Tuytel, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/fancy_picture_frame_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/gothic_coffee_table.glb",
+  "bytes": 510660,
+  "sha256": "d9348faccf225f50179f98232f16d20f9c6e537331fd36987d5552858db56802",
+  "title": "Gothic Coffee Table",
+  "author": "Ulan Cabanilla",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/gothic_coffee_table",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/gothic_statue.glb",
+  "bytes": 940580,
+  "sha256": "4f42b4554366ef34c498740ba04f3baf1bc9e52de553e17f4a31ab5db9f5ad07",
+  "title": "Gothic Statue",
+  "author": "Benny Weimer",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/gothic_statue",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/gothicbed_01.glb",
+  "bytes": 432332,
+  "sha256": "8c58141d67eabd5520cd56eb0ac020a1dbdf881739d82e0796d507e837856f7f",
+  "title": "Gothic Bed 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/GothicBed_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/gothiccabinet_01.glb",
+  "bytes": 394664,
+  "sha256": "cf7dde1ff476a38f62fc8221fb8c453eab8d92ccdb0760cb98f5fd8037e215df",
+  "title": "Gothic Cabinet 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/GothicCabinet_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/gothiccommode_01.glb",
+  "bytes": 248664,
+  "sha256": "9f9e649f2fe7bdba755bb13c286f976178527c80577d080d8118f3bc303c5842",
+  "title": "Gothic Commode 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/GothicCommode_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/greenchair_01.glb",
+  "bytes": 313056,
+  "sha256": "c99966844fc231462882d62db77b31910561cb2b2c066b669b702a14e9cd358c",
+  "title": "Green Chair 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/GreenChair_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hanging_picture_frame_02.glb",
+  "bytes": 96716,
+  "sha256": "e2bed97a32c8abb41419b0e69700e33c19ac30566dc7b8cbe89694a8ad8c4793",
+  "title": "Hanging Picture Frame 02",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hanging_picture_frame_03.glb",
+  "bytes": 149600,
+  "sha256": "93f059a30f9bf9077f4ab0f66da3ee91f774a78cb8d5dbbad3074680749d13b5",
+  "title": "Hanging Picture Frame 03",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/hanging_picture_frame_03",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_armoire.glb",
+  "bytes": 228380,
+  "sha256": "c400626b33f2b0eb231c8db286bc740b0a14d8b19df1ed01cf6929e389ad364f",
+  "title": "Warn Wardrobe",
+  "author": "crazyshroomz",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/warn-wardrobe-b3a99e956be64ab6958f7f5e1895f031",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_bathtub.glb",
+  "bytes": 220748,
+  "sha256": "43925c63e3d5718cd0f4ece93d2b784f221dfd85e919ede0a815fc2c3ffa4d0a",
+  "title": "Old Bathtube",
+  "author": "wolkoed",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/old-bathtube-2f1706233a3248cf9a74586fc2e7120c",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_corset_form.glb",
+  "bytes": 359112,
+  "sha256": "34fc00bbdf4e6c825fa97b03838f7117ff9367fbe5b700d020cc8672c07d1fd5",
+  "title": "Corset",
+  "author": "Microsoft",
+  "license": "CC0-1.0",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/Corset",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_cradle.glb",
+  "bytes": 353812,
+  "sha256": "715ace7741904095c9f0c18db41329f7526fc92e8d4aa5cda9820dda5cffbfb2",
+  "title": "Cradle (2020)",
+  "author": "Agecroft",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/cradle-2020-045b13a746ce49f1a38977af3012d479",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_crib.glb",
+  "bytes": 328744,
+  "sha256": "4a1a3844745d170adbc9ba1a1c3b9628c2339e18b1a5fc505f5ba4dfaede3207",
+  "title": "Wooden Baby Crib",
+  "author": "LincolnLabs",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/wooden-baby-crib-c05d9d2c510d4ddfa98bd25f08358211",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_deer_head.glb",
+  "bytes": 153468,
+  "sha256": "846c27bb5b1f8c6052d2d878dae0fb49285bcc0ea09d78efa1ea0e53b02f499e",
+  "title": "Deerhead",
+  "author": "ncassab",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/deerhead-d28946e401a5474a8d63f2184704b5db",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_doll_head.glb",
+  "bytes": 153268,
+  "sha256": "9bfbbc0c6d2be02606078750cf2259e8f4629a154ec35b89763f600eca68691f",
+  "title": "Creepy Doll Head",
+  "author": "MacDesigns",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/creepy-doll-head-05466f98b03e4a6bb35ee0d89d02ed18",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_dress_form.glb",
+  "bytes": 137532,
+  "sha256": "dac24dd664e654d8dfe5dde5cc59e0f869bec99ffb0ff23aff0ee4bd74dd7641",
+  "title": "1900 dress form",
+  "author": "Aleksei Moskvin",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/1900-dress-form-6353b94707ae4e799509364efb4480c1",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_fire_irons.glb",
+  "bytes": 399064,
+  "sha256": "ef8ac247c130dd077625abf2f3d713b9b28bdcd1f17859e020033c2d33961f4d",
+  "title": "Fireplace Tools Set",
+  "author": "Rocz3D",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/fireplace-tools-set-c125309f1c1340a5adfbd8de48d38165",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_fire_screen.glb",
+  "bytes": 113760,
+  "sha256": "e3eaa580290887656706557816ef3fb53c7f45742d0a44a30d09fc27f5f127d5",
+  "title": "Antique Fire Screen",
+  "author": "CGIME06",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/antique-fire-screen-26d5738d98f746279f50946808f5c68e",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_fireplace.glb",
+  "bytes": 516176,
+  "sha256": "ddd1d0d0b4d9862f27eb43d6cf9b9df1f72740f35e7247140aee852d6f67cf76",
+  "title": "Oatlands Park Fireplace",
+  "author": "glasgowmuseums",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/oatlands-park-fireplace-d74fe57bb6e04a218280415d40ad34d8",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_gramophone.glb",
+  "bytes": 344940,
+  "sha256": "4ed253d42b14baaedd81b1473e4987f135093c12aff68a00444ca941d759ef38",
+  "title": "Vintage Gramophone",
+  "author": "Maxim Mavrichev",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/vintage-gramophone-a7508a4233a344008029d21a2f0024bd",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_grand_piano.glb",
+  "bytes": 469404,
+  "sha256": "97a7a86a57647df41ec21449e731c18113b731fd1165b1bd6f616e4255a73da3",
+  "title": "Old Wooden Grand Piano",
+  "author": "Mikael H.",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/old-wooden-grand-piano-c7c82e2445544191b541f2240ae8c4e7",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_kitchen_sink.glb",
+  "bytes": 180484,
+  "sha256": "ca82059bff69ae51e9093d68b0adb7b7167edbcc2e10eee73e07d3fa89b1fac1",
+  "title": "Victorian kitchen sink",
+  "author": "Tijerín Art Studio",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/victorian-kitchen-sink-83b0c871f6c64962b7a24b59a4f2156c",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_music_box.glb",
+  "bytes": 239076,
+  "sha256": "7aa1787e5fc326b62111ae3156ccf165f31ec3e912eaba4abf072f086906dd39",
+  "title": "Old Music Box",
+  "author": "Friendly Ninja 27",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/old-music-box-a2f9d3e31f5045579881b3d671a1120f",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_nail_doll.glb",
+  "bytes": 140988,
+  "sha256": "bab48344e68ee8ec2d1b80c4a6d141a797e8fd09024c33f57e3323cf3646ab38",
+  "title": "Horror Doll",
+  "author": "Lukas Bobor",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/horror-doll-5c9c1294796144249021535eea25aef2",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_pedestal_sink.glb",
+  "bytes": 299524,
+  "sha256": "4027ad40f5dae5be5ae414b5f70e4eb42a4d622286cf1eec8df2cc6a17a426ec",
+  "title": "Washbasin Model",
+  "author": "Daniyal Malik",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/washbasin-model-c0c2077d4ee04851b202d7428e82e1d4",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_porcelain_doll.glb",
+  "bytes": 352108,
+  "sha256": "5a30a3650b9f8f436142b55e1dabc27addbe930eb0a2bd5d9c22be9ce06b8c53",
+  "title": "Doll 4",
+  "author": "IU Indianapolis University Library",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/doll-4-5be2b6019f804566a8a390c6e0725e25",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_potbelly_stove.glb",
+  "bytes": 444100,
+  "sha256": "9319178aa32b5b777f8990d82c18a9aa7ba3f6308e3fa6d602e4053e03058d7a",
+  "title": "Old weathered stove",
+  "author": "LukeThePunk666",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/old-weathered-stove-bf6c5ab4f24f4dbcb1c3df537c860c24",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_range.glb",
+  "bytes": 406140,
+  "sha256": "dfc99ceedb4f06383518dab73abf969b2112a521ea6c35e8906453fa4620cd03",
+  "title": "\"Star 6\" Cast Iron Stove from Sukeek's Cabin",
+  "author": "Jefferson Patterson Park and Museum",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/star-6-cast-iron-stove-from-sukeeks-cabin-da4bd868e0c04fc59678391b0128ede8",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_rocking_horse.glb",
+  "bytes": 443032,
+  "sha256": "5388569324e50a62e71a41ac0bbc419481909a7b602527b6b69d50ffa1e55c05",
+  "title": "Rocking Horse",
+  "author": "jasminebeatrice",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/rocking-horse-ce01eb59154c488f851bd16d84d76651",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_secretary.glb",
+  "bytes": 267888,
+  "sha256": "6d18c402ce43f6b798fcd4632137bc8e7ce84111b59ce40aad0c09127601cd24",
+  "title": "Antique Wardrobe",
+  "author": "matejbiskup97",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/antique-wardrobe-9e194868da754d55afc876127dc8f74b",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_skull.glb",
+  "bytes": 81336,
+  "sha256": "bcf515a98b46af5758d9f9db498635b68449e9fc610a0397b356426df900ca64",
+  "title": "ScatteringSkull",
+  "author": "Vladimir Petkovic",
+  "license": "CC0-1.0",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/ScatteringSkull",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_stuffed_bird.glb",
+  "bytes": 366764,
+  "sha256": "91c908eccc910611fb997ad50f798fcf04f5c13b393813bd0b36e2792e21c602",
+  "title": "Belted Kingfisher",
+  "author": "RISD Nature Lab",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/belted-kingfisher-abb60727b81c4c309eea4e785ac6bb8e",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_toilet.glb",
+  "bytes": 234160,
+  "sha256": "d82b443191c124024ba4ac8851c75420df5aa763f5bad5b556d8eacd94b647da",
+  "title": "Dirty Toilet",
+  "author": "tadeomosconi",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/dirty-toilet-a37513c8c94c454ea5cf19732f6ff493",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_wardrobe.glb",
+  "bytes": 384412,
+  "sha256": "bb78265700e8001adfd963f499b54e6cf495b64d6e967bf1c4d19b754769cca1",
+  "title": "Antique Wardrobe",
+  "author": "Darren McNerney 3D",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/antique-wardrobe-d9892e64d3194bc3843be84ecf589b1c",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/hero_wheelchair.glb",
+  "bytes": 525420,
+  "sha256": "3bd1608b3538ff6a9a26fc78464bd19345ee3fc484c1f4a4240de42f6a866234",
+  "title": "Wheelchair",
+  "author": "mejem",
+  "license": "CC-BY-4.0",
+  "source": "https://sketchfab.com/3d-models/wheelchair-851385df23ca45f9ba8ece8f36c9b98a",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/industrial_wall_sconce.glb",
+  "bytes": 100720,
+  "sha256": "c227eea439128b8cf2d26b79a1017cd724df16a25e209a60b893012aafa21161",
+  "title": "Industrial Wall Sconce",
+  "author": "Ulan Cabanilla",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/industrial_wall_sconce",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/jug_01.glb",
+  "bytes": 52208,
+  "sha256": "49fac61984ec4168d336b41d850c34e566921ae5a62566a18b3a5cdc4802e5c0",
+  "title": "Jug 01",
+  "author": "Kuutti Siitonen",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/jug_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/lantern_01.glb",
+  "bytes": 136204,
+  "sha256": "dba11ff54fae019b9c381f30f7726822203d708809fe6f1ed49c1f97ece2cc67",
+  "title": "Lantern 01",
+  "author": "Rajil Jose Macatangay",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Lantern_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/lantern_chandelier_01.glb",
+  "bytes": 326808,
+  "sha256": "c1aa4dd570558db05949c6f1360ab6ce5e02e1640d2ef2ba4d4234ae507862cd",
+  "title": "Lantern Chandelier 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/lantern_chandelier_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/large_iron_gate.glb",
+  "bytes": 530120,
+  "sha256": "214f1fac087093c4cacb83ecdeef21e671a15dc3fe1942757d52acd3a197e668",
+  "title": "Large Iron Gate",
+  "author": "Josh Dean",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/large_iron_gate",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/lion_head.glb",
+  "bytes": 162640,
+  "sha256": "d5bacd1a9540d94ae600980b80c3f2fb1a95441f615b457292dc6cbaa8f5b1a7",
+  "title": "Lion Head",
+  "author": "Tina",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/lion_head",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/mantel_clock_01.glb",
+  "bytes": 124516,
+  "sha256": "6c75741fc6768891004ec387ece10aab42c406362af429c722e751e6f0b2df35",
+  "title": "Mantel Clock 01",
+  "author": "Yann Kervran, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/mantel_clock_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/marble_bust_01.glb",
+  "bytes": 143688,
+  "sha256": "adb5875b7c8b8d228c499f766fae44da379086ede90516cc35a979301b158546",
+  "title": "Marble Bust 01",
+  "author": "Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/marble_bust_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/metal_jug.glb",
+  "bytes": 67808,
+  "sha256": "99f286b42028a1c4f01213ec88e5e54d5febaed900c325c551e7e0e93de00077",
+  "title": "Metal Jug",
+  "author": "Anzor Lezhava",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/metal_jug",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/ornate_mirror_01.glb",
+  "bytes": 128812,
+  "sha256": "ef0b176a388db188bee38613356bd2867356b0940d5b3eb06fcb32e8c8482f7a",
+  "title": "Ornate Mirror 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/ornate_mirror_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/ottoman_01.glb",
+  "bytes": 379584,
+  "sha256": "8033295ca273005112a2058735b4100d21f7e98a100e9777bc6e7fba7d0ca4b7",
+  "title": "Ottoman 01",
+  "author": "Caspian Fortune",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Ottoman_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/painted_wooden_bench.glb",
+  "bytes": 249012,
+  "sha256": "f5b0c367a7a2953a8fd6896c1f7864c7a160bb0c3c70e59b7ec6f464ff60e809",
+  "title": "Painted Wooden Bench",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_wooden_bench",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/painted_wooden_cabinet.glb",
+  "bytes": 245732,
+  "sha256": "54bdc76545c26d93cb679c091b65fe454cbe22fbb479d98bea4f287b589c0668",
+  "title": "Painted Wooden Cabinet",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_wooden_cabinet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/painted_wooden_cabinet_02.glb",
+  "bytes": 160040,
+  "sha256": "f38c7605cde46651ca9de4e52d2416a6e6fc8a42802b103662ac8b53b27a5c85",
+  "title": "Painted Wooden Cabinet 02",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/painted_wooden_shelves.glb",
+  "bytes": 73912,
+  "sha256": "3cb39ca0b292568add32b920818bcd6768c80d8a13f555383d798e3f4fad55b7",
+  "title": "Painted Wooden Shelves",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_wooden_shelves",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/painted_wooden_stool.glb",
+  "bytes": 90468,
+  "sha256": "aebf79eb5f1a108651855981a68f3cea4cd742c07aa5a5a690543712a1563aba",
+  "title": "Painted Wooden Stool",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_wooden_stool",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/painted_wooden_table.glb",
+  "bytes": 145108,
+  "sha256": "032df63433ef199a2fe513332eacd20eb5601f6bcbde455c06d69a35650f6a0d",
+  "title": "Painted Wooden Table",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_wooden_table",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/pot_enamel_01.glb",
+  "bytes": 71924,
+  "sha256": "0aff9d09f9e39afdcdd59df167c992336afe4ba5300cdf3a4dbbe59cc768b07e",
+  "title": "Pot Enamel 01",
+  "author": "Kuutti Siitonen",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/pot_enamel_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/rockingchair_01.glb",
+  "bytes": 318660,
+  "sha256": "f431fdef3c175cd33d4f45e81253cc2372144573602db9c4d91c19dd9bf4dce2",
+  "title": "Rockingchair 01",
+  "author": "Jorge Camacho",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Rockingchair_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/round_wooden_table_01.glb",
+  "bytes": 201604,
+  "sha256": "84f901f46450205eb8b1b9979f7007b0c7bd1925e225172cc589946b42dd63df",
+  "title": "Round Wooden Table 01",
+  "author": "Ulan Cabanilla",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/round_wooden_table_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/round_wooden_table_02.glb",
+  "bytes": 236464,
+  "sha256": "8cd71ce304e1e56d2730141cc1ca8120f254c30dcc04ad6657de4de27b7b8ebb",
+  "title": "Round Wooden Table 02",
+  "author": "Ulan Cabanilla",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/round_wooden_table_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/scandinavian_masonry_heater.glb",
+  "bytes": 373224,
+  "sha256": "ba0870df0d23a6be0a927423d0d9dab959ca0fb77c4a85dfb3fa5f4d928d84bc",
+  "title": "Scandinavian Masonry Heater",
+  "author": "Kuutti Siitonen",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/scandinavian_masonry_heater",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/service_pistol.glb",
+  "bytes": 558848,
+  "sha256": "74d6114ca38b72ef12cd14738d3897f57f439df9b3af32f0bebef00e9e1a792d",
+  "title": "Service Pistol",
+  "author": "Mateusz Sadek",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/service_pistol",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/side_table_tall_01.glb",
+  "bytes": 95880,
+  "sha256": "8b8f869aebc87a8735846e85465c7c4cd250170fcb028a3439b5496c56658c88",
+  "title": "Side Table Tall 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/side_table_tall_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/sofa_01.glb",
+  "bytes": 237452,
+  "sha256": "e599308673528523ddcb50793e3e2fcc23cd325c78212393921b0bb7600cabc5",
+  "title": "Sofa 01",
+  "author": "Kirill Sannikov",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/Sofa_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/sofa_03.glb",
+  "bytes": 330976,
+  "sha256": "c25eac6d6795508046e4cf59190d06ee6a1cd4b692bc2ed2e647c1b53420d58f",
+  "title": "Sofa 03",
+  "author": "Fran Calvente",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/sofa_03",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/spinning_wheel_01.glb",
+  "bytes": 593976,
+  "sha256": "2513f15c62c2be423870a41cc50cabc6c55a8d2a9473c1e4196f8907ea998a77",
+  "title": "Spinning Wheel 01",
+  "author": "Sofia Pahaoja",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/spinning_wheel_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/standing_picture_frame_02.glb",
+  "bytes": 83008,
+  "sha256": "f7b34d9452c54a45880e159110c4db8216c0449c0b02bc8c67c23531da9c562f",
+  "title": "Standing Picture Frame 02",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/standing_picture_frame_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/street_rat.glb",
+  "bytes": 135084,
+  "sha256": "740c043fe02f78e86446289f52d40d7d569517f7eac18094156aa715191dece8",
+  "title": "Street Rat",
+  "author": "Sean Buckley",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/street_rat",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/tea_set_01.glb",
+  "bytes": 145640,
+  "sha256": "677cb94a894f64b1af0f06bb77af616fdd7b303f80dbd8462b69608a1b6bd672",
+  "title": "Tea Set 01",
+  "author": "James Ray Cock, Rico Cilliers, Jurita Burger",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/tea_set_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/treasure_chest.glb",
+  "bytes": 590672,
+  "sha256": "ea7acfd0584fe26c09e45595e20cfd1ec74365d72ffb4ab60249454742d00c15",
+  "title": "Treasure Chest",
+  "author": "Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/treasure_chest",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/vintage_cabinet_01.glb",
+  "bytes": 657024,
+  "sha256": "7ed260a612230ea3105daa3dbae91c2a9246ce3cb9d0a1d6989947779d7d728e",
+  "title": "Vintage Cabinet 01",
+  "author": "Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/vintage_cabinet_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/vintage_grandfather_clock_01.glb",
+  "bytes": 372952,
+  "sha256": "cbe623743d38ac007c2c7877f986d0ac3db1ef675133005c7902dbc3d62eea57",
+  "title": "Vintage Grandfather Clock 01",
+  "author": "Yann Kervran, James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/vintage_microscope.glb",
+  "bytes": 174064,
+  "sha256": "a4d78c7af98216a4dcc36db7d1c58c28ea0679bf0c7a6a92d8f517d1a945d85f",
+  "title": "Vintage Microscope",
+  "author": "Luis José Fernández Rodríguez",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/vintage_microscope",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/vintage_oil_lamp.glb",
+  "bytes": 146584,
+  "sha256": "fc47b45feeec61a33cdddd8a9d0a878be2957fed610f0df7a543169b6534d11a",
+  "title": "Vintage Oil Lamp",
+  "author": "Monsta3D",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/vintage_oil_lamp",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/vintage_suitcase.glb",
+  "bytes": 195080,
+  "sha256": "a790503024f0cafa68d0c7c0a9bae91d80bca99c3ab2d9896528920041ee9f10",
+  "title": "Vintage Suitcase",
+  "author": "Maximilian Schuster",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/vintage_suitcase",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/vintage_wooden_drawer_01.glb",
+  "bytes": 305052,
+  "sha256": "2f1d299eab6da26535b7f09401e5fdfce080196eec66fcacc5559f7af9b3432c",
+  "title": "Vintage Wooden Drawer 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wine_barrel_01.glb",
+  "bytes": 388288,
+  "sha256": "d932fe43c9c15600a5c62500e944c40f7ebe08651fab22042eaff99c15a49782",
+  "title": "Wine Barrel 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wine_barrel_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wine_bottles_01.glb",
+  "bytes": 233300,
+  "sha256": "c4a10f38bae7cc06fc48085d4f0727309e28f88b73edff21314e27aa21826ce1",
+  "title": "Wine Bottles 01",
+  "author": "Rico Cilliers, Jurita Burger",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wine_bottles_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_axe.glb",
+  "bytes": 311488,
+  "sha256": "d24d34150ba6f98e39c2607053e91edf4aab5672aaad74f207664edc8f404a28",
+  "title": "Wooden Axe",
+  "author": "Ulan Cabanilla",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_axe",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_barrels_01.glb",
+  "bytes": 466984,
+  "sha256": "b8478d3a457b757c5bbfeed4b8708ddaeef7fe48bccd3f4ce38ab1fa4fcedce6",
+  "title": "Wooden Barrels 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_barrels_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_bookshelf_worn.glb",
+  "bytes": 567920,
+  "sha256": "ec43b0019b6c55ed9a9337cd42f58b6d6a6a75b23f22a74ca23fe9c99748102a",
+  "title": "Wooden Bookshelf Worn",
+  "author": "Ulan Cabanilla",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_bowl_01.glb",
+  "bytes": 81708,
+  "sha256": "ef3598d3e82c4a5b463f1ee3b88e81fbace280b8fc3122523560ef6f1f7ce2e1",
+  "title": "Wooden Bowl 01",
+  "author": "Oliver Harries",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_bowl_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_broom.glb",
+  "bytes": 285052,
+  "sha256": "850046b786bbbe47b880404be1025e20db2d0b0fffe0faa17a1e3aeb9f3ddaa6",
+  "title": "Wooden Broom",
+  "author": "Balen",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_broom",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_bucket_01.glb",
+  "bytes": 123132,
+  "sha256": "bbbb2907615bbeb1e412e0baf38b2cd0dda0b81576bb371cfb0929a410750746",
+  "title": "Wooden Bucket 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_bucket_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_bucket_02.glb",
+  "bytes": 144392,
+  "sha256": "5b7eb7ef1520b4ecc7764900766e1f254f38a4c416c10fcd0f1ffca0fc85b81a",
+  "title": "Wooden Bucket 02",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_bucket_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_candlestick.glb",
+  "bytes": 124672,
+  "sha256": "b1b71c3a88d92a407a61b67ef20df3b463859067917c8902a18021da0e2bd16d",
+  "title": "Wooden Candlestick",
+  "author": "Josh Dean",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_candlestick",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_crate_01.glb",
+  "bytes": 141236,
+  "sha256": "bde42c6b5408bf64be811808c67564fd457892753073efe58bc815ec8c4e3057",
+  "title": "Wooden Crate 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_crate_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_crate_02.glb",
+  "bytes": 320880,
+  "sha256": "aa73089031e223203285cee5a50985cb89afe62552c79a5a661445abb812241a",
+  "title": "Wooden Crate 02",
+  "author": "James Ray Cock, Jurita Burger",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_crate_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_cutting_board.glb",
+  "bytes": 81928,
+  "sha256": "352f1f205a57178589e3866d229d973267aec4d43117959af461da2ab4c0df24",
+  "title": "Wooden Cutting Board",
+  "author": "Kuutti Siitonen",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_cutting_board",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_ladder_02.glb",
+  "bytes": 340456,
+  "sha256": "0e66411670e5ffabbe542e89512c14befc53412581e63e34fbc0e9b19baf6751",
+  "title": "Wooden Ladder 02",
+  "author": "JN_3DPRINTINGNERD",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_ladder_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_lantern_01.glb",
+  "bytes": 180504,
+  "sha256": "0e409a9d9f9dddfaf706190b22b2477b30f3ffaed00798b52b0289de6855e69e",
+  "title": "Wooden Lantern 01",
+  "author": "James Ray Cock",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_lantern_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/wooden_stool_01.glb",
+  "bytes": 138012,
+  "sha256": "244fd3fef66d8a9f2fb40cef8bf5a45d52c7b1fc464b19337bc1837a1ea1b3df",
+  "title": "Wooden Stool 01",
+  "author": "Kuutti Siitonen",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_stool_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/woodenchair_01.glb",
+  "bytes": 446964,
+  "sha256": "726beebb77d9d3a0390255bef25436b5f7f2f7d14796356b6ed6d1a82714b9d2",
+  "title": "Wooden Chair 01",
+  "author": "Jake Mobley",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/WoodenChair_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/woodentable_01.glb",
+  "bytes": 266476,
+  "sha256": "9452f129fdbaeec5a9a61e82be01c34f1cdd9b9919f197aa50b73308abd555f6",
+  "title": "Wooden Table 01",
+  "author": "Ethan Place",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/WoodenTable_01",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/models/woodentable_03.glb",
+  "bytes": 321084,
+  "sha256": "f1a217f9e27093b65260dbd61b39f1ea8512d5cddb60ccdd6826ec6e14b99b62",
+  "title": "Wooden Table 03",
+  "author": "Gabriel Radić",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/WoodenTable_03",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/brick/castle_brick_02_red/castle_brick_02_red_arm_1k.jpg",
+  "bytes": 194589,
+  "sha256": "832f92782cf101a0ec042af89a95c24ef1304164c0cd949eaed2d9be432c6d6d",
+  "title": "Castle Brick 02 Red",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/castle_brick_02_red",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/brick/castle_brick_02_red/castle_brick_02_red_diff_1k.jpg",
+  "bytes": 259140,
+  "sha256": "f7758edd9617b5fd22774dacd6c010d056069176afdf15b9fbf7865d52184cd4",
+  "title": "Castle Brick 02 Red",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/castle_brick_02_red",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/brick/castle_brick_02_red/castle_brick_02_red_nor_gl_1k.jpg",
+  "bytes": 481526,
+  "sha256": "44c8e7d680ddb6c083b2c56bea901f9aeff8f01c1620e2267d4804cbd2a3a655",
+  "title": "Castle Brick 02 Red",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/castle_brick_02_red",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/concrete/concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg",
+  "bytes": 152919,
+  "sha256": "b21e63637d04b969894bd40a45df185d77671ed74b8955cd6e403c34ed465043",
+  "title": "Concrete Floor Worn 001",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/concrete/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg",
+  "bytes": 118806,
+  "sha256": "6e40c0fc908f4d66431836f5abe203f3a4eb064e88824378a91a46a26e2f464c",
+  "title": "Concrete Floor Worn 001",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/concrete/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg",
+  "bytes": 110906,
+  "sha256": "523bd94a1be5dd2f11c2ae2b7d7c77445cf5bd9e41604db515a7c8364dcba067",
+  "title": "Concrete Floor Worn 001",
+  "author": "Dimitrios Savva, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/concrete_floor_worn_001",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/env/moonless_golf_1k.hdr",
+  "bytes": 1672754,
+  "sha256": "4f597078024bd81429431e872d466d8808653ad62a8bc8c61d8052af7466c3aa",
+  "title": "Moonless Golf",
+  "author": "Greg Zaal",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/moonless_golf",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/dirty_carpet/dirty_carpet_arm_1k.jpg",
+  "bytes": 203297,
+  "sha256": "8f15ef0b17024b3dcaf5d5974ae545316cffcc4b4850d2154822a0430ff615a5",
+  "title": "Dirty Carpet",
+  "author": "Rohit Seervi",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dirty_carpet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/dirty_carpet/dirty_carpet_diff_1k.jpg",
+  "bytes": 259268,
+  "sha256": "332681a9f9c8f4f88fc991ceacae65cd2d22b00ae1e7ca3f87a1f819cf89f880",
+  "title": "Dirty Carpet",
+  "author": "Rohit Seervi",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dirty_carpet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/dirty_carpet/dirty_carpet_nor_gl_1k.jpg",
+  "bytes": 335901,
+  "sha256": "e6ab435934c98728c4577ab4903e6c5c8943f1e2453e3f4c0af50acc65f12fcb",
+  "title": "Dirty Carpet",
+  "author": "Rohit Seervi",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dirty_carpet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/floral_jacquard/floral_jacquard_arm_1k.jpg",
+  "bytes": 302337,
+  "sha256": "1cc30d916703cbc8b6e3144d7064723d1ee5ebf57f062519752a6986edacbfe3",
+  "title": "Floral Jacquard",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/floral_jacquard",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/floral_jacquard/floral_jacquard_diff_1k.jpg",
+  "bytes": 358379,
+  "sha256": "ccd45f8724f7b739d0ead5b00d078f2f2926e86e98761529a38a755ebdc25a79",
+  "title": "Floral Jacquard",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/floral_jacquard",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/floral_jacquard/floral_jacquard_nor_gl_1k.jpg",
+  "bytes": 412120,
+  "sha256": "971db4a47dc16e79f4261119ad5bddb4a616dd06150d55f674af64a224b1e665",
+  "title": "Floral Jacquard",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/floral_jacquard",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_arm_1k.jpg",
+  "bytes": 198390,
+  "sha256": "d6c29b58527d90fbd36fc269dd4d1e50d540972f0810ef9f2c20f26c91c6df40",
+  "title": "Quatrefoil Jacquard Fabric",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_1k.jpg",
+  "bytes": 46753,
+  "sha256": "a4dc2787a0998688e774c74a1dad3813f9dd0a314c0fe1fef2b03c166fcb0aa8",
+  "title": "Quatrefoil Jacquard Fabric",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_nor_gl_1k.jpg",
+  "bytes": 225647,
+  "sha256": "4ce8539e469bd3a6584cb3d8041426a4dbbd489883277b61b36b74396781cfc2",
+  "title": "Quatrefoil Jacquard Fabric",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/velour_velvet/velour_velvet_arm_1k.jpg",
+  "bytes": 250559,
+  "sha256": "43b789b1f2c3890ca4a26ea281f5ed8f7c7fe327c80f1024777a0a3d9fb722f6",
+  "title": "Velour Velvet",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/velour_velvet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/velour_velvet/velour_velvet_diff_1k.jpg",
+  "bytes": 133092,
+  "sha256": "57c40b1ef3eb470c65c97ad129c77de2735b1fde0af53792dc9d263b250ea189",
+  "title": "Velour Velvet",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/velour_velvet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/fabric/velour_velvet/velour_velvet_nor_gl_1k.jpg",
+  "bytes": 152108,
+  "sha256": "c136b2181aa047c4d57e3d52ba5232254466a1c767df270922949cf5ff4af4f1",
+  "title": "Velour Velvet",
+  "author": "colormass, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/velour_velvet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/floor/herringbone_parquet/herringbone_parquet_arm_1k.jpg",
+  "bytes": 59544,
+  "sha256": "af62a261254207788b5dd75878a3550c50610b4ae8a1f7cd2a71d99647b43fe1",
+  "title": "Herringbone Parquet",
+  "author": "Jenelle van Heerden, Sergej Majboroda",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/herringbone_parquet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/floor/herringbone_parquet/herringbone_parquet_diff_1k.jpg",
+  "bytes": 166625,
+  "sha256": "bde782b9038325979c3ffbec52c6685ab26c5234a09fdf167e683b3d8f48dc88",
+  "title": "Herringbone Parquet",
+  "author": "Jenelle van Heerden, Sergej Majboroda",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/herringbone_parquet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/floor/herringbone_parquet/herringbone_parquet_nor_gl_1k.jpg",
+  "bytes": 36222,
+  "sha256": "900ede80e69627f6aacbaa53ba8555956e13ae1826bc10084434c6fa26b672fe",
+  "title": "Herringbone Parquet",
+  "author": "Jenelle van Heerden, Sergej Majboroda",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/herringbone_parquet",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/floor/wood_floor_worn/wood_floor_worn_arm_1k.jpg",
+  "bytes": 671349,
+  "sha256": "8f31ddb74422fa9b11817851e902418cf692e5fb804ee41baaaa3560064649b0",
+  "title": "Wood Floor Worn",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wood_floor_worn",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/floor/wood_floor_worn/wood_floor_worn_diff_1k.jpg",
+  "bytes": 629271,
+  "sha256": "db386853009b92b9edd7255b35c9f7b0d4b7de16837a7a9da8422148754bc758",
+  "title": "Wood Floor Worn",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wood_floor_worn",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/floor/wood_floor_worn/wood_floor_worn_nor_gl_1k.jpg",
+  "bytes": 636603,
+  "sha256": "f428496e5d6c726d17d9ecea29c0acd8660348630acf791cea7bdd7f3c6e262b",
+  "title": "Wood Floor Worn",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wood_floor_worn",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/metal/rusty_metal_02/rusty_metal_02_arm_1k.jpg",
+  "bytes": 153031,
+  "sha256": "2982943ffe3273a65bf788b77fc0c7a4fd8227824386d065d13a8c8c0e07db10",
+  "title": "Rusty Metal 02",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rusty_metal_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/metal/rusty_metal_02/rusty_metal_02_diff_1k.jpg",
+  "bytes": 564932,
+  "sha256": "adaf094391518b6afe787a123942110aa88ef521c844f970b124420f5ed5d3d9",
+  "title": "Rusty Metal 02",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rusty_metal_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/metal/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg",
+  "bytes": 403156,
+  "sha256": "995197a62cac6fbb000e6e6591a3330a3b77ef069c4ac58f505b586b9bdbd97b",
+  "title": "Rusty Metal 02",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/rusty_metal_02",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/tile/dirty_tiles/dirty_tiles_arm_1k.jpg",
+  "bytes": 620406,
+  "sha256": "bbf0d1be6fe4fbe84528ab69393f66ac6f6afd96b35a95c43a75beb0c44a74de",
+  "title": "Dirty Tiles",
+  "author": "Matterfield, Jenelle van Heerden",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dirty_tiles",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/tile/dirty_tiles/dirty_tiles_diff_1k.jpg",
+  "bytes": 585084,
+  "sha256": "33b9caead078f88174553d1ba5fdbb627464cb6ff0b56e7eaee7c01fa2464958",
+  "title": "Dirty Tiles",
+  "author": "Matterfield, Jenelle van Heerden",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dirty_tiles",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/tile/dirty_tiles/dirty_tiles_nor_gl_1k.jpg",
+  "bytes": 543981,
+  "sha256": "1074a89efb3ac073edfc03fb50f34ce5ebc6330c1a7c937d2d6dfc1279f21d84",
+  "title": "Dirty Tiles",
+  "author": "Matterfield, Jenelle van Heerden",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dirty_tiles",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/tile/floor_tiles_06/floor_tiles_06_arm_1k.jpg",
+  "bytes": 46476,
+  "sha256": "b2fd1b46600a043a1ca39de96e77750818e57466ce6d4af2d10d00144a72348c",
+  "title": "Floor Tiles 06",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/floor_tiles_06",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/tile/floor_tiles_06/floor_tiles_06_diff_1k.jpg",
+  "bytes": 121145,
+  "sha256": "0d549b026b61211808b0d727819bfc65ed6e2cafbe8b3a74dc51361bba7b1096",
+  "title": "Floor Tiles 06",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/floor_tiles_06",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/tile/floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
+  "bytes": 25119,
+  "sha256": "15e8d9bb9a999eb49875c22163842f680a8b7bce8c57a71006892a57af327d95",
+  "title": "Floor Tiles 06",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/floor_tiles_06",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/decrepit_wallpaper/decrepit_wallpaper_arm_1k.jpg",
+  "bytes": 48348,
+  "sha256": "cd378952db3651ba7862b15b10415dbf5ceb4c8a9bae4becf7f4d492d8617bef",
+  "title": "Decrepit Wallpaper",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/decrepit_wallpaper",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/decrepit_wallpaper/decrepit_wallpaper_diff_1k.jpg",
+  "bytes": 174717,
+  "sha256": "b0ebd8d7bafce785ecb5a54d6752d8f5a5b83c1b99a792d400def0a14f065b3d",
+  "title": "Decrepit Wallpaper",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/decrepit_wallpaper",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/decrepit_wallpaper/decrepit_wallpaper_nor_gl_1k.jpg",
+  "bytes": 124434,
+  "sha256": "981752c4a57fbdacb30940ea9ad70510b2184846c5a7981fb01a874af9264764",
+  "title": "Decrepit Wallpaper",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/decrepit_wallpaper",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/painted_plaster_wall/painted_plaster_wall_arm_1k.jpg",
+  "bytes": 511105,
+  "sha256": "2f13ed444e3e8f13087bca0890969d30795ed074bcfb11737d1ad6f5f0b53992",
+  "title": "Painted Plaster Wall",
+  "author": "Amal Kumar",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_plaster_wall",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+  "bytes": 686726,
+  "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c",
+  "title": "Painted Plaster Wall",
+  "author": "Amal Kumar",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_plaster_wall",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+  "bytes": 900461,
+  "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d",
+  "title": "Painted Plaster Wall",
+  "author": "Amal Kumar",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/painted_plaster_wall",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/peeling_painted_wall/peeling_painted_wall_arm_1k.jpg",
+  "bytes": 109867,
+  "sha256": "06515c1334924ddaedc752e1e612fdcc07bf774cadcc213af12534cdd75e7db8",
+  "title": "Peeling Painted Wall",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/peeling_painted_wall",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/peeling_painted_wall/peeling_painted_wall_diff_1k.jpg",
+  "bytes": 60098,
+  "sha256": "c474eb6b5387d43444c0d0b2e7ed925aef9a60fa85b80fe3c1c472dfed3b45c1",
+  "title": "Peeling Painted Wall",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/peeling_painted_wall",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/peeling_painted_wall/peeling_painted_wall_nor_gl_1k.jpg",
+  "bytes": 207530,
+  "sha256": "c6f0a9d22d9511efc74860a4b23e45e6599eb5ecf9a1810cd6b74078286de3f2",
+  "title": "Peeling Painted Wall",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/peeling_painted_wall",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/white_rough_plaster/white_rough_plaster_arm_1k.jpg",
+  "bytes": 137757,
+  "sha256": "d2ae7f55dc682ad5d36e0936483b0d21fb0a1794dd3ebbdc6eb0fe8b618de517",
+  "title": "White Rough Plaster",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/white_rough_plaster",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/white_rough_plaster/white_rough_plaster_diff_1k.jpg",
+  "bytes": 300709,
+  "sha256": "3d75fcf83d2e38514ec045b591ceff25bd864cb030d031358130b2887b265425",
+  "title": "White Rough Plaster",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/white_rough_plaster",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/white_rough_plaster/white_rough_plaster_nor_gl_1k.jpg",
+  "bytes": 305444,
+  "sha256": "6e649a7dd0a3ef0cda867b2fc912d26749b5650cd263be6028041fa120421ee7",
+  "title": "White Rough Plaster",
+  "author": "Rob Tuytel",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/white_rough_plaster",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/worn_cracked_plaster/worn_cracked_plaster_arm_1k.jpg",
+  "bytes": 73455,
+  "sha256": "c666957ce6b6622600ae45f5bba9b839ca75ff3d81dafad95663df0d8ceb5ce6",
+  "title": "Worn Cracked Plaster",
+  "author": "Amal Kumar",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/worn_cracked_plaster",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/worn_cracked_plaster/worn_cracked_plaster_diff_1k.jpg",
+  "bytes": 219267,
+  "sha256": "63f8890825c24ed778ee9019ec853621744587295ca600574464e0ec6041a6e1",
+  "title": "Worn Cracked Plaster",
+  "author": "Amal Kumar",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/worn_cracked_plaster",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wall/worn_cracked_plaster/worn_cracked_plaster_nor_gl_1k.jpg",
+  "bytes": 150745,
+  "sha256": "90ebcd3a3632d768c3e4b1e19550d69160f5bc5ff872a6d1a83def49e5486206",
+  "title": "Worn Cracked Plaster",
+  "author": "Amal Kumar",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/worn_cracked_plaster",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/dark_paneled_wood/dark_paneled_wood_arm_1k.jpg",
+  "bytes": 162202,
+  "sha256": "fa52cd0d7f49160d734b948a52393b8a408253d1619c3f08a26d5bf2176ad9c7",
+  "title": "Dark Paneled Wood",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dark_paneled_wood",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/dark_paneled_wood/dark_paneled_wood_diff_1k.jpg",
+  "bytes": 108392,
+  "sha256": "3b9bc299ae3f73b5b5b0c4306b87414f088767fa0655e13bb15ba28d650c1e8c",
+  "title": "Dark Paneled Wood",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dark_paneled_wood",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/dark_paneled_wood/dark_paneled_wood_nor_gl_1k.jpg",
+  "bytes": 275206,
+  "sha256": "1934929e1185d6b7e0ffae8b78992ae76b0e13a43910a07227990d2e667a7f5f",
+  "title": "Dark Paneled Wood",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dark_paneled_wood",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/dark_wood/dark_wood_arm_1k.jpg",
+  "bytes": 618801,
+  "sha256": "01553cfe4659fa391ca05e0baf6e4f7f239927715ae2fd2cebec1413a69da1d6",
+  "title": "Dark Wood",
+  "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dark_wood",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/dark_wood/dark_wood_diff_1k.jpg",
+  "bytes": 754754,
+  "sha256": "d68da31655bf47024af893156a6a01a6c95bb60f55d97e2dc9bdd47be320e5b5",
+  "title": "Dark Wood",
+  "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dark_wood",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/dark_wood/dark_wood_nor_gl_1k.jpg",
+  "bytes": 344338,
+  "sha256": "c42541f1bda0a14b39f120c24407eeba699af8ac85b371c7cef98ffd7d7b13bf",
+  "title": "Dark Wood",
+  "author": "Dario Barresi, Dimitrios Savva, Rico Cilliers",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/dark_wood",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/wooden_panels/wooden_panels_arm_1k.jpg",
+  "bytes": 123406,
+  "sha256": "00c5c61f288ffc5f21338bb47c3c5000a8a7659a87a10a118e02b52c6393df57",
+  "title": "Wooden Panels",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_panels",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/wooden_panels/wooden_panels_diff_1k.jpg",
+  "bytes": 129629,
+  "sha256": "9fb49b1a40828e824688a538ef43e0ffda06df2f01c3e61300aa8c98ba7940bc",
+  "title": "Wooden Panels",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_panels",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "textures/wood/wooden_panels/wooden_panels_nor_gl_1k.jpg",
+  "bytes": 102093,
+  "sha256": "71a8c3dd904dc5c754c58007fd4471dfbf89174fe3578f0bc8e5f72698e8bcac",
+  "title": "Wooden Panels",
+  "author": "Dimitrios Savva",
+  "license": "CC0-1.0",
+  "source": "https://polyhaven.com/a/wooden_panels",
+  "checked": "2026-12-30"
+ }
+]
