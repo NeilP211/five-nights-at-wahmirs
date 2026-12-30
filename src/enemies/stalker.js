@@ -50,21 +50,19 @@ export class Stalker extends Enemy {
     }
   }
 
-  // reposition to an unseen edge point, generally closer to the player
+  // reposition to an unseen edge point, generally closer to the player: free
+  // floor that it could have walked to
   _reposition(ctx) {
-    const px = ctx.playerPos.x, pz = ctx.playerPos.z;
+    const px = ctx.playerPos.x, pz = ctx.playerPos.z, w = this.world;
     let best = null, bestScore = -Infinity;
     for (let i = 0; i < 14; i++) {
       const ang = Math.random() * Math.PI * 2;
       const r = this.lurkDist * (0.6 + Math.random() * 0.6);
-      const x = px + Math.cos(ang) * r, z = pz + Math.sin(ang) * r;
-      const room = this.world.roomAt(x, z);
-      if (!room) continue;
-      this._tmp.set(x, 1.6, z); this._np.set(px, 1.6, pz);
-      const blocked = this.world.lineBlocked(this._tmp, this._np);
+      const p = w.nav.nearestFree(px + Math.cos(ang) * r, pz + Math.sin(ang) * r, this.radius);
+      if (!p || w.pathDistance(this.pos.x, this.pos.z, p.x, p.z, this.radius) === Infinity) continue;
       // prefer spots NOT currently visible but with a clear lane to appear from
-      const score = (blocked ? 2 : 0) + Math.random();
-      if (score > bestScore) { bestScore = score; best = { x, z }; }
+      const score = (w.los(p.x, p.z, px, pz) ? 0 : 2) + Math.random();
+      if (score > bestScore) { bestScore = score; best = p; }
     }
     if (best) {
       this.pos.set(best.x, 0, best.z);

@@ -1,23 +1,32 @@
 // entity.js - THE ENTITY. One persistent creature that cannot be killed, only
-// evaded. It roams the floor on its own pathing, drawn by noise and light.
-// Bullets stagger it for a moment, nothing more. When it is near: heartbeat,
-// heavy chromatic aberration, the music drops out. The player must hide or run.
+// evaded. It roams the floor on its own pathing and hunts what it sees and hears
+// (core/perception.js). Bullets stagger it for a moment, a shotgun blast up close
+// drives it off for a while. When it is near: heartbeat, heavy chromatic
+// aberration, the music drops out. The player must hide or run.
 
-import { Enemy } from './base.js';
-import * as MAT from '../materials.js';
+import { Enemy, warn } from './base.js';
+import { Hunter } from '../core/perception.js';
+import { levelAt, paramsFor } from '../core/ai.js';
+
+const STAGGER = 0.8;         // seconds a bullet holds it up
+const STAGGER_GAP = 3;       // at most one stagger in this many seconds
+const BLAST_RANGE = 6;       // a shotgun hit from this near drives it away
+const FLEE_SECS = 30;        // for this long
 
 export class Entity extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
-      type: 'cumshas', health: 999999, speed: 2.95, senseRange: 26,
+      type: 'cumshas', health: 999999, speed: 2.95, senseRange: 16,
       attackRange: 1.9, attackDamage: 58, attackInterval: 1.05,
       radius: 0.5, scale: 1.7, color: 0x0a0c0d, eyeColor: 0xc41810, headY: 1.55,
     }, opts));
     this.baseSpeed = this.speed;
     this.hunting = false;
-    this.lastKnown = new (this.pos.constructor)(0, 0, 0);
-    this.searchT = 0;
+    this.brain = new Hunter({ range: this.senseRange });
     this.stagger = 0;
+    this.staggerCd = 0;
+    this.fleeT = 0;
+    this._refuge = null;     // where it is fleeing to
     this.breathVoice = null;
     this.dragVoice = null;
     this.near = 0;
@@ -35,12 +44,14 @@ export class Entity extends Enemy {
     this.eyeMat.emissiveIntensity = 4.2;   // burning red, blooms into a glow
   }
 
-  // Cumshas escalates each night: faster, longer reach, relentless
+  // Cumshas escalates each night: faster, sharper senses, a longer search
   setNight(n) {
     this.speed = this.baseSpeed + (n - 1) * 0.32;
-    this.senseRange = 26 + (n - 1) * 4;
     this.attackInterval = Math.max(0.7, 1.05 - (n - 1) * 0.08);
-    this.searchPatience = 6 + (n - 1) * 1.5;
+    // its level once it is up and about (it sleeps through Night 4's first hour)
+    const p = paramsFor('cumshas', levelAt(n, 'cumshas', 1) || 1);
+    this.senseRange = p.sightRange;
+    Object.assign(this.brain, { range: p.sightRange, coneDeg: p.sightConeDeg, confirmSecs: p.confirmSecs, searchPatience: p.searchSecs });
   }
 
   activate() {
@@ -49,12 +60,18 @@ export class Entity extends Enemy {
     if (!this.dragVoice) this.dragVoice = this.audio.loopAt('entityDrag', this.pos.x, 0.2, this.pos.z, { volume: 0.7 });
   }
 
+  // unkillable. The axe does nothing to it.
   takeDamage(amount, ctx) {
-    // unkillable: bullets only stagger it briefly
-    this.stagger = 0.8;
     this.hitFlash = 0.1;
-    try { this.world.bloodSpatter(this.pos.x, this.pos.z, 0.7); } catch (e) {}
+    try { this.world.bloodSpatter(this.pos.x, this.pos.z, 0.7); } catch (e) { warn('blood spatter', e); }
     this.audio && this.audio.playAt('wetStep', this.pos.x, 1.4, this.pos.z, { volume: 0.6 });
+    const weapon = ctx.state.currentWeapon;
+    if (weapon === 'shotgun' && this.distToPlayerXZ(ctx) <= BLAST_RANGE) {
+      this.fleeT = FLEE_SECS; this._refuge = null; this.stagger = 0;
+      this.brain.reset();
+    } else if (weapon !== 'melee' && this.staggerCd <= 0) {
+      this.stagger = STAGGER; this.staggerCd = STAGGER_GAP;
+    }
   }
 
   onCatch(ctx) {
@@ -65,8 +82,8 @@ export class Entity extends Enemy {
 
   // stop the persistent loops (called on win/death and teardown)
   silence() {
-    if (this.breathVoice) { try { this.breathVoice.stop(); } catch (e) {} this.breathVoice = null; }
-    if (this.dragVoice) { try { this.dragVoice.stop(); } catch (e) {} this.dragVoice = null; }
+    if (this.breathVoice) { try { this.breathVoice.stop(); } catch (e) { warn('stop voice', e); } this.breathVoice = null; }
+    if (this.dragVoice) { try { this.dragVoice.stop(); } catch (e) { warn('stop voice', e); } this.dragVoice = null; }
   }
 
   remove() { this.silence(); super.remove(); }
@@ -80,40 +97,59 @@ export class Entity extends Enemy {
     st.entityNear = Math.max(st.entityNear * 0.9, this.near);
     if (this.near > 0.25) this.audio && this.audio.duckAmbient(0.05, 0.5);
 
-    // target acquisition: drawn by sight, noise, or light (unless hidden)
-    const sees = this.canSeePlayer(ctx);
-    const drawn = !st.hidden && (sees || st.noise > 0.4 || st.flashlightOn || dist < 5);
-    if (drawn) {
-      if (!this.hunting && sees) this.audio && this.audio.shriek && this.audio.shriek(this.pos.x, this.pos.z, 0.85); // Cumshas locks on
-      this.hunting = true; this.lastKnown.set(ctx.playerPos.x, 0, ctx.playerPos.z); this.searchT = 6;
-    }
+    if (this.attackCd > 0) this.attackCd -= dt;
+    if (this.staggerCd > 0) this.staggerCd -= dt;
+    if (this.fleeT > 0) this._flee(dt, ctx);
+    else this._hunt(dt, ctx);
+
+    if (this.breathVoice) this.breathVoice.setPosition(this.pos.x, 1.6, this.pos.z);
+    if (this.dragVoice) this.dragVoice.setPosition(this.pos.x, 0.2, this.pos.z);
+  }
+
+  _hunt(dt, ctx) {
+    const event = this.sense(dt, ctx), b = this.brain;
+    if (event === 'spotted') this.audio && this.audio.spotted(this.pos.x, this.pos.z);
+    else if (event === 'gaveUp') this.audio && this.audio.lostYou(this.pos.x, this.pos.z);
+    this.hunting = b.mode === 'hunt';
 
     if (this.stagger > 0) {
       this.stagger -= dt;
       this.walkAnim(dt, 0.1, 0.4);
-    } else if (this.hunting) {
-      if (dist > this.attackRange) {
-        this.navMoveToPlayer(this.speed, dt, ctx);
-        this.walkAnim(dt, 1.1, 0.45);
-      } else if (!st.hidden) {
-        this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 5);
-        if (this.attackCd <= 0 && !st.reading) { this.attackCd = this.attackInterval; this.onCatch(ctx); }
-        this.walkAnim(dt, 0.4, 0.45);
-      }
-      if (this.attackCd > 0) this.attackCd -= dt;
-      // reached last known with player gone (hidden) -> search then wander off
-      if (this.pos.distanceTo(this.lastKnown) < 1.5 && (!sees || st.hidden)) {
-        this.searchT -= dt;
-        if (this.searchT <= 0) this.hunting = false;
-      }
+    } else if (b.sees && this.inReach(ctx)) {
+      this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 5);
+      if (this.attackCd <= 0 && !ctx.state.reading) { this.attackCd = this.attackInterval; this.onCatch(ctx); }
+      this.walkAnim(dt, 0.4, 0.45);
+    } else if (this.pursue(this.hunting ? this.speed : this.speed * 0.85, dt, ctx)) {
+      this.walkAnim(dt, this.hunting ? 1.1 : 0.9, 0.45);
     } else {
-      // patrol toward the player's general area but lose the trail
-      this.searchT -= dt;
       this.wander(this.speed * 0.7, dt, ctx);
       this.walkAnim(dt, 0.8, 0.45);
     }
+  }
 
-    if (this.breathVoice) this.breathVoice.setPosition(this.pos.x, 1.6, this.pos.z);
-    if (this.dragVoice) this.dragVoice.setPosition(this.pos.x, 0.2, this.pos.z);
+  // driven off: from one room far from the player to the next, blind to everything
+  _flee(dt, ctx) {
+    this.fleeT -= dt;
+    this.hunting = false;
+    if (!this._refuge) this._refuge = this._pickRefuge(ctx.playerPos);
+    if (!this._refuge || this.navMoveTo(this._refuge.x, this._refuge.z, this.speed, dt) === 0) this._refuge = null;
+    this.walkAnim(dt, 1.1, 0.45);
+  }
+
+  // the spot farthest from the player that it gets to before they could, so its
+  // way there never leads past them
+  _pickRefuge(player) {
+    const { x, z } = this.pos, w = this.world;
+    let best = null, most = -Infinity;
+    for (const name in w.rooms) {
+      const p = w.spawnPoint(name, this.radius);
+      if (!p) continue;
+      const mine = w.pathDistance(x, z, p.x, p.z, this.radius);
+      if (mine === Infinity) continue;
+      const first = mine < w.pathDistance(player.x, player.z, p.x, p.z, this.radius);
+      const score = Math.hypot(p.x - player.x, p.z - player.z) - (first ? 0 : 1000);
+      if (score > most) { most = score; best = p; }
+    }
+    return best;
   }
 }

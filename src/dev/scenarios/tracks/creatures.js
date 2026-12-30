@@ -139,11 +139,12 @@ scenario('spawn-points', (t) => {
       if (w.spawnPoint) check(`spawnPoint ${name}`, name, w.spawnPoint(name, 0.45), 0.45);
     }
   }
-  // tonight's cast, exactly as the night manager puts it down (Peal walks through walls)
+  // tonight's cast, exactly as the night manager puts it down (Peal walks through
+  // walls, and the one in the wardrobe is in there on purpose)
   for (let n = 0; n < 40; n++) {
     t.clearEnemies();
     g.night.startNight(1 + n % 5, { reposition: true });
-    for (const e of g.enemies.enemies) if (e.type !== 'peal' && roomAround(g, e.pos) < e.radius - 1e-6) wrong('night spawn ' + e.type);
+    for (const e of g.enemies.enemies) if (e.type !== 'peal' && !e.doorstep && roomAround(g, e.pos) < e.radius - 1e-6) wrong('night spawn ' + e.type);
   }
   g.hud.hideNightCard(); t.freezeNight(); t.clearEnemies();
   t.info('pointsPerRoom', POINTS); t.info('bad', bad);
@@ -307,11 +308,15 @@ function hunter(t, p) {
   return e;
 }
 
+// Hand e a confirmed sighting of the player, as if it saw them this instant: the
+// chases below are about getting there, not about noticing.
+function tipOff(g, e) { if (e.brain) e.brain.sighted(g.camera.position.x, g.camera.position.z); }
+
 // Seconds until e has the player in reach with nothing between them, or null
 // when it takes longer than `most`.
 function secondsToReach(t, g, e, most, dt = 1 / 60) {
   for (let s = 0; s < most; s += dt) {
-    g.state.battery = 100; g.state.flashlightOn = true;
+    tipOff(g, e);
     t.step(dt, dt);
     if (gap(g, e) <= e.attackRange + 0.01 && g.world.los(e.pos.x, e.pos.z, g.camera.position.x, g.camera.position.z)) return s + dt;
   }
@@ -345,7 +350,7 @@ scenario('chase-doorways', (t) => {
     for (const side of [1, -1]) {
       const { e, from, to } = cross(id, side, 'cumshas');
       let through = false;
-      for (let i = 0; i < 10 * 60; i++) { t.step(1 / 60); through = through || g.world.roomAt(e.pos.x, e.pos.z) === to.room; }
+      for (let i = 0; i < 10 * 60; i++) { tipOff(g, e); t.step(1 / 60); through = through || g.world.roomAt(e.pos.x, e.pos.z) === to.room; }
       t.expect(through, `walked through the locked ${id} door from ${from.room}`).toBe(false);
     }
   }
@@ -450,7 +455,7 @@ scenario('crowd-spacing', (t) => {
   };
   const run = (secs, walk) => {
     for (let i = 0; i < secs * 60; i++) {
-      g.state.noise = 1; g.state.battery = 100; g.state.flashlightOn = true;
+      pack.forEach((e) => tipOff(g, e));
       if (walk) walk(i / 60);
       t.step(1 / 60); look();
     }
@@ -490,4 +495,317 @@ scenario('patrol-rooms', (t) => {
   t.info('rooms', seen);
   t.expect(trespass, 'frames spent behind a locked or sealed door').toBe(0);
   pack.forEach((e, i) => t.expect(e.tour.length, `rooms the ${starts[i][0]} from the ${starts[i][1]} visited in 2 minutes`).toBeGreaterThan(1));
+});
+
+// ---------------------------------------------------------------- what they see and hear
+
+// what a hunting creature is doing: patrol, investigate, hunt or search
+const mode = (e) => e.brain.mode;
+
+// record every call of the lock-on cue, whichever name it goes by, with whether
+// the creature had a clear line to a player in the open at that moment
+function cues(g, e) {
+  const heard = [];
+  for (const name of ['spotted', 'shriek']) {
+    g.audio[name] = () => heard.push(!g.state.hidden && g.world.los(e.pos.x, e.pos.z, g.camera.position.x, g.camera.position.z));
+  }
+  return heard;
+}
+
+function hide(g, on) { g.player.hidden = g.state.hidden = on; }
+
+// step until fn() holds; the seconds it took, or null after `most`
+function until(t, most, fn, dt = 1 / 60) {
+  for (let s = 0; s < most; s += dt) { t.step(dt, dt); if (fn()) return s + dt; }
+  return null;
+}
+
+scenario('hunter-senses', (t) => {
+  const g = emptyHouse(t, 301);
+  const e = hunter(t, t.freeSpotIn('dining', -5, -7, 0.6)), heard = cues(g, e);
+  let lost = 0;
+  g.audio.lostYou = () => { lost++; };
+  const trail = [];
+  const watch = () => { if (trail[trail.length - 1] !== mode(e)) trail.push(mode(e)); };
+  const run = (secs, fn) => until(t, secs, () => { watch(); g.state.battery = 100; return fn && fn(); });
+
+  // two rooms and a closed door away, light on. It stays where it is: this is
+  // about what it can sense from there, not about where its patrol takes it.
+  e.wander = () => {};
+  t.place(0, 4, 0);
+  g.state.flashlightOn = true;
+  run(60);
+  t.info('distanceM', +gap(g, e).toFixed(1)); t.info('after60s', trail.slice());
+  t.expect(trail.join(' '), 'what it did in 60 s with the player standing still, light on').toBe('patrol');
+  delete e.wander;
+
+  // the player sprints up the hall past the dining room, then hides
+  const sprint = () => {
+    closeDoors(g);
+    const p = t.freeSpotIn('dining', -5, -7, 0.6);
+    e.pos.set(p.x, 0, p.z);
+    t.place(0, 4, 0); g.state.stamina = 100; g.player.locked = true;
+    trail.length = heard.length = lost = 0;
+    t.keyDown('KeyW'); t.keyDown('ShiftLeft');
+    const secs = run(6, () => mode(e) !== 'patrol');
+    t.info('noticedAtM', +gap(g, e).toFixed(1));
+    t.expect(secs !== null && gap(g, e) < 10, 'it notices a sprint within 10 m').toBe(true);
+    t.keyUp('KeyW'); t.keyUp('ShiftLeft');
+  };
+  sprint();
+  hide(g, true);
+  run(40, () => trail.length > 1 && mode(e) === 'patrol');
+  t.info('hiding', trail.slice());
+  t.expect(trail.filter((m, i) => i || m !== 'patrol').join(' '), 'after a sprint and no sighting').toBe('investigate search patrol');
+  t.expect(heard.length, 'lock-on cues without a sighting').toBe(0);
+  t.expect(lost, 'giving up is heard').toBe(1);
+
+  // the same, but the player stays in the hall until it has seen them for 2 s
+  hide(g, false);
+  sprint();
+  const found = run(20, () => mode(e) === 'hunt');
+  t.expect(found !== null, 'it finds a player who stays').toBe(true);
+  run(2);
+  hide(g, true);
+  run(40, () => mode(e) === 'patrol');
+  t.info('staying', trail.slice()); t.info('cues', heard.length); t.info('cuesWithAClearLine', heard.filter(Boolean).length);
+  t.expect(trail.filter((m, i) => i || m !== 'patrol').join(' '), 'after a sprint and a sighting').toBe('investigate hunt search patrol');
+  t.expect(heard.length, 'lock-on cues for one sighting').toBe(1);
+  t.expect(heard.every(Boolean), 'the cue came with a clear line').toBe(true);
+  t.expect(lost, 'giving up is heard').toBe(1);
+});
+
+scenario('hunter-walls', (t) => {
+  const g = emptyHouse(t, 302), TRIALS = 2000, DT30 = 1 / 30, out = {};
+  const ctx = { ...context(g), phone: g.phone, hud: g.hud, audio: g.audio };
+  for (const type of ['cumshas', 'shambler']) {
+    t.clearEnemies();
+    const e = type === 'cumshas' ? hunter(t, { x: 0, z: -10 }) : t.spawn(type, 0, -10), heard = cues(g, e);
+    e.navMoveTo = () => 5; e.navMoveToPlayer = () => 5; e.wander = () => {};      // it stays behind its wall
+    let hunts = 0, n = 0;
+    while (n < TRIALS / 2) {
+      const { a, b } = acrossWall(g, 0.7, 3.5);
+      if (!g.world.nav.isFree(a.x, a.z, 0.6) || !g.world.nav.isFree(b.x, b.z, 0.4) || g.world.los(a.x, a.z, b.x, b.z)) continue;
+      n++;
+      e.brain.reset();
+      e.pos.set(a.x, 0, a.z);
+      e.facing = Math.atan2(b.x - a.x, b.z - a.z);
+      g.camera.position.set(b.x, 1.7, b.z);
+      g.camera.lookAt(a.x, 1.7, a.z);
+      g.state.flashlightOn = true;
+      const loud = n % 2 === 0;                      // half of them stamp their feet as well
+      let hunting = false;
+      for (let i = 0; i < 30; i++) {
+        if (loud) g.enemies.noise(b.x, b.z, 12, 'sprint');
+        g.enemies.update(DT30, ctx);
+        hunting = hunting || mode(e) === 'hunt';
+      }
+      if (hunting) hunts++;
+    }
+    out[type] = { trials: n, hunts, cues: heard.length };
+    t.expect(hunts, `hunts a ${type} began through a wall`).toBe(0);
+    t.expect(heard.length, `cues a ${type} gave through a wall`).toBe(0);
+  }
+  t.info('byType', out);
+});
+
+scenario('hunter-pistol', (t) => {
+  const g = emptyHouse(t, 303);
+  arm(g);
+  g.weapons.select('pistol');
+  g.state.ammo.pistol = 9; g.state.reserve.pistol = 10;
+  t.place(0, -1, 0);
+  const e = hunter(t, { x: 0, z: -24 }), start = gap(g, e), was = e.takeDamage;
+  let hits = 0, shots = 0, secs = 0;
+  e.takeDamage = function (...args) { hits++; return was.apply(this, args); };
+  const left = () => g.state.ammo.pistol + g.state.reserve.pistol;
+  while (left() > 0 && secs < 30) {
+    const n = left();
+    g.camera.lookAt(e.pos.x, 1.5, e.pos.z);
+    g.weapons.fire();
+    if (left() < n) shots++;
+    t.step(1 / 60); secs += 1 / 60;
+  }
+  const closed = start - gap(g, e);
+  t.info('shots', shots); t.info('hits', hits); t.info('secs', +secs.toFixed(1)); t.info('closedM', +closed.toFixed(1));
+  t.expect(shots, 'shots fired').toBe(19);
+  t.expect(hits, 'hits').toBeGreaterThan(14);
+  t.expect(closed, 'meters it closed under fire').toBeGreaterThan(6);
+});
+
+scenario('hunter-axe', (t) => {
+  const g = emptyHouse(t, 304), caught = [];
+  arm(g);
+  g.weapons.select('melee');
+  g.player.takeDamage = () => caught.push(g.sim.time);
+  t.place(0, -10, 0);
+  const e = hunter(t, { x: 0, z: -13 });
+  let hits = 0;
+  const was = e.takeDamage;
+  e.takeDamage = function (...args) { hits++; return was.apply(this, args); };
+  until(t, 10, () => { g.camera.lookAt(e.pos.x, 1.7, e.pos.z); g.weapons.fire(); return false; });
+  t.info('axeHits', hits); t.info('catchesIn10s', caught.length);
+  t.expect(hits, 'axe hits').toBeGreaterThan(5);
+  t.expect(caught.length, 'catches through 10 s of axe swings').toBeGreaterThan(5);
+});
+
+scenario('hunter-shotgun', (t) => {
+  const g = emptyHouse(t, 305), runs = [];
+  arm(g);
+  for (const [px, pz, ex, ez] of [[0, -10, 0, -14], [0, -14, 0, -10], [-8, -8.3, -4, -8.3], [-3, 4, 1, 4], [6, -12, 10, -12]]) {
+    t.clearEnemies(); closeDoors(g);
+    t.place(px, pz, 0);
+    const e = hunter(t, { x: ex, z: ez }), caught = [];
+    g.player.takeDamage = () => caught.push(g.sim.time);
+    e.facing = Math.atan2(px - ex, pz - ez);
+    g.weapons.select('shotgun');
+    const from = +gap(g, e).toFixed(1);
+    shootAt(g, e.pos.x, 1.5, e.pos.z);
+    let hunts = 0, nearest = Infinity, away = 0, s = 0;
+    until(t, 30, () => {
+      s += 1 / 60; g.state.battery = 100; g.state.flashlightOn = true;
+      if (mode(e) === 'hunt') hunts++;
+      if (s > 5) nearest = Math.min(nearest, gap(g, e));
+      away = Math.max(away, gap(g, e));
+      return false;
+    });
+    runs.push({ from, nearestAfter5s: +nearest.toFixed(1), farthest: +away.toFixed(1), caught: caught.length, huntFrames: hunts });
+  }
+  t.info('runs', runs);
+  for (const r of runs) {
+    t.expect(r.huntFrames, 'frames it hunted in the 30 s after a blast').toBe(0);
+    t.expect(r.caught, 'catches in the 30 s after a blast').toBe(0);
+    t.expect(r.nearestAfter5s, 'nearest it came from 5 s to 30 s after a blast').toBeGreaterThan(5);
+  }
+  // from farther off it only staggers
+  t.clearEnemies(); t.place(0, -4, 0);
+  const e = hunter(t, { x: 0, z: -14 });
+  shootAt(g, 0, 1.5, -14);
+  t.step(1);
+  t.expect(mode(e) !== 'patrol', 'a blast from 10 m only draws it').toBe(true);
+});
+
+scenario('hunter-patience', (t) => {
+  const g = emptyHouse(t, 306), took = {};
+  const measure = (e) => {
+    t.place(0, -10, 0); hide(g, false);
+    t.step(1.5);
+    t.expect(mode(e), 'it hunts a player in plain view').toBe('hunt');
+    hide(g, true);
+    let near = null;
+    until(t, 60, () => { if (near === null && Math.hypot(e.pos.x, e.pos.z + 10) < 1.5) near = g.sim.time; return mode(e) === 'patrol'; });
+    return +(g.sim.time - near).toFixed(1);
+  };
+  const spawn = () => { t.clearEnemies(); const e = hunter(t, { x: 0, z: -16 }); e.facing = 0; return e; };
+  for (const secs of [4, 8, 16]) {
+    const e = spawn();
+    e.brain.searchPatience = secs;
+    took[secs] = measure(e);
+    t.expect(took[secs], `seconds it searched with a patience of ${secs} s`).toBeCloseTo(secs, 1);
+  }
+  t.info('searchedSecs', took);
+});
+
+// ---------------------------------------------------------------- night starts
+
+scenario('night-start', (t) => {
+  const g = t.start({ seed: 1 }), w = g.world, RUNS = 20, SAFE = 12;
+  const nearest = { 1: 99, 2: 99, 3: 99, 4: 99, 5: 99 };
+  let watched = 0, hunterWalk = 99, pealAt = 99, firstHit = 99, hits = 0, stirred = 0;
+  const hurt = g.player.takeDamage;
+  for (let n = 1; n <= RUNS; n++) {
+    for (const night of [1, 2, 3, 5, 4]) {
+      t.seedRandom(1000 * night + n);
+      g.night.startNight(night, { reposition: true });
+      g.hud.hideNightCard();
+      const p = g.camera.position;
+      for (const e of g.enemies.enemies) {
+        nearest[night] = Math.min(nearest[night], gap(g, e));
+        if (w.los(e.pos.x, e.pos.z, p.x, p.z)) watched++;
+        if (e.type === 'peal') pealAt = Math.min(pealAt, gap(g, e));
+        if (e.type === 'cumshas') hunterWalk = Math.min(hunterWalk, w.pathDistance(e.pos.x, e.pos.z, p.x, p.z, e.radius));
+      }
+    }
+    // the player stands still at the start of Night 4
+    const t0 = g.sim.time, e = g.enemies.enemies.find((x) => x.type === 'cumshas'), x = e.pos.x, z = e.pos.z;
+    g.player.takeDamage = () => { hits++; firstHit = Math.min(firstHit, g.sim.time - t0); };
+    t.step(15);
+    if (hits) t.info('hitInRun', n);
+    t.step(4.9);
+    if (Math.hypot(e.pos.x - x, e.pos.z - z) > 0.01) stirred++;
+    g.player.takeDamage = hurt;
+  }
+  for (const k in nearest) nearest[k] = +nearest[k].toFixed(1);
+  t.info('runs', RUNS); t.info('nearestAtStartM', nearest); t.info('inSightAtStart', watched);
+  t.info('leastHunterWalkM', +hunterWalk.toFixed(1)); t.info('leastPealM', +pealAt.toFixed(1)); t.info('firstHitSecs', +firstHit.toFixed(1));
+  for (const k in nearest) t.expect(nearest[k], `nearest creature at the start of Night ${k}`).toBeGreaterThan(SAFE - 0.01);
+  t.expect(watched, 'creatures in plain view at a night start').toBe(0);
+  t.expect(hunterWalk, 'the least walk from the hunter to the player').toBeGreaterThan(17.99);
+  t.expect(pealAt, 'the nearest Peal').toBeGreaterThan(17.99);
+  t.expect(firstHit, 'seconds before the first hit on a player who stands still on Night 4').toBeGreaterThan(15);
+  t.expect(stirred, 'runs in which the hunter moved in its first 19.9 s').toBe(0);
+});
+
+scenario('haunts', (t) => {
+  const g = t.start({ seed: 307, god: true }), w = g.world, of = (type) => g.enemies.enemies.filter((e) => e.type === type);
+  const begin = (n) => { g.night.startNight(n, { reposition: true }); g.hud.hideNightCard(); };
+  begin(1);
+  t.expect(of('stalker').length, 'stalkers on Night 1').toBe(0);
+  begin(2);
+  const s = of('stalker')[0];
+  t.expect(of('stalker').length, 'stalkers on Night 2').toBe(1);
+  if (s) {
+    let shown = 0, bad = 0;
+    until(t, 60, () => { shown = Math.max(shown, s.opacity); return false; });
+    for (let i = 0; i < 200; i++) { s._reposition(context(g)); if (!w.nav.isFree(s.pos.x, s.pos.z, s.radius)) bad++; }
+    t.info('stalkerOpacity', +shown.toFixed(2)); t.info('badStalkerSpots', bad);
+    t.expect(shown, 'how solid it gets in the first minute').toBeGreaterThan(0.3);
+    t.expect(bad, 'spots it moves to that touch a wall or furniture').toBe(0);
+  }
+
+  // Night 3: something waits in the parlor wardrobe
+  begin(3);
+  const at0 = w.parlorWardrobe.position, inside = of('screamer').filter((e) => Math.hypot(e.pos.x - at0.x, e.pos.z - at0.z) < 0.5);
+  t.info('screamers', of('screamer').length);
+  t.expect(inside.length, 'screamers inside the parlor wardrobe').toBe(1);
+  const e = inside[0];
+  if (!e) return;
+  g.enemies.enemies.slice().forEach((x) => { if (x !== e) x.removeMe = true; });
+  g.state.phoneSabotage = 0;
+  const wait = (label, x, z) => { t.place(x, z, -Math.PI / 2); t.step(4); t.expect(e.mode, `${label}`).toBe('dormant'); };
+  wait('a player 5 m in front of it', at0.x - 5, at0.z);
+  wait('a player 2.5 m away in the bathroom, a wall between', at0.x - 1.7, at0.z - 2);
+  t.place(at0.x - 2.9, at0.z, -Math.PI / 2);
+  t.step(0.5);
+  t.expect(e.mode, 'a player 2.9 m in front of it').toBe('dormant');
+  g.camera.position.x = at0.x - 2.7;
+  t.step(0.1);
+  t.expect(e.mode, 'a player 2.7 m in front of it').toBe('rush');
+  t.expect(e.group.visible, 'it can be seen').toBe(true);
+  t.expect(w.nav.isFree(e.pos.x, e.pos.z, e.radius), 'it stands on free floor').toBe(true);
+  const secs = until(t, 3, () => gap(g, e) < e.attackRange);
+  t.info('burstToReachSecs', secs && +secs.toFixed(2));
+  t.expect(secs !== null, 'it reaches the player').toBe(true);
+});
+
+scenario('hunter-light', (t) => {
+  const g = emptyHouse(t, 308), out = {};
+  // 14 m up the hall, farther than it can see, with its back to the player
+  const watch = (label, on, shut) => {
+    t.clearEnemies();
+    t.place(0, -4, 0);
+    g.state.flashlightOn = on; g.state.battery = 100;
+    const e = hunter(t, { x: 0, z: -18 });
+    e.wander = () => {};
+    e.facing = Math.PI;
+    if (shut) g.world.colliders.push({ minX: -2, maxX: 2, minZ: -11, maxZ: -10.8, door: null });
+    t.step(1);
+    if (shut) g.world.colliders.pop();
+    out[label] = mode(e);
+  };
+  watch('inTheBeam', true); watch('lightOff', false); watch('wallBetween', true, true);
+  t.info('after1s', out);
+  t.expect(out.inTheBeam, 'the hunter standing in the beam').toBe('investigate');
+  t.expect(out.lightOff, 'the hunter with the light off').toBe('patrol');
+  t.expect(out.wallBetween, 'the hunter with a wall in the beam').toBe('patrol');
 });

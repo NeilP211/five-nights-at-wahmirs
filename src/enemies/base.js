@@ -1,10 +1,11 @@
-// enemies/base.js - shared enemy behavior: walking the nav grid, line of sight,
-// melee attacks, damage, and death. The body and its limb animation live in
+// enemies/base.js - shared enemy behavior: walking the nav grid, sensing the
+// player, melee attacks, damage, and death. The body and its limb animation live in
 // body.js. Each threat type extends this and overrides update().
 
 import * as THREE from 'three';
 import * as BODY from './body.js';
 import { segmentHit } from '../core/geom.js';
+import { inBeam } from '../core/perception.js';
 
 const REPLAN = 0.4;         // seconds a path is good for
 const REPLAN_LEAST = 0.1;   // and at least this long, even when its next leg is blocked
@@ -13,6 +14,12 @@ const DOOR_REACH = 0.8;     // it opens a door this far ahead of it
 const STUCK_SECS = 1.5;     // this long without moving STUCK_MOVED meters is stuck,
 const STUCK_MOVED = 0.3;
 const STUCK_LEFT = 2;       // unless it has less than this left to walk
+const ARRIVED = 0.3;        // this near the end of a lead it stops and looks around
+const CROWDED_SECS = 0.5;   // or when something in the way has held it up this long near the end
+
+const DEV = new URLSearchParams(location.search).get('dev') === '1';
+// an error not worth stopping the game for: reported in dev mode only
+export function warn(what, err) { if (DEV) console.warn(what, err); }
 
 let _idCounter = 0;
 
@@ -58,6 +65,11 @@ export class Enemy {
     this._goal = { x: 0, z: 0 };
     this._stuck = { x: 0, z: 0, t: 0 };
     this._patrol = null; this._restT = 0; this._resting = false;
+    this.brain = null;      // a Hunter (core/perception.js) in the creatures that use sense() and pursue()
+    this.sleepT = 0;        // seconds before it stirs, set at a night start
+    this._lookT = 0; this._look = 0;
+    this._heldT = 0; this._was = { x: 0, z: 0 };
+    this._los = (ax, az, bx, bz) => world.los(ax, az, bx, bz);
   }
 
   // ---- silhouette ---------------------------------------------------------
@@ -84,12 +96,52 @@ export class Enemy {
   }
 
   // ---- perception ---------------------------------------------------------
+  // a clear line to a player who is not hiding, whichever way it faces
   canSeePlayer(ctx) {
-    if (ctx.state.hidden) return false;
-    if (this.distToPlayerXZ(ctx) > this.senseRange) return false;
-    this._tmp.set(this.pos.x, 1.5, this.pos.z);
-    this._np.set(ctx.playerPos.x, 1.6, ctx.playerPos.z);
-    return !this.world.lineBlocked(this._tmp, this._np);
+    const p = ctx.playerPos;
+    return !ctx.state.hidden && this.distToPlayerXZ(ctx) <= this.senseRange
+      && this.world.los(this.pos.x, this.pos.z, p.x, p.z);
+  }
+
+  // the player is close enough to strike, with nothing between
+  inReach(ctx) { return this.distToPlayerXZ(ctx) <= this.attackRange && this.canSeePlayer(ctx); }
+
+  // Let the brain take in this frame's sights and sounds (ctx.noises and
+  // ctx.light come from the manager). Returns 'spotted', 'gaveUp' or null.
+  sense(dt, ctx) {
+    const p = ctx.playerPos, hidden = !!ctx.state.hidden;
+    return this.brain.sense(dt, { x: this.pos.x, z: this.pos.z, facing: this.facing }, {
+      player: { x: p.x, z: p.z, hidden, lit: !!ctx.light }, noises: ctx.noises, light: ctx.light, los: this._los,
+    });
+  }
+
+  // Walk where the brain leads, or look around when it searches. False when it
+  // has nothing to follow, so the caller can patrol.
+  pursue(speed, dt, ctx) {
+    const b = this.brain;
+    if (b.mode === 'patrol') return false;
+    this._patrol = null; this._restT = 0;
+    if (b.mode === 'search') this._lookAround(dt);
+    else if (b.sees) this.navMoveToPlayer(speed, dt, ctx);
+    else {
+      const { x, z } = this.pos, held = Math.hypot(x - this._was.x, z - this._was.z) < speed * dt * 0.3;
+      this._was.x = x; this._was.z = z;
+      const left = this.navMoveTo(b.goal.x, b.goal.z, speed, dt);
+      this._heldT = held && left < STUCK_LEFT ? this._heldT + dt : 0;
+      if (left < ARRIVED || this._heldT > CROWDED_SECS) { this._heldT = 0; b.arrive(); }
+    }
+    return true;
+  }
+
+  // stand and turn to one side, then another
+  _lookAround(dt) {
+    this._resting = true;
+    this._lookT -= dt;
+    if (this._lookT <= 0) {
+      this._lookT = 1.2 + Math.random();
+      this._look = this.facing + (Math.random() < 0.5 ? -1 : 1) * (0.8 + Math.random() * 1.6);
+    }
+    this.faceToward(this.pos.x + Math.sin(this._look), this.pos.z + Math.cos(this._look), dt, 3);
   }
 
   // is this enemy currently inside the player's view + roughly centered + visible
@@ -103,18 +155,8 @@ export class Enemy {
     return !this.world.lineBlocked(this._tmp, this._np);
   }
 
-  // is this enemy lit by the player's flashlight cone
-  isInFlashlight(ctx) {
-    if (!ctx.state.flashlightOn) return false;
-    const cam = ctx.camera;
-    const dx = this.pos.x - cam.position.x, dz = this.pos.z - cam.position.z;
-    const dist = Math.hypot(dx, dz);
-    if (dist > 22) return false;
-    cam.getWorldDirection(this._tmp); this._tmp.y = 0; this._tmp.normalize();
-    const ndx = dx / dist, ndz = dz / dist;
-    const dot = ndx * this._tmp.x + ndz * this._tmp.z;
-    return dot > 0.82; // within ~35 degrees of look direction
-  }
+  // is this enemy lit by the player's flashlight
+  isInFlashlight(ctx) { return !!ctx.light && inBeam(ctx.light, this.pos, this._los); }
 
   // ---- movement -----------------------------------------------------------
   moveToward(tx, tz, speed, dt) {
@@ -243,7 +285,7 @@ export class Enemy {
   tryAttack(dt, ctx) {
     if (ctx.state.reading) return false;   // no damage while the player is reading a note
     if (this.attackCd > 0) { this.attackCd -= dt; return false; }
-    if (this.distToPlayerXZ(ctx) <= this.attackRange && this.canSeePlayer(ctx)) {
+    if (this.inReach(ctx)) {
       this.attackCd = this.attackInterval;
       ctx.player.takeDamage(this.attackDamage, this.pos);
       this.onAttack && this.onAttack(ctx);
@@ -255,8 +297,9 @@ export class Enemy {
   takeDamage(amount, ctx) {
     if (!this.alive) return;
     this.health -= amount;
+    this.sleepT = 0;
     this.hitFlash = 0.12;
-    try { this.world.bloodSpatter(this.pos.x, this.pos.z, 0.55); } catch (e) {}
+    try { this.world.bloodSpatter(this.pos.x, this.pos.z, 0.55); } catch (e) { warn('blood spatter', e); }
     if (this.health <= 0) this.die(ctx);
   }
 
@@ -267,7 +310,7 @@ export class Enemy {
     try {
       this.world._floorDecal('blood', this.pos.x, this.pos.z, 2.0, (this.id * 29) % 89 + 1);
       for (let i = 0; i < 4; i++) this.world.bloodSpatter(this.pos.x, this.pos.z, 1.0 + Math.random() * 0.7);
-    } catch (e) {}
+    } catch (e) { warn('blood pool', e); }
     this.onDeath && this.onDeath(ctx);
     if (this.voice) { this.voice.stop(); this.voice = null; }
   }
@@ -283,7 +326,7 @@ export class Enemy {
   }
 
   remove() {
-    if (this.voice) { try { this.voice.stop(); } catch (e) {} this.voice = null; }
+    if (this.voice) { try { this.voice.stop(); } catch (e) { warn('stop voice', e); } this.voice = null; }
     this.world.group.remove(this.group);
     this.group.traverse(o => { if (o.geometry) o.geometry.dispose(); });
   }
@@ -295,6 +338,7 @@ export class Enemy {
       this.hitFlash -= dt;
       if (this.mat && this.mat.emissive) this.mat.emissive.setRGB(this.hitFlash > 0 ? 0.5 : 0, 0, 0);
     }
+    if (this.sleepT > 0) { this.sleepT -= dt; return; }
     this.behave(dt, ctx);
   }
 
