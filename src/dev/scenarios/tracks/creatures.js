@@ -2,7 +2,7 @@
 // See ../index.js for how to register one and ../harness.js for the helpers.
 
 import { scenario } from '../index.js';
-import { wallBoxes } from '../../../world/layout.js';
+import { wallBoxes, doorSpecs } from '../../../world/layout.js';
 
 // the example: start the game, let 20 simulated seconds pass, expect a clean run
 scenario('boot-idle', (t) => {
@@ -272,7 +272,12 @@ scenario('axe-walls', (t) => {
     n++;
     if (swing(a, b) > 0) through++;
   }
-  for (n = 0; n < SWINGS; n++) { const { a, b } = acrossRoom(g, 2); if (swing(a, b) === 0) missed++; }
+  for (n = 0; n < SWINGS;) {
+    const { a, b } = acrossRoom(g, 2);
+    if (roomAround(g, a) < e.radius) continue;   // a creature shoved out of the furniture could leave the axe's reach
+    n++;
+    if (swing(a, b) === 0) missed++;
+  }
   t.info('swings', SWINGS); t.info('throughAWall', through); t.info('missedInTheOpen', missed);
   t.expect(through, 'swings that hit through a wall').toBe(0);
   t.expect(missed, 'swings in the open that hit nothing').toBe(0);
@@ -282,4 +287,207 @@ scenario('axe-walls', (t) => {
   t.expect(swing(inDining, inHall), 'axe damage through the closed door').toBe(0);
   door.locked = false; g.world.openDoor(door);
   t.expect(swing(inDining, inHall), 'axe damage through the open door').toBe(40);
+});
+
+// ---------------------------------------------------------------- walking
+
+const gap = (g, e) => Math.hypot(e.pos.x - g.camera.position.x, e.pos.z - g.camera.position.z);
+
+// a creature that does nothing but walk to the player
+function chaser(t, type, p) {
+  const e = t.spawn(type, p.x, p.z);
+  e.behave = (dt, ctx) => { e.navMoveToPlayer(e.speed, dt, ctx); };
+  return e;
+}
+
+// tonight's hunter as it is on Night 4, already on the trail
+function hunter(t, p) {
+  const e = t.spawn('cumshas', p.x, p.z);
+  e.setNight(4); e.activate();
+  return e;
+}
+
+// Seconds until e has the player in reach with nothing between them, or null
+// when it takes longer than `most`.
+function secondsToReach(t, g, e, most, dt = 1 / 60) {
+  for (let s = 0; s < most; s += dt) {
+    g.state.battery = 100; g.state.flashlightOn = true;
+    t.step(dt, dt);
+    if (gap(g, e) <= e.attackRange + 0.01 && g.world.los(e.pos.x, e.pos.z, g.camera.position.x, g.camera.position.z)) return s + dt;
+  }
+  return null;
+}
+
+// the free spot `d` meters out from the middle of a doorway, on side 1 or -1
+function beyond(t, g, spec, side, d, radius) {
+  const x = spec.isH ? spec.c : spec.fixed + side * d, z = spec.isH ? spec.fixed + side * d : spec.c;
+  const near = spec.isH ? [spec.c, spec.fixed + side * 0.4] : [spec.fixed + side * 0.4, spec.c];
+  const room = g.world.roomAt(...near), p = t.freeSpotIn(room, x, z, radius);
+  return { room, x: p.x, z: p.z };
+}
+
+function closeDoors(g) {
+  for (const d of g.world.doors) if (!d.locked && !d.sealed) { d.closed = true; d.target = 0; }
+}
+
+scenario('chase-doorways', (t) => {
+  const g = emptyHouse(t, 201), specs = doorSpecs(), failed = [];
+  let runs = 0, slowest = { secs: 0 };
+  const cross = (id, side, type) => {
+    const from = beyond(t, g, specs[id], -side, 3, 0.6), to = beyond(t, g, specs[id], side, 3, 0.4);
+    t.clearEnemies(); closeDoors(g);
+    t.place(to.x, to.z);
+    const e = type === 'cumshas' ? hunter(t, from) : chaser(t, type, from);
+    return { e, from, to };
+  };
+  // locked and sealed doors: it may look for a way round, but never goes through
+  for (const id of ['study', 'gate', 'nursery']) {
+    for (const side of [1, -1]) {
+      const { e, from, to } = cross(id, side, 'cumshas');
+      let through = false;
+      for (let i = 0; i < 10 * 60; i++) { t.step(1 / 60); through = through || g.world.roomAt(e.pos.x, e.pos.z) === to.room; }
+      t.expect(through, `walked through the locked ${id} door from ${from.room}`).toBe(false);
+    }
+  }
+  g.world.unlock('study'); g.world.unlock('gate');
+  for (const id in specs) {
+    if (id === 'nursery') continue;
+    for (const side of [1, -1]) {
+      for (const type of ['cumshas', 'shambler', 'jeyan']) {
+        const { e, from, to } = cross(id, side, type), secs = secondsToReach(t, g, e, 25);
+        runs++;
+        if (secs === null) failed.push(`${type} ${from.room} to ${to.room} (${id}), stopped at ${at(e.pos)}`);
+        else if (secs > slowest.secs) slowest = { secs: +secs.toFixed(1), type, from: from.room, to: to.room };
+      }
+    }
+  }
+  t.info('runs', runs); t.info('failed', failed.length); t.info('slowest', slowest);
+  t.expect(failed.slice(0, 8).join('; '), 'doorways a chaser did not get through').toBe('');
+});
+
+scenario('chase-rooms', (t) => {
+  const g = emptyHouse(t, 202), names = Object.keys(g.world.rooms).filter((n) => n !== 'nursery'), TRIES = 2;
+  g.world.unlock('study'); g.world.unlock('gate');
+  const failed = [];
+  let runs = 0, slowest = { secs: 0 };
+  for (const from of names) {
+    for (const to of names) {
+      if (from === to) continue;
+      for (let n = 0; n < TRIES; n++) {
+        t.clearEnemies(); closeDoors(g);
+        const p = g.world.spawnPoint(to, 0.4), e = hunter(t, g.world.spawnPoint(from, 0.5));
+        t.place(p.x, p.z);
+        const secs = secondsToReach(t, g, e, 25, 1 / 30);
+        runs++;
+        if (secs === null) failed.push(`${from} to ${to}: ${at(e.pos)} for a player at ${at(p)}`);
+        else if (secs > slowest.secs) slowest = { secs: +secs.toFixed(1), from, to };
+      }
+    }
+  }
+  t.info('runs', runs); t.info('reachedPct', +(100 * (runs - failed.length) / runs).toFixed(1)); t.info('slowest', slowest);
+  if (failed.length) t.info('failed', failed.slice(0, 8));
+  t.expect((runs - failed.length) / runs, 'share of the room pairs the hunter reached the player in').toBeGreaterThan(0.95 - 1e-9);
+});
+
+scenario('chase-furniture', (t) => {
+  const g = emptyHouse(t, 203), TRIALS = 60, failed = [], byRoom = {};
+  const names = ['dining', 'kitchen', 'master', 'parlor', 'bath', 'study', 'foyer'];
+  g.world.unlock('study');
+  for (let n = 0; n < TRIALS; n++) {
+    const type = ['shambler', 'screamer', 'jeyan'][n % 3], room = names[n % names.length], r = { shambler: 0.42, screamer: 0.34, jeyan: 0.6 }[type];
+    // two spots of one room with a piece of furniture on the line between them
+    let a = null, b = null;
+    for (let k = 0; k < 4000; k++) {
+      const p = g.world.spawnPoint(room, r), q = g.world.spawnPoint(room, r);
+      if (Math.hypot(p.x - q.x, p.z - q.z) < 3 || g.world.nav.segmentClear(p.x, p.z, q.x, q.z, r)) continue;
+      a = p; b = q; break;
+    }
+    if (!a) continue;
+    byRoom[room] = (byRoom[room] || 0) + 1;
+    t.clearEnemies();
+    t.place(b.x, b.z);
+    const e = chaser(t, type, a), most = g.world.pathDistance(a.x, a.z, b.x, b.z, r) / e.speed + 2;
+    if (secondsToReach(t, g, e, most) === null) failed.push(`${type} in the ${room}, ${at(a)} to ${at(b)}: at ${at(e.pos)} after ${most.toFixed(1)}s`);
+  }
+  t.info('trialsByRoom', byRoom); t.info('pinned', failed.length);
+  t.expect(Object.values(byRoom).reduce((x, y) => x + y, 0), 'trials with furniture in the way').toBeGreaterThan(30);
+  t.expect(failed.slice(0, 5).join('; '), 'chasers held up by furniture').toBe('');
+});
+
+scenario('chase-stuck', (t) => {
+  const g = emptyHouse(t, 206), r = 0.35, w = 0.2, x = 0, z = -12;
+  // four crates close around it, too tight to stand in and with no way out
+  for (const [x0, x1, z0, z1] of [[-r - w, -r, -r, r], [r, r + w, -r, r], [-r - w, r + w, -r - w, -r], [-r - w, r + w, r, r + w]]) {
+    g.world.colliders.push({ minX: x + x0, maxX: x + x1, minZ: z + z0, maxZ: z + z1, door: null, h: 0.9 });
+  }
+  g.world.rebuildNav();
+  t.place(0, -4);
+  const e = chaser(t, 'shambler', { x: 0, z: -16 });
+  e.pos.set(x, 0, z);
+  const secs = secondsToReach(t, g, e, 12);
+  t.info('secs', secs && +secs.toFixed(1));
+  t.expect(secs !== null, 'a chaser boxed in on all sides gets free and reaches the player').toBe(true);
+});
+
+scenario('crowd-spacing', (t) => {
+  const g = emptyHouse(t, 204), PLAYER_GAP = 0.45;
+  t.place(0, 4);
+  const pack = [[-3, 2], [3, 2], [-4, 6], [4, 6], [0, -3]].map(([x, z]) => {
+    const p = g.world.nav.nearestFree(x, z, 0.42);
+    return t.spawn('shambler', p.x, p.z);
+  });
+  let spacing = Infinity, close = Infinity, inWall = 0, arrived = 0;
+  const look = () => {
+    for (let i = 0; i < pack.length; i++) {
+      const a = pack[i];
+      close = Math.min(close, gap(g, a) - (a.radius + PLAYER_GAP));
+      if (roomAround({ world: { colliders: g.world.colliders.filter((c) => !c.door) } }, a.pos) < a.radius - 0.01) inWall++;
+      for (let j = i + 1; j < pack.length; j++) {
+        const b = pack[j];
+        spacing = Math.min(spacing, Math.hypot(a.pos.x - b.pos.x, a.pos.z - b.pos.z) / (a.radius + b.radius));
+      }
+    }
+  };
+  const run = (secs, walk) => {
+    for (let i = 0; i < secs * 60; i++) {
+      g.state.noise = 1; g.state.battery = 100; g.state.flashlightOn = true;
+      if (walk) walk(i / 60);
+      t.step(1 / 60); look();
+    }
+  };
+  run(12);                                                                     // they close in on a player who stands still
+  arrived = pack.filter((e) => gap(g, e) < 2.6).length;
+  t.info('besideAStandingPlayer', arrived);
+  run(16, (s) => { g.camera.position.x = 0; g.camera.position.z = 4 - 1.2 * s; });   // back down the hall, through them and the archway
+  run(12, (s) => { g.camera.position.x = -0.5 * Math.min(s, 2); });
+  t.info('leastSpacing', +spacing.toFixed(3)); t.info('closestPastStopDistanceM', +close.toFixed(3)); t.info('framesInAWall', inWall);
+  t.expect(arrived, 'shamblers that got to the player').toBe(5);
+  t.expect(spacing, 'least spacing as a share of the two radii').toBeGreaterThan(0.9);
+  t.expect(close, 'meters a creature kept beyond its stop distance').toBeGreaterThan(-0.01);
+  t.expect(inWall, 'frames a creature stood in a wall').toBe(0);
+});
+
+scenario('patrol-rooms', (t) => {
+  const g = emptyHouse(t, 205), seen = {}, starts = [['shambler', 'dining'], ['shambler', 'bath'], ['cumshas', 'hall'], ['jeyan', 'kitchen'], ['sickle', 'parlor']];
+  const barred = ['study', 'nursery', 'stair'];
+  g.camera.position.set(0, 1.7, -35);      // the player is out of sight and earshot in the sealed nursery
+  const pack = starts.map(([type, room]) => {
+    const p = g.world.spawnPoint(room, 0.6), e = t.spawn(type, p.x, p.z);
+    e.tour = [room];
+    return e;
+  });
+  let trespass = 0;
+  for (let i = 0; i < 120 * 60; i++) {
+    g.state.noise = 0; g.state.flashlightOn = false;
+    t.step(1 / 60);
+    for (const e of pack) {
+      const room = g.world.roomAt(e.pos.x, e.pos.z);
+      if (barred.includes(room)) trespass++;
+      if (room && !e.tour.includes(room)) e.tour.push(room);
+    }
+  }
+  pack.forEach((e, i) => { seen[`${starts[i][0]} ${i}`] = e.tour; });
+  t.info('rooms', seen);
+  t.expect(trespass, 'frames spent behind a locked or sealed door').toBe(0);
+  pack.forEach((e, i) => t.expect(e.tour.length, `rooms the ${starts[i][0]} from the ${starts[i][1]} visited in 2 minutes`).toBeGreaterThan(1));
 });
