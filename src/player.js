@@ -1,6 +1,8 @@
 // player.js - first person controls, stamina, audible breathing, crouch,
 // collision, interaction, hiding, and damage response. Owns the Flashlight
-// (flashlight.js).
+// (flashlight.js). It binds no keys of its own: flow.js turns key presses into
+// actions (core/input.js) and calls setHeld(), tryInteract() and
+// toggleFlashlight().
 
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
@@ -11,6 +13,15 @@ const EYE_STAND = 1.7;
 const EYE_CROUCH = 1.05;
 const RADIUS = 0.34;
 const WALK = 2.7, SPRINT = 4.7, CROUCH_SPD = 1.45;
+const SPAWN_YAW = 0;         // from the front door, looking down the hall
+const HIDE_REACH = 1.6;      // meters from a hiding spot's way in
+const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
+const LOW_LIGHT = 15;        // percent of a cell left when the HUD warns
+
+const ITEM_NAMES = {
+  battery: 'battery', ammo: 'pistol rounds', shells: 'shotgun shells', pills: 'pills',
+  studyKey: 'study key', cellarKey: 'cellar key', pistol: 'pistol', shotgun: 'shotgun', axe: 'fire axe',
+};
 
 export class Player {
   constructor(camera, world, domElement, deps = {}) {
@@ -30,12 +41,13 @@ export class Player {
     const s = world.playerStart;
     camera.position.set(s.pos.x, EYE_STAND, s.pos.z);
     // PointerLockControls drives camera rotation; set initial yaw by looking
-    camera.rotation.set(0, s.yaw, 0, 'YXZ');
+    camera.rotation.set(0, SPAWN_YAW, 0, 'YXZ');
 
     this.vel = new THREE.Vector3();
     this.eyeY = EYE_STAND;
     this.bob = 0;
-    this.keys = Object.create(null);
+    // the movement actions being held: forward, back, left, right, sprint, crouch
+    this.held = Object.create(null);
     this.crouching = false;
     this.sprinting = false;
     this.moving = false;
@@ -59,30 +71,30 @@ export class Player {
     this.flashlight = this.flash.light;
     this.flashTarget = this.flash.target;
 
-    this._bindInput();
   }
 
-  _bindInput() {
-    const down = (e) => {
-      if (this.story && this.story.isOpen()) { return; }
-      this.keys[e.code] = true;
-      if (e.code === 'KeyF') this.toggleFlashlight();
-      if (e.code === 'KeyE') this.tryInteract();
-    };
-    const up = (e) => { this.keys[e.code] = false; };
-    window.addEventListener('keydown', down);
-    window.addEventListener('keyup', up);
-  }
+  // a movement action went down or came up
+  setHeld(action, on) { this.held[action] = !!on; }
+
+  // let go of everything (a pause, a card, a note, the window losing focus)
+  releaseAll() { for (const k in this.held) this.held[k] = false; }
 
   lock() { this.controls.lock(); }
   unlock() { this.controls.unlock(); }
 
-  toggleFlashlight() { this.flash.toggle(); }
+  toggleFlashlight() {
+    const st = this.state, spares = st.spareBatteries, wasOn = st.flashlightOn;
+    this.flash.toggle();
+    if (!this.hud) return;
+    if (!wasOn && !st.flashlightOn) this.hud.toast('Flashlight dead. No spare cells');
+    else if (st.spareBatteries < spares) this.hud.toast(`Spare cell loaded (${st.spareBatteries} left)`);
+  }
 
   takeDamage(amount, fromPos) {
     const st = this.state;
     if (st.dead || this.invuln > 0 || this.godMode) return;
     st.damage(amount);
+    this.lastHurt = fromPos ? { x: fromPos.x, z: fromPos.z } : null;   // the death card names what stood there
     this.damageFlash = Math.min(1, this.damageFlash + amount / 35);
     this.invuln = 0.55;
     this.hurtSlow = 0.5;
@@ -90,34 +102,55 @@ export class Player {
   }
 
   // ------------------------------------------------------------- interaction
+  // What E would act on: the thing the player is facing. Everything in reach is
+  // scored by how squarely it is faced first and how near it is second, so a
+  // wardrobe behind the player never takes a door's prompt.
   _scanInteract() {
-    const cam = this.camera;
-    const camPos = cam.position;
-    cam.getWorldDirection(this._fwd);
+    const camPos = this.camera.position;
+    this.camera.getWorldDirection(this._fwd);
+    const fx = this._fwd.x, fz = this._fwd.z, fl = Math.hypot(fx, fz) || 1;
+    const facing = (x, z) => {
+      const dx = x - camPos.x, dz = z - camPos.z, d = Math.hypot(dx, dz);
+      return d < 1e-3 ? 1 : (dx * fx + dz * fz) / (d * fl);
+    };
     let best = null, bestScore = -Infinity;
+    const offer = (candidate, dist, range, face) => {
+      if (dist > range) return;
+      if (face < FACING && dist > 0.9) return;   // must be faced, unless the player stands on it
+      const score = face * 2 - dist / range;
+      if (score > bestScore) { bestScore = score; best = candidate; }
+    };
     // pickups / notes / doors / gate
     for (const it of this.world.interactables) {
       if (it.object && it.object.visible === false) continue;
       if (it.locked) continue; // not yet available (e.g. axe before clear)
       if (it.type === 'pickup' && !canTake(it.item, this.state.night)) continue; // a key is inert before its night
-      if (it.type === 'gate' && it.door && !it.door.closed) continue; // already open, no prompt
-      const dx = it.pos.x - camPos.x, dz = it.pos.z - camPos.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist > it.range) continue;
-      const dot = (dx / dist) * this._fwd.x + (dz / dist) * this._fwd.z;
-      if (dot < 0.1 && dist > 0.9) continue; // must roughly face it (unless right on top)
-      const score = dot + (it.range - dist);
-      if (score > bestScore) { bestScore = score; best = it; }
+      if (it.type === 'gate' && it.door && !it.door.closed) continue; // already open, no prompt (an open door can be shut again)
+      offer(it, Math.hypot(it.pos.x - camPos.x, it.pos.z - camPos.z), it.range, facing(it.pos.x, it.pos.z));
     }
-    // hiding spots
+    // hiding spots: reached from their way in, faced where they are
     for (const hs of this.world.hidingSpots) {
-      const dx = hs.enter.x - camPos.x, dz = hs.enter.z - camPos.z;
-      const dist = Math.hypot(dx, dz);
-      if (dist > 1.6) continue;
-      const score = 2 + (1.6 - dist);
-      if (score > bestScore) { bestScore = score; best = { type: 'hide', spot: hs, pos: hs.enter }; }
+      const dist = Math.hypot(hs.enter.x - camPos.x, hs.enter.z - camPos.z);
+      offer({ type: 'hide', spot: hs, pos: hs.enter }, dist, HIDE_REACH, facing(hs.pos.x, hs.pos.z));
     }
     return best;
+  }
+
+  // the words after [E] for what the player is facing
+  _promptFor(it) {
+    const st = this.state;
+    switch (it.type) {
+      case 'note': return 'Read the note';
+      case 'pickup': return 'Take the ' + (ITEM_NAMES[it.item] || it.item);
+      case 'door': {
+        const d = it.door;
+        if (!d.locked) return d.closed ? 'Open door' : 'Close door';
+        return d.lockedBy && st.items[d.lockedBy] ? 'Unlock the door' : 'Try the door';
+      }
+      case 'gate': return gateOpens(st.night, st.items) ? 'Open the cellar gate' : 'Try the cellar gate';
+      case 'hide': return it.spot && it.spot.type === 'bed' ? 'Hide under the bed' : 'Hide in wardrobe';
+      default: return 'Use';
+    }
   }
 
   tryInteract() {
@@ -136,6 +169,7 @@ export class Player {
       if (d.locked) {
         if (d.lockedBy && st.items[d.lockedBy]) {
           this.world.unlock(it.id);
+          st.doorsUnlocked.add(it.id);
           this.onNoise && this.onNoise(this.camera.position.x, this.camera.position.z, 8, 'door');   // creatures within earshot hear a door
           this.audio && this.audio.door(true);
           this.hud && this.hud.message(it.id === 'study' ? 'The study key turns. The door gives.' : 'Unlocked.');
@@ -143,7 +177,7 @@ export class Player {
         } else {
           this.world.toggleDoor(d);   // a locked door only rattles in its frame
           this.audio && this.audio.click();
-          this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? 'Locked. You need a key.' : 'It will not open.'));
+          this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? `Locked. It needs the ${ITEM_NAMES[d.lockedBy] || 'right key'}.` : d.sealed ? 'Nailed shut. It will not open.' : 'It will not open.'));
         }
       } else {
         const opening = d.closed;   // E shuts an open door again
@@ -155,16 +189,16 @@ export class Player {
       const d = it.door;
       if (gateOpens(st.night, st.items)) {
         this.world.unlock('gate');
+        st.doorsUnlocked.add('gate');
         this.onNoise && this.onNoise(this.camera.position.x, this.camera.position.z, 8, 'door');   // creatures within earshot hear a door
         this.audio && this.audio.door(true);
         this.hud && this.hud.message('The gate swings wide. The stairs fall away into the dark.');
-        st.objective = 'Descend.';
       } else if (st.items.cellarKey) {
         this.audio && this.audio.click();
         this.hud && this.hud.message('The cellar key turns, but the gate will not give. Not tonight.');
       } else {
         this.audio && this.audio.click();
-        this.hud && this.hud.message('The gate is chained. A heavy lock. You need the cellar key.');
+        this.hud && this.hud.message('The gate is chained and locked. It needs the cellar key.');
       }
     } else if (it.type === 'hide') {
       this._enterHide(it.spot);
@@ -176,21 +210,22 @@ export class Player {
     const item = it.item, amt = it.amount || 1;
     let msg = '';
     switch (item) {
-      case 'battery': st.spareBatteries += amt; msg = 'Battery.'; break;
-      case 'ammo': st.reserve.pistol += amt; msg = `${amt} rounds.`; break;
-      case 'shells': st.reserve.shotgun += amt; msg = `${amt} shells.`; break;
-      case 'pills': st.pills += amt; msg = 'A handful of pills.'; break;
-      case 'studyKey': st.items.studyKey = true; msg = 'A small brass key. STUDY, scratched into it.'; st.objective = 'The study, off the back hall. Behind a locked door.'; break;
-      case 'cellarKey': st.items.cellarKey = true; msg = 'The cellar key. Cold and heavy.'; st.objective = 'Back to the foyer. The gate to the stairs down.'; break;
-      case 'pistol': st.giveWeapon('pistol'); st.ammo.pistol = st.magSize.pistol; st.reserve.pistol += 14; st.currentWeapon = 'pistol'; msg = 'A pistol. One mag loaded, a few more rounds in your pocket. [1] to hold it.'; break;
-      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun. The tube is full. [3] to hold it.'; break;
-      case 'axe': st.giveWeapon('melee'); st.currentWeapon = 'melee'; msg = 'A fire axe. Silent work. [2] to hold it.'; break;
+      case 'battery': st.spareBatteries += amt; msg = 'A spare cell for the flashlight. [F] loads it when the light dies.'; break;
+      case 'ammo': st.reserve.pistol += amt; msg = `${amt} pistol rounds.` + (st.weapons.pistol ? ' [R] reloads.' : ''); break;
+      case 'shells': st.reserve.shotgun += amt; msg = `${amt} shotgun shells.`; break;
+      case 'pills': st.pills += amt; msg = 'Pills. [Q] swallows them when you are hurt.'; break;
+      case 'studyKey': st.items.studyKey = true; msg = 'The study key. Small, brass, STUDY scratched into it.'; break;
+      case 'cellarKey': st.items.cellarKey = true; msg = 'The cellar key. Cold and heavy.'; break;
+      case 'pistol': st.giveWeapon('pistol'); st.ammo.pistol = st.magSize.pistol; st.reserve.pistol += 14; st.currentWeapon = 'pistol'; msg = 'A pistol, one magazine loaded. [1] holds it, left mouse fires, [R] reloads.'; break;
+      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun, the tube full. [3] holds it.'; break;
+      case 'axe': st.giveWeapon('melee'); st.currentWeapon = 'melee'; msg = 'A fire axe. Quiet work. [2] holds it.'; break;
       default: msg = item;
     }
     this.audio && this.audio.pickup();
     this.hud && this.hud.message(msg);
     if (it.object) { it.object.visible = false; if (it.glow) it.glow.intensity = 0; }
     it.taken = true;
+    if (it.id) st.pickupsTaken.add(it.id);
     this.world.interactables = this.world.interactables.filter(x => x !== it);
     if (this.onPickup) this.onPickup(item, it);
   }
@@ -217,6 +252,7 @@ export class Player {
     if (!this.hidden) return;
     const spot = this.hideSpot;
     this.hidden = false; this.state.hidden = false; this.hideSpot = null;
+    if (!spot) return;   // marked hidden with no spot to step out of
     this.camera.position.set(spot.enter.x, EYE_STAND, spot.enter.z);
     this.audio && this.audio.door(true);
   }
@@ -233,7 +269,7 @@ export class Player {
     if (this.hidden) {
       // breathing rises while hidden if threatened, but you cannot move
       this.nearInteract = { type: 'hide' };
-      this.hud && this.hud.setPrompt('Leave hiding', true);
+      this.hud && this.hud.setPrompt('Come out', true);
       this._updateBio(dt, false);
       this._updateFlashlight(dt);
       return;
@@ -242,13 +278,13 @@ export class Player {
     const blockMove = (this.story && this.story.isOpen()) || st.paused;
     let speed = 0, inputX = 0, inputZ = 0;
     if (!blockMove && this.locked) {
-      const k = this.keys;
-      this.crouching = !!(k['ControlLeft'] || k['ControlRight'] || k['KeyC']);
-      const wantFwd = (k['KeyW'] ? 1 : 0) - (k['KeyS'] ? 1 : 0);
-      const wantRight = (k['KeyD'] ? 1 : 0) - (k['KeyA'] ? 1 : 0);
+      const k = this.held;
+      this.crouching = !!k.crouch;
+      const wantFwd = (k.forward ? 1 : 0) - (k.back ? 1 : 0);
+      const wantRight = (k.right ? 1 : 0) - (k.left ? 1 : 0);
       inputZ = wantFwd; inputX = wantRight;
       this.moving = (wantFwd !== 0 || wantRight !== 0);
-      const wantSprint = (k['ShiftLeft'] || k['ShiftRight']) && wantFwd > 0 && !this.crouching && st.stamina > 1 && !st.phoneUp;
+      const wantSprint = k.sprint && wantFwd > 0 && !this.crouching && st.stamina > 1 && !st.phoneUp;
       this.sprinting = !!wantSprint;
       speed = this.crouching ? CROUCH_SPD : this.sprinting ? SPRINT : WALK;
       if (st.phoneUp) speed *= 0.4;     // reading the phone leaves you slow and exposed
@@ -300,21 +336,7 @@ export class Player {
 
     // interaction scan + prompt
     this.nearInteract = this._scanInteract();
-    if (this.hud) {
-      if (this.nearInteract) {
-        const labels = { note: 'Read', pickup: 'Take', door: 'Open', gate: 'Open gate', hide: 'Hide' };
-        let lbl = labels[this.nearInteract.type] || 'Use';
-        if (this.nearInteract.type === 'pickup') lbl = 'Take ' + this._itemLabel(this.nearInteract.item);
-        if (this.nearInteract.type === 'door' && !this.nearInteract.door.closed) lbl = 'Close';
-        this.hud.setPrompt(lbl, true);
-      } else {
-        this.hud.setPrompt('', false);
-      }
-    }
-  }
-
-  _itemLabel(item) {
-    return ({ battery: 'battery', ammo: 'rounds', shells: 'shells', pills: 'pills', studyKey: 'key', cellarKey: 'cellar key', shotgun: 'shotgun', axe: 'fire axe' })[item] || item;
+    if (this.hud) this.hud.setPrompt(this.nearInteract ? this._promptFor(this.nearInteract) : '', !!this.nearInteract);
   }
 
   _footsteps(dt, sp) {
@@ -358,5 +380,16 @@ export class Player {
     this.audio && this.audio.setHeartbeat(Math.min(1, st.fear * 0.9 + (1 - st.healthFrac()) * 0.5));
   }
 
-  _updateFlashlight(dt) { this.flash.update(dt); }
+  // the flashlight's own update, plus the HUD notices when the cell runs low and dies
+  _updateFlashlight(dt) {
+    const st = this.state, wasOn = st.flashlightOn;
+    this.flash.update(dt);
+    if (!this.hud) return;
+    if (wasOn && !st.flashlightOn && st.battery <= 0) {
+      const n = st.spareBatteries;
+      this.hud.toast(n > 0 ? `Flashlight dead. F loads a spare (${n} left)` : 'Flashlight dead. No spare cells', 7);
+    }
+    if (st.battery > LOW_LIGHT) this._lowWarned = false;
+    else if (st.flashlightOn && !this._lowWarned) { this._lowWarned = true; this.hud.toast('Flashlight low'); }
+  }
 }

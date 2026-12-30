@@ -14,6 +14,9 @@ export class GameState {
     this.won = false;
     this.started = false;
     this.paused = false;
+    this.caught = false;        // a catch scene is playing: no input, the death card follows
+    this.mode = 'title';        // the input mode (core/input.js), set by flow.js every tick
+    this.night = 1;
 
     // flashlight battery, expressed 0..100
     this.maxBattery = 100;
@@ -61,9 +64,12 @@ export class GameState {
     this.notesRead = new Set();
     this.notesFound = 0;
     this.killCount = 0;
+    // what a night-start snapshot remembers of the house (core/nights2.js)
+    this.doorsUnlocked = new Set();   // door ids
+    this.pickupsTaken = new Set();    // pickup ids (worldstate.js)
 
-    // surfaced objective text
-    this.objective = 'Find the way out before the nights run out.';
+    // the objective line the HUD is showing (night.js sets it)
+    this.objective = '';
   }
 
   setFlag(name) { this.flags[name] = true; }
