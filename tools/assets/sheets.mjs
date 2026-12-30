@@ -7,10 +7,14 @@
 //        [--view quarter|front|side|top] [--list tools/assets/furniture-library.json]
 //        [--measure <file.json>] [--shots <dir>]
 //
+// With --finishes tools/assets/finishes-library.json it renders surface sets
+// instead: --dir then holds one folder per slug (diff, nor_gl and arm JPEGs)
+// and each is shown on a 3 m wall panel at its real tile size.
+//
 // --dir is relative to the repo root (serve.py serves the repo), so link or
-// copy staged models into the worktree first (untracked). --list sets the
-// order (otherwise alphabetical). Exits non-zero if any model fails to load or
-// logs a console error.
+// copy staged models into the worktree first (untracked). --list picks the
+// models and their order (without it: every .glb, alphabetical). Exits non-zero
+// if any model fails to load or logs a console error.
 //
 // Needs python3 and Playwright with its Chromium (see tools/smoke.mjs).
 
@@ -39,9 +43,12 @@ try {
 }
 
 let files = readdirSync(join(root, opt.dir)).filter((f) => f.endsWith('.glb')).sort();
-if (opt.list) {
+const finishes = opt.finishes ? JSON.parse(readFileSync(opt.finishes, 'utf8')) : null;
+if (finishes) {
+  files = finishes.map((f) => f.slug);
+} else if (opt.list) {
   const order = JSON.parse(readFileSync(opt.list, 'utf8')).map((e) => e.slug.toLowerCase() + '.glb');
-  files = [...order.filter((f) => files.includes(f)), ...files.filter((f) => !order.includes(f))];
+  files = order.filter((f) => files.includes(f));   // the folder may hold other agents' models too
 }
 
 const CELL = { w: 480, h: 400 };
@@ -74,13 +81,19 @@ try {
   const cells = [];
   for (const file of files) {
     errors = [];
-    await page.goto(`http://127.0.0.1:${port}/tools/assets/viewer.html?view=${opt.view}&model=/${opt.dir}/${file}`);
+    const finish = finishes && finishes.find((f) => f.slug === file);
+    const what = finish
+      ? `finish=/${opt.dir}/${file}/${file}&tile=${[].concat(finish.tileMeters).join(',')}`
+      : `model=/${opt.dir}/${file}`;
+    await page.goto(`http://127.0.0.1:${port}/tools/assets/viewer.html?view=${opt.view}&${what}`);
     await page.waitForFunction(() => window.__viewer && window.__viewer.done, null, { timeout: 60000 });
     const v = await page.evaluate(() => window.__viewer);
     if (v.error) errors.push(v.error);
     const shot = await page.screenshot({ type: 'jpeg', quality: 90 });
     if (opt.shots) writeFileSync(join(opt.shots, file.replace(/\.glb$/, '.jpg')), shot);
-    const bytes = statSync(join(root, opt.dir, file)).size;
+    const bytes = finish
+      ? ['diff', 'nor_gl', 'arm'].reduce((n, m) => n + statSync(join(root, opt.dir, file, `${file}_${m}_1k.jpg`)).size, 0)
+      : statSync(join(root, opt.dir, file)).size;
     measured.push({ file, bytes, loaded: !v.error, errors: [...errors], ...(v.info || {}) });
     if (errors.length) { bad++; console.error('FAIL', file, errors[0]); }
     const b = v.info && v.info.bbox;
@@ -88,8 +101,10 @@ try {
     cells.push({
       img: 'data:image/jpeg;base64,' + shot.toString('base64'),
       name: file,
-      line: `${v.info ? Math.round(v.info.triangles).toLocaleString('en-US') : '?'} tris | ${(bytes / 1024).toFixed(0)} KB | ` +
-        `${dims[0]} w x ${dims[1]} h x ${dims[2]} d m`,
+      line: finish
+        ? `${(bytes / 1024).toFixed(0)} KB | one repeat = ${[].concat(finish.tileMeters).join(' x ')} m | panel is 3 x 3 m`
+        : `${v.info ? Math.round(v.info.triangles).toLocaleString('en-US') : '?'} tris | ${(bytes / 1024).toFixed(0)} KB | ` +
+          `${dims[0]} w x ${dims[1]} h x ${dims[2]} d m`,
       bad: errors.length > 0,
     });
   }
@@ -111,7 +126,7 @@ try {
     await page.screenshot({ path, type: 'jpeg', quality: 86 });
     console.log(path);
   }
-  console.log(`${files.length} models, ${files.length - bad} loaded clean in three r160, ${bad} with errors`);
+  console.log(`${files.length} ${finishes ? 'surface sets' : 'models'}, ${files.length - bad} loaded clean in three r160, ${bad} with errors`);
 } catch (e) {
   bad++;
   console.error('sheets: FAIL (' + String(e.message || e).split('\n')[0] + ')');

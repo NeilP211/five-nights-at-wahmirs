@@ -14,6 +14,11 @@
   human-height marker on the -X side, a red arrow along +X and a blue arrow
   along +Z, and a yellow dot at the model origin. Drag to orbit.
 
+  A surface set can be checked the same way on a 3 m square wall panel:
+    viewer.html?finish=/textures/tile/dirty_tiles/dirty_tiles&tile=2
+  (the prefix of _diff_1k.jpg, _nor_gl_1k.jpg and _arm_1k.jpg; tile is the
+  size in meters that one repeat covers, or tile=width,height).
+
   Query: model=<url>  view=quarter|front|side|top  marker=0 to hide the helpers.
   When loading ends, window.__viewer = { done, error, info } with the triangle
   count, bounding box and node list (tools/assets/sheets.mjs reads it).
@@ -223,35 +228,62 @@ function draw() {
   renderer.render(scene, camera);
 }
 
+// A 3 m x 3 m wall panel (bottom edge on the floor, facing +Z) wearing a
+// surface set the way the game maps one: diff, nor_gl and arm (AO, rough, metal).
+function finishPanel(prefix, tile) {
+  const size = 3;
+  const [tw, th] = tile.split(',').map(Number);
+  const load = (suffix, srgb) => new Promise((resolve, reject) => {
+    new THREE.TextureLoader().load(prefix + suffix, (t) => {
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(size / tw, size / (th || tw));
+      t.anisotropy = 8;
+      if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+      resolve(t);
+    }, undefined, () => reject(new Error('could not load ' + prefix + suffix)));
+  });
+  return Promise.all([load('_diff_1k.jpg', true), load('_nor_gl_1k.jpg'), load('_arm_1k.jpg')]).then(([map, normalMap, arm]) => {
+    const geometry = new THREE.PlaneGeometry(size, size);
+    geometry.translate(0, size / 2, 0);
+    const material = new THREE.MeshStandardMaterial({ map, normalMap, aoMap: arm, roughnessMap: arm, metalnessMap: arm, metalness: 1 });
+    const scene3 = new THREE.Group();
+    scene3.add(new THREE.Mesh(geometry, material));
+    return { scene: scene3 };
+  });
+}
+
+function show(gltf) {
+  gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+  scene.add(gltf.scene);
+  gltf.scene.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(gltf.scene);
+  const marks = query.get('marker') !== '0' ? helpers(box) : null;
+  if (marks) scene.add(marks);
+  frame(box, marks ? marks.userData.reach : []);
+  state.info = describe(gltf, box);
+  window.__scene = scene;
+  renderer.setAnimationLoop(draw);
+  // Two frames so the shadow map and every texture upload are on screen.
+  requestAnimationFrame(() => requestAnimationFrame(() => { state.done = true; }));
+}
+
+function fail(err) {
+  state.error = String(err && (err.stack || err.message) || err);
+  state.done = true;
+}
+
 const loader = new GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
 const url = query.get('model');
-if (!url) {
+if (query.get('finish')) {
+  finishPanel(query.get('finish'), query.get('tile') || '2').then(show).catch(fail);
+} else if (!url) {
   state.error = 'add ?model=<url of a .glb>';
   state.done = true;
 } else {
   loader.load(url, (gltf) => {
-    try {
-      gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
-      scene.add(gltf.scene);
-      gltf.scene.updateMatrixWorld(true);
-      const box = new THREE.Box3().setFromObject(gltf.scene);
-      const marks = query.get('marker') !== '0' ? helpers(box) : null;
-      if (marks) scene.add(marks);
-      frame(box, marks ? marks.userData.reach : []);
-      state.info = describe(gltf, box);
-      window.__scene = scene;
-      renderer.setAnimationLoop(draw);
-      // Two frames so the shadow map and every texture upload are on screen.
-      requestAnimationFrame(() => requestAnimationFrame(() => { state.done = true; }));
-    } catch (err) {
-      state.error = String(err && err.stack || err);
-      state.done = true;
-    }
-  }, undefined, (err) => {
-    state.error = String(err && err.message || err);
-    state.done = true;
-  });
+    try { show(gltf); } catch (err) { fail(err); }
+  }, undefined, fail);
 }
 
 addEventListener('resize', () => {
