@@ -26,11 +26,11 @@ function messages(g) {
   return seen;
 }
 
-// where a leaf's free edge is right now, from the instance it is drawn as
+// where a leaf's free edge is right now, from the mesh it is drawn as
 function leafTip(g, leaf) {
-  const m = new g.THREE.Matrix4();
-  leaf.set[0].getMatrixAt(leaf.index, m);
-  return new g.THREE.Vector3(1.4, 1, 0).applyMatrix4(m);
+  const mesh = leaf.meshes[0];
+  mesh.updateMatrix();
+  return new g.THREE.Vector3(1.4, 1, 0).applyMatrix4(mesh.matrix);
 }
 
 // stand `d` meters out from the middle of a doorway on side +1 or -1, facing it

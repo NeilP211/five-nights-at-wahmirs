@@ -26,7 +26,26 @@ const GROUND_Y = -0.14;       // the lawn of exterior.js
 const RAIN_REACH = 6.2;      // how far out from a window exterior.js lets rain fall
 
 // ------------------------------------------------------------- materials
+// Every shell material is the same kind of thing to the renderer: a standard
+// material with a colour map, a normal map, a roughness map and vertex colours,
+// single sided. Plain surfaces get one-pixel maps that change nothing. That way
+// the whole shell shares ONE shader program, and a change in the lights costs
+// one recompile instead of one per kind of surface.
 const _materials = new Map();
+let _plain = null;
+
+function plainMaps() {
+  if (_plain) return _plain;
+  const pixel = (r, g, b, srgb) => {
+    const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+    t.needsUpdate = true;
+    return t;
+  };
+  _plain = { map: pixel(255, 255, 255, true), normalMap: pixel(128, 128, 255), roughnessMap: pixel(255, 255, 255) };
+  return _plain;
+}
 
 // the material of a surface recipe in finishes.js, made once
 export function surfaceMaterial(key) {
@@ -48,12 +67,12 @@ export function surfaceMaterial(key) {
     });
   } else {
     m = new THREE.MeshStandardMaterial({
-      color: rec.flat, roughness: rec.roughness != null ? rec.roughness : 0.9,
+      ...plainMaps(), color: rec.flat, roughness: rec.roughness != null ? rec.roughness : 0.9,
       metalness: rec.metalness || 0, envMapIntensity: rec.env != null ? rec.env : 0.2,
     });
   }
-  if (rec.vertexColors) m.vertexColors = true;
-  if (rec.doubleSided) m.side = THREE.DoubleSide;
+  if (!m.map) m.map = plainMaps().map;
+  m.vertexColors = true;   // white unless a part is tinted: see tint() and whiten()
   m.name = key;
   _materials.set(key, m);
   return m;
@@ -105,6 +124,19 @@ export function tint(geo, hex) {
   for (let i = 0; i < data.length; i += 3) c.toArray(data, i);
   geo.setAttribute('color', new THREE.BufferAttribute(data, 3));
   return geo;
+}
+
+// every shell geometry carries vertex colours, white where nothing tinted it
+export function whiten(geo) {
+  return geo.attributes.color ? geo : tint(geo, 0xffffff);
+}
+
+// the same surface seen from both sides, for cloth: the materials are single sided
+export function bothSides(geo) {
+  const back = geo.clone(), index = back.index.array, n = back.attributes.normal.array;
+  for (let i = 0; i < index.length; i += 3) { const t = index[i]; index[i] = index[i + 2]; index[i + 2] = t; }
+  for (let i = 0; i < n.length; i++) n[i] = -n[i];
+  return kit.mergeSlots([{ g: geo }, { g: back }]).g;
 }
 
 // ------------------------------------------------------------- rooms
@@ -210,7 +242,7 @@ function buildWindows(world) {
       boarded: !!w.boarded, curtains: w.drapes || null, seed: seed += 13,
     });
     const slots = kit.place(sash.slots, at(w.x, 0, w.z, yawOf(w.normal)));
-    if (slots.fabric) tint(slots.fabric, FINISH[w.room].drapes || 0x55504a);
+    if (slots.fabric) slots.fabric = tint(bothSides(slots.fabric), FINISH[w.room].drapes || 0x55504a);
     addSlots(world, slots);
     world.windows.push({
       id: w.id, room: w.room, x: w.x, z: w.z, facing: w.facing, normal: w.normal,
@@ -336,8 +368,7 @@ export function finalizeStatic(world) {
   const { parts, glass } = world._shell;
   for (const key in parts) {
     const merged = kit.mergeSlots(parts[key].map((g) => ({ [key]: g })))[key];
-    const rec = SURFACES[key];
-    if (rec && rec.vertexColors && !merged.attributes.color) tint(merged, 0xffffff);
+    if (key !== 'glass') whiten(merged);
     const mesh = new THREE.Mesh(merged, key === 'glass' ? glass : surfaceMaterial(key));
     mesh.name = 'shell:' + key;
     mesh.userData.shell = true;

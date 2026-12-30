@@ -1125,6 +1125,8 @@ function scanTexture(dir, slug, kind, repeat) {
 // A scanned PBR material whose UVs are in meters. opts: tile (meters per repeat,
 // a number or [u, v]), color, normalScale, roughness, metalness, envMapIntensity,
 // noMap (relief and roughness only, for surfaces coloured some other way).
+// Metalness is a plain number, never a map, so that every shell material has
+// the same set of maps and the renderer compiles one shader for all of them.
 export function makeScanMaterial(dir, slug, opts = {}) {
   const tile = Array.isArray(opts.tile) ? opts.tile : [opts.tile || 1, opts.tile || 1];
   const repeat = [1 / tile[0], 1 / tile[1]];
@@ -1134,7 +1136,6 @@ export function makeScanMaterial(dir, slug, opts = {}) {
     map: opts.noMap ? null : scanTexture(dir, slug, 'diff', repeat),
     normalMap: scanTexture(dir, slug, 'nor_gl', repeat),
     roughnessMap: arm,
-    metalnessMap: opts.metalness ? arm : null,
     roughness: opts.roughness != null ? opts.roughness : 1.0,
     metalness: opts.metalness != null ? opts.metalness : 0.0,
     color: opts.color != null ? opts.color : 0xffffff,

@@ -7,14 +7,14 @@
 // collider, angle } and `closed` is the truth: the leaves swing after it
 // (angle runs from 0 shut to 1 open) and the collider only blocks while it is
 // true. How a door hangs comes from layout.doorHang(): each one swings into its
-// own room. The leaves that move are drawn as instances, two draws for all of
-// the panel doors and two for the gate.
+// own room. A leaf that moves is a mesh per material, sharing its geometry with
+// the other leaves of its kind.
 
 import * as THREE from 'three';
 import * as kit from './archkit.js';
 import * as fit from './fittings.js';
 import { DOORS, WT, doorHang, frontDoorSpec } from './layout.js';
-import { addSlots, at, surfaceMaterial, tint, yawOf } from './shell.js';
+import { addSlots, at, surfaceMaterial, whiten, yawOf } from './shell.js';
 
 const OPEN = Math.PI * 0.49;      // a leaf stands just shy of square to its wall
 const SWING_RATE = 6;
@@ -28,23 +28,15 @@ const LINES = {
   nursery: 'Boarded over and nailed fast. It will not open.',
 };
 
-const _m = new THREE.Matrix4();
-const _q = new THREE.Quaternion();
-const _p = new THREE.Vector3();
-const _s = new THREE.Vector3(1, 1, 1);
-const _up = new THREE.Vector3(0, 1, 0);
-
-// `count` copies of a kit piece that move on their own: one instanced mesh per slot
-function leafSet(world, slots, count) {
+// One leaf of a kit piece that moves on its own: a mesh per slot. The leaves of
+// a kind share their geometry and the shell's materials (and so its shader).
+function leafMeshes(world, slots) {
   return Object.keys(slots).map((slot) => {
-    const geo = slots[slot];
-    if (surfaceMaterial(slot).vertexColors && !geo.attributes.color) tint(geo, 0xffffff);
-    const mesh = new THREE.InstancedMesh(geo, surfaceMaterial(slot), count);
-    mesh.name = 'leaves:' + slot;
+    const mesh = new THREE.Mesh(whiten(slots[slot]), surfaceMaterial(slot));
+    mesh.name = 'leaf:' + slot;
     mesh.userData.shell = true;
     mesh.castShadow = slot !== 'metal';
     mesh.receiveShadow = true;
-    mesh.frustumCulled = false;   // the leaves are all over the house
     world.group.add(mesh);
     return mesh;
   });
@@ -53,9 +45,10 @@ function leafSet(world, slots, count) {
 // put every leaf of a door where its angle says
 function pose(door, wobble = 0) {
   for (const leaf of door.leaves) {
-    _q.setFromAxisAngle(_up, leaf.yaw + leaf.swing * door.angle + Math.sign(leaf.swing) * wobble);
-    _m.compose(_p.set(leaf.x, leaf.y, leaf.z), _q, _s);
-    for (const mesh of leaf.set) { mesh.setMatrixAt(leaf.index, _m); mesh.instanceMatrix.needsUpdate = true; }
+    for (const mesh of leaf.meshes) {
+      mesh.position.set(leaf.x, leaf.y, leaf.z);
+      mesh.rotation.y = leaf.yaw + leaf.swing * door.angle + Math.sign(leaf.swing) * wobble;
+    }
   }
 }
 
@@ -72,10 +65,8 @@ function hung(spec, hinge, side, inset) {
 export function buildDoors(world) {
   const { open, locked, sealed } = DOORS;
   const ids = Object.keys(world._doorSpecs).filter((id) => !open.includes(id));
-  const swinging = ids.filter((id) => id !== DOORS.gate && !sealed.includes(id));
-  const panelSet = leafSet(world, kit.panelDoor({ ...LEAF, panels: 6, hinge: 'left' }), swinging.length);
-  const gateW = world._doorSpecs[DOORS.gate].w / 2 - 0.03;
-  const gateSet = leafSet(world, fit.ironGate({ width: gateW, height: 2.4 }).slots, 2);
+  const panel = kit.panelDoor({ ...LEAF, panels: 6, hinge: 'left' });
+  const bars = fit.ironGate({ width: world._doorSpecs[DOORS.gate].w / 2 - 0.03, height: 2.4 }).slots;
 
   for (const id of ids) {
     const spec = world._doorSpecs[id], hang = doorHang(id);
@@ -95,12 +86,12 @@ export function buildDoors(world) {
 
     if (isGate) {
       // two barred leaves that meet in the middle and swing away from the foyer
-      for (const [index, hinge] of [[0, 'lo'], [1, 'hi']]) door.leaves.push({ ...hung(spec, hinge, hang.side, 0.03), y: 0.012, set: gateSet, index });
+      for (const hinge of ['lo', 'hi']) door.leaves.push({ ...hung(spec, hinge, hang.side, 0.03), y: 0.012, meshes: leafMeshes(world, bars) });
       door.chain = gateChain(world, spec, hang.side);
     } else if (isSealed) {
       nailedShut(world, spec, hang.side);
     } else {
-      door.leaves.push({ ...hung(spec, hang.hinge, hang.side, JAMB), y: 0.016, set: panelSet, index: swinging.indexOf(id) });
+      door.leaves.push({ ...hung(spec, hang.hinge, hang.side, JAMB), y: 0.016, meshes: leafMeshes(world, panel) });
     }
     pose(door);
     world.doors.push(door);
@@ -127,7 +118,7 @@ function gateChain(world, spec, side) {
     at(spec.fixed - side * 0.07, 1.68, spec.c, yawOf([-side, 0])),
   );
   return Object.keys(slots).map((slot) => {
-    const mesh = new THREE.Mesh(slots[slot], surfaceMaterial(slot));
+    const mesh = new THREE.Mesh(whiten(slots[slot]), surfaceMaterial(slot));
     mesh.name = 'gateChain:' + slot;
     mesh.userData.shell = true;
     world.group.add(mesh);
@@ -147,7 +138,7 @@ function nailedShut(world, spec, side) {
   const x = spec.isH ? spec.c : spec.fixed, z = spec.isH ? spec.fixed : spec.c;
   const boards = fit.boardedDoor({ width: spec.w, height: LEAF.height, seed: 22 }).slots;
   const grey = boards.doorWood.attributes.color;   // the kit's planks are pale: these have hung in the damp for years
-  for (let i = 0; i < grey.array.length; i++) grey.array[i] *= [0.62, 0.5, 0.4][i % 3];
+  for (let i = 0; i < grey.array.length; i++) grey.array[i] *= [0.46, 0.35, 0.27][i % 3];
   addSlots(world, kit.place(boards, at(x + out[0] * (WT / 2 + 0.1), 0, z + out[1] * (WT / 2 + 0.1), yawOf(out))));
 }
 
