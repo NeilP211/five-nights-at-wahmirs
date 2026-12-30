@@ -33,7 +33,7 @@ import {
 import { place, mergeSlots } from './archkit.js';
 import { H, WT, ROOMS } from './layout.js';
 import { image } from '../gfx.js';
-import { clipA, clipB, patched } from './lightshader.js';
+import { clipA, clipB, patched, patchLightShaders } from './lightshader.js';
 import { audio } from '../audio.js';
 import foyer from './rooms/foyer/lights.js';
 import hall from './rooms/hall/lights.js';
@@ -398,10 +398,12 @@ function updateStrays(L, eye) {
 
 // ---------------------------------------------------------------- build
 export function buildLights(world) {
-  // the pool: fixed for the life of the page. A software renderer gets a
-  // smaller one, since its shaders are built on the CPU and their size is time.
+  // The pool: fixed for the life of the page. A software renderer gets a small
+  // one and the stock shaders, since its shaders are built on the CPU and their
+  // size is time.
+  if (!image.software) patchLightShaders();
   const rig = new LightRig(world.scene, {
-    points: image.software ? 4 : 8, shadowSpots: image.software ? 1 : 2, shadowMapSize: 1024, seed: 11,
+    points: image.software ? 2 : 8, shadowSpots: image.software ? 1 : 2, shadowMapSize: 1024, seed: 11,
     ambient: { intensity: 0 }, hemi: { intensity: 0 },   // the base fill is gfx.js's; these two only flash
   });
   const L = world._light = {

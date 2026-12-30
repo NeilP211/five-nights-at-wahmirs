@@ -12,12 +12,12 @@ import { patched } from './world/lightshader.js';
 const BATTERY_DRAIN = 100 / 180;   // percent per second with the light on (3 minutes a cell)
 const LOW = 20;                    // percent below which the beam dims and flickers
 const PHONE_LEVEL = 0.1;           // how much of the beam is left while the phone is raised
-const STRENGTH = 200;              // candela on the axis, far away
+const STRENGTH = 400;              // candela on the axis, far away
 // The beam's near field, in square meters (lightshader.js): it puts I / (d*d + NEAR)
 // on a surface, so nothing closer than a few meters gets more than
 // STRENGTH / NEAR however close it is. A wall at arm's length, the gun in the
 // player's hand and the phone are lit, not blown out.
-const NEAR = 36;
+const NEAR = 60;
 
 // The beam: a hot core, a broad even spill around it, a faint ring where the
 // reflector ends and a soft rim, all a little off round like a real lens.
@@ -31,8 +31,8 @@ function beamCookie(size = 256) {
     const x = (2 * (i + 0.5)) / size - 1, y = (2 * (j + 0.5)) / size - 1;
     const a = Math.atan2(y, x);
     const r = Math.hypot(x, y) + 0.01 * Math.sin(7 * a) + 0.007 * Math.cos(3 * a);
-    const core = 0.74 * Math.exp(-4.6 * ((x - 0.03) ** 2 + (y + 0.02) ** 2));
-    const spill = 0.24 * (1 - smoothstep(r, 0.4, 0.95));
+    const core = 0.68 * Math.exp(-4.2 * ((x - 0.03) ** 2 + (y + 0.02) ** 2));
+    const spill = 0.32 * (1 - smoothstep(r, 0.4, 0.95));
     const ring = 0.05 * Math.exp(-(((r - 0.72) / 0.05) ** 2));
     const v = 255 * Math.min(1, (core + spill + ring) * (1 - smoothstep(r, 0.88, 1)));
     const o = 4 * (i + j * size);

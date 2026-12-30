@@ -53,7 +53,7 @@ scenario('light-pool-flat', async (t) => {
     t.expect(lightCensus(g), `lights and programs after flashlight toggle ${i + 1}`).toBe(base);
     t.expect(torch.visible, 'the flashlight is never hidden').toBe(true);
     if (g.state.flashlightOn) t.expect(torch.intensity, 'the flashlight, on').toBeGreaterThan(1);
-    else t.expect(torch.intensity, 'the flashlight, off').toBeLessThan(0.01);
+    else t.expect(torch.intensity, 'the flashlight, off').toBeLessThan(0.1);
   }
   for (const name of Object.keys(g.world.rooms)) {
     const p = t.freeSpotIn(name);

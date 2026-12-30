@@ -1,6 +1,8 @@
 // world/lightshader.js - four small edits to the stock three.js light shaders,
-// made once, before any material is compiled. Each is guarded: if a future
-// three.js words a chunk differently the edit is skipped and `patched` says so.
+// made once by patchLightShaders(), before any material is compiled (the world
+// calls it as it builds its lights; a software renderer keeps the stock
+// shaders, which are quicker to build). Each is guarded: if a future three.js
+// words a chunk differently the edit is skipped and `patched` says so.
 //
 // 1. Room clip. Point lights cast no shadows, so a lamp would light the floor
 //    of the room behind its own wall. A pooled point light is clipped to the
@@ -29,7 +31,10 @@ export const patched = { clip: false, beam: false, skip: false, taps: false };
 
 const SOURCE_SIZE = '0.2';        // square meters added to a pooled light's squared distance
 
-(() => {
+let done = false;
+export function patchLightShaders() {
+  if (done) return;
+  done = true;
   let pars = THREE.ShaderChunk.lights_pars_begin || '';
 
   const pool = 'uniform PointLight pointLights[ NUM_POINT_LIGHTS ];';
@@ -89,4 +94,4 @@ const SOURCE_SIZE = '0.2';        // square meters added to a pooled light's squ
 		${shadow.slice(to)}`;
     patched.taps = true;
   }
-})();
+}
