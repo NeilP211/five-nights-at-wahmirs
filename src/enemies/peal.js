@@ -7,6 +7,11 @@
 import { Enemy } from './base.js';
 import * as THREE from 'three';
 
+export const WARD_RANGE = 6;   // meters the phone's ward reaches
+const PATIENCE = 8;            // seconds it listens at a hiding spot before it drifts off
+const DRIFT_TO = 16;           // how far off it drifts
+const GRACE = 2;               // seconds without a strike after the player comes out
+
 export class Peal extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
@@ -15,7 +20,10 @@ export class Peal extends Enemy {
       radius: 0.3, scale: 1.0,
     }, opts));
     this.warnDist = opts.warnDist != null ? opts.warnDist : 9;   // phone alert range
+    this.wardRange = WARD_RANGE;
     this.chimeT = 0.6;
+    this.hiddenT = 0;     // how long the player has been hidden
+    this.graceT = 0;
   }
 
   // near-invisible shimmer instead of a humanoid body
@@ -41,10 +49,16 @@ export class Peal extends Enemy {
     const dx = pp.x - this.pos.x, dz = pp.z - this.pos.z;
     const d = Math.hypot(dx, dz) || 0.001;
 
-    // it advances steadily through the house (it is a signal, not a body)
-    if (d > this.attackRange) {
-      this.pos.x += (dx / d) * this.speed * dt;
-      this.pos.z += (dz / d) * this.speed * dt;
+    if (st.hidden) { this.hiddenT += dt; this.graceT = GRACE; }
+    else { this.hiddenT = 0; this.graceT -= dt; }
+
+    // it advances steadily through the house (it is a signal, not a body), and
+    // drifts off again when someone stays hidden and silent for long enough
+    const lost = this.hiddenT > PATIENCE;
+    if (lost ? d < DRIFT_TO : d > this.attackRange) {
+      const step = this.speed * dt * (lost ? -1 : 1);
+      this.pos.x += (dx / d) * step;
+      this.pos.z += (dz / d) * step;
     }
     // a faint shimmer, only really visible point-blank
     this.parts.core.material.opacity = 0.03 + Math.max(0, 0.14 * (1 - d / 7));
@@ -63,7 +77,7 @@ export class Peal extends Enemy {
     if (ctx.phone) ctx.phone.pealAlert = Math.max(ctx.phone.pealAlert || 0, alert);
 
     // if it reaches you unwarded, it strikes, then is flung back
-    if (d < this.attackRange && !st.hidden && !st.reading) {
+    if (d < this.attackRange && !st.hidden && !st.reading && this.graceT <= 0) {
       this.attackCd -= dt;
       if (this.attackCd <= 0) {
         this.attackCd = this.attackInterval;

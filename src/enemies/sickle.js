@@ -3,7 +3,8 @@
 // the radar (static, fake blips, hidden real contacts) and spoofing Cumbert's
 // messages. Left uncleared, the lying map can get you killed (it hides Peal or
 // Cumshas closing in). The player counters it by rebooting the phone.
-// Audio signature: a rising electrical whine / dial-up screech.
+// Audio signature: one dial-up screech as a burst starts, then crackles (the
+// static bed under them follows the corruption and is played by phone.js).
 
 import { Enemy } from './base.js';
 import * as THREE from 'three';
@@ -17,7 +18,8 @@ export class Sickle extends Enemy {
     }, opts));
     this.interfereT = 9 + Math.random() * 7;   // delay before the first interference
     this.interfering = false;
-    this._reT = 0;
+    this.level = 0;          // the corruption this burst has built up
+    this._crackleT = 0;
   }
 
   // a barely-there in-wall shimmer; you almost never see it directly
@@ -31,10 +33,10 @@ export class Sickle extends Enemy {
 
   takeDamage() { /* cannot be shot */ }
 
-  // director / dev can force an interference burst immediately
+  // start a burst now (dev.js calls this too)
   interfereNow() {
     this.interfering = true;
-    this.interfereT = 0;
+    this.level = 0; this._crackleT = 3;
     this.audio && this.audio.sickleScreech();
   }
 
@@ -46,15 +48,20 @@ export class Sickle extends Enemy {
 
     if (!this.interfering) {
       this.interfereT -= dt;
-      if (this.interfereT <= 0) { this.interfering = true; this.audio && this.audio.sickleScreech(); }
+      if (this.interfereT <= 0) this.interfereNow();
       return;
     }
 
-    // ramp the corruption up; the player must reboot the phone to clear it
-    st.phoneSabotage = Math.min(0.95, (st.phoneSabotage || 0) + dt * 0.45);
-    this._reT -= dt;
-    if (this._reT <= 0) { this._reT = 2.6 + Math.random() * 2.5; this.audio && this.audio.sickleScreech(); }
-    // a reboot drops sabotage to ~0, which ends this interference burst
-    if (st.phoneSabotage < 0.1) { this.interfering = false; this.interfereT = 14 + Math.random() * 12; }
+    // Only a reboot zeroes the corruption: that ends the burst and buys clean signal.
+    if (this.level > 0 && !st.phoneSabotage) {
+      this.interfering = false;
+      this.interfereT = 14 + Math.random() * 12;
+      return;
+    }
+    // ramp the corruption up and hold it there
+    this.level = Math.min(0.95, Math.max(this.level, st.phoneSabotage || 0) + dt * 0.45);
+    st.phoneSabotage = this.level;
+    this._crackleT -= dt;
+    if (this._crackleT <= 0) { this._crackleT = 2.6 + Math.random() * 2.5; this.audio && this.audio.sickleGlitch(); }
   }
 }
