@@ -110,7 +110,7 @@ export class EnemyManager {
     const stop = this.world.firstHit(ox, oz, ox + dir.x * maxDist, oz + dir.z * maxDist) * maxDist;
     for (const e of this.enemies) {
       if (!e.alive) continue;
-      const cx = e.pos.x, cy = 1.2 * e.scale, cz = e.pos.z;
+      const cx = e.pos.x, cy = e.aimY || 1.2, cz = e.pos.z;   // chest height of the real models (the old bodies scaled it, which put the hunter's at 2 m)
       let t = (cx - ox) * dir.x + (cy - oy) * dir.y + (cz - oz) * dir.z;
       if (t < 0 || t > maxDist) continue;
       t = Math.min(t, stop - 0.01);     // as near as the bullet gets to it
