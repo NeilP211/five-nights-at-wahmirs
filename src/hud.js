@@ -518,14 +518,13 @@ export class HUD {
     });
     const pw = this._ptrW || 0, ph = this._ptrH || 0;
     // the box the plate's centre may sit in, clear of the HUD's corners
-    const left = 1.4 * rem + pw / 2, right = W - 1.4 * rem - pw / 2;
-    const top = 5.4 * rem + ph / 2, bottom = H - 11.5 * rem - ph / 2;
+    const left = Math.min(W / 2, 1.4 * rem + pw / 2), right = W - left;
+    const top = Math.min(H / 2, 5.4 * rem + ph / 2), bottom = Math.max(top, H - 11.5 * rem - ph / 2);
     const cx = W / 2, cy = (top + bottom) / 2;
-    const k = Math.min(
-      dx > 0 ? (right - cx) / dx : dx < 0 ? (left - cx) / dx : Infinity,
-      dy > 0 ? (cy - top) / dy : dy < 0 ? (cy - bottom) / dy : Infinity,
-    );
-    const px = cx + dx * k, py = cy - dy * k;
+    const hw = (right - left) / 2, hh = (bottom - top) / 2;
+    // out from the centre of that box to its edge (a box with no height or width only has the other pair of edges)
+    const k = Math.min(hw > 1 && dx ? hw / Math.abs(dx) : Infinity, hh > 1 && dy ? hh / Math.abs(dy) : Infinity);
+    const px = Number.isFinite(k) ? cx + dx * k : cx, py = Number.isFinite(k) ? cy - dy * k : cy;
     this.pointer.style.transform = `translate(${(px - pw / 2).toFixed(1)}px, ${(py - ph / 2).toFixed(1)}px)`;
     this.pointerArrow.style.transform = `rotate(${(-Math.atan2(dy, dx) * 180 / Math.PI).toFixed(1)}deg)`;
   }
