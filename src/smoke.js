@@ -1,10 +1,10 @@
 // smoke.js - the scripted five-night playthrough behind tools/smoke.mjs. main.js
 // loads it only with ?dev=1&smoke=1. With god mode on it looks each errand target
 // up in the live world, teleports next to it and presses E through the real input path, checks that a catch
-// on Night 4 costs a life without finishing the night (and that the hunter waits
-// under the night card), and ends on the escape screen. It fails on any console
-// error, a frame loop that stops, a night that does not hand over, or a missing
-// escape screen.
+// on Night 4 shows the death card, that RETRY NIGHT restarts Night 4 with what
+// the player carried when it began (and that the hunter waits under the night
+// card), and ends on the escape card. It fails on any console error, a frame
+// loop that stops, a night that does not hand over, or a missing escape card.
 //
 // Progress and the verdict go to window.__smoke = { done, ok, step, failure,
 // errors, log }, and document.title becomes SMOKE PASS or SMOKE FAIL.
@@ -23,7 +23,7 @@ export async function runSmoke(g) {
 
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const step = (name) => { out.step = name; out.log.push(name); };
-  const shown = (id) => !document.getElementById(id).classList.contains('hidden');
+  const cardButton = (label) => [...document.querySelectorAll('#cardButtons button')].find((b) => b.textContent.trim().toLowerCase() === label);
 
   // wait for fn() to hold, failing on a timeout, a stalled frame loop or an error
   async function until(what, fn, secs) {
@@ -54,7 +54,8 @@ export async function runSmoke(g) {
     press('KeyE');
     await frames(2);
   }
-  const nightIs = (n) => until(`night ${n}`, () => g.state.night === n && !g.night.transitioning, NIGHT_SECS);
+  // night n has begun and its card has gone (no key acts under a card)
+  const nightIs = (n) => until(`night ${n}`, () => g.state.night === n && !g.night.transitioning && !g.hud.cardUp(), NIGHT_SECS);
 
   try {
     step('start');
@@ -82,15 +83,25 @@ export async function runSmoke(g) {
     await until('the cellar key', () => g.state.items.cellarKey, 5);
     await nightIs(4);
 
-    step('night 4: a catch costs a life and keeps the night');
-    const lives = g.state.lives;
+    step('night 4: a catch shows the death card, and RETRY NIGHT restarts the night');
+    const carried = { pills: g.state.pills, cells: g.state.spareBatteries };
+    g.state.pills += 2; g.state.spareBatteries += 3;      // found tonight, lost with the night
     g.state.damage(g.state.maxHealth * 10);
-    await until('the respawn', () => g.state.lives === lives - 1 && !g.state.dead, 10);
+    await until('the death card', () => g.hud.cardKind() === 'death', 10);
+    if (!cardButton('quit to title')) throw new Error('the death card has no QUIT TO TITLE');
+    const retry = cardButton('retry night');
+    if (!retry) throw new Error('the death card has no RETRY NIGHT');
+    retry.click();
+    await until('the night to restart', () => !g.state.dead && g.hud.cardKind() === 'night', 10);
+    if (g.state.night !== 4) throw new Error(`the retry started night ${g.state.night}`);
+    if (g.state.pills !== carried.pills || g.state.spareBatteries !== carried.cells) throw new Error('the retry kept what was found after the night began');
+    if (!g.state.items.cellarKey) throw new Error('the retry lost the cellar key');
     const hunter = g.enemies.enemies.find((e) => e.type === 'cumshas');
     const at = hunter.pos.clone();
     await frames(20);
-    if (!shown('nightCard')) throw new Error('no night card after the respawn');
+    if (g.hud.cardKind() !== 'night') throw new Error('no night card after the retry');
     if (hunter.pos.distanceTo(at) > 0.01) throw new Error('the hunter moved under the night card');
+    await nightIs(4);
     await frames(10);
     if (g.state.night !== 4 || g.night.transitioning) throw new Error('dying completed night 4');
 
@@ -105,8 +116,8 @@ export async function runSmoke(g) {
     await until('the gate to open', () => !g.world.doors.find((d) => d.isGate).locked, 5);
     const { aabb } = g.world.triggers.find((t) => t.kind === 'descend');
     g.tp((aabb.minX + aabb.maxX) / 2, (aabb.minZ + aabb.maxZ) / 2, Math.PI);
-    await until('the escape screen', () => shown('escapeScreen'), 10);
-    if (shown('deathScreen')) throw new Error('the death screen is up at the end');
+    await until('the escape card', () => g.hud.cardKind() === 'escape', 10);
+    if (!cardButton('play again')) throw new Error('the escape card has no PLAY AGAIN');
     await frames(10);
     if (out.errors.length) throw new Error(`${out.errors.length} console error(s)`);
 
