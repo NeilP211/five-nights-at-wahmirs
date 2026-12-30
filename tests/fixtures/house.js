@@ -1,7 +1,8 @@
 // tests/fixtures/house.js - the manor floor from src/world.js as plain data:
 // rooms, every wall with its gaps, the door colliders with their state, and
 // every furniture collider. buildHouse() turns it into the same collider list
-// World builds, without three.js. +X is east, +Z is south.
+// World builds, without three.js: 83 boxes, compared one by one and in order
+// with World.colliders in the running game. +X is east, +Z is south.
 //
 // world.js does not store heights yet. Each h below is read off the prop's
 // meshes (the top of its bulk), so the tests can exercise "low furniture does

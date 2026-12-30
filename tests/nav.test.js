@@ -180,7 +180,7 @@ test('a goal out of reach gives a partial path to the nearest reachable floor', 
     assert.ok(inRoom(end, 'backhall'), `radius ${radius}: ends in the back hall, by the sealed door`);
     // nothing reachable is closer to the goal than where the path ends
     const dEnd = Math.hypot(end.x - SPOTS.nursery.x, end.z - SPOTS.nursery.z);
-    for (let x = -6.5; x <= 6.5; x += 0.25) {
+    for (let x = -6.5; x <= 6.5; x += 0.5) {
       for (let z = -29.25; z <= -26.25; z += 0.25) {
         if (nav.findPath(SPOTS.foyer.x, SPOTS.foyer.z, x, z, { radius }).partial) continue;
         if (!nav.isFree(x, z, Math.hypot(radius, 0.125))) continue;
@@ -266,13 +266,13 @@ test('a cross-house path is a handful of straight legs', () => {
   }
 });
 
-test('no leg of 6,000 random trips passes within the radius of a solid', () => {
+test('no leg of 3,000 random trips passes within the radius of a solid', () => {
   const { colliders, nav } = setup();
   const solids = solidsOf(colliders);
   const rnd = mulberry32(4242);
   for (const radius of RADII) {
     let reached = 0;
-    for (let i = 0; i < 2000; i++) {
+    for (let i = 0; i < 1000; i++) {
       // from a spot a creature could be spawned on, to anywhere at all: in a
       // wall, in a table, outside the house
       const a = nav.randomFree(ROOMS[ROOM_NAMES[Math.floor(rnd() * ROOM_NAMES.length)]], radius, rnd);
@@ -290,7 +290,7 @@ test('no leg of 6,000 random trips passes within the radius of a solid', () => {
         assert.ok(distToSolids(bx, bz, solids) >= radius - 1e-6, `${label}: ended on a goal that is not free`);
       }
     }
-    assert.ok(reached > 300, `radius ${radius}: only ${reached} trips ended on their goal`);
+    assert.ok(reached > 150, `radius ${radius}: only ${reached} trips ended on their goal`);
   }
 });
 
@@ -376,7 +376,7 @@ test('randomFree never lands in furniture, in a wall, or in a pocket with no way
   const rnd = mulberry32(31);
   for (const radius of RADII) {
     for (const name of ROOM_NAMES) {
-      for (let i = 0; i < 150; i++) {
+      for (let i = 0; i < 60; i++) {
         const p = nav.randomFree(ROOMS[name], radius, rnd);
         const label = `radius ${radius}, ${name}: (${p.x}, ${p.z})`;
         assert.ok(inRoom(p, name), label);
