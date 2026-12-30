@@ -17,21 +17,19 @@
 
 import * as THREE from 'three';
 
-// All the blotches come out of one small block of random numbers. Reading it is
-// one filtered lookup where computing the noise took eight hashes, and there are
-// about twenty of them per pixel.
+// All the blotches come out of one small block of random numbers, four to a cell:
+// one filtered lookup gives four noises that have nothing to do with each other.
 const N = 32;
 let noiseBlock = null;
 function noiseTexture() {
   if (noiseBlock) return noiseBlock;
-  const data = new Uint8Array(N ** 3);
+  const data = new Uint8Array(4 * N ** 3);
   let a = 20481;
   for (let i = 0; i < data.length; i++) { a = (Math.imul(a, 1103515245) + 12345) >>> 0; data[i] = a >>> 23; }
   const t = noiseBlock = new THREE.Data3DTexture(data, N, N, N);
-  t.format = THREE.RedFormat;
   t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter;
-  t.generateMipmaps = true; t.unpackAlignment = 1;
+  t.generateMipmaps = true;
   t.needsUpdate = true;
   return t;
 }
@@ -43,21 +41,16 @@ float csHash(vec3 p) {
   p *= 17.0;
   return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
-float csNoise(vec3 x) {
-  vec3 i = floor(x), f = fract(x);
+vec4 csNoise4(vec3 x) {
+  vec3 i = floor(x), f = x - i;
   vec3 at = (i + f * f * (3.0 - 2.0 * f) + 0.5) / ${N}.0;
 #ifdef CS_VERTEX
-  return textureLod(uNoise, at, 0.0).r;
+  return textureLod(uNoise, at, 0.0);
 #else
-  return texture(uNoise, at, -0.8).r;
+  return texture(uNoise, at, -0.8);
 #endif
 }
-// three octaves, scaled to span 0..1 like the noise itself
-float csFbm(vec3 p) {
-  float a = 0.5, s = 0.0;
-  for (int i = 0; i < 3; i++) { s += a * csNoise(p); p = p * 2.03 + 17.1; a *= 0.5; }
-  return s * 1.1429;
-}
+float csNoise(vec3 x) { return csNoise4(x).r; }
 `;
 const BUMP = /* glsl */`
 // bump from a height in meters, no tangents needed
@@ -137,22 +130,22 @@ const CORPSE_DEFAULTS = {
   fade: 1,                 // 1 solid .. 0 dissolved away
 };
 
-// What is left of its clothes: 1 where cloth covers a rest-space point, 0 on
-// bare skin, ragged at the hem, the cuffs and the collar and torn through.
+// What is left of its clothes at a rest-space point. x: 1 on cloth, 0 on bare
+// skin, ragged at the hem, the cuffs and the collar and torn through; y: how
+// far a fold stands out, 0 to 1; z and w: two finer noises to paint it with.
 const CLOTH = /* glsl */`
 uniform vec4 uCut;      // hem height, collar height, sleeve length, how torn
 uniform float uShirt;   // 1 covers the shoulders too, 0 ends at the waist
-float csCloth(vec3 r) {
+vec4 csCloth(vec3 r) {
   vec3 q = r + uClothSeed * vec3(2.3, 0.7, 1.1);
-  float shred = csNoise(q * vec3(26.0, 5.0, 26.0)) * 0.6 + csNoise(q * 61.0) * 0.4 - 0.5;
-  float x = abs(r.x);
+  vec4 a = csNoise4(q * vec3(13.0, 4.0, 13.0)), b = csNoise4(q * vec3(29.0, 9.0, 29.0)), c = csNoise4(q * 61.0);
+  float shred = b.r * 0.6 + c.r * 0.4 - 0.5, x = abs(r.x);
   float hem = smoothstep(-0.012, 0.012, r.y + shred * 0.34 - uCut.x);
   float collar = smoothstep(-0.01, 0.01, uCut.y + uShirt * 0.3 * smoothstep(0.05, 0.13, x) - r.y + shred * 0.05);
   float cuff = smoothstep(-0.01, 0.01, uCut.z - x + shred * 0.2);
-  float hole = csNoise(q * vec3(13.0, 4.0, 13.0) + 3.0) * 0.62 + csNoise(q * vec3(33.0, 15.0, 33.0)) * 0.38;
-  hole -= 0.6 * smoothstep(0.2, 0.05, abs(r.y - 0.93));   // the seat of the trousers holds
+  float hole = a.r * 0.62 + b.g * 0.38 - 0.6 * smoothstep(0.2, 0.05, abs(r.y - 0.93));   // the seat of the trousers holds
   float whole = 1.0 - smoothstep(0.0, 0.03, hole - (1.0 - uCut.w));
-  return hem * collar * cuff * whole;
+  return vec4(hem * collar * cuff * whole, a.g * 0.7 + b.b * 0.3, b.a, c.g);
 }
 `;
 const CLOTH_SEED = 'uniform float uClothSeed;\n';
@@ -170,8 +163,10 @@ vRest = _restpos;
   float csD = min(distance(_restpos, uEye), distance(_restpos, uEye * vec3(-1.0, 1.0, 1.0)));
   transformed.z -= uSink * smoothstep(uSocketR, uSocketR * 0.4, csD);
   // cloth hangs a little off the body, in folds
-  float csC = uCut.z > 0.0 ? csCloth(_restpos) : 0.0;
-  if (csC > 0.0) transformed += objectNormal * csC * (0.008 + 0.022 * csNoise(_restpos * vec3(17.0, 5.0, 17.0) + uClothSeed));
+  if (uCut.z > 0.0) {
+    vec4 csC = csCloth(_restpos);
+    transformed += objectNormal * csC.x * (0.008 + 0.022 * csC.y);
+  }
 }
 `;
 
@@ -196,48 +191,46 @@ const CORPSE_BODY = /* glsl */`
     float cavity = 1.0;
   #endif
   float crease = 1.0 - smoothstep(0.25, 0.95, cavity);
-  float cloth = uCut.z > 0.0 ? csCloth(vRest) : 0.0;
+  vec4 rag = uCut.z > 0.0 ? csCloth(vRest) : vec4(0.0);
+  float cloth = rag.x;
+  // five sizes of blotches, from a hand's breadth to a pore
+  vec4 n3 = csNoise4(p * 3.1), n8 = csNoise4(p * 7.7), n20 = csNoise4(p * 20.0), n45 = csNoise4(p * 45.0), n120 = csNoise4(p * 120.0);
+  float nBig = n3.r * 0.57 + n8.r * 0.29 + n20.r * 0.14, nMid = n8.g * 0.57 + n20.g * 0.29 + n45.g * 0.14, nFine = n45.r * 0.57 + n120.r * 0.43;
   if (cloth > 0.0) {
     // coarse cloth: threads, folds, dirt that climbs from the hem, old blood
-    vec3 q = vRest + uClothSeed * vec3(2.3, 0.7, 1.1);
-    float fold = csNoise(vRest * vec3(17.0, 5.0, 17.0) + uClothSeed) * 0.6 + csNoise(q * vec3(47.0, 13.0, 47.0)) * 0.4;
-    float thread = csNoise(q * vec3(420.0, 90.0, 420.0)) * 0.5 + csNoise(q * vec3(110.0, 420.0, 110.0)) * 0.5;
-    float muck = csNoise(q * 5.0 + 11.0) * 0.6 + csNoise(q * 19.0) * 0.4;
+    float fold = rag.y, muck = n8.a * 0.6 + n20.a * 0.4;
+    float thread = csNoise(vRest * vec3(420.0, 90.0, 420.0)) * 0.6 + n120.b * 0.4;
     vec3 w = vRest.y > 1.0 + (fold - 0.5) * 0.03 && uShirt > 0.0 ? uShirtColor : uTrouserColor;
     w *= (0.2 + 1.3 * fold * fold + 0.3 * fold) * (0.6 + 0.8 * thread);
     w = mix(w, uStain * 0.9, smoothstep(0.42, 0.72, muck + 0.25 * smoothstep(0.7, 0.1, vRest.y)) * 0.8);
-    clothBlood = smoothstep(0.78 - uBloodAmt * 0.3, 0.86 - uBloodAmt * 0.26, csNoise(q * 4.3 + 31.7) * 0.7 + thread * 0.3) * step(0.001, uBloodAmt);
+    clothBlood = smoothstep(0.78 - uBloodAmt * 0.3, 0.86 - uBloodAmt * 0.26, n3.a * 0.45 + n8.b * 0.25 + thread * 0.3) * step(0.001, uBloodAmt);
     w = mix(w, uBlood * 0.9, clothBlood * 0.85);
     clothColor = w * mix(0.5, 1.0, smoothstep(0.0, 0.9, cloth));    // a frayed, darker edge
     clothHeight = fold * 0.011 + thread * 0.0005 + cloth * 0.003;
   }
-  vec3 c = vec3(0.0);
-  float blood = 0.0, mouth = 0.0, socket = 0.0;
-  if (cloth < 1.0) {
-  float nBig = csFbm(p * 3.1), nMid = csFbm(p * 9.0 + 5.0), nFine = csFbm(p * 43.0);
 
   vec3 skin = mix(uSkinA, uSkinB, smoothstep(0.32, 0.68, nBig));
   float livor = smoothstep(0.40, 0.74, nMid * 0.72 + nBig * 0.45) * uMottle;
   skin = mix(skin, uBruise, livor * 0.8);
   skin *= 0.5 + 1.0 * nFine;
   // small dark spots where the skin has started to go
-  float spots = smoothstep(0.62, 0.78, csNoise(p * 47.0 + 4.0) * 0.7 + nFine * 0.3) * smoothstep(0.42, 0.62, nMid);
+  float spots = smoothstep(0.62, 0.78, n45.b * 0.7 + nFine * 0.3) * smoothstep(0.42, 0.62, nMid);
   skin = mix(skin, uStain * 1.5, spots * 0.4 * uMottle);
 
   // veins: soft, broken lengths under the skin, only in patches
-  vec3 warp = vec3(nBig, csNoise(p * 4.0 + 7.3), csNoise(p * 4.0 + 13.1)) * 2.4;
+  vec3 warp = n3.gba * 2.4;
   float trunk = smoothstep(0.04, 0.0, abs(csNoise(p * 8.0 + warp) - 0.5));
   float twig = smoothstep(0.05, 0.0, abs(csNoise(p * 21.0 + warp * 2.0) - 0.5)) * 0.6;
-  float vein = max(trunk, twig) * smoothstep(0.45, 0.65, csNoise(p * 3.0 + 9.0)) * smoothstep(0.3, 0.7, csNoise(p * 11.0 + 3.0));
+  float vein = max(trunk, twig) * smoothstep(0.4, 0.6, n3.b) * smoothstep(0.3, 0.7, n8.b);
   skin = mix(skin, uVein, vein * uVeins * 0.5);
 
   // grime gathers in the creases and darkens them
   skin = mix(skin, uStain * 1.6, crease * (0.45 + 0.4 * uGrime));
-  float dirt = smoothstep(0.5, 0.72, csNoise(p * 6.0 + 51.0) * 0.6 + nFine * 0.4) * uGrime;
+  float dirt = smoothstep(0.5, 0.72, n8.a * 0.6 + nFine * 0.4) * uGrime;
   skin = mix(skin, uStain * 2.2, dirt * 0.6);
-
   // and it ran down the skin in streaks
-  float ran = smoothstep(0.52, 0.8, csNoise(p * vec3(41.0, 3.5, 41.0))) * smoothstep(0.35, 0.65, csNoise(p * 4.7 + 23.0));
+  vec4 drip = csNoise4(p * vec3(41.0, 3.5, 41.0));
+  float ran = smoothstep(0.52, 0.8, drip.r) * smoothstep(0.35, 0.65, n3.g);
   skin = mix(skin, uStain * 2.0, ran * (0.25 + 0.5 * uGrime));
 
   // hands and feet blacken toward the tips
@@ -248,28 +241,27 @@ const CORPSE_BODY = /* glsl */`
 
   // mouth: a black stain, and what ran out of it down the chin and chest
   vec3 dm = (vRest - uMouth) * vec3(0.62, 1.25, 0.7);
-  mouth = smoothstep(0.036, 0.012, length(dm) + (nFine - 0.5) * 0.014) * uMouthAmt;
+  float mouth = smoothstep(0.036, 0.012, length(dm) + (nFine - 0.5) * 0.014) * uMouthAmt;
   float below = uMouth.y - vRest.y;
-  float run = csNoise(vec3(vRest.x * 55.0, vRest.y * 7.0, uSeed));
+  float run = drip.g;
   float spill = smoothstep(0.05 + below * 0.22, 0.0, abs(vRest.x) + (run - 0.5) * 0.05) * smoothstep(0.5, 0.0, below) * step(0.0, below) * smoothstep(-0.06, 0.02, vRest.z) * uMouthAmt;
   spill *= smoothstep(0.25, 0.6, run + 0.35 - below * 0.5);
 
   // sockets
   float eyeD = min(length((vRest - uEye) * vec3(0.78, 1.0, 1.0)), length((vRest - uEye * vec3(-1.0, 1.0, 1.0)) * vec3(0.78, 1.0, 1.0)));
-  socket = smoothstep(uSocketR, uSocketR * 0.42, eyeD + (nFine - 0.5) * 0.008) * uSocket;
+  float socket = smoothstep(uSocketR, uSocketR * 0.42, eyeD + (nFine - 0.5) * 0.008) * uSocket;
 
   // wet dark blood: patches, plus the mouth spill
-  float patchN = (csNoise(p * 5.3 + 31.7) * 0.62 + csNoise(p * 11.9 + 3.1) * 0.38) * 0.75 + nFine * 0.25;
-  blood = smoothstep(0.80 - uBloodAmt * 0.3, 0.85 - uBloodAmt * 0.26, patchN) * step(0.001, uBloodAmt);
+  float patchN = (n3.a * 0.4 + n8.b * 0.35 + n20.b * 0.25) * 0.8 + nFine * 0.2;
+  float blood = smoothstep(0.75 - uBloodAmt * 0.3, 0.80 - uBloodAmt * 0.26, patchN) * step(0.001, uBloodAmt);
   blood = max(blood, spill * (0.4 + 0.6 * uBloodAmt));
 
-  c = skin * shade * 0.62;                                       // dark: the flashlight is strong
+  vec3 c = skin * shade * 0.62;                                       // dark: the flashlight is strong
   c = mix(c, uBlood * (0.4 + 0.9 * nFine), blood * 0.95);
   c = mix(c, uStain * 0.5, mouth);
   c = mix(c, vec3(0.006, 0.004, 0.005), socket * 0.97);
   csWet = clamp(uWet * (0.3 + 0.9 * smoothstep(0.35, 0.7, nMid)) + blood * 0.95 + mouth * 0.8 + socket * 0.5, 0.0, 1.0);
-  csHeight = nFine * 0.0011 + csNoise(p * 120.0) * 0.0003 + vein * uVeins * 0.0004 - blood * 0.0003 - spots * 0.0004;
-  }
+  csHeight = nFine * 0.0011 + n120.g * 0.0003 + vein * uVeins * 0.0004 - blood * 0.0003 - spots * 0.0004;
   diffuseColor.rgb = mix(c, clothColor, cloth) * uTint;
   csWet = mix(csWet, 0.35 * clothBlood, cloth);
   csHeight = mix(csHeight, clothHeight, cloth);
@@ -358,7 +350,8 @@ const HUNTER_BODY = /* glsl */`
   if (uFade < 1.0 && csNoise(vRest * 70.0 + uSeed) > uFade * 1.02 - 0.01) discard;
   vec3 p = vRest + uSeed * vec3(3.71, 1.93, 2.57);
   vec3 c = diffuseColor.rgb;
-  float nMid = csFbm(p * 7.0), nFine = csFbm(p * 38.0);
+  vec4 n7 = csNoise4(p * 7.0), n16 = csNoise4(p * 16.0), n40 = csNoise4(p * 40.0), n95 = csNoise4(p * 95.0);
+  float nMid = n7.r * 0.57 + n16.r * 0.29 + n40.r * 0.14, nFine = n40.g * 0.6 + n95.r * 0.4;
   #ifdef USE_ROUGHNESSMAP
     float cavity = texture2D(roughnessMap, vRoughnessMapUv).r;   // occlusion channel: 0 in the creases
   #else
@@ -375,7 +368,7 @@ const HUNTER_BODY = /* glsl */`
   c = mix(c, uFoldColor * 1.6, clot * 0.55);
   diffuseColor.rgb = c * uTint;
   csWet = clamp(uWet * (0.35 + 0.65 * raw + 0.5 * smoothstep(0.4, 0.7, nMid)) + fold * 0.3 + clot * 0.5, 0.0, 1.0);
-  csHeight = nFine * 0.0012 + csNoise(p * 95.0) * 0.0004;
+  csHeight = nFine * 0.0012 + n95.g * 0.0004;
 }
 `;
 
