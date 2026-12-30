@@ -17,9 +17,11 @@ import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, shapeCreature, skinCreature } from './creature-cast.js';
 
 const FOLDER = new URL('../../assets/creatures/', import.meta.url).href;
-const SAMPLES = 16;          // poses measured per clip
+const SAMPLES = 24;          // poses measured per clip
 const FADE = 0.22;           // seconds one clip takes to give way to the next
 const STRIKE_LEAD = 0.14;    // a blow starts this long before it lands
+const AIRBORNE = ['run', 'sprint', 'lunge'];   // clips whose feet really leave the floor
+const ARM = /^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/;
 const LOOK_YAW = 0.9, LOOK_PITCH = 0.6;   // how far a head turns, radians
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -87,7 +89,7 @@ function feelers(root) {
 
 // Play a clip through once: how low and high the body gets at each moment, and
 // when it reaches farthest forward (the moment a blow lands).
-function measure(root, mixer, clip, points) {
+function measure(root, mixer, clip, points, lying) {
   const lows = [], highs = [];
   let reach = -Infinity, strikeAt = 0;
   mixer.stopAllAction();
@@ -99,12 +101,12 @@ function measure(root, mixer, clip, points) {
     let low = Infinity, high = -Infinity;
     for (const { bone, at } of points) {
       _v.copy(at).applyMatrix4(bone.matrixWorld);
-      low = Math.min(low, _v.y); high = Math.max(high, _v.y);
+      if (!lying || !ARM.test(bone.name)) low = Math.min(low, _v.y);   // _restArms() sees to those high = Math.max(high, _v.y);
       if (_v.z > reach) { reach = _v.z; strikeAt = t; }
     }
     lows.push(low); highs.push(high);
   }
-  return { lows, floor: Math.max(0, Math.min(...lows)), top: Math.max(...highs), strikeAt };
+  return { lows, floor: AIRBORNE.includes(clip.name) ? Math.max(0, Math.min(...lows)) : null, top: Math.max(...highs), strikeAt };
 }
 
 function buildTemplate(kind, files) {
@@ -119,13 +121,13 @@ function buildTemplate(kind, files) {
   // everything it does, in model space
   root.traverse((o) => { if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2); });
 
-  const clips = new Map();   // state -> { clip, lows, floor, top, strikeAt }
+  const clips = new Map();   // state -> { clip, lows, floor, top, strikeAt }; floor: null when a foot is always down
   if (skinned) {
     const probe = SkeletonUtils.clone(root), mixer = new THREE.AnimationMixer(probe), points = feelers(probe), done = new Map();
     for (const [state, name] of Object.entries(recipe.clips)) {
       const clip = THREE.AnimationClip.findByName(anims.animations, name);
       if (!clip) throw new Error(`${kind}: no clip ${name}`);
-      if (!done.has(name)) done.set(name, { clip, ...measure(probe, mixer, clip, points) });
+      if (!done.has(name)) done.set(name, { clip, ...measure(probe, mixer, clip, points, state === 'death') });
       clips.set(state, done.get(name));
     }
     mixer.stopAllAction();
@@ -154,14 +156,14 @@ class Actor {
       this._face = new THREE.Vector3(0, 0, 1).applyQuaternion(this.bones.head.getWorldQuaternion(_q).invert());
     }
     this._bent = new Map();         // bones turned by hand after the clips -> how the clips left them
-    for (const n of ['head', 'jaw', 'upper_jaw']) if (this.bones[n]) this._bent.set(this.bones[n], this.bones[n].quaternion.clone());
+    for (const n of ['head', 'jaw', 'upper_jaw', 'upperarm_l', 'upperarm_r']) if (this.bones[n]) this._bent.set(this.bones[n], this.bones[n].quaternion.clone());
     this._look = new THREE.Quaternion();
     this.reset({});
   }
 
   // as good as new, for the next creature
   reset({ seed, at = 0 }) {
-    this.state = null; this.shot = null; this._phase = at % 1;
+    this.state = null; this.shot = null; this._base = null; this._phase = at % 1;
     for (const e of this.actions.values()) { e.action.stop(); e.weight = 0; }
     this._look.identity(); this._jaw = 0; this._time = at * 10;
     this.lift = 0; this.model.position.set(0, 0, 0);
@@ -176,6 +178,9 @@ class Actor {
     }
     this.fade(1); this.eyes(1);
   }
+
+  // the name of the clip it is showing or fading to
+  get clip() { const e = this.shot ? this.shot.e : this._base; return e ? e.info.clip.name : null; }
 
   _entry(state) {
     const info = this.clips.get(state) || this.clips.get('idle');
@@ -233,29 +238,30 @@ class Actor {
       sum += e.weight;
     }
     if (sum === 0) sum = want.weight = 1;
-    let lift = 0;
     for (const e of this.actions.values()) {
       const w = e.weight / sum;
       e.weight = w;
       if (w === 0 && e !== this._base) { e.action.stop(); continue; }
       e.action.setEffectiveWeight(w);
-      lift += w * this._lift(e);
     }
     // the mixer only writes what its clips changed: take last frame's turns back first
     for (const [bone, q] of this._bent) bone.quaternion.copy(q);
     this.mixer.update(dt);
     for (const [bone, q] of this._bent) q.copy(bone.quaternion);
-    this.lift = this.model.position.y = lift;
+    this.lift = 0;
+    for (const e of this.actions.values()) if (e.weight > 0) this.lift += e.weight * this._lift(e);
+    this.model.position.y = this.lift;
     if (this.bones.jaw) this._openJaw(dt);
     if (this._face) this._turnHead(dt, lookAt, roll);
+    if (this.shot && this.shot.state === 'death') this._restArms();
   }
 
-  // What to add to the body's height so nothing dips under the floor and
-  // nothing that should stand on it hovers.
+  // What to add to the body's height so that its lowest point is on the floor, or
+  // in a run, that no step goes through it.
   _lift({ action, info: { clip, lows, floor } }) {
     const f = Math.min(1, action.time / clip.duration) * (SAMPLES - 1), i = Math.min(SAMPLES - 2, Math.floor(f));
     const low = lows[i] + (lows[i + 1] - lows[i]) * (f - i);
-    return low < 0 ? -low : -floor;
+    return low < 0 || floor === null ? -low : -floor;
   }
 
   // Cumshas has a jaw above and one below; the clips leave both nearly shut
@@ -293,6 +299,28 @@ class Actor {
     head.parent.getWorldQuaternion(_q).premultiply(this.root.getWorldQuaternion(_q2).invert());
     _q2.copy(_q).invert().multiply(this._look).multiply(_q);
     head.quaternion.premultiply(_q2);
+  }
+
+  // the fall was made for a thinner body: lift each arm until it lies on the floor
+  _restArms() {
+    for (const side of ['l', 'r']) {
+      const arm = this.bones['upperarm_' + side];
+      arm.updateWorldMatrix(true, false);
+      _w.setFromMatrixPosition(arm.matrixWorld);
+      let rise = 0, dx = 0, dz = 0;
+      for (const n of ['lowerarm_', 'hand_', 'middle_02_']) {
+        const b = this.bones[n + side];
+        b.updateWorldMatrix(true, false);
+        _v.setFromMatrixPosition(b.matrixWorld).sub(_w);
+        const flat = Math.hypot(_v.x, _v.z), need = Math.atan2(0.06 - _w.y - _v.y, flat);
+        if (need > rise) { rise = need; dx = _v.x / flat; dz = _v.z / flat; }
+      }
+      if (!rise) continue;
+      // turn it up about the level axis across it, in world space
+      _q2.setFromAxisAngle(_v.set(-dz, 0, dx), rise);
+      arm.parent.getWorldQuaternion(_q);
+      arm.quaternion.premultiply(_q.clone().invert().multiply(_q2).multiply(_q));
+    }
   }
 
   // 1 solid, 0 gone

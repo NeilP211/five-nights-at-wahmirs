@@ -29,6 +29,7 @@ const TRACKS = [
   ['screens', () => import('./tracks/screens.js')],
   ['house', () => import('./tracks/house.js')],
   ['nights', () => import('./tracks/nights.js')],
+  ['rigs', () => import('./tracks/rigs.js')],
 ];
 
 export const LIST = '__list';   // the reserved name that lists scenarios instead of running one
