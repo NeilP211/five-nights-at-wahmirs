@@ -6,5 +6,5 @@ export default {
   floor: 'floorBoards',
   ceiling: 'ceilPlaster',
   trim: { baseboard: { height: 0.18 }, chairRail: false, pictureRail: false, crown: { height: 0.09, depth: 0.07 } },
-  drapes: 0x5a564c,
+  drapes: 0x48453d,
 };

@@ -3,7 +3,7 @@
 // checkerboard floor and beams across the ceiling.
 
 export default {
-  wall: 'plasterCream',
+  wall: 'plaster',
   dado: { surface: 'tileWhite', top: 1.45 },
   floor: 'floorChecker',
   ceiling: 'ceilPlaster',

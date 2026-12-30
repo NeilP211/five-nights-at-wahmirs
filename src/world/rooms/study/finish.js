@@ -7,5 +7,5 @@ export default {
   floor: 'floorParquet',
   ceiling: 'ceilCoffer',
   trim: { baseboard: {}, wainscot: { top: 1.02 }, chairRail: { y: 1.02 }, upper: { top: 2.2 }, pictureRail: false, crown: {} },
-  drapes: 0x3a2618,
+  drapes: 0x33231a,
 };

@@ -8,5 +8,5 @@ export default {
   ceiling: 'ceilPlaster',
   trim: { baseboard: {}, chairRail: false, pictureRail: { y: 2.75 }, crown: {} },
   rose: [-8, -21.5],
-  drapes: 0x3d4c5e,
+  drapes: 0x323e4d,
 };

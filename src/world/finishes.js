@@ -32,7 +32,6 @@ export const SURFACES = {
   paperRed:     { pattern: 'damaskWallpaper', opts: { preset: 'red', decay: 0.6, seed: 37 }, tile: 1.24, color: 0xa69a92 },
   paperBlue:    { pattern: 'damaskWallpaper', opts: { preset: 'blue', decay: 0.85, seed: 41 }, tile: 1.24, color: 0x8d8f8e },
   paperNursery: { pattern: 'damaskWallpaper', opts: { preset: 'nursery', decay: 0.8, seed: 53 }, tile: 1.1, color: 0x8f8a80 },
-  plasterCream: { scan: ['wall', 'worn_cracked_plaster'], tile: 1.8, color: 0x9c9788, normalScale: 0.9 },
   paintPeeling: { scan: ['wall', 'peeling_painted_wall'], tile: 1.8, color: 0x7f8c82, normalScale: 1.2 },
   tileWhite:    { pattern: 'subwayTile', opts: { decay: 0.55, seed: 19 }, tile: 0.88, color: 0xa9aca2, roughness: 0.9, env: 0.5 },
   brick:        { scan: ['brick', 'castle_brick_02_red'], tile: 1.5, color: 0x8a7f78, normalScale: 1.3 },
@@ -43,6 +42,7 @@ export const SURFACES = {
   floorChecker:   { scan: ['tile', 'floor_tiles_06'], tile: 3, color: 0x9a968c, env: 0.4 },
   floorTile:      { scan: ['tile', 'dirty_tiles'], tile: 2.4, env: 0.6 },
   concrete:       { scan: ['concrete', 'concrete_floor_worn_001'], tile: 3.2, normalScale: 1.1, env: 0.2 },
+  cellar:         { scan: ['concrete', 'concrete_floor_worn_001'], tile: 2.4, color: 0x4e4b46, normalScale: 1.2, env: 0.1 },
   // ceilings
   ceilPlaster:  { scan: ['wall', 'white_rough_plaster'], tile: 2, color: 0x6f6c64, normalScale: 0.8, env: 0.15 },
   ceilCoffer:   { scan: ['wood', 'dark_paneled_wood'], tile: 2.1, env: 0.3 },

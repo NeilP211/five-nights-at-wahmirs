@@ -49,9 +49,9 @@ export function buildStairwell(world) {
   wall(z0, false);
   wall(z1, true);
   // the ceiling follows the stairs down, then runs flat over the cellar landing
-  addPart(world, 'concrete', quad([topX, head, z0], [x1, head - drop, z0], [x1, head - drop, z1], [topX, head, z1],
+  addPart(world, 'cellar', quad([topX, head, z0], [x1, head - drop, z0], [x1, head - drop, z1], [topX, head, z1],
     [0, z0, Math.hypot(x1 - topX, drop), z0, Math.hypot(x1 - topX, drop), z1, 0, z1]));
-  addPart(world, 'concrete', quad([x1, head - drop, z0], [x2, head - drop, z0], [x2, head - drop, z1], [x1, head - drop, z1], [x1, z0, x2, z0, x2, z1, x1, z1]));
+  addPart(world, 'cellar', quad([x1, head - drop, z0], [x2, head - drop, z0], [x2, head - drop, z1], [x1, head - drop, z1], [x1, z0, x2, z0, x2, z1, x1, z1]));
   // the cellar landing and the wall that ends it
   addPart(world, 'concrete', quad([x1, -drop, z1], [x2, -drop, z1], [x2, -drop, z0], [x1, -drop, z0], [x1, z1, x2, z1, x2, z0, x1, z0]));
   addPart(world, 'brick', quad([x2, -drop, z0], [x2, -drop, z1], [x2, -drop + head, z1], [x2, -drop + head, z0], [z0, -drop, z1, -drop, z1, -drop + head, z0, -drop + head]));
