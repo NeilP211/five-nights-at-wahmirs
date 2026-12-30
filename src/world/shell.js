@@ -329,6 +329,7 @@ function buildExterior(world) {
   };
   const fd = frontDoorSpec();
   world._shell.panes = [...windowSpecs().map((w) => pane(w, w.sill, w.sill + w.h)), pane(fd, fd.h - 0.4, fd.h)];
+  ext.group.visible = false;   // until updateShell finds a pane in view (the player starts with his back to them all)
 }
 
 export function buildShell(world) {
