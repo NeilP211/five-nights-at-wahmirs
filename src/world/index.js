@@ -1,5 +1,5 @@
 // world/index.js - the one floor of Ashgrove manor. Composes the floor plan
-// (layout.js) with the shell, doors, lights, props, pickups, stairwell and
+// (layout.js) with the shell, doors, lights, dressing, stairwell and
 // collision modules into the World the rest of the game talks to.
 //
 // Coordinate convention: +X east, +Z south, so NORTH is -Z. Player starts in
@@ -30,8 +30,8 @@ import { ROOMS, PLAYER_START, doorSpecs } from './layout.js';
 import * as shell from './shell.js';
 import * as doors from './doors.js';
 import * as lights from './lights.js';
-import * as props from './props.js';
-import * as pickups from './pickups.js';
+import * as dressing from './dressing.js';   // DRESS
+import * as gore from './gore.js';           // DRESS
 import * as stairwell from './stairwell.js';
 import * as nav from './collide.js';
 
@@ -69,12 +69,11 @@ export class World {
     const s = PLAYER_START;
     this.playerStart = { pos: new THREE.Vector3(s.pos.x, s.pos.y, s.pos.z), yaw: s.yaw };
 
-    props.initBlood(this);
+    gore.initBlood(this);                 // DRESS
     shell.buildShell(this);
     doors.buildDoors(this);
     lights.buildLights(this);
-    props.buildProps(this);
-    pickups.buildPickups(this);
+    dressing.buildDressing(this);         // DRESS: furniture colliders, pickups, notes, hiding spots
     stairwell.buildStairwell(this);
     shell.finalizeStatic(this);
     nav.buildNav(this);
@@ -91,8 +90,8 @@ export class World {
   unlock(id) { doors.unlock(this, id); }
 
   // ---------------------------------------------------------------- gore
-  bloodSpatter(x, z, size) { props.bloodSpatter(this, x, z, size); }
-  _floorDecal(type, x, z, size, seed) { return props.floorDecal(this, type, x, z, size, seed); }
+  bloodSpatter(x, z, size) { gore.bloodSpatter(this, x, z, size); }
+  _floorDecal(type, x, z, size, seed) { return gore.floorDecal(this, type, x, z, size, seed); }
 
   // ---------------------------------------------------------------- collision / nav
   collide(x, z, r, opts) { return nav.collide(this, x, z, r, opts); }
@@ -115,7 +114,7 @@ export class World {
     const dining = this.doors.find(d => this.interactables.find(i => i.door === d && i.id === 'dining'));
     if (dining) { dining.closed = false; dining.target = -Math.PI * 0.62; }
     // the kitchen body drags itself away and leaves its smears
-    props.applyChange(this);
+    dressing.applyChange(this);           // DRESS
     // kill several lights for the run back
     for (const e of this.lights) {
       if (['hall', 'dining', 'kitchen', 'foyer'].includes(e.room) && Math.random() < 0.6) { e.on = false; e.light.intensity = 0; }
@@ -132,6 +131,6 @@ export class World {
   update(dt, ctx = {}) {
     doors.updateDoors(this, dt, ctx);     // door swings, doors opening on their own
     lights.updateLights(this, dt, ctx);   // flicker, distance culling
-    pickups.updatePickups(this, dt);      // pickup spin
+    dressing.updateDressing(this, dt, ctx); // DRESS: room culling, pickup glints
   }
 }
