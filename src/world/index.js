@@ -1,4 +1,4 @@
-// world/index.js - the one floor of Ashgrove manor. Composes the floor plan
+// world/index.js - the one floor of the Wahmir house. Composes the floor plan
 // (layout.js) with the shell, doors, lights, dressing, stairwell and
 // collision modules into the World the rest of the game talks to.
 //
@@ -75,9 +75,9 @@ export class World {
     gore.initBlood(this);                 // DRESS
     shell.buildShell(this);
     doors.buildDoors(this);
+    stairwell.buildStairwell(this);       // before the lights and the furniture, which read its walls and its red glow
     lights.buildLights(this);
     dressing.buildDressing(this);         // DRESS: furniture colliders, pickups, notes, hiding spots
-    stairwell.buildStairwell(this);
     shell.finalizeStatic(this);
     nav.buildNav(this);
     this.rebuildNav();

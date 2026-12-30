@@ -159,7 +159,7 @@ scenario('house-stairs-go-down', (t) => {
   t.expect(y, 'eye height at the bottom').toBeLessThan(1.7 - (steps - 4) * rise);
   t.expect(rose, 'the eyes never jump up on the way down').toBeLessThan(0.02);
   t.expect(biggest, 'the eyes never drop more than a few centimeters in one frame').toBeLessThan(0.06);
-  t.expect(!document.getElementById('escapeScreen').classList.contains('hidden'), 'the escape screen is up').toBe(true);
+  t.expect(g.hud.cardKind(), 'the escape card is up').toBe('escape');
   t.info('seconds', +(frames * DT).toFixed(2)); t.info('treads', levels.size); t.info('eyeAtBottom', +y.toFixed(2));
   t.info('said', said.filter((s) => /gate/i.test(s)).length);
 });
@@ -171,8 +171,10 @@ scenario('house-windows-are-solid', (t) => {
     const [fx, fz] = w.facing, inX = w.x - fx * 1.2, inZ = w.z - fz * 1.2, outX = w.x + fx * 1.2, outZ = w.z + fz * 1.2;
     t.expect(world.roomAt(inX, inZ), `${w.id}: its room is behind it`).toBe(w.room);
     t.expect(world.los(inX, inZ, outX, outZ), `${w.id}: no line of sight through the glass`).toBe(false);
-    const p = world.collide(w.x - fx * (WT / 2 + 0.05), w.z - fz * (WT / 2 + 0.05), 0.34);
-    t.expect((p.x - w.x) * fx + (p.z - w.z) * fz, `${w.id}: a player pressed to it stays indoors`).toBeLessThan(-(WT / 2 + 0.33));
+    // pressed to the glass from where a player can stand (furniture may stand under the window)
+    const from = world.nav.nearestFree(w.x - fx * (WT / 2 + 0.4), w.z - fz * (WT / 2 + 0.4), 0.34);
+    const p = world.collide(from.x + fx * 0.3, from.z + fz * 0.3, 0.34);
+    t.expect((p.x - w.x) * fx + (p.z - w.z) * fz, `${w.id}: a player pressed toward it stays indoors`).toBeLessThan(-(WT / 2 + 0.33));
     t.expect(world.firstHit(inX, inZ, outX, outZ) < 1, `${w.id}: a shot stops at it`).toBe(true);
     t.expect(world.nav.isFree(outX, outZ, 0.3), `${w.id}: nowhere to stand outside it`).toBe(false);
     t.expect(w.glass && w.glass.w > 0.4 && w.glass.h > 0.6, `${w.id}: has a glass rect for the moonlight`).toBe(true);
@@ -207,7 +209,7 @@ scenario('house-draw-calls', (t) => {
     worst = Math.max(worst, calls);
   }
   t.info('mostTriangles', tris);
-  t.expect(worst, 'draw calls in the worst empty-house view').toBeLessThan(220);
+  t.expect(worst, 'draw calls in the worst view with nobody home (the shell alone was 73, the rest is furniture)').toBeLessThan(320);
 });
 
 // B79 and B82: a flat thing on a wall neither fights the wall for the same

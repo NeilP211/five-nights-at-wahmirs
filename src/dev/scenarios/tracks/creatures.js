@@ -544,6 +544,7 @@ scenario('hunter-senses', (t) => {
     closeDoors(g);
     const p = t.freeSpotIn('dining', -5, -7, 0.6);
     e.pos.set(p.x, 0, p.z);
+    e._patrol = null; e._restT = 9;   // it rests here, instead of walking off to a patrol target chosen before the move
     t.place(0, 4, 0); g.state.stamina = 100; g.player.locked = true;
     trail.length = heard.length = lost = 0;
     t.keyDown('KeyW'); t.keyDown('ShiftLeft');
