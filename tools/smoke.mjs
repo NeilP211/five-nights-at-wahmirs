@@ -39,7 +39,12 @@ try {
     if (up) break;
     await sleep(100);
   }
-  browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
+  // The real GPU where there is one, so the run draws what ships (on macOS that
+  // is ANGLE on Metal). --software forces the software renderer.
+  const gpu = process.argv.includes('--software') ? []
+    : process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
+      : ['--enable-gpu', '--ignore-gpu-blocklist'];
+  browser = await chromium.launch({ headless: true, args: ['--mute-audio', ...gpu] });
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
   await page.goto(`http://127.0.0.1:${port}/?dev=1&smoke=1`);
   await page.waitForFunction(() => window.__smoke && window.__smoke.done, null, { timeout: 360000, polling: 500 });

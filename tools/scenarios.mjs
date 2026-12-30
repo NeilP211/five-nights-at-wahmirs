@@ -68,7 +68,12 @@ try {
     if (up) break;
     await sleep(100);
   }
-  browser = await chromium.launch({ headless: true, args: ['--mute-audio'] });
+  // The real GPU where there is one, so the run draws what ships (on macOS that
+  // is ANGLE on Metal). --software forces the software renderer.
+  const gpu = process.argv.includes('--software') ? []
+    : process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist']
+      : ['--enable-gpu', '--ignore-gpu-blocklist'];
+  browser = await chromium.launch({ headless: true, args: ['--mute-audio', ...gpu] });
 
   const listing = await load('__list');
   for (const f of listing.failures) console.error('  ' + f);
