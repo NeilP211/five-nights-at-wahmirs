@@ -308,36 +308,6 @@
     "use": "A chimney breast in one piece: put the back (min z) against or slightly into the wall. The back is open, so do not leave it free-standing."
   },
   {
-    "file": "hero_marble_fireplace.glb",
-    "title": "Haunted Mansion - Fireplace",
-    "source": "https://sketchfab.com/3d-models/haunted-mansion-fireplace-ef34f6e6943c4d658f5629cb9cda55a8",
-    "author": "emmashanks",
-    "license": "CC-BY-4.0",
-    "attribution": "\"Haunted Mansion - Fireplace\" (https://sketchfab.com/3d-models/haunted-mansion-fireplace-ef34f6e6943c4d658f5629cb9cda55a8) by emmashanks (https://sketchfab.com/emmashanks), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); modified: resized, simplified, retextured to WebP.",
-    "bytes": 233036,
-    "triangles": 16000,
-    "drawCalls": 1,
-    "size": {
-      "x": 1.714,
-      "y": 1.25,
-      "z": 0.805
-    },
-    "box": {
-      "min": [
-        -0.857,
-        0,
-        -0.402
-      ],
-      "max": [
-        0.857,
-        1.25,
-        0.402
-      ]
-    },
-    "room": "dining room, master bedroom",
-    "description": "Stained marble chimneypiece with a cast-iron arched grate."
-  },
-  {
     "file": "hero_fire_irons.glb",
     "title": "Fireplace Tools Set",
     "source": "https://sketchfab.com/3d-models/fireplace-tools-set-c125309f1c1340a5adfbd8de48d38165",
@@ -577,36 +547,6 @@
     },
     "room": "nursery",
     "description": "Scan of a real painted rocking horse, cream with faded floral tack and an open red mouth."
-  },
-  {
-    "file": "hero_toy_chest.glb",
-    "title": "1800s Wooden Dome Trunks",
-    "source": "https://sketchfab.com/3d-models/1800s-wooden-dome-trunks-44290c25cd034114b9a01b0783feca5a",
-    "author": "Mad_Lobster_Workshop",
-    "license": "CC-BY-4.0",
-    "attribution": "\"1800s Wooden Dome Trunks\" (https://sketchfab.com/3d-models/1800s-wooden-dome-trunks-44290c25cd034114b9a01b0783feca5a) by Mad_Lobster_Workshop (https://sketchfab.com/Mad_Lobster_Workshop), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); modified: resized, simplified, retextured to WebP.",
-    "bytes": 371544,
-    "triangles": 8999,
-    "drawCalls": 1,
-    "size": {
-      "x": 0.95,
-      "y": 0.767,
-      "z": 0.484
-    },
-    "box": {
-      "min": [
-        -0.475,
-        0,
-        -0.242
-      ],
-      "max": [
-        0.475,
-        0.767,
-        0.242
-      ]
-    },
-    "room": "nursery",
-    "description": "Open dome-top wooden trunk with flowers painted on the front: a child's toy chest."
   },
   {
     "file": "hero_porcelain_doll.glb",

@@ -14,7 +14,6 @@
 //   atlas    pack all materials into one, so the piece is one draw call
 //   roll, pitch   degrees that level a crooked scan
 //   plain    materials whose noisy metal-rough map is replaced by plainRough
-//   license  overrides an outdated license string inside the raw file; licenseNote says why
 //   use      placement notes for the game code (goes into the catalog)
 //   metal, rough, bump   multiply metalness, set roughness, set normal strength
 //   bone, grayBlue, tags   one-off fixes, see build.mjs
@@ -75,8 +74,6 @@ export const PIECES = [
     casing: { box: [[-1.12, 1.065], [0, 2.68], [-0.52, 0.07]], color: [52, 36, 27] },
     use: 'A chimney breast in one piece: put the back (min z) against or slightly into the wall. The back is open, so do not leave it free-standing.',
     room: 'parlor or dining room', desc: 'Museum scan of a carved oak fireplace with a full-height overmantel, stone surround, fire basket and andirons.' },
-  { name: 'marble_fireplace', uid: 'ef34f6e6943c4d658f5629cb9cda55a8', size: ['y', 1.25], tris: 16000, tex: 1024, tint: [0.7, 0.67, 0.62], atlas: true, bump: 0.7,
-    room: 'dining room, master bedroom', desc: 'Stained marble chimneypiece with a cast-iron arched grate.' },
   { name: 'fire_irons', uid: 'c125309f1c1340a5adfbd8de48d38165', size: ['y', 0.85], tris: 20000, tex: 1024, atlas: true, tint: [0.75, 0.7, 0.62],
     room: 'parlor hearth', desc: 'Wrought-iron log rack with logs, bellows, poker, tongs, shovel and brush hanging on it.' },
   { name: 'fire_screen', uid: '26d5738d98f746279f50946808f5c68e', size: ['y', 1.5], rot: -90, tris: 9000, tex: 512, atlas: true, rough: 0.7,
@@ -94,10 +91,6 @@ export const PIECES = [
     room: 'nursery', desc: 'Scan of a real dark oak hooded cradle on rockers with turned finials.' },
   { name: 'rocking_horse', uid: 'ce01eb59154c488f851bd16d84d76651', size: ['y', 1.05], tris: 20000, tex: 1024,
     room: 'nursery', desc: 'Scan of a real painted rocking horse, cream with faded floral tack and an open red mouth.' },
-  { name: 'toy_chest', uid: '44290c25cd034114b9a01b0783feca5a', size: ['x', 0.95], keep: /Painted_Flowers/, license: 'CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)',
-    licenseNote: 'The mirrored file from the 2022 snapshot has COPYRIGHT TO Mad_Lobster_Workshop in its embedded license field, but the live Sketchfab API said CC Attribution on 2026-12-30.',
-    tris: 9000, tex: 768, tint: [0.8, 0.74, 0.66],
-    room: 'nursery', desc: 'Open dome-top wooden trunk with flowers painted on the front: a child\'s toy chest.' },
   { name: 'porcelain_doll', uid: '5be2b6019f804566a8a390c6e0725e25', size: ['y', 0.42], rot: 180, tris: 12000, tex: 1024, smooth: true, rough: 0.8, tint: [0.8, 0.76, 0.7],
     room: 'nursery, on the crib or toy chest', desc: 'Museum scan of an antique bisque doll in a yellowed lace dress with matted hair.' },
   { name: 'doll_head', uid: '05466f98b03e4a6bb35ee0d89d02ed18', size: ['y', 0.16], tris: 8000, tex: 512, rough: 0.6,

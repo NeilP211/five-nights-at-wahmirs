@@ -170,23 +170,6 @@
     "rawBytes": 11031536
   },
   {
-    "file": "hero_marble_fireplace.glb",
-    "bytes": 233036,
-    "sha256": "a775c834cc0ca2e0c6aaf8b6262d69a9bcc37caa13db79537cc2b6262e4cc196",
-    "title": "Haunted Mansion - Fireplace",
-    "source": "https://sketchfab.com/3d-models/haunted-mansion-fireplace-ef34f6e6943c4d658f5629cb9cda55a8",
-    "author": "emmashanks",
-    "authorUrl": "https://sketchfab.com/emmashanks",
-    "license": "CC-BY-4.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-    "download": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-057/ef34f6e6943c4d658f5629cb9cda55a8.glb",
-    "record": "licenses/ef34f6e6943c4d658f5629cb9cda55a8.json",
-    "attribution": "\"Haunted Mansion - Fireplace\" (https://sketchfab.com/3d-models/haunted-mansion-fireplace-ef34f6e6943c4d658f5629cb9cda55a8) by emmashanks (https://sketchfab.com/emmashanks), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); modified: resized, simplified, retextured to WebP.",
-    "checked": "2026-12-30",
-    "rawSha256": "8b51f3dc9e8d7edf08d02ea444a6112eb559b8ecf5828168f5498e8bfda1b584",
-    "rawBytes": 11875648
-  },
-  {
     "file": "hero_fire_irons.glb",
     "bytes": 399064,
     "sha256": "ef8ac247c130dd077625abf2f3d713b9b28bdcd1f17859e020033c2d33961f4d",
@@ -321,24 +304,6 @@
     "checked": "2026-12-30",
     "rawSha256": "aad77a866212dd2b972476bb5661dde8fe0a16b2d397d4332db6fdcbaac55aac",
     "rawBytes": 3992216
-  },
-  {
-    "file": "hero_toy_chest.glb",
-    "bytes": 371544,
-    "sha256": "331cb59265daec613fdfe1f2e02fec559c4adfeefeda0bc427009e17420be257",
-    "title": "1800s Wooden Dome Trunks",
-    "source": "https://sketchfab.com/3d-models/1800s-wooden-dome-trunks-44290c25cd034114b9a01b0783feca5a",
-    "author": "Mad_Lobster_Workshop",
-    "authorUrl": "https://sketchfab.com/Mad_Lobster_Workshop",
-    "license": "CC-BY-4.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by/4.0/",
-    "download": "https://huggingface.co/datasets/allenai/objaverse/resolve/main/glbs/000-123/44290c25cd034114b9a01b0783feca5a.glb",
-    "record": "licenses/44290c25cd034114b9a01b0783feca5a.json",
-    "attribution": "\"1800s Wooden Dome Trunks\" (https://sketchfab.com/3d-models/1800s-wooden-dome-trunks-44290c25cd034114b9a01b0783feca5a) by Mad_Lobster_Workshop (https://sketchfab.com/Mad_Lobster_Workshop), licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/); modified: resized, simplified, retextured to WebP.",
-    "checked": "2026-12-30",
-    "rawSha256": "ff3309e2717447c96abd13ddac31fc4484eb9ba9eff404d56cf9cedc002cc641",
-    "rawBytes": 40432536,
-    "note": "The mirrored file from the 2022 snapshot has COPYRIGHT TO Mad_Lobster_Workshop in its embedded license field, but the live Sketchfab API said CC Attribution on 2026-12-30."
   },
   {
     "file": "hero_porcelain_doll.glb",
