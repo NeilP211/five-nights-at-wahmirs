@@ -53,6 +53,15 @@ export const BODY_MARKS = {
   female: { eye: [0.0345, 1.6559, 0.0631], mouth: [0, 1.583, 0.089], handX: 0.641, chin: 1.535 },
 };
 
+// The flashlight is strong enough to burn skin out to white up close. This rolls
+// everything over `knee` off toward knee + room, like film does.
+const shoulder = (knee, room) => `
+{
+  float csL = max(max(outgoingLight.r, outgoingLight.g), max(outgoingLight.b, 1e-4));
+  if (csL > ${knee.toFixed(2)}) outgoingLight *= (${knee.toFixed(2)} + (csL - ${knee.toFixed(2)}) / (1.0 + (csL - ${knee.toFixed(2)}) / ${room.toFixed(2)})) / csL;
+}
+`;
+
 const color = (v) => (v && v.isColor ? v.clone() : new THREE.Color(v));
 
 function patch(material, key, uniforms, edit) {
@@ -115,7 +124,8 @@ float csCloth(vec3 r) {
   float hem = smoothstep(-0.012, 0.012, r.y + shred * 0.34 - uCut.x);
   float collar = smoothstep(-0.01, 0.01, uCut.y + uShirt * 0.3 * smoothstep(0.05, 0.13, x) - r.y + shred * 0.05);
   float cuff = smoothstep(-0.01, 0.01, uCut.z - x + shred * 0.2);
-  float hole = csNoise(q * 7.0 + 3.0) * 0.7 + csNoise(q * 23.0) * 0.3;
+  float hole = csNoise(q * vec3(13.0, 4.0, 13.0) + 3.0) * 0.62 + csNoise(q * vec3(33.0, 15.0, 33.0)) * 0.38;
+  hole -= 0.6 * smoothstep(0.2, 0.05, abs(r.y - 0.93));   // the seat of the trousers holds
   float whole = 1.0 - smoothstep(0.0, 0.03, hole - (1.0 - uCut.w));
   return hem * collar * cuff * whole;
 }
@@ -169,12 +179,12 @@ const CORPSE_BODY = /* glsl */`
     float thread = csNoise(q * vec3(420.0, 90.0, 420.0)) * 0.5 + csNoise(q * vec3(110.0, 420.0, 110.0)) * 0.5;
     float muck = csNoise(q * 5.0 + 11.0) * 0.6 + csNoise(q * 19.0) * 0.4;
     vec3 w = vRest.y > 1.0 + (fold - 0.5) * 0.03 && uShirt > 0.0 ? uShirtColor : uTrouserColor;
-    w *= (0.45 + 0.75 * fold) * (0.7 + 0.6 * thread);
+    w *= (0.2 + 1.3 * fold * fold + 0.3 * fold) * (0.6 + 0.8 * thread);
     w = mix(w, uStain * 0.9, smoothstep(0.42, 0.72, muck + 0.25 * smoothstep(0.7, 0.1, vRest.y)) * 0.8);
     clothBlood = smoothstep(0.78 - uBloodAmt * 0.3, 0.86 - uBloodAmt * 0.26, csNoise(q * 4.3 + 31.7) * 0.7 + thread * 0.3) * step(0.001, uBloodAmt);
     w = mix(w, uBlood * 0.9, clothBlood * 0.85);
     clothColor = w * mix(0.5, 1.0, smoothstep(0.0, 0.9, cloth));    // a frayed, darker edge
-    clothHeight = fold * 0.006 + thread * 0.0005 + cloth * 0.003;
+    clothHeight = fold * 0.011 + thread * 0.0005 + cloth * 0.003;
   }
   vec3 c = vec3(0.0);
   float blood = 0.0, mouth = 0.0, socket = 0.0;
@@ -224,7 +234,7 @@ const CORPSE_BODY = /* glsl */`
   blood = smoothstep(0.80 - uBloodAmt * 0.3, 0.85 - uBloodAmt * 0.26, patchN) * step(0.001, uBloodAmt);
   blood = max(blood, spill * (0.4 + 0.6 * uBloodAmt));
 
-  c = skin * shade;
+  c = skin * shade * 0.62;                                       // dark: the flashlight is strong
   c = mix(c, uBlood * (0.4 + 0.9 * nFine), blood * 0.95);
   c = mix(c, uStain * 0.5, mouth);
   c = mix(c, vec3(0.006, 0.004, 0.005), socket * 0.97);
@@ -285,6 +295,9 @@ export function applyCorpseSkin(material, opts = {}) {
       ? 'roughnessFactor = 0.06;'
       : 'roughnessFactor = mix(mix(clamp(roughnessFactor, 0.5, 1.0), 0.95, csRough), 0.14, csWet);');
     if (!isEye) f = after(f, '#include <normal_fragment_maps>', 'normal = csBump(-vViewPosition, normal, csHeight, faceDirection);');
+    // cloth has no skin's sheen: at the usual 4% it would light up grey
+    if (!isEye) f = after(f, '#include <lights_physical_fragment>', 'material.specularColor *= 1.0 - 0.85 * csRough * (1.0 - csWet);');
+    if (!isEye) f = f.replace('#include <opaque_fragment>', shoulder(0.3, 0.42) + '#include <opaque_fragment>');
     f = after(f, '#include <emissivemap_fragment>', 'totalEmissiveRadiance += uEyeColor * uEyeGlow * csGlint;');
     shader.fragmentShader = f;
   });
@@ -358,6 +371,7 @@ export function applyHunterSkin(material, opts = {}) {
     f = after(f, '#include <map_fragment>', HUNTER_BODY);
     f = after(f, '#include <roughnessmap_fragment>', 'roughnessFactor = mix(clamp(roughnessFactor, 0.45, 1.0), 0.1, csWet);');
     f = after(f, '#include <normal_fragment_maps>', 'normal = csBump(-vViewPosition, normal, csHeight, faceDirection);');
+    f = f.replace('#include <opaque_fragment>', shoulder(0.3, 0.75) + '#include <opaque_fragment>');
     shader.fragmentShader = f;
   });
 }
@@ -373,6 +387,7 @@ const GHOST_DEFAULTS = {
   rimPower: 2.2,
   opacity: 1,              // overall strength, fade this in and out
   feetFade: 0.35,          // meters over which the legs fade into the floor
+  smooth: false,           // true drops the painted detail and leaves a plain figure of light
   flicker: 0.0,            // set uTime from the game to make it waver
   tear: 0,                 // 1 breaks it into torn scan lines, like a bad signal
 };
@@ -393,12 +408,13 @@ export function applyGhostSkin(material, opts = {}) {
     uGhost: { value: color(o.color) }, uCore: { value: o.core }, uRim: { value: o.rim }, uRimPower: { value: o.rimPower },
     uStrength: { value: o.opacity }, uFeet: { value: o.feetFade }, uTime: { value: 0 }, uFlicker: { value: o.flicker }, uTear: { value: o.tear },
   };
+  if (o.smooth) material.map = material.normalMap = null;
   material.transparent = true;
   material.blending = THREE.AdditiveBlending;
   material.depthWrite = false;
   material.side = THREE.FrontSide;
   material.fog = true;
-  return patch(material, 'creature-ghost', u, (shader) => {
+  return patch(material, 'creature-ghost' + (o.smooth ? '-smooth' : ''), u, (shader) => {
     shader.vertexShader = after(shader.vertexShader, '#include <common>', 'varying vec3 vRest;');
     shader.vertexShader = after(shader.vertexShader, '#include <begin_vertex>', 'vRest = position;');
     let f = shader.fragmentShader;

@@ -79,8 +79,8 @@ export const CAST = {
         { at: [0, 1.59, 0.08], r: 0.05, move: [0, -0.022, -0.004] },                  // long jaw
       ],
     },
-    skin: { kind: 'corpse', skin: 0x8b8d84, skinAlt: 0xa3a299, bruise: 0x4a4756, mottle: 0.45, veins: 1, blood: 0, wetness: 0.15, socketRadius: 0.056, sink: 0.01, eyes: 'glint', eyeColor: 0xd2dad6, eyeGlow: 1.2, seed: 7,
-      cloth: { shirt: 0x17181a, trousers: 0x121314, hem: 0.2, collar: 1.4, sleeve: 0.52, torn: 0.36 } },
+    skin: { kind: 'corpse', skin: 0x6c6e66, skinAlt: 0x84837a, bruise: 0x4a4756, mottle: 0.45, veins: 1, blood: 0, wetness: 0.15, socketRadius: 0.056, sink: 0.01, eyes: 'glint', eyeColor: 0xd2dad6, eyeGlow: 1.2, seed: 7,
+      cloth: { shirt: 0x24252a, trousers: 0x1d1e22, hem: 0.2, collar: 1.4, sleeve: 0.52, torn: 0.36 } },
     clips: { idle: 'idle', walk: 'walk', attack: 'attack_scratch' },
     rate: { idle: 0.4 },
     gait: { walk: 1.2 }, fast: 2,
@@ -169,7 +169,7 @@ export const CAST = {
         { at: [0, 1.12, 0.1], r: 0.14, move: [0, 0, -0.03] },                          // sunken belly
       ],
     },
-    skin: { kind: 'corpse', skin: 0x93928a, skinAlt: 0xa9a79f, bruise: 0x4c3f50, mottle: 0.55, blood: 0.3, wetness: 0.2, mouth: 1, socketRadius: 0.058, sink: 0.011, eyes: 'black', seed: 3,
+    skin: { kind: 'corpse', skin: 0x74736b, skinAlt: 0x8b8981, bruise: 0x4c3f50, mottle: 0.55, blood: 0.3, wetness: 0.2, mouth: 1, socketRadius: 0.058, sink: 0.011, eyes: 'black', seed: 3,
       cloth: { shirt: 0x5a574c, trousers: 0x5a574c, hem: 0.58, collar: 1.3, sleeve: 0.22, torn: 0.34 } },
     clips: { idle: 'crouch_idle', walk: 'zombie_walk', hunt: 'run', ready: 'idle_alert', search: 'idle_alert', windup: 'stagger', attack: 'attack_hook', hit: 'hit_head', death: 'death' },
     rate: { windup: 1.6, ready: 1.5 },
@@ -178,8 +178,11 @@ export const CAST = {
 
   // ---- the ally: an ordinary man made of warm light ----
   cumbert: {
-    ...M, scale: 1.0,
-    skin: { kind: 'ghost', color: 0xffb060 },
+    ...M, scale: 0.99,
+    reshape: {
+      scale: { spine_01: [0.92, 1, 1], spine_02: [0.88, 1, 0.95], spine_03: [0.86, 1, 0.92], ...both('clavicle', [0.9, 0.9, 0.9]), ...both('upperarm', [0.8, 1, 0.8]), ...both('lowerarm', [0.86, 1, 0.86]), ...both('hand', [0.92, 0.92, 0.92]), ...both('thigh', [0.86, 1, 0.86]) },
+    },
+    skin: { kind: 'ghost', color: 0xff8638, core: 0.02, rim: 1.3, rimPower: 2.1, feetFade: 1.15, flicker: 0.8, smooth: true },
     clips: { idle: 'talk' },
   },
 
