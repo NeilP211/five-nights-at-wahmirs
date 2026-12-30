@@ -185,7 +185,13 @@ export function buildDressing(world) {
     }
   }
   D.colliders = world.colliders.length;
+  D.syncColliders = world.colliders.filter((c) => c.dress).map((c) => [c.minX, c.maxX, c.minZ, c.maxZ, c.h]);
   D.timing.sync = Math.round(performance.now() - t0);
+  // An automated browser without a GPU (the smoke run, the scenarios) rasterises
+  // in software, where drawing the furniture costs seconds a frame. There the
+  // rooms are dressed but stay hidden until a check asks to see them (show()).
+  D.hidden = softwareAutomation();
+  D.show = () => { D.hidden = false; };
   D.ready = loading.track(dressAll(world), 'dressing');
   D.ready.catch((e) => console.error('dressing failed:', e));
   cull(world, world.playerStart.pos);
@@ -199,6 +205,42 @@ async function dressAll(world) {
   // ask for every file at once, then dress room by room as they arrive
   for (const R of order) for (const r of R.records) if (r.model) fetchModel(r.model);
   for (const R of order) await dressRoom(world, R);
+  if (!world.dressing.hidden) await warmUp(world);
+}
+
+function softwareAutomation() {
+  if (typeof navigator === 'undefined' || !navigator.webdriver) return false;
+  try {
+    const gl = document.createElement('canvas').getContext('webgl');
+    const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+    const name = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : '';
+    const lose = gl && gl.getExtension('WEBGL_lose_context');
+    if (lose) lose.loseContext();
+    return /swiftshader|llvmpipe|software/i.test(name);
+  } catch (e) { return false; }
+}
+
+// Draw every room once, whichever way the camera looks, so each texture is
+// uploaded and each shader compiled before play starts and walking into a room
+// for the first time costs nothing. The picture does not change: the walls
+// still hide what is behind them.
+const WARM_FRAMES = 3;
+async function warmUp(world) {
+  const D = world.dressing;
+  const meshes = [];
+  D.warming = true;
+  for (const R of Object.values(D.rooms)) {
+    R.group.visible = true;
+    R.group.traverse((o) => { if (o.isMesh && o.frustumCulled) { o.frustumCulled = false; meshes.push(o); } });
+  }
+  const frame = () => new Promise((done) => {
+    const late = setTimeout(done, 700);          // a hidden tab draws no frames
+    requestAnimationFrame(() => { clearTimeout(late); done(); });
+  });
+  for (let i = 0; i < WARM_FRAMES; i++) await frame();
+  for (const o of meshes) o.frustumCulled = true;
+  D.warming = false;
+  cull(world, D.lastCam || world.playerStart.pos);
 }
 
 function roomDist(name, p) {
@@ -415,6 +457,13 @@ function through(spec, cx, cz, px, pz) {
 // those through one open doorway, and those through two doorways in a line.
 function cull(world, cam) {
   const D = world.dressing, P = portals();
+  D.lastCam = cam;
+  if (D.warming) return;
+  if (D.hidden) {
+    for (const name in D.rooms) D.rooms[name].group.visible = false;
+    D.seen = new Set();
+    return;
+  }
   const seen = new Set();
   for (const name in ROOMS) {
     const r = ROOMS[name];

@@ -35,7 +35,7 @@ export default {
     // ---- east wall furniture
     { id: 'stand', model: 'side_table_tall_01', wall: 'e', at: -7.6 },
     { model: 'ceramic_vase_01', on: 'stand' },
-    { kit: 'dustSheet', wall: 'e', at: -11.8, opts: { width: 1.35, depth: 0.5, height: 0.92, seed: 12 }, collide: true },
+    { kit: 'dustSheet', wall: 'e', at: -11.8, opts: { width: 1.35, depth: 0.5, height: 0.92, seed: 12 }, collide: [1.35, 0.5] },
     { model: 'brass_vase_01', at: [1.55, -25.4], collide: false },
 
     // ---- the far end: the wheelchair and the sweets

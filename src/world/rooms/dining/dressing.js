@@ -40,7 +40,7 @@ export default {
     { model: 'ceramic_vase_01', on: 'stand' },
     { model: 'fancy_picture_frame_02', on: 'wall', wall: 'n', at: -4.6, y: 1.9, scale: 1.4 },
     { model: 'brass_vase_01', at: [-13.35, -9.05], collide: false },
-    { kit: 'dustSheet', at: [-13.0, -2.0], rot: 8, opts: { width: 1.0, depth: 1.0, height: 1.15, seed: 9 }, collide: true },
+    { kit: 'dustSheet', at: [-12.9, -2.1], rot: 8, opts: { width: 1.0, depth: 1.0, height: 1.15, seed: 9 }, collide: [1.0, 1.0] },
 
     // ---- decay
     { kit: 'stain', kind: 'water', at: [-11.2, -7.6], size: [2.4, 2.2], seed: 7, opacity: 0.6 },

@@ -44,7 +44,7 @@ export default {
     { kit: 'stain', kind: 'footprints', at: [0.5, 6.9], rot: 170, size: [0.5, 0.7], seed: 3, opacity: 0.6 },
 
     // ---- east side: a sheeted settee beside the cellar gate, a chair on its back
-    { kit: 'dustSheet', wall: 'e', at: 6.75, opts: { width: 1.7, depth: 0.8, height: 0.86, seed: 37 }, collide: true },
+    { kit: 'dustSheet', wall: 'e', at: 6.6, opts: { width: 1.7, depth: 0.8, height: 0.86, seed: 37 }, collide: [1.7, 0.8] },
     { model: 'dining_chair_02', at: [4.3, 6.1], rot: 140, tilt: [-90, 0], y: 0.24, collide: [0.5, 1.0] },
     { kit: 'stain', kind: 'drag', at: [4.9, 3.5], rot: 80, size: [1.1, 3.2], seed: 8, opacity: 0.55 },
 

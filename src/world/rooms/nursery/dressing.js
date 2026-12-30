@@ -13,7 +13,7 @@ export default {
     { model: 'rockingchair_01', at: [3.7, -35.7], face: 'w', rot: 25 },
     { id: 'cupboard', model: 'painted_wooden_cabinet', wall: 'w', at: -35.2 },
     { model: 'hero_music_box', on: 'cupboard', at: [0.1, 0], rot: -20 },
-    { kit: 'dustSheet', wall: 'e', at: -32.4, opts: { width: 1.2, depth: 0.6, height: 0.9, seed: 4 }, collide: true },
+    { kit: 'dustSheet', wall: 'e', at: -32.4, opts: { width: 1.2, depth: 0.6, height: 0.9, seed: 4 }, collide: [1.2, 0.6] },
     { kit: 'books', at: [-3.6, -30.6], rot: 15, opts: { count: 5, seed: 12 } },
     { kit: 'stain', kind: 'claw', at: [0, -31.4], rot: 20, size: [1.6, 2.0], seed: 41, opacity: 0.85 },
     { kit: 'debris', at: [-1.6, -36.0], opts: { radius: 0.5, seed: 9 } },
