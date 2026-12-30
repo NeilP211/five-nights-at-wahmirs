@@ -19,6 +19,9 @@ import * as fit from './fittings.js';
 import * as print from './patterns.js';
 import { mergeSlots } from './archkit.js';
 import { loadTexture } from '../assets.js';
+import extraA from './kits/extra-a.js';
+import extraB from './kits/extra-b.js';
+import extraC from './kits/extra-c.js';
 
 const PI = Math.PI;
 
@@ -233,6 +236,9 @@ export const KITS = {
 
   sheetedBody,
 };
+
+// pieces the room groups add for themselves, each in its own file
+Object.assign(KITS, extraA, extraB, extraC);
 
 // ---------------------------------------------------------------- materials
 const std = (o) => new THREE.MeshStandardMaterial({ roughness: 0.85, metalness: 0, envMapIntensity: 0.25, vertexColors: true, ...o });

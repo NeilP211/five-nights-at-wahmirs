@@ -30,6 +30,13 @@ const TRACKS = [
   ['house', () => import('./tracks/house.js')],
   ['nights', () => import('./tracks/nights.js')],
   ['rigs', () => import('./tracks/rigs.js')],
+  ['rooms-a', () => import('./tracks/rooms-a.js')],
+  ['rooms-b', () => import('./tracks/rooms-b.js')],
+  ['rooms-c', () => import('./tracks/rooms-c.js')],
+  ['picture', () => import('./tracks/picture.js')],
+  ['catch', () => import('./tracks/catch.js')],
+  ['hide', () => import('./tracks/hide.js')],
+  ['hands', () => import('./tracks/hands.js')],
 ];
 
 export const LIST = '__list';   // the reserved name that lists scenarios instead of running one
