@@ -3,50 +3,22 @@
 
 import * as THREE from 'three';
 import { ROOMS, LINKS } from './layout.js';
+import { losClear, resolveCircle } from '../core/geom.js';
 
-export function collide(world, x, z, r, opts = {}) {
-  const forEnemy = !!opts.forEnemy;
-  let px = x, pz = z;
-  for (let iter = 0; iter < 3; iter++) {
-    for (const c of world.colliders) {
-      const door = c.door;
-      if (door) {
-        if (!door.closed) continue;                  // open door does not block
-        if (forEnemy && !door.locked && !door.sealed) continue; // enemies pass unlocked doors
-      }
-      const cx = Math.max(c.minX, Math.min(px, c.maxX));
-      const cz = Math.max(c.minZ, Math.min(pz, c.maxZ));
-      const dx = px - cx, dz = pz - cz;
-      const d2 = dx * dx + dz * dz;
-      if (d2 < r * r) {
-        if (d2 > 1e-6) {
-          const d = Math.sqrt(d2);
-          px = cx + (dx / d) * r; pz = cz + (dz / d) * r;
-        } else {
-          // center inside the box: push out along least penetration axis
-          const toL = px - c.minX, toR = c.maxX - px, toD = pz - c.minZ, toU = c.maxZ - pz;
-          const m = Math.min(toL, toR, toD, toU);
-          if (m === toL) px = c.minX - r; else if (m === toR) px = c.maxX + r;
-          else if (m === toD) pz = c.minZ - r; else pz = c.maxZ + r;
-        }
-      }
-    }
-  }
-  return { x: px, z: pz };
+export function collide(world, x, z, r, opts) {
+  return resolveCircle(x, z, r, world.colliders, opts);
 }
 
+// Can (ax, az) see (bx, bz)? Walls and closed doors block. An open door does
+// not, nor does a collider with a height h below eye level (1.2 m); one without
+// h is full height. opts are those of losClear.
+export function los(world, ax, az, bx, bz, opts) {
+  return losClear(ax, az, bx, bz, world.colliders, opts);
+}
+
+// the older question, asked with two vectors
 export function lineBlocked(world, a, b) {
-  // sample the segment against wall colliders (ignore doors/furniture for LOS)
-  const steps = Math.max(2, Math.ceil(a.distanceTo(b) / 0.6));
-  for (let i = 1; i < steps; i++) {
-    const t = i / steps;
-    const x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t;
-    for (const c of world.colliders) {
-      if (c.door) continue;
-      if (x > c.minX - 0.05 && x < c.maxX + 0.05 && z > c.minZ - 0.05 && z < c.maxZ + 0.05) return true;
-    }
-  }
-  return false;
+  return !los(world, a.x, a.z, b.x, b.z);
 }
 
 export function roomAt(x, z) {

@@ -13,7 +13,8 @@
 //   .roomAt(x, z)                  -> room name or null
 //   .randomPoint(roomName)         -> THREE.Vector3 on the floor of a room
 //   .nextWaypoint(fromV3, toV3)    -> THREE.Vector3 to steer toward (nav graph)
-//   .lineBlocked(aV3, bV3)         -> true if a wall blocks the segment
+//   .los(ax, az, bx, bz, opts)     -> true if a can see b (walls, closed doors block)
+//   .lineBlocked(aV3, bV3)         -> the opposite of los, for two vectors
 //   .unlock(id)                    -> open + unlock a door by id
 //   .applyChange()                 -> mutate the floor for the backtrack
 //   .update(dt, ctx)               -> flicker, door anims, light culling
@@ -35,7 +36,7 @@ export class World {
     this.group = new THREE.Group();
     scene.add(this.group);
 
-    this.colliders = [];       // {minX,maxX,minZ,maxZ, door?}
+    this.colliders = [];       // {minX,maxX,minZ,maxZ, door?, h?}
     this.doors = [];
     this.interactables = [];
     this.lights = [];
@@ -89,6 +90,7 @@ export class World {
 
   // ---------------------------------------------------------------- collision / nav
   collide(x, z, r, opts) { return nav.collide(this, x, z, r, opts); }
+  los(ax, az, bx, bz, opts) { return nav.los(this, ax, az, bx, bz, opts); }
   lineBlocked(a, b) { return nav.lineBlocked(this, a, b); }
   roomAt(x, z) { return nav.roomAt(x, z); }
   randomPoint(name) { return nav.randomPoint(name); }
