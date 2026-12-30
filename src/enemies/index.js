@@ -12,6 +12,11 @@ import { Entity } from './entity.js';
 import { Peal } from './peal.js';
 import { Sickle } from './sickle.js';
 import { Jeyan } from './jeyan.js';
+import { separateCircles } from '../core/geom.js';
+
+const BODILESS = ['peal', 'sickle'];   // these pass through others and through the player
+const PLAYER_GAP = 0.45;               // a creature's edge stays this far from the player's center
+const SEPARATE_ROUNDS = 3;             // pushing apart can push into a wall, and back out of it into another
 
 export class EnemyManager {
   constructor(world, audio) {
@@ -37,8 +42,12 @@ export class EnemyManager {
   }
 
   spawn(EnemyClass, x, z, opts) {
-    const e = new EnemyClass(this.world, this.audio, opts);
-    e.spawnAt(x, z);
+    const e = new EnemyClass(this.world, this.audio, opts), nav = this.world.nav;
+    // The first path for a radius maps the whole floor for it: do that now, not
+    // in the middle of a chase.
+    nav.randomFree(this.world.rooms.hall, e.radius, () => 0.5);
+    const at = (!BODILESS.includes(e.type) && nav.nearestFree(x, z, e.radius)) || { x, z };
+    e.spawnAt(at.x, at.z);
     this.enemies.push(e);
     return e;
   }
@@ -174,6 +183,19 @@ export class EnemyManager {
     }
   }
 
+  // Push apart the bodies that overlap, and out of the player's space, then out
+  // of the walls. A bigger one gives less ground, and nothing bends a charge.
+  _separate(player) {
+    const solid = this.enemies.filter((e) => e.alive && e.group.visible && !BODILESS.includes(e.type));
+    const circles = solid.map((e) => ({ x: e.pos.x, z: e.pos.z, r: e.radius, weight: e.mode === 'charge' ? Infinity : e.radius * e.radius }));
+    circles.push({ x: player.x, z: player.z, r: PLAYER_GAP, weight: Infinity });
+    for (let i = 0; i < SEPARATE_ROUNDS; i++) {
+      separateCircles(circles);
+      solid.forEach((e, k) => Object.assign(circles[k], this.world.collide(circles[k].x, circles[k].z, e.radius, { forEnemy: true })));
+    }
+    solid.forEach((e, k) => { e.pos.x = circles[k].x; e.pos.z = circles[k].z; });
+  }
+
   update(dt, ctx) {
     this.t += dt;
     ctx.playerPos = ctx.camera.position;
@@ -187,9 +209,11 @@ export class EnemyManager {
 
     if (this.directorEnabled) this._director(dt, ctx);
 
+    for (const e of this.enemies) e.update(dt, ctx);
+    this._separate(ctx.playerPos);
+
     let threat = 0;
     for (const e of this.enemies) {
-      e.update(dt, ctx);
       if (e.alive && (e.aggro || e.mode === 'rush' || e.hunting)) {
         const d = e.distToPlayerXZ(ctx);
         threat = Math.max(threat, 1 - d / 10);

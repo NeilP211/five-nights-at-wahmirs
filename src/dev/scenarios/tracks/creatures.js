@@ -272,7 +272,12 @@ scenario('axe-walls', (t) => {
     n++;
     if (swing(a, b) > 0) through++;
   }
-  for (n = 0; n < SWINGS; n++) { const { a, b } = acrossRoom(g, 2); if (swing(a, b) === 0) missed++; }
+  for (n = 0; n < SWINGS;) {
+    const { a, b } = acrossRoom(g, 2);
+    if (roomAround(g, a) < e.radius) continue;   // a creature shoved out of the furniture could leave the axe's reach
+    n++;
+    if (swing(a, b) === 0) missed++;
+  }
   t.info('swings', SWINGS); t.info('throughAWall', through); t.info('missedInTheOpen', missed);
   t.expect(through, 'swings that hit through a wall').toBe(0);
   t.expect(missed, 'swings in the open that hit nothing').toBe(0);
