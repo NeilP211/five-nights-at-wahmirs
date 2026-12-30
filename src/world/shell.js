@@ -22,6 +22,7 @@ import { FINISH, SURFACES } from './finishes.js';
 
 const CORE_INSET = 0.01;     // how far the core sits behind each wall face
 const SEED = 7;              // the weather outside
+const GROUND_Y = -0.14;       // the lawn of exterior.js
 const RAIN_REACH = 6.2;      // how far out from a window exterior.js lets rain fall
 
 // ------------------------------------------------------------- materials
@@ -221,7 +222,8 @@ function buildBuiltIns(world) {
   for (const f of world.builtIns) {
     const [nx, nz] = f.normal, yaw = yawOf(f.normal);
     if (f.kind === 'fireplace') {
-      addSlots(world, kit.place(kit.fireplace({ width: f.w, height: f.h, depth: f.depth, chimneyBreast: true, ceiling: H }), at(f.x, 0, f.z, yaw)));
+      // the chimney breast is papered like the rest of the room
+      addSlots(world, kit.place(kit.fireplace({ width: f.w, height: f.h, depth: f.depth, chimneyBreast: true, ceiling: H }), at(f.x, 0, f.z, yaw)), { plaster: FINISH[f.room].wall });
       // where the fire would burn, for the light and the fire irons
       world.fireplace = { ...f, firebox: { x: f.x + nx * f.depth * 0.45, y: 0.3, z: f.z + nz * f.depth * 0.45 } };
     } else {
@@ -260,6 +262,21 @@ function buildExterior(world) {
     bounds, wallHeight: H, seed: SEED,
     windows: world.windows.map((w) => ({ x: w.x, z: w.z, facing: w.facing, width: w.width, height: w.height, sill: w.sill, rainHalf: rainHalf(w) })),
   });
+  // exterior.js lays its lawn round the bounding box of the house; the plan is
+  // not a box, so the ground between the wings is laid here in the same material
+  const xs = [...new Set(rooms.flatMap((r) => [r.x0, r.x1]))].sort((p, q) => p - q);
+  const zs = [...new Set(rooms.flatMap((r) => [r.z0, r.z1]))].sort((p, q) => p - q);
+  const indoors = (x, z) => rooms.some((r) => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1);
+  const yard = [];
+  for (let i = 1; i < xs.length; i++) {
+    for (let j = 1; j < zs.length; j++) {
+      const x0 = xs[i - 1], x1 = xs[i], z0 = zs[j - 1], z1 = zs[j];
+      if (!indoors((x0 + x1) / 2, (z0 + z1) / 2)) yard.push({ ground: quad([x0, GROUND_Y, z1], [x1, GROUND_Y, z1], [x1, GROUND_Y, z0], [x0, GROUND_Y, z0], [x0, z1, x1, z1, x1, z0, x0, z0]) });
+    }
+  }
+  const lawn = new THREE.Mesh(kit.mergeSlots(yard).ground, ext.materials.ground);
+  lawn.name = 'yard';
+  ext.group.add(lawn);
   ext.group.traverse((o) => { o.userData.shell = true; });
   world.group.add(ext.group);
   world.exterior = ext;                         // LIGHT calls world.exterior.flash() on a lightning strike

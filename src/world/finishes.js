@@ -50,12 +50,12 @@ export const SURFACES = {
   trimWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xa08874, roughness: 0.82, normalScale: 0.6, env: 0.3 },
   doorWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xb89c88, roughness: 0.8, normalScale: 0.55, env: 0.3, vertexColors: true },
   paintWood: { flat: 0x69665a, roughness: 0.88 },
-  plaster:   { scan: ['wall', 'painted_plaster_wall'], tile: 2.1, color: 0x9a968a, normalScale: 0.5, env: 0.15 },
+  plaster:   { scan: ['wall', 'painted_plaster_wall'], tile: 2.1, color: 0x858176, normalScale: 0.5, env: 0.15 },
   stone:     { scan: ['concrete', 'concrete_floor_worn_001'], tile: 1.6, color: 0x77726a, env: 0.2 },
   metal:     { flat: 0x9c7440, roughness: 0.42, metalness: 0.7, env: 0.6 },
   iron:      { scan: ['metal', 'rusty_metal_02'], tile: 0.8, color: 0x6a6662, metalness: 1, env: 0.5 },
   fabric:    { scan: ['fabric', 'velour_velvet'], tile: [0.57, 0.55], color: 0xffffff, noMap: true, roughness: 0.95, vertexColors: true, doubleSided: true, env: 0.1 },
-  books:     { flat: 0xffffff, roughness: 0.74, vertexColors: true },
+  books:     { flat: 0xa39c92, roughness: 0.8, vertexColors: true },
   // the wall core: brick wherever a wall faces the weather, and what casts the walls' shadows
   core:      { scan: ['brick', 'castle_brick_02_red'], tile: 1.5, color: 0x5a5450, normalScale: 1.2, env: 0.1 },
 };
