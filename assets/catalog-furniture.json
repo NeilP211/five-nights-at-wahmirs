@@ -1,0 +1,8071 @@
+{
+ "generated": "2026-12-30",
+ "about": "Furniture and finishes library for the mansion. All Poly Haven, all CC0. Built by tools/assets in the repo.",
+ "conventions": {
+  "units": "meters, as loaded by three (Y up)",
+  "loading": "GLTFLoader with setMeshoptDecoder(MeshoptDecoder) from three/addons/libs/meshopt_decoder.module.js (r160). Textures are WebP.",
+  "placing": "Add gltf.scene and move, rotate and scale that. bbox, size and pivots are in the local space of gltf.scene at scale 1.",
+  "nodes": "Every node of the source file keeps its name and its pivot. Its mesh hangs on a child named \"<name>_geo\", so getObjectByName(name) returns an Object3D you can rotate or hide, not a Mesh.",
+  "front": "The direction the face of the piece looks. \"+Z\" faces +Z at rotation 0, so rotate y by 180 degrees to face -Z. \"any\" means it reads the same from all sides.",
+  "origin": "originOffset is the origin measured from the bottom center of the bounding box (0, 0, 0 means base center).",
+  "scale": "scale.wrong is true where the modelled size is simply wrong for the object: multiply by scale.suggested. Where wrong is false but suggested is not 1, the size is real but a different one suits the house better (see scale.why).",
+  "glass": "Glass is a plain alpha blend (no transmission), so it costs nothing extra. blendedMaterials counts them.",
+  "tiers": "hero: 1024 px textures, up to 35k triangles. ordinary: up to 12k. small: up to 3k. textureSize is what the file really holds."
+ },
+ "totals": {
+  "models": 87,
+  "modelBytes": 21994424,
+  "surfaceSets": 13,
+  "textureBytes": 7081536
+ },
+ "categoryCounts": {
+  "floor clutter": 16,
+  "table": 9,
+  "wall decor": 5,
+  "lighting": 8,
+  "seating": 11,
+  "tabletop clutter": 25,
+  "storage": 10,
+  "bed": 1,
+  "weapon": 2
+ },
+ "roomCounts": {
+  "foyer": 19,
+  "long hall": 15,
+  "parlor": 31,
+  "study": 22,
+  "master bedroom": 22,
+  "bath": 10,
+  "dining room": 20,
+  "back hall": 24,
+  "kitchen": 33,
+  "cellar stairs": 14,
+  "any room": 1,
+  "player viewmodel": 2
+ },
+ "byRoom": {
+  "foyer": [
+   "vintage_grandfather_clock_01.glb",
+   "classicconsole_01.glb",
+   "ornate_mirror_01.glb",
+   "chandelier_01.glb",
+   "lantern_chandelier_01.glb",
+   "painted_wooden_bench.glb",
+   "vintage_suitcase.glb",
+   "antique_ceramic_vase_01.glb",
+   "marble_bust_01.glb",
+   "gothic_statue.glb",
+   "side_table_tall_01.glb",
+   "fancy_picture_frame_02.glb",
+   "woodentable_01.glb",
+   "round_wooden_table_01.glb",
+   "woodenchair_01.glb",
+   "brass_candleholders.glb",
+   "gothiccommode_01.glb",
+   "lion_head.glb",
+   "brass_vase_01.glb"
+  ],
+  "long hall": [
+   "vintage_grandfather_clock_01.glb",
+   "classicconsole_01.glb",
+   "lantern_chandelier_01.glb",
+   "side_table_tall_01.glb",
+   "industrial_wall_sconce.glb",
+   "wooden_lantern_01.glb",
+   "lantern_01.glb",
+   "fancy_picture_frame_01.glb",
+   "fancy_picture_frame_02.glb",
+   "hanging_picture_frame_02.glb",
+   "hanging_picture_frame_03.glb",
+   "greenchair_01.glb",
+   "woodentable_01.glb",
+   "round_wooden_table_02.glb",
+   "ceramic_vase_01.glb"
+  ],
+  "parlor": [
+   "vintage_grandfather_clock_01.glb",
+   "antique_ceramic_vase_01.glb",
+   "marble_bust_01.glb",
+   "gothic_statue.glb",
+   "side_table_tall_01.glb",
+   "fancy_picture_frame_01.glb",
+   "fancy_picture_frame_02.glb",
+   "hanging_picture_frame_03.glb",
+   "standing_picture_frame_02.glb",
+   "round_wooden_table_01.glb",
+   "chandelier_03.glb",
+   "chandelier_02.glb",
+   "brass_candleholders.glb",
+   "tea_set_01.glb",
+   "scandinavian_masonry_heater.glb",
+   "rockingchair_01.glb",
+   "vintage_oil_lamp.glb",
+   "mantel_clock_01.glb",
+   "sofa_01.glb",
+   "sofa_03.glb",
+   "armchair_01.glb",
+   "gothic_coffee_table.glb",
+   "wooden_bookshelf_worn.glb",
+   "chess_set.glb",
+   "lion_head.glb",
+   "ottoman_01.glb",
+   "round_wooden_table_02.glb",
+   "spinning_wheel_01.glb",
+   "book_encyclopedia_set_01.glb",
+   "ceramic_vase_01.glb",
+   "brass_vase_01.glb"
+  ],
+  "study": [
+   "classicconsole_01.glb",
+   "marble_bust_01.glb",
+   "standing_picture_frame_02.glb",
+   "greenchair_01.glb",
+   "woodenchair_01.glb",
+   "dining_chair_02.glb",
+   "chandelier_02.glb",
+   "gothiccabinet_01.glb",
+   "scandinavian_masonry_heater.glb",
+   "vintage_oil_lamp.glb",
+   "treasure_chest.glb",
+   "mantel_clock_01.glb",
+   "armchair_01.glb",
+   "wooden_bookshelf_worn.glb",
+   "chess_set.glb",
+   "lion_head.glb",
+   "book_encyclopedia_set_01.glb",
+   "binder_notebook.glb",
+   "vintage_microscope.glb",
+   "vintage_wooden_drawer_01.glb",
+   "cheesebox_01.glb",
+   "service_pistol.glb"
+  ],
+  "master bedroom": [
+   "ornate_mirror_01.glb",
+   "vintage_suitcase.glb",
+   "hanging_picture_frame_03.glb",
+   "standing_picture_frame_02.glb",
+   "greenchair_01.glb",
+   "chandelier_02.glb",
+   "gothiccabinet_01.glb",
+   "wooden_crate_02.glb",
+   "gothicbed_01.glb",
+   "classicnightstand_01.glb",
+   "gothiccommode_01.glb",
+   "rockingchair_01.glb",
+   "vintage_oil_lamp.glb",
+   "treasure_chest.glb",
+   "mantel_clock_01.glb",
+   "sofa_01.glb",
+   "armchair_01.glb",
+   "ottoman_01.glb",
+   "round_wooden_table_02.glb",
+   "spinning_wheel_01.glb",
+   "book_encyclopedia_set_01.glb",
+   "binder_notebook.glb"
+  ],
+  "bath": [
+   "ornate_mirror_01.glb",
+   "hanging_picture_frame_02.glb",
+   "jug_01.glb",
+   "painted_wooden_shelves.glb",
+   "painted_wooden_cabinet.glb",
+   "wooden_bucket_01.glb",
+   "wooden_bucket_02.glb",
+   "gothiccommode_01.glb",
+   "painted_wooden_stool.glb",
+   "wooden_stool_01.glb"
+  ],
+  "dining room": [
+   "chandelier_01.glb",
+   "antique_ceramic_vase_01.glb",
+   "fancy_picture_frame_01.glb",
+   "dining_table.glb",
+   "round_wooden_table_01.glb",
+   "woodenchair_01.glb",
+   "dining_chair_02.glb",
+   "chandelier_03.glb",
+   "gothiccabinet_01.glb",
+   "vintage_cabinet_01.glb",
+   "woodentable_03.glb",
+   "brass_candleholders.glb",
+   "brass_goblets.glb",
+   "tea_set_01.glb",
+   "wine_bottles_01.glb",
+   "carved_wooden_plate.glb",
+   "jug_01.glb",
+   "wooden_bowl_01.glb",
+   "ceramic_vase_01.glb",
+   "brass_vase_01.glb"
+  ],
+  "back hall": [
+   "lantern_chandelier_01.glb",
+   "painted_wooden_bench.glb",
+   "vintage_suitcase.glb",
+   "industrial_wall_sconce.glb",
+   "wooden_lantern_01.glb",
+   "hanging_picture_frame_02.glb",
+   "woodentable_01.glb",
+   "woodentable_03.glb",
+   "painted_wooden_table.glb",
+   "painted_wooden_shelves.glb",
+   "painted_wooden_cabinet_02.glb",
+   "wine_barrel_01.glb",
+   "wooden_crate_01.glb",
+   "wooden_crate_02.glb",
+   "wooden_bucket_01.glb",
+   "metal_jug.glb",
+   "street_rat.glb",
+   "spinning_wheel_01.glb",
+   "vintage_wooden_drawer_01.glb",
+   "wooden_barrels_01.glb",
+   "wooden_ladder_02.glb",
+   "wooden_broom.glb",
+   "cheesebox_01.glb",
+   "wooden_axe.glb"
+  ],
+  "kitchen": [
+   "painted_wooden_bench.glb",
+   "industrial_wall_sconce.glb",
+   "lantern_01.glb",
+   "dining_table.glb",
+   "vintage_cabinet_01.glb",
+   "woodentable_03.glb",
+   "brass_goblets.glb",
+   "tea_set_01.glb",
+   "wine_bottles_01.glb",
+   "carved_wooden_plate.glb",
+   "jug_01.glb",
+   "painted_wooden_table.glb",
+   "painted_wooden_shelves.glb",
+   "painted_wooden_cabinet.glb",
+   "painted_wooden_cabinet_02.glb",
+   "pot_enamel_01.glb",
+   "brass_pot_01.glb",
+   "brass_pan_01.glb",
+   "wine_barrel_01.glb",
+   "wooden_crate_01.glb",
+   "wooden_bucket_01.glb",
+   "wooden_bucket_02.glb",
+   "metal_jug.glb",
+   "ceramic_pot.glb",
+   "street_rat.glb",
+   "wooden_bowl_01.glb",
+   "wooden_cutting_board.glb",
+   "scandinavian_masonry_heater.glb",
+   "wooden_bookshelf_worn.glb",
+   "painted_wooden_stool.glb",
+   "wooden_stool_01.glb",
+   "wooden_broom.glb",
+   "cheesebox_01.glb"
+  ],
+  "cellar stairs": [
+   "gothic_statue.glb",
+   "wooden_lantern_01.glb",
+   "lantern_01.glb",
+   "wine_bottles_01.glb",
+   "wine_barrel_01.glb",
+   "wooden_crate_01.glb",
+   "wooden_crate_02.glb",
+   "wooden_bucket_02.glb",
+   "street_rat.glb",
+   "treasure_chest.glb",
+   "wooden_stool_01.glb",
+   "wooden_barrels_01.glb",
+   "wooden_ladder_02.glb",
+   "large_iron_gate.glb"
+  ],
+  "any room": [
+   "wooden_candlestick.glb"
+  ],
+  "player viewmodel": [
+   "service_pistol.glb",
+   "wooden_axe.glb"
+  ]
+ },
+ "models": [
+  {
+   "file": "vintage_grandfather_clock_01.glb",
+   "slug": "vintage_grandfather_clock_01",
+   "title": "Vintage Grandfather Clock 01",
+   "category": "floor clutter",
+   "rooms": [
+    "foyer",
+    "long hall",
+    "parlor"
+   ],
+   "description": "Tall longcase clock in red-brown walnut with an arched hood, brass moon-phase dial behind glass and a plain trunk door.",
+   "bytes": 372952,
+   "triangles": 8582,
+   "sourceTriangles": 8582,
+   "tier": "hero",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 2,
+   "blendedMaterials": 1,
+   "size": [
+    0.626,
+    2.191,
+    0.427
+   ],
+   "bbox": {
+    "min": [
+     -0.3128,
+     -0.0001,
+     -0.1882
+    ],
+    "max": [
+     0.3128,
+     2.1905,
+     0.2384
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z -0.03 m from the middle of the bounding box)",
+   "originOffset": [
+    0,
+    0,
+    -0.025
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "vintage_grandfather_clock_01_Body",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_grandfather_clock_01_HourHand",
+     "pivot": [
+      0,
+      1.7319,
+      0.1255
+     ],
+     "note": "pivot at the dial center (0, 1.732, 0.126); rotate about local Z"
+    },
+    {
+     "node": "vintage_grandfather_clock_01_MinuteHand",
+     "pivot": [
+      0,
+      1.7319,
+      0.1255
+     ],
+     "note": "same pivot; rotate about local Z"
+    }
+   ],
+   "notes": "The dial glass is a thin alpha-blended sheet. The hands are real nodes: stop them at a fixed time or spin them for a scare.",
+   "source": "https://polyhaven.com/a/vintage_grandfather_clock_01",
+   "authors": [
+    "Yann Kervran",
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "classicconsole_01.glb",
+   "slug": "ClassicConsole_01",
+   "title": "Classic Console 01",
+   "category": "table",
+   "rooms": [
+    "foyer",
+    "long hall",
+    "study"
+   ],
+   "description": "Near-black carved console table with cabriole legs, a pierced scrollwork apron and a serpentine top.",
+   "bytes": 375252,
+   "triangles": 7566,
+   "sourceTriangles": 7566,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.543,
+    0.949,
+    0.589
+   ],
+   "bbox": {
+    "min": [
+     -0.7708,
+     0,
+     -0.3384
+    ],
+    "max": [
+     0.7722,
+     0.9491,
+     0.2509
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z +0.04 m from the middle of the bounding box)",
+   "originOffset": [
+    -0.001,
+    0,
+    0.044
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "No period writing desk exists on Poly Haven: this is the best stand-in for the study desk (scale y by 0.8 for a 0.76 m top).",
+   "source": "https://polyhaven.com/a/ClassicConsole_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "ornate_mirror_01.glb",
+   "slug": "ornate_mirror_01",
+   "title": "Ornate Mirror 01",
+   "category": "wall decor",
+   "rooms": [
+    "foyer",
+    "master bedroom",
+    "bath"
+   ],
+   "description": "Arch-topped wall mirror in a thin gilt frame with a carved crest; the glass is a dark, tarnished sheet.",
+   "bytes": 128812,
+   "triangles": 11399,
+   "sourceTriangles": 14246,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.487,
+    0.744,
+    0.026
+   ],
+   "bbox": {
+    "min": [
+     -0.2433,
+     -0.411,
+     0.0003
+    ],
+    "max": [
+     0.2433,
+     0.3332,
+     0.0263
+    ]
+   },
+   "origin": "on the wall plane at the back, centered in X, 0.41 m above the bottom edge",
+   "originOffset": [
+    0,
+    0.411,
+    -0.013
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "wall",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "back of the piece is the plane z = 0; it faces +Z, out from the wall"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1.6,
+    "why": "0.49 x 0.74 m is a small dressing mirror; about 1.6x suits a mirror over the console or mantel"
+   },
+   "movableParts": [],
+   "notes": "Origin on the wall plane, 0.41 m above the bottom edge. The glass has no reflection of its own: it reads as black tarnished glass unless the dresser gives the material an envMap.",
+   "source": "https://polyhaven.com/a/ornate_mirror_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "chandelier_01.glb",
+   "slug": "Chandelier_01",
+   "title": "Chandelier 01",
+   "category": "lighting",
+   "rooms": [
+    "foyer",
+    "dining room"
+   ],
+   "description": "Six-arm brass chandelier on a short stem with cream fabric shades and hanging crystal drops.",
+   "bytes": 444372,
+   "triangles": 26860,
+   "sourceTriangles": 26860,
+   "tier": "hero",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    0.746,
+    0.798,
+    0.816
+   ],
+   "bbox": {
+    "min": [
+     -0.373,
+     -0.7982,
+     -0.4022
+    ],
+    "max": [
+     0.3735,
+     0,
+     0.4133
+    ]
+   },
+   "origin": "top center (the ceiling mount)",
+   "originOffset": [
+    0,
+    0.798,
+    -0.006
+   ],
+   "front": "any",
+   "mount": {
+    "type": "ceiling",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "fix this local point to the ceiling"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1.4,
+    "why": "0.75 m across is modest for the foyer; 1.3 to 1.5x reads as a hall chandelier"
+   },
+   "movableParts": [],
+   "notes": "Origin is the ceiling mount (top center); the piece hangs 0.80 m below it. Put point lights about 0.55 m below the mount.",
+   "source": "https://polyhaven.com/a/Chandelier_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "lantern_chandelier_01.glb",
+   "slug": "lantern_chandelier_01",
+   "title": "Lantern Chandelier 01",
+   "category": "lighting",
+   "rooms": [
+    "foyer",
+    "long hall",
+    "back hall"
+   ],
+   "description": "Hanging gothic lantern: a dark bronze cage of leaf-shaped panels with frosted glass and one bare bulb inside.",
+   "bytes": 326808,
+   "triangles": 5971,
+   "sourceTriangles": 5971,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 6,
+   "materials": 3,
+   "blendedMaterials": 1,
+   "size": [
+    0.579,
+    0.878,
+    0.575
+   ],
+   "bbox": {
+    "min": [
+     -0.2854,
+     -0.8653,
+     -0.2873
+    ],
+    "max": [
+     0.2938,
+     0.0123,
+     0.2873
+    ]
+   },
+   "origin": "top center (the ceiling mount)",
+   "originOffset": [
+    -0.004,
+    0.865,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "ceiling",
+    "point": [
+     0,
+     0.012,
+     0
+    ],
+    "note": "fix this local point to the ceiling"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Origin is the ceiling mount (top center); hangs 0.87 m. The bulb material (lantern_chandelier_01_lamp) is emissive warm white: dim or kill its emissive when the light is off. Glass is alpha-blended.",
+   "source": "https://polyhaven.com/a/lantern_chandelier_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "painted_wooden_bench.glb",
+   "slug": "painted_wooden_bench",
+   "title": "Painted Wooden Bench",
+   "category": "seating",
+   "rooms": [
+    "foyer",
+    "back hall",
+    "kitchen"
+   ],
+   "description": "Small settle bench in worn oxblood paint with a low back, shaped arms and a shelf under the seat.",
+   "bytes": 249012,
+   "triangles": 630,
+   "sourceTriangles": 630,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.165,
+    0.889,
+    0.496
+   ],
+   "bbox": {
+    "min": [
+     -0.5761,
+     -0.0005,
+     -0.2537
+    ],
+    "max": [
+     0.5889,
+     0.8888,
+     0.2428
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.006,
+    0.001,
+    0.005
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/painted_wooden_bench",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "vintage_suitcase.glb",
+   "slug": "vintage_suitcase",
+   "title": "Vintage Suitcase",
+   "category": "floor clutter",
+   "rooms": [
+    "foyer",
+    "master bedroom",
+    "back hall"
+   ],
+   "description": "Two olive leather suitcases standing on edge side by side, one covered in old travel stickers.",
+   "bytes": 195080,
+   "triangles": 11642,
+   "sourceTriangles": 16474,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 6,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    1.608,
+    0.568,
+    0.239
+   ],
+   "bbox": {
+    "min": [
+     -0.8034,
+     -0.0001,
+     -0.1288
+    ],
+    "max": [
+     0.8048,
+     0.5678,
+     0.11
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.001,
+    0,
+    0.009
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "vintage_suitcase_01_bottom",
+     "pivot": [
+      0.4585,
+      0.0144,
+      0.0059
+     ],
+     "note": "plain suitcase, centered at x = +0.46"
+    },
+    {
+     "node": "vintage_suitcase_01_clasp",
+     "pivot": [
+      0.4572,
+      0.5426,
+      -0.0303
+     ],
+     "note": "its clasps"
+    },
+    {
+     "node": "vintage_suitcase_01_handle",
+     "pivot": [
+      0.4589,
+      0.5479,
+      -0.0144
+     ],
+     "note": "its handle"
+    },
+    {
+     "node": "vintage_suitcase_01_top",
+     "pivot": [
+      0.4585,
+      0.0144,
+      0.0059
+     ],
+     "note": "its lid half"
+    },
+    {
+     "node": "vintage_suitcase_02_bottom",
+     "pivot": [
+      -0.4559,
+      0.0144,
+      0.0059
+     ],
+     "note": "stickered suitcase, centered at x = -0.46"
+    },
+    {
+     "node": "vintage_suitcase_02_clasp",
+     "pivot": [
+      -0.4572,
+      0.5426,
+      -0.0303
+     ],
+     "note": "its clasps"
+    },
+    {
+     "node": "vintage_suitcase_02_handle",
+     "pivot": [
+      -0.4555,
+      0.5479,
+      -0.0144
+     ],
+     "note": "its handle"
+    },
+    {
+     "node": "vintage_suitcase_02_top",
+     "pivot": [
+      -0.4559,
+      0.0144,
+      0.0059
+     ],
+     "note": "its lid half"
+    }
+   ],
+   "notes": "Two separate cases about 0.69 m wide, 0.56 m tall and 0.24 m thick: move or hide the vintage_suitcase_01_* or _02_* nodes to use one alone or to stack them.",
+   "source": "https://polyhaven.com/a/vintage_suitcase",
+   "authors": [
+    "Maximilian Schuster"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "antique_ceramic_vase_01.glb",
+   "slug": "antique_ceramic_vase_01",
+   "title": "Antique Ceramic Vase 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "foyer",
+    "dining room",
+    "parlor"
+   ],
+   "description": "White porcelain baluster vase with a dense cobalt blue floral pattern.",
+   "bytes": 68456,
+   "triangles": 2848,
+   "sourceTriangles": 9408,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.255,
+    0.44,
+    0.255
+   ],
+   "bbox": {
+    "min": [
+     -0.1275,
+     -0.0001,
+     -0.1275
+    ],
+    "max": [
+     0.1274,
+     0.4394,
+     0.1275
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "marble_bust_01.glb",
+   "slug": "marble_bust_01",
+   "title": "Marble Bust 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "foyer",
+    "study",
+    "parlor"
+   ],
+   "description": "White marble bust of a young Roman man with short curls on a round socle, head turned slightly to his right.",
+   "bytes": 143688,
+   "triangles": 7600,
+   "sourceTriangles": 17456,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.272,
+    0.515,
+    0.3
+   ],
+   "bbox": {
+    "min": [
+     -0.1229,
+     0.0001,
+     -0.1446
+    ],
+    "max": [
+     0.1489,
+     0.515,
+     0.1551
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.013,
+    0,
+    -0.005
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/marble_bust_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "gothic_statue.glb",
+   "slug": "gothic_statue",
+   "title": "Gothic Statue",
+   "category": "floor clutter",
+   "rooms": [
+    "foyer",
+    "parlor",
+    "cellar stairs"
+   ],
+   "description": "Weathered stone statue of a crowned, bearded king holding a sword and an open book, his robe pooling in a long train behind him.",
+   "bytes": 940580,
+   "triangles": 27739,
+   "sourceTriangles": 27739,
+   "tier": "hero",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.478,
+    1.74,
+    1.564
+   ],
+   "bbox": {
+    "min": [
+     -0.7833,
+     -0.0159,
+     -1.1894
+    ],
+    "max": [
+     0.6943,
+     1.724,
+     0.3744
+    ]
+   },
+   "origin": "on the floor under the figure; the robe train trails back to z = -1.19",
+   "originOffset": [
+    0.044,
+    0.016,
+    0.408
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.016,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Origin is under the figure; the robe train runs back to z = -1.19, so keep it 1.2 m off the wall behind or let the train run along the wall. Footprint 1.48 x 1.56 m.",
+   "source": "https://polyhaven.com/a/gothic_statue",
+   "authors": [
+    "Benny Weimer"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "side_table_tall_01.glb",
+   "slug": "side_table_tall_01",
+   "title": "Side Table Tall 01",
+   "category": "table",
+   "rooms": [
+    "foyer",
+    "long hall",
+    "parlor"
+   ],
+   "description": "Tall round mahogany plant stand with three splayed legs, a small drawer front and a lower shelf.",
+   "bytes": 95880,
+   "triangles": 6408,
+   "sourceTriangles": 6408,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.384,
+    0.761,
+    0.384
+   ],
+   "bbox": {
+    "min": [
+     -0.192,
+     0,
+     -0.192
+    ],
+    "max": [
+     0.192,
+     0.7611,
+     0.192
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/side_table_tall_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "industrial_wall_sconce.glb",
+   "slug": "industrial_wall_sconce",
+   "title": "Industrial Wall Sconce",
+   "category": "lighting",
+   "rooms": [
+    "long hall",
+    "back hall",
+    "kitchen"
+   ],
+   "description": "Wall sconce: a rectangular antiqued brass back plate with a swan-neck arm holding a black bell shade that points down.",
+   "bytes": 100720,
+   "triangles": 4890,
+   "sourceTriangles": 9826,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 4,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    0.15,
+    0.341,
+    0.252
+   ],
+   "bbox": {
+    "min": [
+     -0.0737,
+     -0.0193,
+     0.007
+    ],
+    "max": [
+     0.0767,
+     0.322,
+     0.2586
+    ]
+   },
+   "origin": "on the wall plane at the back, centered in X, 0.02 m above the bottom edge",
+   "originOffset": [
+    -0.002,
+    0.019,
+    -0.133
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "wall",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "back of the piece is the plane z = 0.01; it faces +Z, out from the wall"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Origin on the wall plane at the bottom of the back plate; the shade reaches 0.26 m into the room. The only wall sconce Poly Haven has. Light should sit about 0.05 m under the shade.",
+   "source": "https://polyhaven.com/a/industrial_wall_sconce",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_lantern_01.glb",
+   "slug": "wooden_lantern_01",
+   "title": "Wooden Lantern 01",
+   "category": "lighting",
+   "rooms": [
+    "long hall",
+    "back hall",
+    "cellar stairs"
+   ],
+   "description": "Square wooden candle lantern with glass panes, an iron top vent, a wire carry handle and a stub of candle inside.",
+   "bytes": 180504,
+   "triangles": 4765,
+   "sourceTriangles": 8321,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 6,
+   "materials": 2,
+   "blendedMaterials": 2,
+   "size": [
+    0.221,
+    0.53,
+    0.235
+   ],
+   "bbox": {
+    "min": [
+     -0.1105,
+     -0.0114,
+     -0.1105
+    ],
+    "max": [
+     0.1105,
+     0.5188,
+     0.1242
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.011,
+    -0.007
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     -0.011,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wooden_lantern_01",
+     "pivot": [
+      0,
+      0.0014,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_lantern_01_door",
+     "pivot": [
+      0.0625,
+      0.1713,
+      0.0891
+     ],
+     "note": "hinged front door"
+    },
+    {
+     "node": "wooden_lantern_01_handle",
+     "pivot": [
+      0.0001,
+      0.3529,
+      0.0001
+     ],
+     "note": "wire carry handle"
+    }
+   ],
+   "notes": "Can also hang from its handle. Panes are alpha-blended.",
+   "source": "https://polyhaven.com/a/wooden_lantern_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "lantern_01.glb",
+   "slug": "Lantern_01",
+   "title": "Lantern 01",
+   "category": "lighting",
+   "rooms": [
+    "long hall",
+    "kitchen",
+    "cellar stairs"
+   ],
+   "description": "Brass hurricane oil lantern with a glass globe, wire guard and looped carry handle.",
+   "bytes": 136204,
+   "triangles": 4748,
+   "sourceTriangles": 33902,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 2,
+   "blendedMaterials": 1,
+   "size": [
+    0.122,
+    0.294,
+    0.096
+   ],
+   "bbox": {
+    "min": [
+     -0.0608,
+     0.0002,
+     -0.0482
+    ],
+    "max": [
+     0.0611,
+     0.2942,
+     0.0478
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "Lantern_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "Lantern_01_glass",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "Good hand prop for Cumbert. Globe is alpha-blended.",
+   "source": "https://polyhaven.com/a/Lantern_01",
+   "authors": [
+    "Rajil Jose Macatangay"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "fancy_picture_frame_01.glb",
+   "slug": "fancy_picture_frame_01",
+   "title": "Fancy Picture Frame 01",
+   "category": "wall decor",
+   "rooms": [
+    "long hall",
+    "dining room",
+    "parlor"
+   ],
+   "description": "Landscape oil painting of a cottage among trees by a river in a narrow gilt frame.",
+   "bytes": 104124,
+   "triangles": 938,
+   "sourceTriangles": 938,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 6,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    0.603,
+    0.464,
+    0.02
+   ],
+   "bbox": {
+    "min": [
+     -0.3015,
+     -0.2321,
+     0.0019
+    ],
+    "max": [
+     0.3015,
+     0.2321,
+     0.0219
+    ]
+   },
+   "origin": "on the wall plane at the back, centered in X, 0.23 m above the bottom edge",
+   "originOffset": [
+    0,
+    0.232,
+    -0.012
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "wall",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "back of the piece is the plane z = 0; it faces +Z, out from the wall"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1.6,
+    "why": "0.60 x 0.46 m; 1.5 to 2x for a hall painting"
+   },
+   "movableParts": [
+    {
+     "node": "fancy_picture_frame_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "fancy_picture_frame_01_canvas",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the painting; swap its map to show something else"
+    }
+   ],
+   "notes": "Origin at the center of the back, on the wall plane.",
+   "source": "https://polyhaven.com/a/fancy_picture_frame_01",
+   "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "fancy_picture_frame_02.glb",
+   "slug": "fancy_picture_frame_02",
+   "title": "Fancy Picture Frame 02",
+   "category": "wall decor",
+   "rooms": [
+    "foyer",
+    "long hall",
+    "parlor"
+   ],
+   "description": "Portrait-format oil painting of an old Dutch canal street in a heavy, deeply carved gold rococo frame.",
+   "bytes": 197672,
+   "triangles": 11401,
+   "sourceTriangles": 35102,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 6,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    0.661,
+    0.771,
+    0.089
+   ],
+   "bbox": {
+    "min": [
+     -0.3322,
+     -0.391,
+     0.0013
+    ],
+    "max": [
+     0.3283,
+     0.38,
+     0.0904
+    ]
+   },
+   "origin": "on the wall plane at the back, centered in X, 0.39 m above the bottom edge",
+   "originOffset": [
+    0.002,
+    0.391,
+    -0.046
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "wall",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "back of the piece is the plane z = 0; it faces +Z, out from the wall"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1.5,
+    "why": "0.66 x 0.77 m; 1.5x for a statement piece over a mantel"
+   },
+   "movableParts": [
+    {
+     "node": "fancy_picture_frame_02",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "fancy_picture_frame_02_canvas",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the painting; swap its map to show something else"
+    }
+   ],
+   "notes": "Origin at the center of the back, on the wall plane. Frame stands 0.09 m off the wall.",
+   "source": "https://polyhaven.com/a/fancy_picture_frame_02",
+   "authors": [
+    "Rob Tuytel",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "hanging_picture_frame_02.glb",
+   "slug": "hanging_picture_frame_02",
+   "title": "Hanging Picture Frame 02",
+   "category": "wall decor",
+   "rooms": [
+    "long hall",
+    "bath",
+    "back hall"
+   ],
+   "description": "Painting of a pale stone mansion behind a balustrade in a plain white moulded frame behind glass.",
+   "bytes": 96716,
+   "triangles": 3678,
+   "sourceTriangles": 3678,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 6,
+   "materials": 3,
+   "blendedMaterials": 1,
+   "size": [
+    0.752,
+    0.5,
+    0.033
+   ],
+   "bbox": {
+    "min": [
+     -0.3756,
+     -0.2786,
+     0.0021
+    ],
+    "max": [
+     0.3762,
+     0.2213,
+     0.0351
+    ]
+   },
+   "origin": "on the wall plane at the back, centered in X, 0.28 m above the bottom edge",
+   "originOffset": [
+    0,
+    0.279,
+    -0.019
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "wall",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "back of the piece is the plane z = 0; it faces +Z, out from the wall"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1.4,
+    "why": "0.75 x 0.50 m"
+   },
+   "movableParts": [],
+   "notes": "Origin on the wall plane, 0.28 m above the bottom edge. Glass is alpha-blended.",
+   "source": "https://polyhaven.com/a/hanging_picture_frame_02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "hanging_picture_frame_03.glb",
+   "slug": "hanging_picture_frame_03",
+   "title": "Hanging Picture Frame 03",
+   "category": "wall decor",
+   "rooms": [
+    "long hall",
+    "master bedroom",
+    "parlor"
+   ],
+   "description": "Oval carved mahogany frame holding a faded black and white photograph of a pagoda-roofed building.",
+   "bytes": 149600,
+   "triangles": 5694,
+   "sourceTriangles": 24348,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 6,
+   "materials": 3,
+   "blendedMaterials": 1,
+   "size": [
+    0.385,
+    0.502,
+    0.032
+   ],
+   "bbox": {
+    "min": [
+     -0.1922,
+     -0.2547,
+     0.0004
+    ],
+    "max": [
+     0.1925,
+     0.2473,
+     0.0322
+    ]
+   },
+   "origin": "on the wall plane at the back, centered in X, 0.25 m above the bottom edge",
+   "originOffset": [
+    0,
+    0.255,
+    -0.016
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "wall",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "back of the piece is the plane z = 0; it faces +Z, out from the wall"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "hanging_picture_frame_03",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "hanging_picture_frame_03_glass",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the glass oval"
+    }
+   ],
+   "notes": "Origin at the center of the back, on the wall plane. Hang a row of these askew in the long hall.",
+   "source": "https://polyhaven.com/a/hanging_picture_frame_03",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "standing_picture_frame_02.glb",
+   "slug": "standing_picture_frame_02",
+   "title": "Standing Picture Frame 02",
+   "category": "tabletop clutter",
+   "rooms": [
+    "master bedroom",
+    "parlor",
+    "study"
+   ],
+   "description": "Small white wooden table frame on a card easel back with a hazy colour photo of a beach at dusk.",
+   "bytes": 83008,
+   "triangles": 2986,
+   "sourceTriangles": 2986,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 4,
+   "materials": 3,
+   "blendedMaterials": 1,
+   "size": [
+    0.102,
+    0.266,
+    0.217
+   ],
+   "bbox": {
+    "min": [
+     -0.0591,
+     0,
+     -0.1082
+    ],
+    "max": [
+     0.0432,
+     0.2664,
+     0.1087
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.008,
+    0,
+    0
+   ],
+   "front": "+X",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "The picture faces +X (rotate y by -90 degrees to face +Z). Leans back on its strut. The photo is modern: tint or desaturate it.",
+   "source": "https://polyhaven.com/a/standing_picture_frame_02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "greenchair_01.glb",
+   "slug": "GreenChair_01",
+   "title": "Green Chair 01",
+   "category": "seating",
+   "rooms": [
+    "long hall",
+    "study",
+    "master bedroom"
+   ],
+   "description": "Louis XV style open armchair with a dark carved frame and faded sage green upholstery.",
+   "bytes": 313056,
+   "triangles": 4213,
+   "sourceTriangles": 4213,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.673,
+    1.059,
+    0.664
+   ],
+   "bbox": {
+    "min": [
+     -0.3371,
+     -0.0005,
+     -0.378
+    ],
+    "max": [
+     0.336,
+     1.058,
+     0.2863
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z +0.05 m from the middle of the bounding box)",
+   "originOffset": [
+    0.001,
+    0.001,
+    0.046
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Use as the study desk chair.",
+   "source": "https://polyhaven.com/a/GreenChair_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "woodentable_01.glb",
+   "slug": "WoodenTable_01",
+   "title": "Wooden Table 01",
+   "category": "table",
+   "rooms": [
+    "long hall",
+    "back hall",
+    "foyer"
+   ],
+   "description": "Long low honey-coloured oak bench table with turned legs and a stretcher frame.",
+   "bytes": 266476,
+   "triangles": 952,
+   "sourceTriangles": 952,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.8,
+    0.549,
+    0.657
+   ],
+   "bbox": {
+    "min": [
+     -0.8998,
+     0,
+     -0.3286
+    ],
+    "max": [
+     0.8998,
+     0.5488,
+     0.3286
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "0.55 m high: reads as a hall bench or a low sofa table, not a dining table.",
+   "source": "https://polyhaven.com/a/WoodenTable_01",
+   "authors": [
+    "Ethan Place"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "dining_table.glb",
+   "slug": "dining_table",
+   "title": "Dining Table",
+   "category": "table",
+   "rooms": [
+    "dining room",
+    "kitchen"
+   ],
+   "description": "Rectangular wooden table with tapered legs under a rumpled cream and grey checked tablecloth.",
+   "bytes": 329268,
+   "triangles": 1048,
+   "sourceTriangles": 1048,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    2.256,
+    0.877,
+    1.39
+   ],
+   "bbox": {
+    "min": [
+     -1.1329,
+     -0.0043,
+     -0.6782
+    ],
+    "max": [
+     1.123,
+     0.8727,
+     0.7121
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.005,
+    0.004,
+    -0.017
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.004,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "dining_table",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "dining_table_cloth",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the tablecloth; hide it for a bare table"
+    }
+   ],
+   "notes": "The long dining table. Long axis is X. With the cloth hidden the bare table is 2.05 x 1.15 m with its top at 0.79 m; the cloth hangs past it to 2.26 x 1.39 m. Seats three chairs a side.",
+   "source": "https://polyhaven.com/a/dining_table",
+   "authors": [
+    "Aron Łyczek"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "round_wooden_table_01.glb",
+   "slug": "round_wooden_table_01",
+   "title": "Round Wooden Table 01",
+   "category": "table",
+   "rooms": [
+    "dining room",
+    "parlor",
+    "foyer"
+   ],
+   "description": "Round dark mahogany pedestal table on a turned column with four scrolled feet.",
+   "bytes": 201604,
+   "triangles": 8640,
+   "sourceTriangles": 8640,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.399,
+    1.005,
+    1.399
+   ],
+   "bbox": {
+    "min": [
+     -0.6997,
+     -0.0013,
+     -0.6997
+    ],
+    "max": [
+     0.6997,
+     1.0037,
+     0.6997
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.001,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": true,
+    "suggested": 0.75,
+    "why": "1.40 m across and 1.00 m high is bar height; 0.75x gives a 1.05 m table at 0.75 m"
+   },
+   "movableParts": [
+    {
+     "node": "round_wooden_table_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "round_wooden_table_01_bolts",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/round_wooden_table_01",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "woodenchair_01.glb",
+   "slug": "WoodenChair_01",
+   "title": "Wooden Chair 01",
+   "category": "seating",
+   "rooms": [
+    "dining room",
+    "foyer",
+    "study"
+   ],
+   "description": "Gothic throne chair in red-brown oak with a very tall traceried back, pointed finials and turned arms.",
+   "bytes": 446964,
+   "triangles": 19992,
+   "sourceTriangles": 19992,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.688,
+    2.274,
+    0.658
+   ],
+   "bbox": {
+    "min": [
+     -0.344,
+     -0.0014,
+     -0.3671
+    ],
+    "max": [
+     0.344,
+     2.2721,
+     0.2913
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z +0.04 m from the middle of the bounding box)",
+   "originOffset": [
+    0,
+    0.001,
+    0.038
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "2.27 m to the finials is correct for a throne: use one or two at the heads of the table. Seat height 0.55 m. 20k triangles: do not line a table with eight of these.",
+   "source": "https://polyhaven.com/a/WoodenChair_01",
+   "authors": [
+    "Jake Mobley"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "dining_chair_02.glb",
+   "slug": "dining_chair_02",
+   "title": "Dining Chair 02",
+   "category": "seating",
+   "rooms": [
+    "dining room",
+    "study"
+   ],
+   "description": "High-backed dining chair in cracked dark brown button-tufted leather on short black legs.",
+   "bytes": 229492,
+   "triangles": 7601,
+   "sourceTriangles": 22013,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.434,
+    0.973,
+    0.576
+   ],
+   "bbox": {
+    "min": [
+     -0.2168,
+     0.0016,
+     -0.331
+    ],
+    "max": [
+     0.2168,
+     0.9746,
+     0.2454
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z +0.04 m from the middle of the bounding box)",
+   "originOffset": [
+    0,
+    -0.002,
+    0.043
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0.002,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "The dining chair to repeat around the table (7.6k triangles: share one geometry across the copies).",
+   "source": "https://polyhaven.com/a/dining_chair_02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "chandelier_03.glb",
+   "slug": "Chandelier_03",
+   "title": "Chandelier 03",
+   "category": "lighting",
+   "rooms": [
+    "dining room",
+    "parlor"
+   ],
+   "description": "Brass candle chandelier on a chain with two tiers of candle arms, candle bulbs and glass drops.",
+   "bytes": 205524,
+   "triangles": 11700,
+   "sourceTriangles": 29301,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 4,
+   "materials": 2,
+   "blendedMaterials": 1,
+   "size": [
+    0.78,
+    1.041,
+    0.785
+   ],
+   "bbox": {
+    "min": [
+     -0.3889,
+     -1.0406,
+     -0.3888
+    ],
+    "max": [
+     0.3915,
+     0,
+     0.3965
+    ]
+   },
+   "origin": "top center (the ceiling mount)",
+   "originOffset": [
+    -0.001,
+    1.041,
+    -0.004
+   ],
+   "front": "any",
+   "mount": {
+    "type": "ceiling",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "fix this local point to the ceiling"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Origin is the ceiling mount (top center); hangs 1.04 m. Glass drops are alpha-blended.",
+   "source": "https://polyhaven.com/a/Chandelier_03",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "chandelier_02.glb",
+   "slug": "Chandelier_02",
+   "title": "Chandelier 02",
+   "category": "lighting",
+   "rooms": [
+    "parlor",
+    "master bedroom",
+    "study"
+   ],
+   "description": "Five-arm antique brass chandelier on a long rod with pleated cream shades.",
+   "bytes": 205176,
+   "triangles": 11729,
+   "sourceTriangles": 21514,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    0.679,
+    0.848,
+    0.619
+   ],
+   "bbox": {
+    "min": [
+     -0.3404,
+     0.0597,
+     -0.3057
+    ],
+    "max": [
+     0.3384,
+     0.9078,
+     0.3133
+    ]
+   },
+   "origin": "NOT the mount: the origin is 0.06 m under the lowest point of the chandelier; the ceiling cup is at local y = +0.908",
+   "originOffset": [
+    0.001,
+    -0.06,
+    -0.004
+   ],
+   "front": "any",
+   "mount": {
+    "type": "ceiling",
+    "point": [
+     0,
+     0.908,
+     0
+    ],
+    "note": "fix this local point to the ceiling"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "ORIGIN IS NOT THE MOUNT: the origin sits 0.06 m below the lowest point and the ceiling cup is at local y = +0.908. Set position.y = ceilingY - 0.908.",
+   "source": "https://polyhaven.com/a/Chandelier_02",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "gothiccabinet_01.glb",
+   "slug": "GothicCabinet_01",
+   "title": "Gothic Cabinet 01",
+   "category": "storage",
+   "rooms": [
+    "dining room",
+    "master bedroom",
+    "study"
+   ],
+   "description": "Massive dark oak gothic cupboard in two stages with four doors carved in tracery and linenfold.",
+   "bytes": 394664,
+   "triangles": 12170,
+   "sourceTriangles": 12170,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.719,
+    2.361,
+    1.129
+   ],
+   "bbox": {
+    "min": [
+     -0.8595,
+     0,
+     -0.4572
+    ],
+    "max": [
+     0.8595,
+     2.3609,
+     0.6714
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z -0.11 m from the middle of the bounding box)",
+   "originOffset": [
+    0,
+    0,
+    -0.107
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 0.85,
+    "why": "1.72 m wide, 2.36 m tall and 1.02 m deep is enormous; 0.85x if the room is tight"
+   },
+   "movableParts": [
+    {
+     "node": "GothicCabinet_01_cabinet",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "GothicCabinet_01_door4",
+     "pivot": [
+      0.7087,
+      0.7437,
+      0.4486
+     ],
+     "note": "lower right door (the one standing widest)"
+    },
+    {
+     "node": "GothicCabinet_01_door3",
+     "pivot": [
+      -0.6909,
+      0.7437,
+      0.4486
+     ],
+     "note": "lower left door"
+    },
+    {
+     "node": "GothicCabinet_01_door2",
+     "pivot": [
+      0.7087,
+      1.7461,
+      0.4486
+     ],
+     "note": "upper right door, hinge at x = +0.71"
+    },
+    {
+     "node": "GothicCabinet_01_door1",
+     "pivot": [
+      -0.6909,
+      1.7461,
+      0.4486
+     ],
+     "note": "upper left door, pivot on its hinge at x = -0.69"
+    }
+   ],
+   "notes": "All four doors stand a little ajar (the lower right the most), which is why the box is 1.13 m deep; the carcass is 1.02 m deep with its back at z = -0.46. Door pivots are on the hinges: rotate about Y to shut or swing them.",
+   "source": "https://polyhaven.com/a/GothicCabinet_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "vintage_cabinet_01.glb",
+   "slug": "vintage_cabinet_01",
+   "title": "Vintage Cabinet 01",
+   "category": "storage",
+   "rooms": [
+    "dining room",
+    "kitchen"
+   ],
+   "description": "Dark cherry dresser hutch with an arched top, three glazed upper doors and four panelled lower doors.",
+   "bytes": 657024,
+   "triangles": 33244,
+   "sourceTriangles": 61096,
+   "tier": "hero",
+   "textureSize": 1024,
+   "textures": 7,
+   "materials": 3,
+   "blendedMaterials": 3,
+   "size": [
+    2.022,
+    2.235,
+    0.67
+   ],
+   "bbox": {
+    "min": [
+     -1.0108,
+     -0.0006,
+     -0.2778
+    ],
+    "max": [
+     1.0108,
+     2.2345,
+     0.392
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z -0.06 m from the middle of the bounding box)",
+   "originOffset": [
+    0,
+    0.001,
+    -0.057
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "vintage_cabinet_01_body",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_cabinet_01_door_02",
+     "pivot": [
+      0.8851,
+      0.4841,
+      0.3437
+     ],
+     "note": "door"
+    },
+    {
+     "node": "vintage_cabinet_01_door_01",
+     "pivot": [
+      -0.8984,
+      1.6198,
+      0.1108
+     ],
+     "note": "door, rotate about Y"
+    },
+    {
+     "node": "vintage_cabinet_01_door_03",
+     "pivot": [
+      0.293,
+      1.6608,
+      0.1108
+     ],
+     "note": "door"
+    },
+    {
+     "node": "vintage_cabinet_01_door_04",
+     "pivot": [
+      0.8984,
+      1.5163,
+      0.1108
+     ],
+     "note": "door"
+    },
+    {
+     "node": "vintage_cabinet_01_door_05",
+     "pivot": [
+      -0.8851,
+      0.4841,
+      0.3437
+     ],
+     "note": "door"
+    },
+    {
+     "node": "vintage_cabinet_01_door_06",
+     "pivot": [
+      -0.4498,
+      0.4841,
+      0.3437
+     ],
+     "note": "door"
+    },
+    {
+     "node": "vintage_cabinet_01_door_07",
+     "pivot": [
+      0.4498,
+      0.4841,
+      0.3437
+     ],
+     "note": "door"
+    }
+   ],
+   "notes": "Glass panes are alpha-blended (alpha 0.3). Hero piece for the dining room wall.",
+   "source": "https://polyhaven.com/a/vintage_cabinet_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "woodentable_03.glb",
+   "slug": "WoodenTable_03",
+   "title": "Wooden Table 03",
+   "category": "storage",
+   "rooms": [
+    "dining room",
+    "back hall",
+    "kitchen"
+   ],
+   "description": "Worn pine sideboard with four drawers on the right and a wire-mesh door on the left.",
+   "bytes": 321084,
+   "triangles": 2298,
+   "sourceTriangles": 2298,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.327,
+    0.83,
+    0.575
+   ],
+   "bbox": {
+    "min": [
+     -0.6587,
+     0,
+     -0.2809
+    ],
+    "max": [
+     0.6681,
+     0.8301,
+     0.2944
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.005,
+    0,
+    -0.007
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "WoodenTable_03_drawer02",
+     "pivot": [
+      0.4119,
+      0.6787,
+      0.2907
+     ],
+     "note": "drawer"
+    },
+    {
+     "node": "WoodenTable_03_door",
+     "pivot": [
+      -0.5909,
+      0.4485,
+      0.2547
+     ],
+     "note": "mesh door, rotate about Y"
+    },
+    {
+     "node": "WoodenTable_03_body",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "WoodenTable_03_drawer04",
+     "pivot": [
+      0.2102,
+      0.1977,
+      0.2944
+     ],
+     "note": "drawer"
+    },
+    {
+     "node": "WoodenTable_03_drawer03",
+     "pivot": [
+      0.2102,
+      0.4374,
+      0.2854
+     ],
+     "note": "drawer"
+    },
+    {
+     "node": "WoodenTable_03_drawer01",
+     "pivot": [
+      0.0087,
+      0.6787,
+      0.2881
+     ],
+     "note": "drawer, slide along +Z"
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/WoodenTable_03",
+   "authors": [
+    "Gabriel Radić"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "brass_candleholders.glb",
+   "slug": "brass_candleholders",
+   "title": "Brass Candleholders",
+   "category": "tabletop clutter",
+   "rooms": [
+    "dining room",
+    "foyer",
+    "parlor"
+   ],
+   "description": "Three brass candle holders with white candles: a five-arm candelabra, a three-arm one and a single stick.",
+   "bytes": 614316,
+   "triangles": 11623,
+   "sourceTriangles": 41936,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 13,
+   "materials": 5,
+   "blendedMaterials": 0,
+   "size": [
+    1.052,
+    0.835,
+    0.364
+   ],
+   "bbox": {
+    "min": [
+     -0.4487,
+     -0.0005,
+     -0.1822
+    ],
+    "max": [
+     0.6036,
+     0.8348,
+     0.1822
+    ]
+   },
+   "origin": "base center of the body (overhangs put it x -0.08 m from the middle of the bounding box)",
+   "originOffset": [
+    -0.077,
+    0.001,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 0.6,
+    "why": "only for the five-arm candelabra on a dining table (0.83 m tall as modelled); the other two are table sized already"
+   },
+   "movableParts": [
+    {
+     "node": "brass_candleholder_03",
+     "pivot": [
+      0.4,
+      0,
+      0
+     ],
+     "note": "five-arm candelabra, 0.83 m tall, at x = +0.4"
+    },
+    {
+     "node": "brass_candleholder_02",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "three-arm candelabra, 0.40 m tall, at x = 0"
+    },
+    {
+     "node": "brass_candleholder_01",
+     "pivot": [
+      -0.4,
+      0,
+      0
+     ],
+     "note": "single candlestick, 0.37 m tall, at x = -0.4"
+    }
+   ],
+   "notes": "Three separate props laid out along X: move or hide the nodes to use them one at a time. Flame tips are an opaque emissive material (brass_candleholders_flame): zero its emissive for unlit candles.",
+   "source": "https://polyhaven.com/a/brass_candleholders",
+   "authors": [
+    "Tina"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "brass_goblets.glb",
+   "slug": "brass_goblets",
+   "title": "Brass Goblets",
+   "category": "tabletop clutter",
+   "rooms": [
+    "dining room",
+    "kitchen"
+   ],
+   "description": "Three dark brass goblets with polished gold stems and feet, one lying on its side.",
+   "bytes": 215256,
+   "triangles": 2848,
+   "sourceTriangles": 9600,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 9,
+   "materials": 3,
+   "blendedMaterials": 0,
+   "size": [
+    0.452,
+    0.273,
+    0.297
+   ],
+   "bbox": {
+    "min": [
+     -0.2198,
+     0.0049,
+     -0.1018
+    ],
+    "max": [
+     0.2326,
+     0.2783,
+     0.1951
+    ]
+   },
+   "origin": "on the surface between the three goblets",
+   "originOffset": [
+    -0.006,
+    -0.005,
+    -0.047
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0.005,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": true,
+    "suggested": 0.65,
+    "why": "0.27 m tall is oversized for a drinking cup; 0.65x gives 0.18 m"
+   },
+   "movableParts": [
+    {
+     "node": "brass_goblet_01",
+     "pivot": [
+      -0.0003,
+      0.0049,
+      0.1203
+     ],
+     "note": "goblet"
+    },
+    {
+     "node": "brass_goblet_02",
+     "pivot": [
+      -0.1495,
+      0.0058,
+      -0.0308
+     ],
+     "note": "goblet"
+    },
+    {
+     "node": "brass_goblet_03",
+     "pivot": [
+      0.1587,
+      0.0062,
+      -0.0279
+     ],
+     "note": "goblet"
+    }
+   ],
+   "notes": "Each goblet is its own node.",
+   "source": "https://polyhaven.com/a/brass_goblets",
+   "authors": [
+    "Tina"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "tea_set_01.glb",
+   "slug": "tea_set_01",
+   "title": "Tea Set 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "dining room",
+    "parlor",
+    "kitchen"
+   ],
+   "description": "White porcelain tea service with gold rims: teapot, sugar bowl, two cups on saucers and three plates.",
+   "bytes": 145640,
+   "triangles": 11392,
+   "sourceTriangles": 40296,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.918,
+    0.165,
+    0.484
+   ],
+   "bbox": {
+    "min": [
+     -0.4406,
+     -0.0008,
+     -0.2836
+    ],
+    "max": [
+     0.4777,
+     0.1642,
+     0.2003
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z +0.04 m from the middle of the bounding box)",
+   "originOffset": [
+    -0.019,
+    0.001,
+    0.042
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "tea_set_01_plate_large_square_01",
+     "pivot": [
+      -0.3466,
+      0,
+      -0.1887
+     ],
+     "note": "square plate"
+    },
+    {
+     "node": "tea_set_01_cup_small_01",
+     "pivot": [
+      0.1534,
+      0,
+      0.0613
+     ],
+     "note": "cup"
+    },
+    {
+     "node": "tea_set_01_saucer_circular_03",
+     "pivot": [
+      0.4034,
+      0,
+      -0.1887
+     ],
+     "note": "saucer"
+    },
+    {
+     "node": "tea_set_01_plate_large_circular_03",
+     "pivot": [
+      -0.0966,
+      0,
+      -0.1887
+     ],
+     "note": "round plate"
+    },
+    {
+     "node": "tea_set_01_sugar_cup_01",
+     "pivot": [
+      -0.0966,
+      0,
+      0.0613
+     ],
+     "note": "sugar bowl"
+    },
+    {
+     "node": "tea_set_01_teapot_01",
+     "pivot": [
+      -0.3466,
+      0,
+      0.0613
+     ],
+     "note": "teapot"
+    },
+    {
+     "node": "tea_set_01_cup_small_02",
+     "pivot": [
+      0.4034,
+      0,
+      0.0613
+     ],
+     "note": "cup"
+    },
+    {
+     "node": "tea_set_01_saucer_circular_04",
+     "pivot": [
+      0.1534,
+      0,
+      -0.1887
+     ],
+     "note": "saucer"
+    },
+    {
+     "node": "tea_set_01_sugar_cup_01_lid",
+     "pivot": [
+      -0.0966,
+      0.0003,
+      0.0613
+     ],
+     "note": "sugar bowl lid"
+    },
+    {
+     "node": "tea_set_01_teapot_01_lid",
+     "pivot": [
+      -0.3466,
+      0.0015,
+      0.0613
+     ],
+     "note": "teapot lid"
+    }
+   ],
+   "notes": "Pieces are spread over 0.92 x 0.48 m and each is its own node: lay places down the dining table with them. The teapot is the nearest thing to a kettle that fits the period.",
+   "source": "https://polyhaven.com/a/tea_set_01",
+   "authors": [
+    "James Ray Cock",
+    "Rico Cilliers",
+    "Jurita Burger"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wine_bottles_01.glb",
+   "slug": "wine_bottles_01",
+   "title": "Wine Bottles 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "dining room",
+    "kitchen",
+    "cellar stairs"
+   ],
+   "description": "Four dusty wine bottles standing in a row: pale yellow, amber, black with a white label, and green champagne.",
+   "bytes": 233300,
+   "triangles": 11419,
+   "sourceTriangles": 28848,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 12,
+   "materials": 12,
+   "blendedMaterials": 1,
+   "size": [
+    0.676,
+    0.331,
+    0.081
+   ],
+   "bbox": {
+    "min": [
+     -0.036,
+     0,
+     -0.0403
+    ],
+    "max": [
+     0.6403,
+     0.3314,
+     0.0403
+    ]
+   },
+   "origin": "under the first bottle (alsace); the row runs along +X to x = 0.60",
+   "originOffset": [
+    -0.302,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wine_bottles_01_bordeaux",
+     "pivot": [
+      0.21,
+      0,
+      0
+     ],
+     "note": "amber bottle at x = 0.21"
+    },
+    {
+     "node": "wine_bottles_01_alsace",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "tall pale yellow bottle at x = 0"
+    },
+    {
+     "node": "wine_bottles_01_burgundy",
+     "pivot": [
+      0.41,
+      0,
+      0
+     ],
+     "note": "black bottle with the white label at x = 0.41"
+    },
+    {
+     "node": "wine_bottles_01_champagne",
+     "pivot": [
+      0.6,
+      0,
+      0
+     ],
+     "note": "green champagne bottle at x = 0.60"
+    }
+   ],
+   "notes": "Origin is under the first bottle, not the middle of the row. Each bottle is its own node. Glass was transmissive in the source; here it is opaque tinted glass (the clear bottle is a 50 percent blend).",
+   "source": "https://polyhaven.com/a/wine_bottles_01",
+   "authors": [
+    "Rico Cilliers",
+    "Jurita Burger"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "carved_wooden_plate.glb",
+   "slug": "carved_wooden_plate",
+   "title": "Carved Wooden Plate",
+   "category": "tabletop clutter",
+   "rooms": [
+    "dining room",
+    "kitchen"
+   ],
+   "description": "Shallow pale wooden plate with a carved geometric rim.",
+   "bytes": 72052,
+   "triangles": 2112,
+   "sourceTriangles": 2112,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.272,
+    0.038,
+    0.269
+   ],
+   "bbox": {
+    "min": [
+     -0.1375,
+     -0.0018,
+     -0.1421
+    ],
+    "max": [
+     0.1343,
+     0.0362,
+     0.1267
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.002,
+    0.002,
+    0.008
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     -0.002,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/carved_wooden_plate",
+   "authors": [
+    "Jan Martens"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "jug_01.glb",
+   "slug": "jug_01",
+   "title": "Jug 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "dining room",
+    "kitchen",
+    "bath"
+   ],
+   "description": "White ceramic milk jug with a printed bouquet of pink tulips.",
+   "bytes": 52208,
+   "triangles": 2848,
+   "sourceTriangles": 5770,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.275,
+    0.211,
+    0.168
+   ],
+   "bbox": {
+    "min": [
+     -0.152,
+     0.0002,
+     -0.0838
+    ],
+    "max": [
+     0.123,
+     0.2116,
+     0.0838
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.014,
+    0,
+    0
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Handle toward -X, spout toward +X.",
+   "source": "https://polyhaven.com/a/jug_01",
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "painted_wooden_table.glb",
+   "slug": "painted_wooden_table",
+   "title": "Painted Wooden Table",
+   "category": "table",
+   "rooms": [
+    "kitchen",
+    "back hall"
+   ],
+   "description": "Long trestle table in flaking blue-grey paint with a plank top and a low stretcher.",
+   "bytes": 145108,
+   "triangles": 600,
+   "sourceTriangles": 600,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    2.406,
+    0.959,
+    1.137
+   ],
+   "bbox": {
+    "min": [
+     -1.2033,
+     -0.0005,
+     -0.5711
+    ],
+    "max": [
+     1.2023,
+     0.9581,
+     0.5657
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.001,
+    0.001,
+    0.003
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 0.8,
+    "why": "0.96 m high is counter height (fine for a kitchen work table); 0.8x for a seated table"
+   },
+   "movableParts": [],
+   "notes": "Kitchen work table. Long axis is X (2.41 m).",
+   "source": "https://polyhaven.com/a/painted_wooden_table",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "painted_wooden_shelves.glb",
+   "slug": "painted_wooden_shelves",
+   "title": "Painted Wooden Shelves",
+   "category": "storage",
+   "rooms": [
+    "kitchen",
+    "bath",
+    "back hall"
+   ],
+   "description": "Small standing shelf unit in worn dark red paint with three shelves and a hanging hole in its shaped top.",
+   "bytes": 73912,
+   "triangles": 524,
+   "sourceTriangles": 524,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.511,
+    1.125,
+    0.367
+   ],
+   "bbox": {
+    "min": [
+     -0.2556,
+     -0.001,
+     0
+    ],
+    "max": [
+     0.2555,
+     1.1241,
+     0.3671
+    ]
+   },
+   "origin": "back bottom center: the back of the unit is the plane z = 0",
+   "originOffset": [
+    0,
+    0.001,
+    -0.184
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Origin is at the BACK bottom center (back at z = 0), so it drops straight against a wall. It can also hang on a wall.",
+   "source": "https://polyhaven.com/a/painted_wooden_shelves",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "painted_wooden_cabinet.glb",
+   "slug": "painted_wooden_cabinet",
+   "title": "Painted Wooden Cabinet",
+   "category": "storage",
+   "rooms": [
+    "kitchen",
+    "bath"
+   ],
+   "description": "Low kitchen cupboard in chipped white paint with a dark stained top, two drawers and two doors.",
+   "bytes": 245732,
+   "triangles": 2227,
+   "sourceTriangles": 2227,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.195,
+    1.182,
+    0.617
+   ],
+   "bbox": {
+    "min": [
+     -0.5947,
+     -0.0004,
+     -0.2824
+    ],
+    "max": [
+     0.6,
+     1.1815,
+     0.3342
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.003,
+    0,
+    -0.026
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "painted_wooden_cabinet",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "painted_wooden_cabinet_door_02",
+     "pivot": [
+      0.5678,
+      0.5334,
+      0.2115
+     ],
+     "note": "door"
+    },
+    {
+     "node": "painted_wooden_cabinet_door_01",
+     "pivot": [
+      -0.5682,
+      0.5324,
+      0.2115
+     ],
+     "note": "door, rotate about Y"
+    },
+    {
+     "node": "painted_wooden_cabinet_drawer_02",
+     "pivot": [
+      0.2746,
+      1.0465,
+      0.2351
+     ],
+     "note": "drawer"
+    },
+    {
+     "node": "painted_wooden_cabinet_drawer_01",
+     "pivot": [
+      -0.2803,
+      1.0465,
+      0.2916
+     ],
+     "note": "drawer, slide along +Z"
+    }
+   ],
+   "notes": "Works as the bath cabinet too.",
+   "source": "https://polyhaven.com/a/painted_wooden_cabinet",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "painted_wooden_cabinet_02.glb",
+   "slug": "painted_wooden_cabinet_02",
+   "title": "Painted Wooden Cabinet 02",
+   "category": "storage",
+   "rooms": [
+    "kitchen",
+    "back hall"
+   ],
+   "description": "Tall farmhouse dresser in faded blue paint: open plate shelves above, a drawer and a cupboard door below.",
+   "bytes": 160040,
+   "triangles": 966,
+   "sourceTriangles": 966,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.997,
+    2.569,
+    0.729
+   ],
+   "bbox": {
+    "min": [
+     -0.4984,
+     -0.001,
+     -0.3222
+    ],
+    "max": [
+     0.4984,
+     2.5676,
+     0.4072
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z -0.04 m from the middle of the bounding box)",
+   "originOffset": [
+    0,
+    0.001,
+    -0.043
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 0.85,
+    "why": "2.57 m is taller than the 2.45 m door head; 0.85x gives 2.18 m"
+   },
+   "movableParts": [
+    {
+     "node": "painted_wooden_cabinet_02",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "painted_wooden_cabinet_02_drawer",
+     "pivot": [
+      -0.0003,
+      1.0177,
+      0.1203
+     ],
+     "note": "drawer, slide along +Z"
+    },
+    {
+     "node": "painted_wooden_cabinet_02_door",
+     "pivot": [
+      0.2847,
+      0.4713,
+      0.3267
+     ],
+     "note": "door, rotate about Y"
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/painted_wooden_cabinet_02",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "pot_enamel_01.glb",
+   "slug": "pot_enamel_01",
+   "title": "Pot Enamel 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "kitchen"
+   ],
+   "description": "Brown enamel stock pot with two loop handles, a lid and a band of painted red flames around the base.",
+   "bytes": 71924,
+   "triangles": 2848,
+   "sourceTriangles": 11416,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.262,
+    0.178,
+    0.18
+   ],
+   "bbox": {
+    "min": [
+     -0.1314,
+     0.0001,
+     -0.09
+    ],
+    "max": [
+     0.1311,
+     0.1782,
+     0.0902
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "pot_enamel_01_lid",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the lid; lift or tilt it"
+    },
+    {
+     "node": "pot_enamel_01_base",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/pot_enamel_01",
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "brass_pot_01.glb",
+   "slug": "brass_pot_01",
+   "title": "Brass Pot 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "kitchen"
+   ],
+   "description": "Dark hammered copper pot with a polished brass lid and a turned wooden knob.",
+   "bytes": 69344,
+   "triangles": 2850,
+   "sourceTriangles": 3760,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.302,
+    0.291,
+    0.302
+   ],
+   "bbox": {
+    "min": [
+     -0.151,
+     -0.0009,
+     -0.1509
+    ],
+    "max": [
+     0.1509,
+     0.29,
+     0.1508
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.001,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/brass_pot_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "brass_pan_01.glb",
+   "slug": "brass_pan_01",
+   "title": "Brass Pan 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "kitchen"
+   ],
+   "description": "Small tin-lined brass frying pan with a long red wooden handle.",
+   "bytes": 79012,
+   "triangles": 2849,
+   "sourceTriangles": 4340,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.191,
+    0.053,
+    0.45
+   ],
+   "bbox": {
+    "min": [
+     -0.0951,
+     0,
+     -0.3522
+    ],
+    "max": [
+     0.0961,
+     0.0525,
+     0.0975
+    ]
+   },
+   "origin": "under the middle of the pan bowl; the handle runs toward -Z",
+   "originOffset": [
+    -0.001,
+    0,
+    0.127
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Origin is under the pan bowl; the handle runs toward -Z. Can hang on a wall hook.",
+   "source": "https://polyhaven.com/a/brass_pan_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wine_barrel_01.glb",
+   "slug": "wine_barrel_01",
+   "title": "Wine Barrel 01",
+   "category": "floor clutter",
+   "rooms": [
+    "kitchen",
+    "cellar stairs",
+    "back hall"
+   ],
+   "description": "Upright oak wine barrel with six iron hoops and a bung on the side.",
+   "bytes": 388288,
+   "triangles": 10820,
+   "sourceTriangles": 10820,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.742,
+    0.871,
+    0.756
+   ],
+   "bbox": {
+    "min": [
+     -0.371,
+     0.0007,
+     -0.371
+    ],
+    "max": [
+     0.371,
+     0.8719,
+     0.3851
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    -0.001,
+    -0.007
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wine_barrel_01_Lid",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "top head of the barrel"
+    },
+    {
+     "node": "wine_barrel_01_bung",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "side bung"
+    },
+    {
+     "node": "wine_barrel_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wine_barrel_01_base",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/wine_barrel_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_crate_01.glb",
+   "slug": "wooden_crate_01",
+   "title": "Wooden Crate 01",
+   "category": "floor clutter",
+   "rooms": [
+    "kitchen",
+    "back hall",
+    "cellar stairs"
+   ],
+   "description": "Low reddish pine storage box with a hasp on the front and a rope handle at each end.",
+   "bytes": 141236,
+   "triangles": 6576,
+   "sourceTriangles": 6576,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.825,
+    0.35,
+    0.409
+   ],
+   "bbox": {
+    "min": [
+     -0.4126,
+     -0.0079,
+     -0.1962
+    ],
+    "max": [
+     0.4126,
+     0.3417,
+     0.2128
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.008,
+    -0.008
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.008,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wooden_crate_01_lid",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "hinged lid"
+    },
+    {
+     "node": "wooden_crate_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_crate_01_latch",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "front hasp"
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/wooden_crate_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_crate_02.glb",
+   "slug": "wooden_crate_02",
+   "title": "Wooden Crate 02",
+   "category": "floor clutter",
+   "rooms": [
+    "back hall",
+    "cellar stairs",
+    "master bedroom"
+   ],
+   "description": "Long wooden tool chest with iron corner straps and an iron ring handle on the end.",
+   "bytes": 320880,
+   "triangles": 5176,
+   "sourceTriangles": 5176,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.529,
+    0.464,
+    1.166
+   ],
+   "bbox": {
+    "min": [
+     -0.2646,
+     -0.0098,
+     -0.5833
+    ],
+    "max": [
+     0.2646,
+     0.4541,
+     0.583
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.01,
+    0
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.01,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wooden_crate_02_crate",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_crate_02_lid",
+     "pivot": [
+      0.0002,
+      0.4205,
+      -0.0002
+     ],
+     "note": "hinged lid"
+    }
+   ],
+   "notes": "Long axis is Z (1.17 m); the ring-handle end faces +Z. Works as the foyer or bedroom trunk.",
+   "source": "https://polyhaven.com/a/wooden_crate_02",
+   "authors": [
+    "James Ray Cock",
+    "Jurita Burger"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_bucket_01.glb",
+   "slug": "wooden_bucket_01",
+   "title": "Wooden Bucket 01",
+   "category": "floor clutter",
+   "rooms": [
+    "kitchen",
+    "bath",
+    "back hall"
+   ],
+   "description": "Staved wooden pail with two iron bands and an iron bail handle standing upright.",
+   "bytes": 123132,
+   "triangles": 2850,
+   "sourceTriangles": 5116,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.367,
+    0.55,
+    0.342
+   ],
+   "bbox": {
+    "min": [
+     -0.1844,
+     0.0001,
+     -0.1696
+    ],
+    "max": [
+     0.1825,
+     0.55,
+     0.1723
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.001,
+    0,
+    -0.001
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wooden_bucket_01",
+     "pivot": [
+      -0.0001,
+      0,
+      0.0001
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_bucket_01_handle",
+     "pivot": [
+      0,
+      0.3212,
+      0.0001
+     ],
+     "note": "bail handle; pivot on the ears at y = 0.32, rotate about X to drop it"
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/wooden_bucket_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_bucket_02.glb",
+   "slug": "wooden_bucket_02",
+   "title": "Wooden Bucket 02",
+   "category": "floor clutter",
+   "rooms": [
+    "bath",
+    "kitchen",
+    "cellar stairs"
+   ],
+   "description": "Wide, shallow staved wash tub with ragged stave tops and a thin iron band.",
+   "bytes": 144392,
+   "triangles": 2975,
+   "sourceTriangles": 7252,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.614,
+    0.35,
+    0.614
+   ],
+   "bbox": {
+    "min": [
+     -0.3067,
+     0.0003,
+     -0.3076
+    ],
+    "max": [
+     0.3075,
+     0.3507,
+     0.3062
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0.001
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wooden_bucket_02",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_bucket_02_handle_02",
+     "pivot": [
+      0.2932,
+      0.2573,
+      0.001
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_bucket_02_handle_01",
+     "pivot": [
+      -0.2937,
+      0.257,
+      0.001
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "The nearest thing to a bath fitting on Poly Haven: use it as the wash tub in the bath.",
+   "source": "https://polyhaven.com/a/wooden_bucket_02",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "metal_jug.glb",
+   "slug": "metal_jug",
+   "title": "Metal Jug",
+   "category": "floor clutter",
+   "rooms": [
+    "kitchen",
+    "back hall"
+   ],
+   "description": "Dented white enamelled milk churn with two side handles.",
+   "bytes": 67808,
+   "triangles": 2850,
+   "sourceTriangles": 6040,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.197,
+    0.288,
+    0.195
+   ],
+   "bbox": {
+    "min": [
+     -0.098,
+     -0.0001,
+     -0.0977
+    ],
+    "max": [
+     0.0988,
+     0.2874,
+     0.0977
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": true,
+    "suggested": 1.8,
+    "why": "0.29 m tall is a small can; a floor-standing churn is about 0.5 m, so 1.8x"
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/metal_jug",
+   "authors": [
+    "Anzor Lezhava"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "ceramic_pot.glb",
+   "slug": "ceramic_pot",
+   "title": "Ceramic Pot",
+   "category": "tabletop clutter",
+   "rooms": [
+    "kitchen"
+   ],
+   "description": "Squat glazed stoneware casserole in mottled olive brown with a lid and two lug handles.",
+   "bytes": 94636,
+   "triangles": 3592,
+   "sourceTriangles": 3592,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.656,
+    0.372,
+    0.502
+   ],
+   "bbox": {
+    "min": [
+     -0.3281,
+     -0.0009,
+     -0.2505
+    ],
+    "max": [
+     0.3281,
+     0.3708,
+     0.2513
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.001,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": true,
+    "suggested": 0.5,
+    "why": "0.66 m across the handles is far too big; 0.5x gives a 0.33 m pot"
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/ceramic_pot",
+   "authors": [
+    "Aron Łyczek"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "street_rat.glb",
+   "slug": "street_rat",
+   "title": "Street Rat",
+   "category": "floor clutter",
+   "rooms": [
+    "kitchen",
+    "cellar stairs",
+    "back hall"
+   ],
+   "description": "Brown rat crouched on all fours with its tail curled out behind, nose forward.",
+   "bytes": 135084,
+   "triangles": 2846,
+   "sourceTriangles": 57216,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.032,
+    0.034,
+    0.148
+   ],
+   "bbox": {
+    "min": [
+     -0.016,
+     0,
+     -0.1074
+    ],
+    "max": [
+     0.016,
+     0.0338,
+     0.0409
+    ]
+   },
+   "origin": "on the floor under the shoulders; the tail trails back toward -Z",
+   "originOffset": [
+    0,
+    0,
+    0.033
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": true,
+    "suggested": 1.7,
+    "why": "0.15 m from nose to tail tip is mouse sized; 1.7x gives a 0.25 m rat"
+   },
+   "movableParts": [],
+   "notes": "Static mesh (no rig): slide and turn it in code. Head points +Z. Simplified from 57k to 2.8k triangles.",
+   "source": "https://polyhaven.com/a/street_rat",
+   "authors": [
+    "Sean Buckley"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_bowl_01.glb",
+   "slug": "wooden_bowl_01",
+   "title": "Wooden Bowl 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "kitchen",
+    "dining room"
+   ],
+   "description": "Rough hand-carved wooden bowl with an irregular broken rim.",
+   "bytes": 81708,
+   "triangles": 2848,
+   "sourceTriangles": 14122,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.313,
+    0.093,
+    0.309
+   ],
+   "bbox": {
+    "min": [
+     -0.1565,
+     0.0008,
+     -0.1536
+    ],
+    "max": [
+     0.1561,
+     0.0942,
+     0.1552
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    -0.001,
+    -0.001
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/wooden_bowl_01",
+   "authors": [
+    "Oliver Harries"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_cutting_board.glb",
+   "slug": "wooden_cutting_board",
+   "title": "Wooden Cutting Board",
+   "category": "tabletop clutter",
+   "rooms": [
+    "kitchen"
+   ],
+   "description": "Thick, knife-scarred wooden chopping board with rounded corners.",
+   "bytes": 81928,
+   "triangles": 2850,
+   "sourceTriangles": 3520,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.45,
+    0.041,
+    0.247
+   ],
+   "bbox": {
+    "min": [
+     -0.2242,
+     0.0001,
+     -0.1233
+    ],
+    "max": [
+     0.2257,
+     0.0413,
+     0.1233
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.001,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/wooden_cutting_board",
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "scandinavian_masonry_heater.glb",
+   "slug": "scandinavian_masonry_heater",
+   "title": "Scandinavian Masonry Heater",
+   "category": "floor clutter",
+   "rooms": [
+    "kitchen",
+    "parlor",
+    "study"
+   ],
+   "description": "Tall round iron-clad stove in pale blue-grey enamel with riveted bands, a small firebox door and a flue pipe on top.",
+   "bytes": 373224,
+   "triangles": 9350,
+   "sourceTriangles": 9350,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.168,
+    2.361,
+    1.335
+   ],
+   "bbox": {
+    "min": [
+     -0.7127,
+     -0.0004,
+     -0.4765
+    ],
+    "max": [
+     0.455,
+     2.3601,
+     0.8586
+    ]
+   },
+   "origin": "on the floor under the middle of the drum (the hearth plate in front makes the box off-center)",
+   "originOffset": [
+    0.129,
+    0,
+    -0.191
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "The kitchen stove (also works as a parlor heater). The firebox door faces +Z. Origin is under the drum, which is about 0.85 m across; the bounding box also takes in the dark hearth plate that reaches z = +0.86 and a fitting on the -X side.",
+   "source": "https://polyhaven.com/a/scandinavian_masonry_heater",
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "gothicbed_01.glb",
+   "slug": "GothicBed_01",
+   "title": "Gothic Bed 01",
+   "category": "bed",
+   "rooms": [
+    "master bedroom"
+   ],
+   "description": "Dark oak gothic double bed with a tall traceried headboard, crocketed posts, a lower footboard and rumpled white bedding.",
+   "bytes": 432332,
+   "triangles": 18745,
+   "sourceTriangles": 18745,
+   "tier": "hero",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.494,
+    1.534,
+    2.04
+   ],
+   "bbox": {
+    "min": [
+     -0.7113,
+     -0.0001,
+     -1.0531
+    ],
+    "max": [
+     0.7825,
+     1.5339,
+     0.9869
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.036,
+    0,
+    0.033
+   ],
+   "front": "+Z (foot of the bed)",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "The headboard is at -Z: put z = -1.05 against the wall. The foot faces +Z. 1.49 m wide, 2.04 m long, 1.53 m to the post tips.",
+   "source": "https://polyhaven.com/a/GothicBed_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "classicnightstand_01.glb",
+   "slug": "ClassicNightstand_01",
+   "title": "Classic Nightstand 01",
+   "category": "table",
+   "rooms": [
+    "master bedroom"
+   ],
+   "description": "Near-black carved bedside cabinet on cabriole legs with one open compartment.",
+   "bytes": 183076,
+   "triangles": 2002,
+   "sourceTriangles": 2002,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.568,
+    0.7,
+    0.424
+   ],
+   "bbox": {
+    "min": [
+     -0.2839,
+     0,
+     -0.2121
+    ],
+    "max": [
+     0.2839,
+     0.7,
+     0.2121
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/ClassicNightstand_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "gothiccommode_01.glb",
+   "slug": "GothicCommode_01",
+   "title": "Gothic Commode 01",
+   "category": "storage",
+   "rooms": [
+    "master bedroom",
+    "foyer",
+    "bath"
+   ],
+   "description": "Red-brown gothic chest of drawers with three drawers, pointed-arch panels along the top and round wooden pulls.",
+   "bytes": 248664,
+   "triangles": 3897,
+   "sourceTriangles": 3897,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.201,
+    1.212,
+    0.581
+   ],
+   "bbox": {
+    "min": [
+     -0.6018,
+     0,
+     -0.2891
+    ],
+    "max": [
+     0.5996,
+     1.212,
+     0.2915
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.001,
+    0,
+    -0.001
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "GothicCommode_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "GothicCommode_01_door03",
+     "pivot": [
+      -0.0014,
+      0.3565,
+      0.2807
+     ],
+     "note": "drawer"
+    },
+    {
+     "node": "GothicCommode_01_door02",
+     "pivot": [
+      -0.0015,
+      0.667,
+      0.2612
+     ],
+     "note": "drawer"
+    },
+    {
+     "node": "GothicCommode_01_door01",
+     "pivot": [
+      -0.0009,
+      0.9869,
+      0.2711
+     ],
+     "note": "drawer, slide along +Z"
+    }
+   ],
+   "notes": "The three nodes named door are the drawers.",
+   "source": "https://polyhaven.com/a/GothicCommode_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "rockingchair_01.glb",
+   "slug": "Rockingchair_01",
+   "title": "Rockingchair 01",
+   "category": "seating",
+   "rooms": [
+    "master bedroom",
+    "parlor"
+   ],
+   "description": "Windsor-style rocking chair in worn red-brown wood with a spindle back and curved arms.",
+   "bytes": 318660,
+   "triangles": 11866,
+   "sourceTriangles": 11866,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.708,
+    0.995,
+    0.833
+   ],
+   "bbox": {
+    "min": [
+     -0.3541,
+     0.1016,
+     -0.3545
+    ],
+    "max": [
+     0.3541,
+     1.0966,
+     0.479
+    ]
+   },
+   "origin": "NOT on the floor: 0.10 m under the rockers, centered under the seat",
+   "originOffset": [
+    0,
+    -0.102,
+    -0.062
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0.102,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "THE LOWEST POINT IS 0.10 m ABOVE THE ORIGIN: set position.y = floorY - 0.10. To rock it, rotate the whole model about X by a few degrees around a point near the rockers.",
+   "source": "https://polyhaven.com/a/Rockingchair_01",
+   "authors": [
+    "Jorge Camacho"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "vintage_oil_lamp.glb",
+   "slug": "vintage_oil_lamp",
+   "title": "Vintage Oil Lamp",
+   "category": "lighting",
+   "rooms": [
+    "master bedroom",
+    "study",
+    "parlor"
+   ],
+   "description": "Tall brass oil lamp with a white glass reservoir painted with pink roses and a slim glass chimney.",
+   "bytes": 146584,
+   "triangles": 7208,
+   "sourceTriangles": 7208,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 7,
+   "materials": 3,
+   "blendedMaterials": 1,
+   "size": [
+    0.22,
+    0.802,
+    0.22
+   ],
+   "bbox": {
+    "min": [
+     -0.11,
+     0,
+     -0.11
+    ],
+    "max": [
+     0.11,
+     0.8016,
+     0.11
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "vintage_oil_lamp_glass",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the chimney"
+    },
+    {
+     "node": "vintage_oil_lamp",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_oil_lamp_flame",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the flame (emissive); hide it when the lamp is out"
+    }
+   ],
+   "notes": "0.80 m tall with the chimney. The flame sits at y = 0.50: put the point light there.",
+   "source": "https://polyhaven.com/a/vintage_oil_lamp",
+   "authors": [
+    "Monsta3D"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "treasure_chest.glb",
+   "slug": "treasure_chest",
+   "title": "Treasure Chest",
+   "category": "storage",
+   "rooms": [
+    "master bedroom",
+    "study",
+    "cellar stairs"
+   ],
+   "description": "Dome-topped leather trunk bound with riveted iron straps, a heavy lock plate and a drop handle at each end.",
+   "bytes": 590672,
+   "triangles": 11449,
+   "sourceTriangles": 103330,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.959,
+    0.618,
+    0.522
+   ],
+   "bbox": {
+    "min": [
+     -0.4795,
+     -0.0009,
+     -0.2605
+    ],
+    "max": [
+     0.4795,
+     0.6171,
+     0.2618
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.001,
+    -0.001
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "treasure_chest_bottom",
+     "pivot": [
+      0,
+      0.0165,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "treasure_chest_lid",
+     "pivot": [
+      0,
+      0.4205,
+      -0.2571
+     ],
+     "note": "lid; pivot is on the hinge line along the back top edge, rotate about X by a negative angle to open"
+    },
+    {
+     "node": "treasure_chest_handle_left",
+     "pivot": [
+      -0.4682,
+      0.294,
+      0
+     ],
+     "note": "handle"
+    },
+    {
+     "node": "treasure_chest_handle_right",
+     "pivot": [
+      0.4682,
+      0.294,
+      0
+     ],
+     "note": "handle"
+    },
+    {
+     "node": "treasure_chest_lock",
+     "pivot": [
+      0,
+      0.4223,
+      0.2578
+     ],
+     "note": "lock hasp"
+    }
+   ],
+   "notes": "The locked chest for the cellar key. Simplified from 103k to 11.4k triangles.",
+   "source": "https://polyhaven.com/a/treasure_chest",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "mantel_clock_01.glb",
+   "slug": "mantel_clock_01",
+   "title": "Mantel Clock 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "master bedroom",
+    "parlor",
+    "study"
+   ],
+   "description": "Tambour mantel clock in dark polished wood with a cream dial in a brass bezel.",
+   "bytes": 124516,
+   "triangles": 4840,
+   "sourceTriangles": 25721,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 2,
+   "blendedMaterials": 1,
+   "size": [
+    0.342,
+    0.16,
+    0.126
+   ],
+   "bbox": {
+    "min": [
+     -0.1711,
+     0.0005,
+     -0.063
+    ],
+    "max": [
+     0.1711,
+     0.1609,
+     0.063
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "mantel_clock_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "mantel_clock_01_glass",
+     "pivot": [
+      0,
+      0.0915,
+      0.0565
+     ],
+     "note": "dial glass"
+    }
+   ],
+   "notes": "Hands are part of the body (not separate nodes).",
+   "source": "https://polyhaven.com/a/mantel_clock_01",
+   "authors": [
+    "Yann Kervran",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "sofa_01.glb",
+   "slug": "Sofa_01",
+   "title": "Sofa 01",
+   "category": "seating",
+   "rooms": [
+    "parlor",
+    "master bedroom"
+   ],
+   "description": "Camel-back two-seat sofa in dusty cream upholstery on a dark carved frame with cabriole legs.",
+   "bytes": 237452,
+   "triangles": 4101,
+   "sourceTriangles": 4101,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.572,
+    0.797,
+    0.658
+   ],
+   "bbox": {
+    "min": [
+     -0.7781,
+     -0.0006,
+     -0.3612
+    ],
+    "max": [
+     0.7934,
+     0.796,
+     0.2968
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.008,
+    0.001,
+    0.032
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/Sofa_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "sofa_03.glb",
+   "slug": "sofa_03",
+   "title": "Sofa 03",
+   "category": "seating",
+   "rooms": [
+    "parlor"
+   ],
+   "description": "Big rolled-arm chesterfield in cracked tan leather with a carved wooden rail, three patterned seat cushions and five throw pillows.",
+   "bytes": 330976,
+   "triangles": 8004,
+   "sourceTriangles": 8004,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    2.731,
+    1.118,
+    0.925
+   ],
+   "bbox": {
+    "min": [
+     -1.3656,
+     0.0006,
+     -0.4638
+    ],
+    "max": [
+     1.3656,
+     1.1189,
+     0.4611
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    -0.001,
+    0.001
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 0.85,
+    "why": "2.73 m wide; 0.85x if the parlor is tight"
+   },
+   "movableParts": [],
+   "notes": "The pillow fringe is opaque geometry.",
+   "source": "https://polyhaven.com/a/sofa_03",
+   "authors": [
+    "Fran Calvente"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "armchair_01.glb",
+   "slug": "ArmChair_01",
+   "title": "Arm Chair 01",
+   "category": "seating",
+   "rooms": [
+    "parlor",
+    "study",
+    "master bedroom"
+   ],
+   "description": "Bergere armchair with a dark carved frame, a rounded back and dusty off-white upholstery.",
+   "bytes": 476536,
+   "triangles": 5626,
+   "sourceTriangles": 5626,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.848,
+    1.065,
+    0.766
+   ],
+   "bbox": {
+    "min": [
+     -0.4242,
+     -0.0004,
+     -0.4173
+    ],
+    "max": [
+     0.4242,
+     1.0647,
+     0.3484
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0.034
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/ArmChair_01",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "gothic_coffee_table.glb",
+   "slug": "gothic_coffee_table",
+   "title": "Gothic Coffee Table",
+   "category": "table",
+   "rooms": [
+    "parlor"
+   ],
+   "description": "Large square dark-stained low table with a tray top and a row of small gothic arches and drop finials under each edge.",
+   "bytes": 510660,
+   "triangles": 11399,
+   "sourceTriangles": 23836,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.442,
+    0.558,
+    1.442
+   ],
+   "bbox": {
+    "min": [
+     -0.7206,
+     0.001,
+     -0.7203
+    ],
+    "max": [
+     0.7218,
+     0.5591,
+     0.7214
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.001,
+    -0.001,
+    -0.001
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/gothic_coffee_table",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_bookshelf_worn.glb",
+   "slug": "wooden_bookshelf_worn",
+   "title": "Wooden Bookshelf Worn",
+   "category": "storage",
+   "rooms": [
+    "parlor",
+    "study",
+    "kitchen"
+   ],
+   "description": "Tall open bookcase of bleached, rough grey wood with six shelves and exposed plywood edges.",
+   "bytes": 567920,
+   "triangles": 10106,
+   "sourceTriangles": 10106,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.374,
+    2.063,
+    0.581
+   ],
+   "bbox": {
+    "min": [
+     -0.687,
+     0,
+     -0.2907
+    ],
+    "max": [
+     0.687,
+     2.0634,
+     0.2907
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Open at the front only (it has a back panel). Fill it with books from book_encyclopedia_set_01.",
+   "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "chess_set.glb",
+   "slug": "chess_set",
+   "title": "Chess Set",
+   "category": "tabletop clutter",
+   "rooms": [
+    "parlor",
+    "study"
+   ],
+   "description": "Marble chessboard with all 32 black and white pieces set up for a game.",
+   "bytes": 350364,
+   "triangles": 9535,
+   "sourceTriangles": 76920,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 9,
+   "materials": 3,
+   "blendedMaterials": 0,
+   "size": [
+    0.551,
+    0.11,
+    0.548
+   ],
+   "bbox": {
+    "min": [
+     -0.2741,
+     0.0019,
+     -0.2741
+    ],
+    "max": [
+     0.2766,
+     0.1121,
+     0.2741
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.001,
+    -0.002,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0.002,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "piece_rook_white_01",
+     "pivot": [
+      0.2026,
+      0.0174,
+      -0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_01",
+     "pivot": [
+      0.2026,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_bishop_white_01",
+     "pivot": [
+      0.0868,
+      0.0174,
+      -0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_queen_white",
+     "pivot": [
+      -0.0289,
+      0.0174,
+      -0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_king_white",
+     "pivot": [
+      0.0289,
+      0.0174,
+      -0.2026
+     ],
+     "note": "one of 32 pieces, each its own node (piece_<type>_<color>_<nn>)"
+    },
+    {
+     "node": "piece_knight_white_01",
+     "pivot": [
+      0.1447,
+      0.0174,
+      -0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "board",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the board"
+    },
+    {
+     "node": "piece_knight_white_02",
+     "pivot": [
+      -0.1447,
+      0.0174,
+      -0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_rook_white_02",
+     "pivot": [
+      -0.2026,
+      0.0174,
+      -0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_bishop_white_02",
+     "pivot": [
+      -0.0868,
+      0.0174,
+      -0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_02",
+     "pivot": [
+      0.1447,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_03",
+     "pivot": [
+      0.0868,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_04",
+     "pivot": [
+      0.0289,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_05",
+     "pivot": [
+      -0.0289,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_06",
+     "pivot": [
+      -0.0868,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_07",
+     "pivot": [
+      -0.1447,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_white_08",
+     "pivot": [
+      -0.2026,
+      0.0174,
+      -0.1447
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_rook_black_01",
+     "pivot": [
+      -0.2026,
+      0.0174,
+      0.2019
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_01",
+     "pivot": [
+      -0.2026,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_bishop_black_01",
+     "pivot": [
+      -0.0868,
+      0.0174,
+      0.2019
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_queen_black",
+     "pivot": [
+      -0.0289,
+      0.0174,
+      0.2019
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_king_black",
+     "pivot": [
+      0.0289,
+      0.0174,
+      0.2026
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_knight_black_01",
+     "pivot": [
+      -0.1447,
+      0.0174,
+      0.2019
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_knight_black_02",
+     "pivot": [
+      0.1447,
+      0.0174,
+      0.2019
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_rook_black_02",
+     "pivot": [
+      0.2026,
+      0.0174,
+      0.2019
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_bishop_black_02",
+     "pivot": [
+      0.0868,
+      0.0174,
+      0.2019
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_02",
+     "pivot": [
+      -0.1447,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_03",
+     "pivot": [
+      -0.0868,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_04",
+     "pivot": [
+      -0.0289,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_05",
+     "pivot": [
+      0.0289,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_06",
+     "pivot": [
+      0.0868,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_07",
+     "pivot": [
+      0.1447,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    },
+    {
+     "node": "piece_pawn_black_08",
+     "pivot": [
+      0.2026,
+      0.0174,
+      0.144
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "Tip a few pieces over or sweep some off the board. Simplified from 77k to 9.5k triangles.",
+   "source": "https://polyhaven.com/a/chess_set",
+   "authors": [
+    "Riley Queen"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "lion_head.glb",
+   "slug": "lion_head",
+   "title": "Lion Head",
+   "category": "tabletop clutter",
+   "rooms": [
+    "parlor",
+    "study",
+    "foyer"
+   ],
+   "description": "Blackened bronze lion head with a full mane on a square plinth.",
+   "bytes": 162640,
+   "triangles": 7600,
+   "sourceTriangles": 47214,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.321,
+    0.436,
+    0.207
+   ],
+   "bbox": {
+    "min": [
+     -0.1622,
+     0.0005,
+     -0.1033
+    ],
+    "max": [
+     0.1585,
+     0.4363,
+     0.1033
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.002,
+    0,
+    0
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/lion_head",
+   "authors": [
+    "Tina"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "ottoman_01.glb",
+   "slug": "Ottoman_01",
+   "title": "Ottoman 01",
+   "category": "seating",
+   "rooms": [
+    "parlor",
+    "master bedroom"
+   ],
+   "description": "Fat rectangular footstool in cracked dark brown leather on stubby legs.",
+   "bytes": 379584,
+   "triangles": 4240,
+   "sourceTriangles": 4240,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.885,
+    0.624,
+    0.621
+   ],
+   "bbox": {
+    "min": [
+     -0.4402,
+     0,
+     -0.3097
+    ],
+    "max": [
+     0.4444,
+     0.6243,
+     0.3115
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.002,
+    0,
+    -0.001
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/Ottoman_01",
+   "authors": [
+    "Caspian Fortune"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "round_wooden_table_02.glb",
+   "slug": "round_wooden_table_02",
+   "title": "Round Wooden Table 02",
+   "category": "table",
+   "rooms": [
+    "parlor",
+    "long hall",
+    "master bedroom"
+   ],
+   "description": "Small round dark table whose top sits on a square panelled cupboard base with thin splayed legs.",
+   "bytes": 236464,
+   "triangles": 4254,
+   "sourceTriangles": 4254,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.796,
+    0.746,
+    0.796
+   ],
+   "bbox": {
+    "min": [
+     -0.3981,
+     0,
+     -0.3981
+    ],
+    "max": [
+     0.3981,
+     0.746,
+     0.3981
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/round_wooden_table_02",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "spinning_wheel_01.glb",
+   "slug": "spinning_wheel_01",
+   "title": "Spinning Wheel 01",
+   "category": "floor clutter",
+   "rooms": [
+    "parlor",
+    "master bedroom",
+    "back hall"
+   ],
+   "description": "Old wooden spinning wheel with a large spoked drive wheel, treadle, flyer and three turned legs.",
+   "bytes": 593976,
+   "triangles": 11391,
+   "sourceTriangles": 52023,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.489,
+    0.966,
+    1.024
+   ],
+   "bbox": {
+    "min": [
+     -0.2201,
+     0.0001,
+     -0.4741
+    ],
+    "max": [
+     0.2693,
+     0.9658,
+     0.5503
+    ]
+   },
+   "origin": "base center of the body (overhangs put it x -0.02 m from the middle of the bounding box)",
+   "originOffset": [
+    -0.025,
+    0,
+    -0.038
+   ],
+   "front": "+X (flat side of the wheel)",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Long axis is Z (1.02 m); the wheel faces +X and -X. Stand it along a wall.",
+   "source": "https://polyhaven.com/a/spinning_wheel_01",
+   "authors": [
+    "Sofia Pahaoja"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "painted_wooden_stool.glb",
+   "slug": "painted_wooden_stool",
+   "title": "Painted Wooden Stool",
+   "category": "seating",
+   "rooms": [
+    "bath",
+    "kitchen"
+   ],
+   "description": "Square four-legged stool in chipped cream paint with rusty brown wear on the edges.",
+   "bytes": 90468,
+   "triangles": 676,
+   "sourceTriangles": 676,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.385,
+    0.579,
+    0.406
+   ],
+   "bbox": {
+    "min": [
+     -0.1875,
+     -0.001,
+     -0.1898
+    ],
+    "max": [
+     0.1974,
+     0.5779,
+     0.2163
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    -0.005,
+    0.001,
+    -0.013
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Bath stool.",
+   "source": "https://polyhaven.com/a/painted_wooden_stool",
+   "authors": [
+    "Kirill Sannikov"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_stool_01.glb",
+   "slug": "wooden_stool_01",
+   "title": "Wooden Stool 01",
+   "category": "seating",
+   "rooms": [
+    "bath",
+    "kitchen",
+    "cellar stairs"
+   ],
+   "description": "Three-legged turned milking stool with a worn round seat, grey with age.",
+   "bytes": 138012,
+   "triangles": 3800,
+   "sourceTriangles": 10946,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.424,
+    0.437,
+    0.442
+   ],
+   "bbox": {
+    "min": [
+     -0.2123,
+     0.0009,
+     -0.2209
+    ],
+    "max": [
+     0.2119,
+     0.4374,
+     0.2209
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    -0.001,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/wooden_stool_01",
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "book_encyclopedia_set_01.glb",
+   "slug": "book_encyclopedia_set_01",
+   "title": "Book Encyclopedia Set 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "study",
+    "parlor",
+    "master bedroom"
+   ],
+   "description": "Row of twenty matching leather-bound encyclopedia volumes with tan spines and black and gilt bands.",
+   "bytes": 415728,
+   "triangles": 20388,
+   "sourceTriangles": 67306,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 5,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    0.551,
+    0.237,
+    0.162
+   ],
+   "bbox": {
+    "min": [
+     -0.0193,
+     0,
+     -0.0609
+    ],
+    "max": [
+     0.532,
+     0.2374,
+     0.101
+    ]
+   },
+   "origin": "under the first volume; the row runs along +X to x = 0.53",
+   "originOffset": [
+    -0.256,
+    0,
+    -0.02
+   ],
+   "front": "+Z (spines)",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "book_encyclopedia_set_01_book01",
+     "pivot": [
+      0,
+      0,
+      0.101
+     ],
+     "note": "one volume; 20 nodes book01 to book20, about 1,000 triangles each"
+    },
+    {
+     "node": "book_encyclopedia_set_01_book02",
+     "pivot": [
+      0.0346,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book03",
+     "pivot": [
+      0.0615,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book04",
+     "pivot": [
+      0.0877,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book05",
+     "pivot": [
+      0.1103,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book06",
+     "pivot": [
+      0.1312,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book07",
+     "pivot": [
+      0.1542,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book08",
+     "pivot": [
+      0.1779,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book09",
+     "pivot": [
+      0.2007,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book10",
+     "pivot": [
+      0.2235,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book11",
+     "pivot": [
+      0.2447,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book12",
+     "pivot": [
+      0.2677,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book13",
+     "pivot": [
+      0.3002,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book14",
+     "pivot": [
+      0.3387,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book15",
+     "pivot": [
+      0.376,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book16",
+     "pivot": [
+      0.4081,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book17",
+     "pivot": [
+      0.4412,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book18",
+     "pivot": [
+      0.4742,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book19",
+     "pivot": [
+      0.4963,
+      0,
+      0.101
+     ],
+     "note": ""
+    },
+    {
+     "node": "book_encyclopedia_set_01_book20",
+     "pivot": [
+      0.5201,
+      0,
+      0.101
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "Origin is under the first volume (x = 0), the row runs to x = 0.53. Every volume is its own node: stand a few on a shelf, stack some flat, drop one on the floor. Use handfuls, not hundreds.",
+   "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "authors": [
+    "John Malcolm"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "binder_notebook.glb",
+   "slug": "binder_notebook",
+   "title": "Binder Notebook",
+   "category": "tabletop clutter",
+   "rooms": [
+    "study",
+    "master bedroom"
+   ],
+   "description": "Two brown leather ring-binder journals: one lying open on lined cream pages, one closed with a strap.",
+   "bytes": 87360,
+   "triangles": 2850,
+   "sourceTriangles": 18077,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.584,
+    0.025,
+    0.2
+   ],
+   "bbox": {
+    "min": [
+     -0.1567,
+     -0.0017,
+     -0.0996
+    ],
+    "max": [
+     0.427,
+     0.0232,
+     0.1
+    ]
+   },
+   "origin": "under the open journal; the closed one lies beside it toward +X",
+   "originOffset": [
+    -0.135,
+    0.002,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     -0.002,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "binder_notebook",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "the open journal at the origin"
+    },
+    {
+     "node": "binder_notebook_closed",
+     "pivot": [
+      0.2673,
+      0,
+      0
+     ],
+     "note": "the closed journal; node origin at x = +0.27"
+    }
+   ],
+   "notes": "Use for the story notes. Hide one node to use the other alone.",
+   "source": "https://polyhaven.com/a/binder_notebook",
+   "authors": [
+    "DaDrood"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "vintage_microscope.glb",
+   "slug": "vintage_microscope",
+   "title": "Vintage Microscope",
+   "category": "tabletop clutter",
+   "rooms": [
+    "study"
+   ],
+   "description": "Black and brass monocular microscope with a horseshoe foot, a three-lens turret and a round mirror.",
+   "bytes": 174064,
+   "triangles": 5824,
+   "sourceTriangles": 20631,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 2,
+   "blendedMaterials": 1,
+   "size": [
+    0.107,
+    0.4,
+    0.182
+   ],
+   "bbox": {
+    "min": [
+     -0.0548,
+     0,
+     -0.0836
+    ],
+    "max": [
+     0.052,
+     0.3996,
+     0.0983
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.001,
+    0,
+    -0.007
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "vintage_microscope_mirror_arm",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "mirror arm"
+    },
+    {
+     "node": "vintage_microscope_condenser",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_microscope_rack_mount_support",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_microscope_base",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_microscope_mirror_base",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_microscope_eye_piece",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "eyepiece tube"
+    },
+    {
+     "node": "vintage_microscope_adjustment",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_microscope_revolver",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "lens turret"
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/vintage_microscope",
+   "authors": [
+    "Luis José Fernández Rodríguez"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "vintage_wooden_drawer_01.glb",
+   "slug": "vintage_wooden_drawer_01",
+   "title": "Vintage Wooden Drawer 01",
+   "category": "storage",
+   "rooms": [
+    "study",
+    "back hall"
+   ],
+   "description": "Orange-brown six-drawer filing chest with brass label-holder pulls.",
+   "bytes": 305052,
+   "triangles": 5184,
+   "sourceTriangles": 5184,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    1.715,
+    1.091,
+    1.007
+   ],
+   "bbox": {
+    "min": [
+     -0.8576,
+     -0.0007,
+     -0.4403
+    ],
+    "max": [
+     0.8576,
+     1.0902,
+     0.5666
+    ]
+   },
+   "origin": "base center of the body (overhangs put it z -0.06 m from the middle of the bounding box)",
+   "originOffset": [
+    0,
+    0.001,
+    -0.063
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.001,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": true,
+    "suggested": 0.65,
+    "why": "1.72 m wide and 1.01 m deep is oversized; 0.65x gives a 1.1 x 0.7 x 0.65 m chest"
+   },
+   "movableParts": [
+    {
+     "node": "vintage_wooden_drawer_01_body",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_wooden_drawer_01_drawer01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "drawer, slide along +Z; six nodes drawer01 to drawer06"
+    },
+    {
+     "node": "vintage_wooden_drawer_01_drawer02",
+     "pivot": [
+      0,
+      0,
+      0.0282
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_wooden_drawer_01_drawer03",
+     "pivot": [
+      0,
+      0,
+      0.0954
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_wooden_drawer_01_drawer04",
+     "pivot": [
+      0,
+      0,
+      0.0359
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_wooden_drawer_01_drawer05",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "vintage_wooden_drawer_01_drawer06",
+     "pivot": [
+      0,
+      0,
+      0.0394
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/vintage_wooden_drawer_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_barrels_01.glb",
+   "slug": "wooden_barrels_01",
+   "title": "Wooden Barrels 01",
+   "category": "floor clutter",
+   "rooms": [
+    "cellar stairs",
+    "back hall"
+   ],
+   "description": "Two whole upright oak barrels and the wreck of a third: seventeen loose staves, hoops, half shells and head boards scattered on the floor.",
+   "bytes": 466984,
+   "triangles": 11690,
+   "sourceTriangles": 33142,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 9,
+   "materials": 3,
+   "blendedMaterials": 0,
+   "size": [
+    4.44,
+    0.953,
+    3.343
+   ],
+   "bbox": {
+    "min": [
+     -2.3323,
+     -0.0387,
+     -1.9308
+    ],
+    "max": [
+     2.1079,
+     0.9146,
+     1.4119
+    ]
+   },
+   "origin": "floor level, roughly in the middle of the scatter (it is a kit: use the node pivots)",
+   "originOffset": [
+    0.112,
+    0.039,
+    0.259
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.039,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wooden_barrels_01_barrel01",
+     "pivot": [
+      1.4757,
+      0,
+      -1.5609
+     ],
+     "note": "whole barrel, 0.74 m across and 0.91 m tall, at x = +1.48, z = -1.56"
+    },
+    {
+     "node": "wooden_barrels_01_barrel02",
+     "pivot": [
+      -0.9395,
+      0,
+      -1.5611
+     ],
+     "note": "whole barrel at x = -0.94, z = -1.56"
+    },
+    {
+     "node": "wooden_barrels_01_piece01",
+     "pivot": [
+      -0.7385,
+      0.0001,
+      -0.0073
+     ],
+     "note": "half a smashed barrel shell (0.75 x 0.35 x 0.87 m); debris nodes run piece01 to piece17, each with its own origin"
+    },
+    {
+     "node": "wooden_barrels_01_piece02",
+     "pivot": [
+      -2.0365,
+      0.0053,
+      0.0127
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece03",
+     "pivot": [
+      0.3735,
+      0.0514,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece04",
+     "pivot": [
+      1.4656,
+      0.0562,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece05",
+     "pivot": [
+      1.759,
+      0.0527,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece06",
+     "pivot": [
+      2.0727,
+      0.0515,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece07",
+     "pivot": [
+      1.1932,
+      0.0232,
+      -0.3303
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece08",
+     "pivot": [
+      0.741,
+      0,
+      1.0146
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece09",
+     "pivot": [
+      0.741,
+      0,
+      1.1257
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece10",
+     "pivot": [
+      -0.4425,
+      0.0351,
+      0.6909
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece11",
+     "pivot": [
+      -0.4437,
+      0.0352,
+      1.0923
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece12",
+     "pivot": [
+      -0.4513,
+      0.0353,
+      1.3418
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece13",
+     "pivot": [
+      -1.4106,
+      0.0373,
+      0.6418
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece14",
+     "pivot": [
+      -1.3833,
+      0.0371,
+      0.9452
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece15",
+     "pivot": [
+      1.2678,
+      -0.0095,
+      1.0757
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece16",
+     "pivot": [
+      1.4985,
+      -0.0095,
+      1.0711
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_barrels_01_piece17",
+     "pivot": [
+      1.6882,
+      -0.0132,
+      1.0601
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "A kit, not one object: the bounding box is 4.4 x 3.3 m. Pick nodes out of it, re-parent them and place them yourself (a smashed barrel at the foot of the cellar stairs).",
+   "source": "https://polyhaven.com/a/wooden_barrels_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_ladder_02.glb",
+   "slug": "wooden_ladder_02",
+   "title": "Wooden Ladder 02",
+   "category": "floor clutter",
+   "rooms": [
+    "back hall",
+    "cellar stairs"
+   ],
+   "description": "Paint-spattered wooden A-frame step ladder standing open.",
+   "bytes": 340456,
+   "triangles": 6126,
+   "sourceTriangles": 6126,
+   "tier": "ordinary",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.99,
+    1.722,
+    0.618
+   ],
+   "bbox": {
+    "min": [
+     -0.5371,
+     -0.0016,
+     -0.3121
+    ],
+    "max": [
+     0.4524,
+     1.7206,
+     0.306
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0.042,
+    0.002,
+    0.003
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.002,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Footprint 0.99 x 0.62 m. The treads are on the -X side, the prop legs on +X.",
+   "source": "https://polyhaven.com/a/wooden_ladder_02",
+   "authors": [
+    "JN_3DPRINTINGNERD"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "large_iron_gate.glb",
+   "slug": "large_iron_gate",
+   "title": "Large Iron Gate",
+   "category": "floor clutter",
+   "rooms": [
+    "cellar stairs"
+   ],
+   "description": "Double wrought-iron gate with an arched top rail, spear-point pickets, a band of rings and a rusted lock box.",
+   "bytes": 530120,
+   "triangles": 33247,
+   "sourceTriangles": 38140,
+   "tier": "hero",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    2.95,
+    2.929,
+    0.097
+   ],
+   "bbox": {
+    "min": [
+     -1.475,
+     -0.0079,
+     -0.0358
+    ],
+    "max": [
+     1.475,
+     2.9208,
+     0.0615
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0.008,
+    -0.013
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.008,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 0.83,
+    "why": "2.92 m tall will not pass under a 2.45 m head; the 2.95 m width already suits the 3.0 m cellar gate opening, so either raise the opening or scale y alone by 0.83"
+   },
+   "movableParts": [
+    {
+     "node": "large_iron_gate_right_door",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "right leaf, spans x = 0 to +1.43"
+    },
+    {
+     "node": "large_iron_gate_bolt",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "sliding bolt at y = 0.98"
+    },
+    {
+     "node": "large_iron_gate_left_door",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "left leaf, spans x = -1.43 to 0"
+    },
+    {
+     "node": "large_iron_gate",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "fixed tie bar across the top at y = 2.2"
+    }
+   ],
+   "notes": "Origin at the bottom center between the leaves. The leaf nodes have their pivots at the gate center, NOT on the hinges: to swing a leaf, parent it to a group placed on its hinge line (x = -1.43 or x = +1.43) and rotate that group about Y. Only 0.10 m thick.",
+   "source": "https://polyhaven.com/a/large_iron_gate",
+   "authors": [
+    "Josh Dean"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_broom.glb",
+   "slug": "wooden_broom",
+   "title": "Wooden Broom",
+   "category": "floor clutter",
+   "rooms": [
+    "back hall",
+    "kitchen"
+   ],
+   "description": "Old push broom with a wide head of worn bristles and a long bare wooden handle.",
+   "bytes": 285052,
+   "triangles": 11539,
+   "sourceTriangles": 14258,
+   "tier": "ordinary",
+   "textureSize": 512,
+   "textures": 4,
+   "materials": 2,
+   "blendedMaterials": 0,
+   "size": [
+    0.49,
+    1.453,
+    0.113
+   ],
+   "bbox": {
+    "min": [
+     -0.2451,
+     -0.1223,
+     -0.0563
+    ],
+    "max": [
+     0.2451,
+     1.3309,
+     0.0563
+    ]
+   },
+   "origin": "NOT on the floor: on the handle axis 0.12 m above the bristle tips",
+   "originOffset": [
+    0,
+    0.122,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     -0.122,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "wooden_broom_bristles",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_broom_handle",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "wooden_broom",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    }
+   ],
+   "notes": "THE BRISTLE TIPS ARE 0.12 m BELOW THE ORIGIN: set position.y = floorY + 0.12, then lean it against a wall by rotating about X or Z. Bristles are opaque geometry.",
+   "source": "https://polyhaven.com/a/wooden_broom",
+   "authors": [
+    "Balen"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_candlestick.glb",
+   "slug": "wooden_candlestick",
+   "title": "Wooden Candlestick",
+   "category": "tabletop clutter",
+   "rooms": [
+    "any room"
+   ],
+   "description": "Turned wooden candlestick holding a half-burnt purple-brown candle.",
+   "bytes": 124672,
+   "triangles": 2853,
+   "sourceTriangles": 212992,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.097,
+    0.22,
+    0.099
+   ],
+   "bbox": {
+    "min": [
+     -0.0487,
+     0,
+     -0.0494
+    ],
+    "max": [
+     0.0485,
+     0.2196,
+     0.0491
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Scatter everywhere. No flame geometry: add a small emissive sprite and a point light at y = 0.23 if lit. Simplified from 213k to 2.9k triangles.",
+   "source": "https://polyhaven.com/a/wooden_candlestick",
+   "authors": [
+    "Josh Dean"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "ceramic_vase_01.glb",
+   "slug": "ceramic_vase_01",
+   "title": "Ceramic Vase 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "long hall",
+    "parlor",
+    "dining room"
+   ],
+   "description": "Plain white glazed bottle vase with a fluted lip.",
+   "bytes": 43176,
+   "triangles": 2848,
+   "sourceTriangles": 10296,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.204,
+    0.4,
+    0.203
+   ],
+   "bbox": {
+    "min": [
+     -0.1018,
+     0.0012,
+     -0.1013
+    ],
+    "max": [
+     0.1018,
+     0.4015,
+     0.1018
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    -0.001,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0.001,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/ceramic_vase_01",
+   "authors": [
+    "James Ray Cock"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "brass_vase_01.glb",
+   "slug": "brass_vase_01",
+   "title": "Brass Vase 01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "foyer",
+    "parlor",
+    "dining room"
+   ],
+   "description": "Tall polished brass trumpet vase with a faceted belly and a stepped foot.",
+   "bytes": 66268,
+   "triangles": 3799,
+   "sourceTriangles": 21440,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.227,
+    0.692,
+    0.227
+   ],
+   "bbox": {
+    "min": [
+     -0.1136,
+     0.0015,
+     -0.1136
+    ],
+    "max": [
+     0.1136,
+     0.6939,
+     0.1136
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    -0.001,
+    0
+   ],
+   "front": "any",
+   "mount": {
+    "type": "floor",
+    "point": [
+     0,
+     0.002,
+     0
+    ],
+    "note": "stands on the floor"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "",
+   "source": "https://polyhaven.com/a/brass_vase_01",
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "cheesebox_01.glb",
+   "slug": "CheeseBox_01",
+   "title": "CheeseBox_01",
+   "category": "tabletop clutter",
+   "rooms": [
+    "kitchen",
+    "back hall",
+    "study"
+   ],
+   "description": "Small shallow pine box with faded red stencilled lettering and a loose lid.",
+   "bytes": 75668,
+   "triangles": 884,
+   "sourceTriangles": 884,
+   "tier": "small",
+   "textureSize": 512,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.24,
+    0.066,
+    0.107
+   ],
+   "bbox": {
+    "min": [
+     -0.1202,
+     0,
+     -0.0532
+    ],
+    "max": [
+     0.1202,
+     0.066,
+     0.0534
+    ]
+   },
+   "origin": "base center",
+   "originOffset": [
+    0,
+    0,
+    0
+   ],
+   "front": "+Z",
+   "mount": {
+    "type": "tabletop",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "sits on a surface"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "CheeseBox_01",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": ""
+    },
+    {
+     "node": "CheeseBox_01_lid",
+     "pivot": [
+      0,
+      0.0023,
+      0
+     ],
+     "note": "lid; slide or lift it off"
+    }
+   ],
+   "notes": "",
+   "source": "https://polyhaven.com/a/CheeseBox_01",
+   "authors": [
+    "Gabriel Radić"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "service_pistol.glb",
+   "slug": "service_pistol",
+   "title": "Service Pistol",
+   "category": "weapon",
+   "rooms": [
+    "player viewmodel",
+    "study"
+   ],
+   "description": "Worn steel service pistol with chequered wooden grips, plus a loaded magazine, an empty magazine and one loose cartridge.",
+   "bytes": 558848,
+   "triangles": 19344,
+   "sourceTriangles": 19344,
+   "tier": "hero",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.302,
+    0.256,
+    0.032
+   ],
+   "bbox": {
+    "min": [
+     -0.1278,
+     -0.0521,
+     -0.0161
+    ],
+    "max": [
+     0.1738,
+     0.2037,
+     0.0157
+    ]
+   },
+   "origin": "inside the pistol frame just above the grip (the web of the hand)",
+   "originOffset": [
+    -0.023,
+    0.052,
+    0
+   ],
+   "front": "barrel points +X",
+   "mount": {
+    "type": "hand",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "held at the origin"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [
+    {
+     "node": "service_pistol_pistol_a",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "frame with the wooden grips; origin inside the frame just above the grip"
+    },
+    {
+     "node": "service_pistol_slide_a",
+     "pivot": [
+      0.0302,
+      0.061,
+      0
+     ],
+     "note": "slide; move along -X to rack it"
+    },
+    {
+     "node": "service_pistol_magazine_loaded",
+     "pivot": [
+      -0.1,
+      0,
+      0
+     ],
+     "note": "loose loaded magazine standing 0.10 m behind the gun: hide it in the viewmodel, use it as the ammo pickup"
+    },
+    {
+     "node": "service_pistol_magazine_empty",
+     "pivot": [
+      -0.1,
+      0.15,
+      0
+     ],
+     "note": "loose empty magazine floating 0.15 m above the loaded one: hide it or use it as a dropped-magazine prop"
+    },
+    {
+     "node": "service_pistol_bullet",
+     "pivot": [
+      0,
+      0,
+      0
+     ],
+     "note": "single cartridge under the barrel"
+    },
+    {
+     "node": "service_pistol_hammer_a",
+     "pivot": [
+      -0.029,
+      0.0494,
+      0
+     ],
+     "note": "hammer, pivots about Z"
+    },
+    {
+     "node": "service_pistol_trigger_a",
+     "pivot": [
+      0.0512,
+      0.0358,
+      0
+     ],
+     "note": "trigger, pivots about Z"
+    }
+   ],
+   "notes": "The source packs two pistols; the blue-gripped variant (the _b nodes) is dropped here. For the viewmodel show only pistol_a, slide_a, hammer_a and trigger_a. The barrel points along +X and the sights are +Y, so rotate y by +90 degrees to aim down -Z. The gun alone is 0.22 m long and 0.13 m tall.",
+   "source": "https://polyhaven.com/a/service_pistol",
+   "authors": [
+    "Mateusz Sadek"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "file": "wooden_axe.glb",
+   "slug": "wooden_axe",
+   "title": "Wooden Axe",
+   "category": "weapon",
+   "rooms": [
+    "player viewmodel",
+    "back hall"
+   ],
+   "description": "Felling axe with a dark forged head and a pale, worn hickory handle wrapped in black tape at the butt.",
+   "bytes": 311488,
+   "triangles": 3348,
+   "sourceTriangles": 3348,
+   "tier": "small",
+   "textureSize": 1024,
+   "textures": 3,
+   "materials": 1,
+   "blendedMaterials": 0,
+   "size": [
+    0.047,
+    0.63,
+    0.214
+   ],
+   "bbox": {
+    "min": [
+     -0.0238,
+     -0.2186,
+     -0.0359
+    ],
+    "max": [
+     0.0233,
+     0.4117,
+     0.1784
+    ]
+   },
+   "origin": "on the handle axis at the grip, 0.22 m above the butt end",
+   "originOffset": [
+    0,
+    0.219,
+    -0.071
+   ],
+   "front": "blade edge faces +Z",
+   "mount": {
+    "type": "hand",
+    "point": [
+     0,
+     0,
+     0
+    ],
+    "note": "held at the origin"
+   },
+   "scale": {
+    "wrong": false,
+    "suggested": 1
+   },
+   "movableParts": [],
+   "notes": "Stands head-up along +Y with the origin on the handle where the hand grips, 0.22 m above the butt. The cutting edge points +Z. 0.63 m long.",
+   "source": "https://polyhaven.com/a/wooden_axe",
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "license": "CC0-1.0"
+  }
+ ],
+ "finishes": [
+  {
+   "slug": "decrepit_wallpaper",
+   "title": "Decrepit Wallpaper",
+   "files": {
+    "diff": "decrepit_wallpaper/decrepit_wallpaper_diff_1k.jpg",
+    "nor_gl": "decrepit_wallpaper/decrepit_wallpaper_nor_gl_1k.jpg",
+    "arm": "decrepit_wallpaper/decrepit_wallpaper_arm_1k.jpg"
+   },
+   "bytes": 347499,
+   "repoFolder": "textures/wall/decrepit_wallpaper/",
+   "tileMeters": 2.5,
+   "use": "wall",
+   "rooms": [
+    "foyer",
+    "long hall",
+    "master bedroom"
+   ],
+   "description": "Grey-olive wallpaper with brown water streaks and scratches running down it; reads as damp, faded paper.",
+   "source": "https://polyhaven.com/a/decrepit_wallpaper",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "peeling_painted_wall",
+   "title": "Peeling Painted Wall",
+   "files": {
+    "diff": "peeling_painted_wall/peeling_painted_wall_diff_1k.jpg",
+    "nor_gl": "peeling_painted_wall/peeling_painted_wall_nor_gl_1k.jpg",
+    "arm": "peeling_painted_wall/peeling_painted_wall_arm_1k.jpg"
+   },
+   "bytes": 377495,
+   "repoFolder": "textures/wall/peeling_painted_wall/",
+   "tileMeters": 1.8,
+   "use": "wall",
+   "rooms": [
+    "kitchen",
+    "bath",
+    "back hall"
+   ],
+   "description": "Dusty rose paint, crazed all over, with flakes missing down to grey plaster.",
+   "source": "https://polyhaven.com/a/peeling_painted_wall",
+   "authors": [
+    "Dimitrios Savva"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "floral_jacquard",
+   "title": "Floral Jacquard",
+   "files": {
+    "diff": "floral_jacquard/floral_jacquard_diff_1k.jpg",
+    "nor_gl": "floral_jacquard/floral_jacquard_nor_gl_1k.jpg",
+    "arm": "floral_jacquard/floral_jacquard_arm_1k.jpg"
+   },
+   "bytes": 1072836,
+   "repoFolder": "textures/fabric/floral_jacquard/",
+   "tileMeters": [
+    0.253,
+    0.384
+   ],
+   "use": "wall (damask), drape, upholstery",
+   "rooms": [
+    "parlor",
+    "dining room",
+    "study"
+   ],
+   "description": "Charcoal woven damask with a raised floral motif. For wallpaper, scale one repeat up to about 0.6 x 0.9 m and tint it.",
+   "source": "https://polyhaven.com/a/floral_jacquard",
+   "authors": [
+    "colormass",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "quatrefoil_jacquard_fabric",
+   "title": "Quatrefoil Jacquard Fabric",
+   "files": {
+    "diff": "quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_1k.jpg",
+    "nor_gl": "quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_nor_gl_1k.jpg",
+    "arm": "quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_arm_1k.jpg"
+   },
+   "bytes": 470790,
+   "repoFolder": "textures/fabric/quatrefoil_jacquard_fabric/",
+   "tileMeters": [
+    0.28,
+    0.284
+   ],
+   "use": "wall (damask), drape, upholstery",
+   "rooms": [
+    "dining room",
+    "master bedroom",
+    "parlor"
+   ],
+   "description": "Deep red fabric with a small woven quatrefoil lattice; the pattern lives mostly in the normal and roughness maps.",
+   "source": "https://polyhaven.com/a/quatrefoil_jacquard_fabric",
+   "authors": [
+    "colormass",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "herringbone_parquet",
+   "title": "Herringbone Parquet",
+   "files": {
+    "diff": "herringbone_parquet/herringbone_parquet_diff_1k.jpg",
+    "nor_gl": "herringbone_parquet/herringbone_parquet_nor_gl_1k.jpg",
+    "arm": "herringbone_parquet/herringbone_parquet_arm_1k.jpg"
+   },
+   "bytes": 262391,
+   "repoFolder": "textures/floor/herringbone_parquet/",
+   "tileMeters": 3.4,
+   "use": "floor",
+   "rooms": [
+    "foyer",
+    "parlor",
+    "dining room",
+    "study"
+   ],
+   "description": "Honey-brown herringbone parquet with a satin finish and light wear.",
+   "source": "https://polyhaven.com/a/herringbone_parquet",
+   "authors": [
+    "Jenelle van Heerden",
+    "Sergej Majboroda"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "dirty_carpet",
+   "title": "Dirty Carpet",
+   "files": {
+    "diff": "dirty_carpet/dirty_carpet_diff_1k.jpg",
+    "nor_gl": "dirty_carpet/dirty_carpet_nor_gl_1k.jpg",
+    "arm": "dirty_carpet/dirty_carpet_arm_1k.jpg"
+   },
+   "bytes": 798466,
+   "repoFolder": "textures/fabric/dirty_carpet/",
+   "tileMeters": 0.6,
+   "use": "rug, hall runner",
+   "rooms": [
+    "long hall",
+    "master bedroom",
+    "parlor"
+   ],
+   "description": "Near-black loop-pile carpet with dull olive flecks and grime.",
+   "source": "https://polyhaven.com/a/dirty_carpet",
+   "authors": [
+    "Rohit Seervi"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "velour_velvet",
+   "title": "Velour Velvet",
+   "files": {
+    "diff": "velour_velvet/velour_velvet_diff_1k.jpg",
+    "nor_gl": "velour_velvet/velour_velvet_nor_gl_1k.jpg",
+    "arm": "velour_velvet/velour_velvet_arm_1k.jpg"
+   },
+   "bytes": 535759,
+   "repoFolder": "textures/fabric/velour_velvet/",
+   "tileMeters": [
+    0.284,
+    0.273
+   ],
+   "use": "drape, upholstery",
+   "rooms": [
+    "parlor",
+    "dining room",
+    "master bedroom"
+   ],
+   "description": "Crimson velvet with a patchy crushed nap; heavy curtain cloth.",
+   "source": "https://polyhaven.com/a/velour_velvet",
+   "authors": [
+    "colormass",
+    "Rico Cilliers"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "castle_brick_02_red",
+   "title": "Castle Brick 02 Red",
+   "files": {
+    "diff": "castle_brick_02_red/castle_brick_02_red_diff_1k.jpg",
+    "nor_gl": "castle_brick_02_red/castle_brick_02_red_nor_gl_1k.jpg",
+    "arm": "castle_brick_02_red/castle_brick_02_red_arm_1k.jpg"
+   },
+   "bytes": 935255,
+   "repoFolder": "textures/brick/castle_brick_02_red/",
+   "tileMeters": 1.5,
+   "use": "fireplace firebox, cellar wall",
+   "rooms": [
+    "parlor",
+    "study",
+    "cellar stairs",
+    "kitchen"
+   ],
+   "description": "Old rounded red brick, soot-dark in the joints with pale lime stains.",
+   "source": "https://polyhaven.com/a/castle_brick_02_red",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "wooden_panels",
+   "title": "Wooden Panels",
+   "files": {
+    "diff": "wooden_panels/wooden_panels_diff_1k.jpg",
+    "nor_gl": "wooden_panels/wooden_panels_nor_gl_1k.jpg",
+    "arm": "wooden_panels/wooden_panels_arm_1k.jpg"
+   },
+   "bytes": 355128,
+   "repoFolder": "textures/wood/wooden_panels/",
+   "tileMeters": 2.1,
+   "use": "wainscot, wall panelling, doors",
+   "rooms": [
+    "study",
+    "dining room",
+    "long hall"
+   ],
+   "description": "Red-brown stained raised panels, two columns by five rows per repeat, worn at the edges.",
+   "source": "https://polyhaven.com/a/wooden_panels",
+   "authors": [
+    "Dimitrios Savva"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "dark_paneled_wood",
+   "title": "Dark Paneled Wood",
+   "files": {
+    "diff": "dark_paneled_wood/dark_paneled_wood_diff_1k.jpg",
+    "nor_gl": "dark_paneled_wood/dark_paneled_wood_nor_gl_1k.jpg",
+    "arm": "dark_paneled_wood/dark_paneled_wood_arm_1k.jpg"
+   },
+   "bytes": 545800,
+   "repoFolder": "textures/wood/dark_paneled_wood/",
+   "tileMeters": 1.4,
+   "use": "coffered ceiling, wall panelling",
+   "rooms": [
+    "study",
+    "parlor",
+    "foyer"
+   ],
+   "description": "Almost black lacquered square coffers, six by six per repeat.",
+   "source": "https://polyhaven.com/a/dark_paneled_wood",
+   "authors": [
+    "Dimitrios Savva"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "floor_tiles_06",
+   "title": "Floor Tiles 06",
+   "files": {
+    "diff": "floor_tiles_06/floor_tiles_06_diff_1k.jpg",
+    "nor_gl": "floor_tiles_06/floor_tiles_06_nor_gl_1k.jpg",
+    "arm": "floor_tiles_06/floor_tiles_06_arm_1k.jpg"
+   },
+   "bytes": 192740,
+   "repoFolder": "textures/tile/floor_tiles_06/",
+   "tileMeters": 3,
+   "use": "floor",
+   "rooms": [
+    "foyer",
+    "kitchen",
+    "bath"
+   ],
+   "description": "Worn grey and off-white marble checkerboard, four by four tiles per repeat (each tile 0.75 m).",
+   "source": "https://polyhaven.com/a/floor_tiles_06",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "white_rough_plaster",
+   "title": "White Rough Plaster",
+   "files": {
+    "diff": "white_rough_plaster/white_rough_plaster_diff_1k.jpg",
+    "nor_gl": "white_rough_plaster/white_rough_plaster_nor_gl_1k.jpg",
+    "arm": "white_rough_plaster/white_rough_plaster_arm_1k.jpg"
+   },
+   "bytes": 743910,
+   "repoFolder": "textures/wall/white_rough_plaster/",
+   "tileMeters": 1,
+   "use": "ceiling, wall",
+   "rooms": [
+    "every ceiling",
+    "bath",
+    "back hall"
+   ],
+   "description": "White paint blistering off grey plaster in large patches; a stained, failing ceiling. Tile it at 2 m to hide the repeat.",
+   "source": "https://polyhaven.com/a/white_rough_plaster",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "license": "CC0-1.0"
+  },
+  {
+   "slug": "worn_cracked_plaster",
+   "title": "Worn Cracked Plaster",
+   "files": {
+    "diff": "worn_cracked_plaster/worn_cracked_plaster_diff_1k.jpg",
+    "nor_gl": "worn_cracked_plaster/worn_cracked_plaster_nor_gl_1k.jpg",
+    "arm": "worn_cracked_plaster/worn_cracked_plaster_arm_1k.jpg"
+   },
+   "bytes": 443467,
+   "repoFolder": "textures/wall/worn_cracked_plaster/",
+   "tileMeters": 1.8,
+   "use": "ceiling, wall",
+   "rooms": [
+    "cellar stairs",
+    "kitchen",
+    "back hall"
+   ],
+   "description": "Dirty beige plaster covered in a fine crazed crack network.",
+   "source": "https://polyhaven.com/a/worn_cracked_plaster",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "license": "CC0-1.0"
+  }
+ ]
+}

@@ -1,0 +1,3816 @@
+{
+ "generated_by": "tools/audio/build_samples.py",
+ "date_checked": "2026-12-30",
+ "levels_dbfs": {
+  "creature_shot": [
+   "peak",
+   -1.5
+  ],
+  "creature_loop": [
+   "rms",
+   -20.0,
+   -1.5
+  ],
+  "foley": [
+   "peak",
+   -3.0
+  ],
+  "foley_soft": [
+   "peak",
+   -9.0
+  ],
+  "body": [
+   "peak",
+   -3.0
+  ],
+  "body_loop": [
+   "rms",
+   -22.0,
+   -2.0
+  ],
+  "weapon": [
+   "peak",
+   -1.0
+  ],
+  "ui": [
+   "peak",
+   -6.0
+  ],
+  "bed": [
+   "rms",
+   -26.0,
+   -3.0
+  ],
+  "house": [
+   "peak",
+   -3.0
+  ],
+  "sting": [
+   "peak",
+   -1.5
+  ]
+ },
+ "total_bytes": 3301203,
+ "files": [
+  {
+   "file": "axe_hit_1.mp3",
+   "bytes": 10971,
+   "seconds": 0.845,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.3,
+    "rms_db": -21.0,
+    "rms_a_db": -26.8,
+    "laptop_loss_db": 2.8,
+    "laptop_loss_a_db": 0.3,
+    "head_db": -88.1,
+    "tail_db": -120.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Smice_6/sounds/536528/",
+     "site": "Freesound",
+     "author": "Smice_6",
+     "title": "Chop Off Head With Axe.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_536528/536528-hq.mp3",
+     "raw_sha256": "40ba83b393e229d795f8b1f4929f3bf91042bd6fe6b091d2034065592081e699",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "axe_hit_2.mp3",
+   "bytes": 9717,
+   "seconds": 0.754,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.2,
+    "rms_db": -20.0,
+    "rms_a_db": -24.1,
+    "laptop_loss_db": 2.2,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -71.3,
+    "tail_db": -125.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Smice_6/sounds/536528/",
+     "site": "Freesound",
+     "author": "Smice_6",
+     "title": "Chop Off Head With Axe.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_536528/536528-hq.mp3",
+     "raw_sha256": "40ba83b393e229d795f8b1f4929f3bf91042bd6fe6b091d2034065592081e699",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/rpg-audio",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "RPG Audio",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_rpg-audio/pack.zip",
+     "raw_sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+     "member": "kenney_rpg-audio/x/Audio/chop.ogg"
+    }
+   ]
+  },
+  {
+   "file": "axe_swing_1.mp3",
+   "bytes": 4702,
+   "seconds": 0.32,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.5,
+    "rms_db": -19.7,
+    "rms_a_db": -23.7,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -74.0,
+    "tail_db": -104.1
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/qubodup/sounds/59998/",
+     "site": "Freesound",
+     "author": "qubodup",
+     "title": "Weapon Swing Air Sound",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_59998/59998-hq.mp3",
+     "raw_sha256": "3416d1c105556e73f3c3b046fbe44a3fb38ea4c4a106e90965140f3140402a30",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "axe_swing_2.mp3",
+   "bytes": 4388,
+   "seconds": 0.306,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.6,
+    "rms_db": -22.5,
+    "rms_a_db": -26.7,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -111.8,
+    "tail_db": -154.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/rpg-sound-pack",
+     "site": "OpenGameArt",
+     "author": "artisticdude",
+     "title": "RPG Sound Pack",
+     "license": "CC0 1.0",
+     "raw_download": "oga_rpg-sound-pack/rpg_sound_pack.zip",
+     "raw_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+     "member": "oga_rpg-sound-pack/x/RPG Sound Pack/battle/swing.wav"
+    }
+   ]
+  },
+  {
+   "file": "body_fall.mp3",
+   "bytes": 10344,
+   "seconds": 0.8,
+   "family": "body",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.3,
+    "rms_db": -20.9,
+    "rms_a_db": -26.8,
+    "laptop_loss_db": 2.0,
+    "laptop_loss_a_db": 0.3,
+    "head_db": -92.6,
+    "tail_db": -120.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Project_Trident/sounds/128103/",
+     "site": "Freesound",
+     "author": "Project_Trident",
+     "title": "Wooden Floor Body Slams",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_128103/128103-hq.mp3",
+     "raw_sha256": "56e29c14ca0ec3c6ed7c13117ef7647d9b721c84027eafb73bc02a04d7cca738",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "breath_panic_loop.mp3",
+   "bytes": 83069,
+   "seconds": 6.85,
+   "family": "body_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -4.1,
+    "rms_db": -22.7,
+    "rms_a_db": -22.6,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -46.1,
+    "tail_db": -29.7
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/casiba842/sounds/554307/",
+     "site": "Freesound",
+     "author": "casiba842",
+     "title": "Scared Male Heavy Breathing",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_554307/554307-hq.mp3",
+     "raw_sha256": "3a6ddf5c6a97f63e633c53f4c7dfeef1348682879c2e3071fdf076a614a15151",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "clock_strike.mp3",
+   "bytes": 36675,
+   "seconds": 2.996,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -24.4,
+    "rms_a_db": -29.8,
+    "laptop_loss_db": 0.8,
+    "laptop_loss_a_db": 0.2,
+    "head_db": -49.3,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/bell-dingschimes",
+     "site": "OpenGameArt",
+     "author": "PWL",
+     "title": "Bell dings/chimes",
+     "license": "CC0 1.0",
+     "raw_download": "oga_bell-dingschimes/bell_ding3.wav",
+     "raw_sha256": "99b9cdb7b9536c97c6738f1e0762cc40a3e7ef81bc774b0b6e0322aa70c96434",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactBell_heavy_001.ogg"
+    }
+   ]
+  },
+  {
+   "file": "clock_tick_loop.mp3",
+   "bytes": 28839,
+   "seconds": 2.35,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -30.5,
+    "rms_a_db": -29.7,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -180.0,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/tick_004.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactWood_medium_002.ogg"
+    }
+   ]
+  },
+  {
+   "file": "creak_1.mp3",
+   "bytes": 9717,
+   "seconds": 0.74,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.9,
+    "rms_db": -32.0,
+    "rms_a_db": -32.6,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -77.0,
+    "tail_db": -121.8
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+     "site": "Freesound",
+     "author": "Rudmer_Rotteveel",
+     "title": "Creaking Wood 4 Steps",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_502507/502507-hq.mp3",
+     "raw_sha256": "281038b2275da5ab8a377f70b6af5b4f91f03521994004679272342726431ddf",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "creak_2.mp3",
+   "bytes": 9090,
+   "seconds": 0.69,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.6,
+    "rms_db": -26.6,
+    "rms_a_db": -27.5,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -98.5,
+    "tail_db": -114.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+     "site": "Freesound",
+     "author": "Rudmer_Rotteveel",
+     "title": "Creaking Wood 4 Steps",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_502507/502507-hq.mp3",
+     "raw_sha256": "281038b2275da5ab8a377f70b6af5b4f91f03521994004679272342726431ddf",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "creak_3.mp3",
+   "bytes": 13479,
+   "seconds": 1.05,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -31.2,
+    "rms_a_db": -31.7,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -88.0,
+    "tail_db": -129.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+     "site": "Freesound",
+     "author": "Rudmer_Rotteveel",
+     "title": "Creaking Wood 4 Steps",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_502507/502507-hq.mp3",
+     "raw_sha256": "281038b2275da5ab8a377f70b6af5b4f91f03521994004679272342726431ddf",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "creak_4.mp3",
+   "bytes": 12852,
+   "seconds": 1.01,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -32.6,
+    "rms_a_db": -32.7,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -103.6,
+    "tail_db": -120.9
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/",
+     "site": "Freesound",
+     "author": "Rudmer_Rotteveel",
+     "title": "Creaking Wood 4 Steps",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_502507/502507-hq.mp3",
+     "raw_sha256": "281038b2275da5ab8a377f70b6af5b4f91f03521994004679272342726431ddf",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "creak_5.mp3",
+   "bytes": 7209,
+   "seconds": 0.547,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.7,
+    "rms_db": -17.4,
+    "rms_a_db": -17.2,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -54.6,
+    "tail_db": -92.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/qubodup/sounds/802576/",
+     "site": "Freesound",
+     "author": "qubodup",
+     "title": "Creaking Floorboards 04",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_802576/802576-hq.mp3",
+     "raw_sha256": "d2c95b94721e5fd360e17718fea6587fc5ec5145275038a1f5b0f05f00e7f459",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "creak_6.mp3",
+   "bytes": 13165,
+   "seconds": 1.038,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -20.8,
+    "rms_a_db": -20.5,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -74.9,
+    "tail_db": -139.8
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/rpg-audio",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "RPG Audio",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_rpg-audio/pack.zip",
+     "raw_sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+     "member": "kenney_rpg-audio/x/Audio/creak2.ogg"
+    }
+   ]
+  },
+  {
+   "file": "cumbert_chime.mp3",
+   "bytes": 4388,
+   "seconds": 0.29,
+   "family": "ui",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.4,
+    "rms_db": -16.8,
+    "rms_a_db": -20.1,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -63.4,
+    "tail_db": -131.3
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/confirmation_001.ogg"
+    }
+   ]
+  },
+  {
+   "file": "cumshas_breath_loop.mp3",
+   "bytes": 159869,
+   "seconds": 13.25,
+   "family": "creature_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.8,
+    "rms_db": -21.1,
+    "rms_a_db": -23.1,
+    "laptop_loss_db": 0.4,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -69.1,
+    "tail_db": -59.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Karma-Ron/sounds/486596/",
+     "site": "Freesound",
+     "author": "Karma-Ron",
+     "title": "SFX - Dragon Low Growls Breathing.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_486596/486596-hq.mp3",
+     "raw_sha256": "5ea967c60fad67e58256f8a9a632f618b068d26b2b94e7bf6cef93e681b297fa",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "cumshas_catch.mp3",
+   "bytes": 28525,
+   "seconds": 2.3,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.0,
+    "rms_db": -22.7,
+    "rms_a_db": -22.9,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -65.6,
+    "tail_db": -137.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Khrinx/sounds/565024/",
+     "site": "Freesound",
+     "author": "Khrinx",
+     "title": "Monster screech",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_565024/565024-hq.mp3",
+     "raw_sha256": "00252cba90e3c080b32782ba4ba464afade126cc5adb260ca9068be24d669380",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "cumshas_drag_loop.mp3",
+   "bytes": 72724,
+   "seconds": 5.983,
+   "family": "creature_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.5,
+    "rms_db": -20.6,
+    "rms_a_db": -23.3,
+    "laptop_loss_db": 0.8,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -28.8,
+    "tail_db": -16.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/fattirewhitey/sounds/397127/",
+     "site": "Freesound",
+     "author": "fattirewhitey",
+     "title": "SFX - Scratches on Wood.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_397127/397127-hq.mp3",
+     "raw_sha256": "b3e37437de77cb81b1643f1da11842e1101224743bb1c317c89f4f800e49ad08",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "cumshas_lost.mp3",
+   "bytes": 26018,
+   "seconds": 2.1,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -15.9,
+    "rms_a_db": -17.2,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -101.9,
+    "tail_db": -136.4
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Karma-Ron/sounds/486596/",
+     "site": "Freesound",
+     "author": "Karma-Ron",
+     "title": "SFX - Dragon Low Growls Breathing.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_486596/486596-hq.mp3",
+     "raw_sha256": "5ea967c60fad67e58256f8a9a632f618b068d26b2b94e7bf6cef93e681b297fa",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "cumshas_spotted.mp3",
+   "bytes": 27898,
+   "seconds": 2.25,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.8,
+    "rms_db": -17.0,
+    "rms_a_db": -16.5,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -137.8,
+    "tail_db": -107.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/nick121087/sounds/333832/",
+     "site": "Freesound",
+     "author": "nick121087",
+     "title": "Demonic Woman Scream.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_333832/333832-hq.mp3",
+     "raw_sha256": "41d739208ea5af992d3e8ef8191e98ee23d25c4c1def6ad8f2bc8dc0d5756020",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "cumshas_step_1.mp3",
+   "bytes": 6269,
+   "seconds": 0.46,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -17.4,
+    "rms_a_db": -24.1,
+    "laptop_loss_db": 3.0,
+    "laptop_loss_a_db": 0.3,
+    "head_db": -46.3,
+    "tail_db": -97.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 SFX #2",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-sfx-2/sfx_100_v2.zip",
+     "raw_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+     "member": "oga_100-cc0-sfx-2/x/sfx100v2_footstep_wet_01.ogg"
+    }
+   ]
+  },
+  {
+   "file": "cumshas_step_2.mp3",
+   "bytes": 6582,
+   "seconds": 0.482,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -19.0,
+    "rms_a_db": -26.8,
+    "laptop_loss_db": 4.3,
+    "laptop_loss_a_db": 0.5,
+    "head_db": -47.9,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 SFX #2",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-sfx-2/sfx_100_v2.zip",
+     "raw_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+     "member": "oga_100-cc0-sfx-2/x/sfx100v2_footstep_wet_02.ogg"
+    }
+   ]
+  },
+  {
+   "file": "cumshas_step_3.mp3",
+   "bytes": 6896,
+   "seconds": 0.511,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.0,
+    "rms_db": -18.1,
+    "rms_a_db": -26.4,
+    "laptop_loss_db": 5.1,
+    "laptop_loss_a_db": 0.6,
+    "head_db": -45.4,
+    "tail_db": -155.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 SFX #2",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-sfx-2/sfx_100_v2.zip",
+     "raw_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+     "member": "oga_100-cc0-sfx-2/x/sfx100v2_footstep_wet_03.ogg"
+    }
+   ]
+  },
+  {
+   "file": "cumshas_step_4.mp3",
+   "bytes": 7523,
+   "seconds": 0.562,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -19.8,
+    "rms_a_db": -27.7,
+    "laptop_loss_db": 3.8,
+    "laptop_loss_a_db": 0.5,
+    "head_db": -48.6,
+    "tail_db": -177.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 SFX #2",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-sfx-2/sfx_100_v2.zip",
+     "raw_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+     "member": "oga_100-cc0-sfx-2/x/sfx100v2_footstep_wet_02.ogg"
+    }
+   ]
+  },
+  {
+   "file": "dawn_chorus.mp3",
+   "bytes": 417122,
+   "seconds": 26.0,
+   "family": "bed",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.0,
+    "rms_db": -26.6,
+    "rms_a_db": -26.0,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -145.5,
+    "tail_db": -141.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/squashy555/sounds/573080/",
+     "site": "Freesound",
+     "author": "squashy555",
+     "title": "Dawn Chorus Birdsong",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_573080/573080-hq.mp3",
+     "raw_sha256": "4714b66640d4f02d90903b591954ad0d30b78b073c628408655c7d50dea9af24",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "door_close_1.mp3",
+   "bytes": 12852,
+   "seconds": 1.0,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -25.0,
+    "rms_a_db": -27.2,
+    "laptop_loss_db": 1.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -46.1,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-open-door-close-set",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Door Open, Door Close Set",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-open-door-close-set/qubodup-DoorSet.7z",
+     "raw_sha256": "88502c82451a646fa4bc1b9021a26bbd3441b2850a613784a05336067b11a25d",
+     "member": "oga_door-open-door-close-set/x/qubodup-DoorSet/flac/qubodup-DoorClose06.flac"
+    }
+   ]
+  },
+  {
+   "file": "door_close_2.mp3",
+   "bytes": 12852,
+   "seconds": 1.0,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -24.3,
+    "rms_a_db": -26.6,
+    "laptop_loss_db": 1.1,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -77.9,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-open-door-close-set",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Door Open, Door Close Set",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-open-door-close-set/qubodup-DoorSet.7z",
+     "raw_sha256": "88502c82451a646fa4bc1b9021a26bbd3441b2850a613784a05336067b11a25d",
+     "member": "oga_door-open-door-close-set/x/qubodup-DoorSet/flac/qubodup-DoorClose07.flac"
+    }
+   ]
+  },
+  {
+   "file": "door_close_3.mp3",
+   "bytes": 12852,
+   "seconds": 1.0,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.6,
+    "rms_db": -23.9,
+    "rms_a_db": -26.1,
+    "laptop_loss_db": 0.9,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -37.0,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-open-door-close-set",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Door Open, Door Close Set",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-open-door-close-set/qubodup-DoorSet.7z",
+     "raw_sha256": "88502c82451a646fa4bc1b9021a26bbd3441b2850a613784a05336067b11a25d",
+     "member": "oga_door-open-door-close-set/x/qubodup-DoorSet/flac/qubodup-DoorClose09.flac"
+    }
+   ]
+  },
+  {
+   "file": "door_creak_1.mp3",
+   "bytes": 10344,
+   "seconds": 0.804,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -22.7,
+    "rms_a_db": -24.5,
+    "laptop_loss_db": 0.9,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -134.7,
+    "tail_db": -102.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/HowardV/sounds/393800/",
+     "site": "Freesound",
+     "author": "HowardV",
+     "title": "short creaks creek creaky door open close.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_393800/393800-hq.mp3",
+     "raw_sha256": "2df0122f67f4c1e3401b09b64e9465133b6d404ca40fe70bad29936d18a30ec5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "door_creak_2.mp3",
+   "bytes": 14733,
+   "seconds": 1.163,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -21.6,
+    "rms_a_db": -22.3,
+    "laptop_loss_db": 0.4,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -75.6,
+    "tail_db": -119.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/HowardV/sounds/393800/",
+     "site": "Freesound",
+     "author": "HowardV",
+     "title": "short creaks creek creaky door open close.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_393800/393800-hq.mp3",
+     "raw_sha256": "2df0122f67f4c1e3401b09b64e9465133b6d404ca40fe70bad29936d18a30ec5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "door_creak_3.mp3",
+   "bytes": 9717,
+   "seconds": 0.739,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.3,
+    "rms_db": -24.7,
+    "rms_a_db": -26.8,
+    "laptop_loss_db": 0.3,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -157.3,
+    "tail_db": -100.7
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/HowardV/sounds/393800/",
+     "site": "Freesound",
+     "author": "HowardV",
+     "title": "short creaks creek creaky door open close.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_393800/393800-hq.mp3",
+     "raw_sha256": "2df0122f67f4c1e3401b09b64e9465133b6d404ca40fe70bad29936d18a30ec5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "door_locked_1.mp3",
+   "bytes": 11911,
+   "seconds": 0.934,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -22.7,
+    "rms_a_db": -23.9,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -81.8,
+    "tail_db": -122.4
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-lock-sounds",
+     "site": "OpenGameArt",
+     "author": "Cough-E",
+     "title": "Door Lock Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-lock-sounds/DoorLockSounds.zip",
+     "raw_sha256": "c23d31653224d70edfcd086d82f2c3d463756b5a66f576e63ed5b819058ea443",
+     "member": "oga_door-lock-sounds/x/DoorLockSounds/LockedDoorHandleJiggle.wav"
+    }
+   ]
+  },
+  {
+   "file": "door_locked_2.mp3",
+   "bytes": 18181,
+   "seconds": 1.46,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -25.7,
+    "rms_a_db": -28.6,
+    "laptop_loss_db": 0.7,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -80.6,
+    "tail_db": -119.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/CastIronCarousel/sounds/216869/",
+     "site": "Freesound",
+     "author": "CastIronCarousel",
+     "title": "Doorknob rattle 1.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_216869/216869-hq.mp3",
+     "raw_sha256": "b7255db0762d3affcb9d7e3ef90cebe067425b12317ae23dce0402694a014e95",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "door_open_1.mp3",
+   "bytes": 12852,
+   "seconds": 1.0,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -28.4,
+    "rms_a_db": -29.2,
+    "laptop_loss_db": 0.3,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -110.2,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-open-door-close-set",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Door Open, Door Close Set",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-open-door-close-set/qubodup-DoorSet.7z",
+     "raw_sha256": "88502c82451a646fa4bc1b9021a26bbd3441b2850a613784a05336067b11a25d",
+     "member": "oga_door-open-door-close-set/x/qubodup-DoorSet/flac/qubodup-DoorOpen05.flac"
+    }
+   ]
+  },
+  {
+   "file": "door_open_2.mp3",
+   "bytes": 12852,
+   "seconds": 1.0,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.3,
+    "rms_db": -25.3,
+    "rms_a_db": -26.2,
+    "laptop_loss_db": 0.4,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -57.7,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-open-door-close-set",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Door Open, Door Close Set",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-open-door-close-set/qubodup-DoorSet.7z",
+     "raw_sha256": "88502c82451a646fa4bc1b9021a26bbd3441b2850a613784a05336067b11a25d",
+     "member": "oga_door-open-door-close-set/x/qubodup-DoorSet/flac/qubodup-DoorOpen07.flac"
+    }
+   ]
+  },
+  {
+   "file": "door_open_3.mp3",
+   "bytes": 12852,
+   "seconds": 1.0,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.7,
+    "rms_db": -28.2,
+    "rms_a_db": -28.7,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -90.9,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-open-door-close-set",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Door Open, Door Close Set",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-open-door-close-set/qubodup-DoorSet.7z",
+     "raw_sha256": "88502c82451a646fa4bc1b9021a26bbd3441b2850a613784a05336067b11a25d",
+     "member": "oga_door-open-door-close-set/x/qubodup-DoorSet/flac/qubodup-DoorOpen08.flac"
+    }
+   ]
+  },
+  {
+   "file": "door_slam.mp3",
+   "bytes": 8777,
+   "seconds": 0.66,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.6,
+    "rms_db": -22.8,
+    "rms_a_db": -26.8,
+    "laptop_loss_db": 2.7,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -56.7,
+    "tail_db": -153.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/HowardV/sounds/393800/",
+     "site": "Freesound",
+     "author": "HowardV",
+     "title": "short creaks creek creaky door open close.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_393800/393800-hq.mp3",
+     "raw_sha256": "2df0122f67f4c1e3401b09b64e9465133b6d404ca40fe70bad29936d18a30ec5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "dry_fire.mp3",
+   "bytes": 3448,
+   "seconds": 0.22,
+   "family": "ui",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.5,
+    "rms_db": -33.5,
+    "rms_a_db": -34.2,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -61.1,
+    "tail_db": -111.4
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/rpg-audio",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "RPG Audio",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_rpg-audio/pack.zip",
+     "raw_sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+     "member": "kenney_rpg-audio/x/Audio/metalClick.ogg"
+    }
+   ]
+  },
+  {
+   "file": "gate_open.mp3",
+   "bytes": 29466,
+   "seconds": 2.382,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.2,
+    "rms_db": -28.5,
+    "rms_a_db": -29.7,
+    "laptop_loss_db": 1.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -97.5,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/metal_falling_01.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/metal_open_01.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/metal_slam_01.ogg"
+    }
+   ]
+  },
+  {
+   "file": "heartbeat.mp3",
+   "bytes": 7523,
+   "seconds": 0.55,
+   "family": "body",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -23.1,
+    "rms_a_db": -32.3,
+    "laptop_loss_db": 2.2,
+    "laptop_loss_a_db": 0.6,
+    "head_db": -96.2,
+    "tail_db": -152.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/ZHR%C3%98/sounds/551437/",
+     "site": "Freesound",
+     "author": "ZHR\u00d8",
+     "title": "heartbeat.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_551437/551437-hq.mp3",
+     "raw_sha256": "b8e284788c842edb7a97d828b94855465e20e9c5e71bbdd0f029f54a9eaad4f8",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "hurt_1.mp3",
+   "bytes": 8777,
+   "seconds": 0.67,
+   "family": "body",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -20.7,
+    "rms_a_db": -30.2,
+    "laptop_loss_db": 4.4,
+    "laptop_loss_a_db": 0.5,
+    "head_db": -79.4,
+    "tail_db": -143.1
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/casiba842/sounds/554307/",
+     "site": "Freesound",
+     "author": "casiba842",
+     "title": "Scared Male Heavy Breathing",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_554307/554307-hq.mp3",
+     "raw_sha256": "3a6ddf5c6a97f63e633c53f4c7dfeef1348682879c2e3071fdf076a614a15151",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactPunch_heavy_001.ogg"
+    }
+   ]
+  },
+  {
+   "file": "hurt_2.mp3",
+   "bytes": 8777,
+   "seconds": 0.66,
+   "family": "body",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -20.8,
+    "rms_a_db": -32.6,
+    "laptop_loss_db": 6.7,
+    "laptop_loss_a_db": 0.9,
+    "head_db": -79.5,
+    "tail_db": -151.4
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/casiba842/sounds/554307/",
+     "site": "Freesound",
+     "author": "casiba842",
+     "title": "Scared Male Heavy Breathing",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_554307/554307-hq.mp3",
+     "raw_sha256": "3a6ddf5c6a97f63e633c53f4c7dfeef1348682879c2e3071fdf076a614a15151",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactPunch_heavy_003.ogg"
+    }
+   ]
+  },
+  {
+   "file": "jeyan_crash.mp3",
+   "bytes": 28839,
+   "seconds": 2.35,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.8,
+    "rms_db": -21.5,
+    "rms_a_db": -30.4,
+    "laptop_loss_db": 5.9,
+    "laptop_loss_a_db": 0.5,
+    "head_db": -90.7,
+    "tail_db": -158.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/qubodup/sounds/218890/",
+     "site": "Freesound",
+     "author": "qubodup",
+     "title": "Door Smash 1",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_218890/218890-hq.mp3",
+     "raw_sha256": "38d3a13b7a3c742285fa46de525ae7a95b7f0f42c3c8299d2eb355453ee5c433",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/wood_breaking_01.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "75 CC0 breaking falling hit sfx",
+     "license": "CC0 1.0",
+     "raw_download": "oga_75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip",
+     "raw_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+     "member": "oga_75-cc0-breaking-falling-hit-sfx/x/bfh1_wood_breaking_03.ogg"
+    }
+   ]
+  },
+  {
+   "file": "jeyan_growl_loop.mp3",
+   "bytes": 144509,
+   "seconds": 11.975,
+   "family": "creature_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.2,
+    "rms_db": -21.0,
+    "rms_a_db": -29.4,
+    "laptop_loss_db": 1.8,
+    "laptop_loss_a_db": 0.5,
+    "head_db": -103.5,
+    "tail_db": -20.6
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/monster-snarls",
+     "site": "OpenGameArt",
+     "author": "Darsycho",
+     "title": "Monster Snarls",
+     "license": "CC0 1.0",
+     "raw_download": "oga_monster-snarls/monster-snarls_0.ogg",
+     "raw_sha256": "7401193d0cc5eb193379cf326c8868d6823a284ebc32ffaa298c1a94d2e25994",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "jeyan_roar.mp3",
+   "bytes": 22569,
+   "seconds": 1.811,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.0,
+    "rms_db": -16.1,
+    "rms_a_db": -18.2,
+    "laptop_loss_db": 0.5,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -118.7,
+    "tail_db": -123.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/monster-snarls",
+     "site": "OpenGameArt",
+     "author": "Darsycho",
+     "title": "Monster Snarls",
+     "license": "CC0 1.0",
+     "raw_download": "oga_monster-snarls/monster-snarl-attack.ogg",
+     "raw_sha256": "34bf1ceef265725abf00ab3263bbbb492792e126bb1619addd4a5d3ad123347f",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/monster-snarls",
+     "site": "OpenGameArt",
+     "author": "Darsycho",
+     "title": "Monster Snarls",
+     "license": "CC0 1.0",
+     "raw_download": "oga_monster-snarls/monster-snarls_0.ogg",
+     "raw_sha256": "7401193d0cc5eb193379cf326c8868d6823a284ebc32ffaa298c1a94d2e25994",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "jeyan_step_1.mp3",
+   "bytes": 11911,
+   "seconds": 0.924,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -18.9,
+    "rms_a_db": -28.3,
+    "laptop_loss_db": 3.2,
+    "laptop_loss_a_db": 0.9,
+    "head_db": -48.4,
+    "tail_db": -158.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactPlank_medium_001.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "75 CC0 breaking falling hit sfx",
+     "license": "CC0 1.0",
+     "raw_download": "oga_75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip",
+     "raw_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+     "member": "oga_75-cc0-breaking-falling-hit-sfx/x/bfh1_wood_breaking_03.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/wood_cracking_04.ogg"
+    }
+   ]
+  },
+  {
+   "file": "jeyan_step_2.mp3",
+   "bytes": 11911,
+   "seconds": 0.924,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -19.3,
+    "rms_a_db": -29.1,
+    "laptop_loss_db": 3.2,
+    "laptop_loss_a_db": 1.2,
+    "head_db": -49.9,
+    "tail_db": -169.9
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactPlank_medium_003.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "75 CC0 breaking falling hit sfx",
+     "license": "CC0 1.0",
+     "raw_download": "oga_75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip",
+     "raw_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+     "member": "oga_75-cc0-breaking-falling-hit-sfx/x/bfh1_wood_breaking_03.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/wood_cracking_04.ogg"
+    }
+   ]
+  },
+  {
+   "file": "jeyan_step_3.mp3",
+   "bytes": 11911,
+   "seconds": 0.924,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -19.0,
+    "rms_a_db": -28.5,
+    "laptop_loss_db": 3.4,
+    "laptop_loss_a_db": 1.0,
+    "head_db": -47.7,
+    "tail_db": -158.9
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactPlank_medium_001.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "75 CC0 breaking falling hit sfx",
+     "license": "CC0 1.0",
+     "raw_download": "oga_75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip",
+     "raw_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+     "member": "oga_75-cc0-breaking-falling-hit-sfx/x/bfh1_wood_breaking_03.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/wood_cracking_04.ogg"
+    }
+   ]
+  },
+  {
+   "file": "jeyan_step_4.mp3",
+   "bytes": 11911,
+   "seconds": 0.924,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -19.0,
+    "rms_a_db": -28.8,
+    "laptop_loss_db": 3.2,
+    "laptop_loss_a_db": 1.2,
+    "head_db": -47.3,
+    "tail_db": -169.7
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactPlank_medium_003.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "75 CC0 breaking falling hit sfx",
+     "license": "CC0 1.0",
+     "raw_download": "oga_75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling.zip",
+     "raw_sha256": "e6ee04d91c5f4d30cfda1260d2c9d1faf96fda36319287215fbd07bcb1a80451",
+     "member": "oga_75-cc0-breaking-falling-hit-sfx/x/bfh1_wood_breaking_03.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/wood_cracking_04.ogg"
+    }
+   ]
+  },
+  {
+   "file": "key_turn.mp3",
+   "bytes": 7523,
+   "seconds": 0.568,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -28.0,
+    "rms_a_db": -27.3,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -101.5,
+    "tail_db": -135.3
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/door-lock-sounds",
+     "site": "OpenGameArt",
+     "author": "Cough-E",
+     "title": "Door Lock Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "oga_door-lock-sounds/DoorLockSounds.zip",
+     "raw_sha256": "c23d31653224d70edfcd086d82f2c3d463756b5a66f576e63ed5b819058ea443",
+     "member": "oga_door-lock-sounds/x/DoorLockSounds/UnlockDoor.wav"
+    }
+   ]
+  },
+  {
+   "file": "knock_1.mp3",
+   "bytes": 10971,
+   "seconds": 0.85,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -24.2,
+    "rms_a_db": -26.2,
+    "laptop_loss_db": 0.7,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -107.1,
+    "tail_db": -116.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/khenshom/sounds/479333/",
+     "site": "Freesound",
+     "author": "khenshom",
+     "title": "Angry door knocks - Wooden door.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_479333/479333-hq.mp3",
+     "raw_sha256": "394c67e47c90d1d0d9c2d78d79efb08ce5dbaa8b18434fee2a60dcc603018dcf",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "knock_2.mp3",
+   "bytes": 13479,
+   "seconds": 1.05,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -27.2,
+    "rms_a_db": -28.4,
+    "laptop_loss_db": 0.7,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -118.3,
+    "tail_db": -116.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/khenshom/sounds/479333/",
+     "site": "Freesound",
+     "author": "khenshom",
+     "title": "Angry door knocks - Wooden door.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_479333/479333-hq.mp3",
+     "raw_sha256": "394c67e47c90d1d0d9c2d78d79efb08ce5dbaa8b18434fee2a60dcc603018dcf",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "paper_1.mp3",
+   "bytes": 11598,
+   "seconds": 0.9,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -29.9,
+    "rms_a_db": -29.7,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -76.5,
+    "tail_db": -131.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/acarney2019/sounds/489437/",
+     "site": "Freesound",
+     "author": "acarney2019",
+     "title": "Paper Rustling.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_489437/489437-hq.mp3",
+     "raw_sha256": "7748540209ef7bb4bd7a171605fde3ef4ac666c55633eb1cf2ec62604340dde8",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "paper_2.mp3",
+   "bytes": 6896,
+   "seconds": 0.51,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -28.9,
+    "rms_a_db": -28.6,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -69.8,
+    "tail_db": -119.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/acarney2019/sounds/489437/",
+     "site": "Freesound",
+     "author": "acarney2019",
+     "title": "Paper Rustling.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_489437/489437-hq.mp3",
+     "raw_sha256": "7748540209ef7bb4bd7a171605fde3ef4ac666c55633eb1cf2ec62604340dde8",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "peal_bell_1.mp3",
+   "bytes": 24764,
+   "seconds": 2.0,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.2,
+    "rms_db": -23.9,
+    "rms_a_db": -22.9,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -87.4,
+    "tail_db": -150.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Vrymaa/sounds/739753/",
+     "site": "Freesound",
+     "author": "Vrymaa",
+     "title": "Bell - Japanese, small",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_739753/739753-hq.mp3",
+     "raw_sha256": "943e9d6404bfa790649f2c1ade62b4ed0ae76531b7c3e912ac9b0afeb6bf3d64",
+     "member": null
+    },
+    {
+     "source_url": "https://freesound.org/people/Sojan/sounds/353233/",
+     "site": "Freesound",
+     "author": "Sojan",
+     "title": "Ship Bell Single Ring",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_353233/353233-hq.mp3",
+     "raw_sha256": "de857755e6caf48a6947d7517330a313df3ff88b103a8e6b1b7cce7982880cd5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "peal_bell_2.mp3",
+   "bytes": 24764,
+   "seconds": 2.0,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.7,
+    "rms_db": -23.9,
+    "rms_a_db": -23.3,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -72.7,
+    "tail_db": -150.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Vrymaa/sounds/739753/",
+     "site": "Freesound",
+     "author": "Vrymaa",
+     "title": "Bell - Japanese, small",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_739753/739753-hq.mp3",
+     "raw_sha256": "943e9d6404bfa790649f2c1ade62b4ed0ae76531b7c3e912ac9b0afeb6bf3d64",
+     "member": null
+    },
+    {
+     "source_url": "https://freesound.org/people/Sojan/sounds/353233/",
+     "site": "Freesound",
+     "author": "Sojan",
+     "title": "Ship Bell Single Ring",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_353233/353233-hq.mp3",
+     "raw_sha256": "de857755e6caf48a6947d7517330a313df3ff88b103a8e6b1b7cce7982880cd5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "peal_bell_3.mp3",
+   "bytes": 24764,
+   "seconds": 2.0,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.2,
+    "rms_db": -25.0,
+    "rms_a_db": -24.2,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -92.4,
+    "tail_db": -152.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Vrymaa/sounds/739753/",
+     "site": "Freesound",
+     "author": "Vrymaa",
+     "title": "Bell - Japanese, small",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_739753/739753-hq.mp3",
+     "raw_sha256": "943e9d6404bfa790649f2c1ade62b4ed0ae76531b7c3e912ac9b0afeb6bf3d64",
+     "member": null
+    },
+    {
+     "source_url": "https://freesound.org/people/Sojan/sounds/353233/",
+     "site": "Freesound",
+     "author": "Sojan",
+     "title": "Ship Bell Single Ring",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_353233/353233-hq.mp3",
+     "raw_sha256": "de857755e6caf48a6947d7517330a313df3ff88b103a8e6b1b7cce7982880cd5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "peal_catch.mp3",
+   "bytes": 27271,
+   "seconds": 2.2,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.1,
+    "rms_db": -21.4,
+    "rms_a_db": -21.2,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -76.9,
+    "tail_db": -152.4
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Vrymaa/sounds/739753/",
+     "site": "Freesound",
+     "author": "Vrymaa",
+     "title": "Bell - Japanese, small",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_739753/739753-hq.mp3",
+     "raw_sha256": "943e9d6404bfa790649f2c1ade62b4ed0ae76531b7c3e912ac9b0afeb6bf3d64",
+     "member": null
+    },
+    {
+     "source_url": "https://freesound.org/people/Sojan/sounds/353233/",
+     "site": "Freesound",
+     "author": "Sojan",
+     "title": "Ship Bell Single Ring",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_353233/353233-hq.mp3",
+     "raw_sha256": "de857755e6caf48a6947d7517330a313df3ff88b103a8e6b1b7cce7982880cd5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "phone_lower.mp3",
+   "bytes": 3448,
+   "seconds": 0.212,
+   "family": "ui",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.1,
+    "rms_db": -19.0,
+    "rms_a_db": -19.4,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -40.4,
+    "tail_db": -67.7
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/minimize_003.ogg"
+    }
+   ]
+  },
+  {
+   "file": "phone_ping.mp3",
+   "bytes": 2194,
+   "seconds": 0.122,
+   "family": "ui",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.4,
+    "rms_db": -24.1,
+    "rms_a_db": -23.0,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -30.0,
+    "tail_db": -135.4
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glass_002.ogg"
+    }
+   ]
+  },
+  {
+   "file": "phone_raise.mp3",
+   "bytes": 3448,
+   "seconds": 0.212,
+   "family": "ui",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.1,
+    "rms_db": -20.3,
+    "rms_a_db": -20.7,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -75.6,
+    "tail_db": -43.9
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/maximize_003.ogg"
+    }
+   ]
+  },
+  {
+   "file": "pickup_item.mp3",
+   "bytes": 6269,
+   "seconds": 0.461,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -23.9,
+    "rms_a_db": -27.3,
+    "laptop_loss_db": 1.3,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -90.9,
+    "tail_db": -134.2
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/rpg-audio",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "RPG Audio",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_rpg-audio/pack.zip",
+     "raw_sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+     "member": "kenney_rpg-audio/x/Audio/cloth2.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/rpg-audio",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "RPG Audio",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_rpg-audio/pack.zip",
+     "raw_sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+     "member": "kenney_rpg-audio/x/Audio/metalLatch.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/rpg-audio",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "RPG Audio",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_rpg-audio/pack.zip",
+     "raw_sha256": "6dbeaf8544da958d8f2adcb4a4a4b76c1ade34a05f8ab9edccd327da7375f38b",
+     "member": "kenney_rpg-audio/x/Audio/handleSmallLeather.ogg"
+    }
+   ]
+  },
+  {
+   "file": "pickup_keys.mp3",
+   "bytes": 7836,
+   "seconds": 0.59,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -4.7,
+    "rms_db": -31.4,
+    "rms_a_db": -34.1,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -83.8,
+    "tail_db": -124.8
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/WeeJee_vdH/sounds/267711/",
+     "site": "Freesound",
+     "author": "WeeJee_vdH",
+     "title": "Picking Up Keys",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_267711/267711-hq.mp3",
+     "raw_sha256": "660d824a4960fede40cfcbcc327db7ceec97507a84edb5afb6fb8ef371490b79",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "pistol_mag.mp3",
+   "bytes": 3761,
+   "seconds": 0.245,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -0.7,
+    "rms_db": -22.6,
+    "rms_a_db": -22.7,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -88.0,
+    "tail_db": -99.8
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/handgun-reload-sound-effect",
+     "site": "OpenGameArt",
+     "author": "zer0_sol",
+     "title": "Handgun Reload Sound Effect",
+     "license": "CC0 1.0",
+     "raw_download": "oga_handgun-reload-sound-effect/reload.wav",
+     "raw_sha256": "091399145b174ac3b2e0df245b4712a13ce85df072e37256b0fc32658718be53",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "pistol_shot_1.mp3",
+   "bytes": 9717,
+   "seconds": 0.75,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.0,
+    "rms_db": -28.0,
+    "rms_a_db": -28.6,
+    "laptop_loss_db": 0.3,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -101.7,
+    "tail_db": -159.4
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/acidsnowflake/sounds/402789/",
+     "site": "Freesound",
+     "author": "acidsnowflake",
+     "title": "Small pistol gunshot indoors",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_402789/402789-hq.mp3",
+     "raw_sha256": "058a1196e86452e67fe2588f1247e69e0ffd7687e07b93ce737bd62d1df60b4f",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/the-free-firearm-sound-library",
+     "site": "OpenGameArt",
+     "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+     "title": "The Free Firearm Sound Library",
+     "license": "CC0 1.0",
+     "raw_download": "oga_free-firearm-library/Prepared_SFX_Library.7z",
+     "raw_sha256": "cc1ab5a99a0a365105c7c5dd783f4b0b1fe90938114d3ceec53856bfe005f7d6",
+     "member": "oga_free-firearm-library/x/Prepared SFX Library/Walther PPQ/X_39P.wav"
+    }
+   ]
+  },
+  {
+   "file": "pistol_shot_2.mp3",
+   "bytes": 9717,
+   "seconds": 0.75,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.6,
+    "rms_db": -27.6,
+    "rms_a_db": -28.2,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -93.2,
+    "tail_db": -149.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/acidsnowflake/sounds/402789/",
+     "site": "Freesound",
+     "author": "acidsnowflake",
+     "title": "Small pistol gunshot indoors",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_402789/402789-hq.mp3",
+     "raw_sha256": "058a1196e86452e67fe2588f1247e69e0ffd7687e07b93ce737bd62d1df60b4f",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/the-free-firearm-sound-library",
+     "site": "OpenGameArt",
+     "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+     "title": "The Free Firearm Sound Library",
+     "license": "CC0 1.0",
+     "raw_download": "oga_free-firearm-library/Prepared_SFX_Library.7z",
+     "raw_sha256": "cc1ab5a99a0a365105c7c5dd783f4b0b1fe90938114d3ceec53856bfe005f7d6",
+     "member": "oga_free-firearm-library/x/Prepared SFX Library/Walther PPQ/X_39P.wav"
+    }
+   ]
+  },
+  {
+   "file": "pistol_slide.mp3",
+   "bytes": 5015,
+   "seconds": 0.355,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -19.1,
+    "rms_a_db": -20.6,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -93.8,
+    "tail_db": -100.7
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/handgun-reload-sound-effect",
+     "site": "OpenGameArt",
+     "author": "zer0_sol",
+     "title": "Handgun Reload Sound Effect",
+     "license": "CC0 1.0",
+     "raw_download": "oga_handgun-reload-sound-effect/reload.wav",
+     "raw_sha256": "091399145b174ac3b2e0df245b4712a13ce85df072e37256b0fc32658718be53",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "room_tone_loop.mp3",
+   "bytes": 454738,
+   "seconds": 28.35,
+   "family": "bed",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -12.0,
+    "rms_db": -24.5,
+    "rms_a_db": -29.1,
+    "laptop_loss_db": 0.6,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -26.9,
+    "tail_db": -29.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Kinoton/sounds/558840/",
+     "site": "Freesound",
+     "author": "Kinoton",
+     "title": "Room Tone, Corridor, Howling Wind",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_558840/558840-hq.mp3",
+     "raw_sha256": "9aa741ac230a67d29bb56f012e84488fdc35d70f9405706b9abb901ceb88aac8",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "scratch_1.mp3",
+   "bytes": 14733,
+   "seconds": 1.17,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.7,
+    "rms_db": -24.3,
+    "rms_a_db": -26.6,
+    "laptop_loss_db": 1.0,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -89.1,
+    "tail_db": -124.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/fattirewhitey/sounds/397127/",
+     "site": "Freesound",
+     "author": "fattirewhitey",
+     "title": "SFX - Scratches on Wood.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_397127/397127-hq.mp3",
+     "raw_sha256": "b3e37437de77cb81b1643f1da11842e1101224743bb1c317c89f4f800e49ad08",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "scratch_2.mp3",
+   "bytes": 22883,
+   "seconds": 1.84,
+   "family": "house",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.3,
+    "rms_db": -23.9,
+    "rms_a_db": -25.4,
+    "laptop_loss_db": 0.4,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -180.0,
+    "tail_db": -109.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/fattirewhitey/sounds/397127/",
+     "site": "Freesound",
+     "author": "fattirewhitey",
+     "title": "SFX - Scratches on Wood.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_397127/397127-hq.mp3",
+     "raw_sha256": "b3e37437de77cb81b1643f1da11842e1101224743bb1c317c89f4f800e49ad08",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "screamer_shriek.mp3",
+   "bytes": 27898,
+   "seconds": 2.25,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -16.6,
+    "rms_a_db": -16.7,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -83.3,
+    "tail_db": -136.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/SamsterBirdies/sounds/580320/",
+     "site": "Freesound",
+     "author": "SamsterBirdies",
+     "title": "Scary horror terror shriek",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_580320/580320-hq.mp3",
+     "raw_sha256": "e97bf2196b68854a28c6b68419cde98b8fb122514ad801eae5a3abf5f6c24d7c",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "shambler_alert.mp3",
+   "bytes": 24137,
+   "seconds": 1.953,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -19.2,
+    "rms_a_db": -19.2,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -150.8,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/rpg-sound-pack",
+     "site": "OpenGameArt",
+     "author": "artisticdude",
+     "title": "RPG Sound Pack",
+     "license": "CC0 1.0",
+     "raw_download": "oga_rpg-sound-pack/rpg_sound_pack.zip",
+     "raw_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+     "member": "oga_rpg-sound-pack/x/RPG Sound Pack/NPC/shade/shade9.wav"
+    }
+   ]
+  },
+  {
+   "file": "shambler_death.mp3",
+   "bytes": 25391,
+   "seconds": 2.04,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -22.6,
+    "rms_a_db": -27.2,
+    "laptop_loss_db": 2.1,
+    "laptop_loss_a_db": 0.2,
+    "head_db": -90.6,
+    "tail_db": -150.2
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Ghost / Monster Voice Moaning Growling",
+     "license": "CC0 1.0",
+     "raw_download": "oga_ghost-monster-voice-moaning-growling/qubodup-GhostMoans.zip",
+     "raw_sha256": "25962d146f4634a93efa7fbfe9cde63f4182189ced6105b4f92f23c65d8c2a43",
+     "member": "oga_ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans/wav/qubodup-GhostMoan05.wav"
+    }
+   ]
+  },
+  {
+   "file": "shambler_groan_loop_1.mp3",
+   "bytes": 86831,
+   "seconds": 7.166,
+   "family": "creature_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.8,
+    "rms_db": -20.7,
+    "rms_a_db": -26.8,
+    "laptop_loss_db": 1.2,
+    "laptop_loss_a_db": 0.2,
+    "head_db": -180.0,
+    "tail_db": -72.9
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Ghost / Monster Voice Moaning Growling",
+     "license": "CC0 1.0",
+     "raw_download": "oga_ghost-monster-voice-moaning-growling/qubodup-GhostMoans.zip",
+     "raw_sha256": "25962d146f4634a93efa7fbfe9cde63f4182189ced6105b4f92f23c65d8c2a43",
+     "member": "oga_ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans/wav/qubodup-GhostMoan02.wav"
+    }
+   ]
+  },
+  {
+   "file": "shambler_groan_loop_2.mp3",
+   "bytes": 82755,
+   "seconds": 6.823,
+   "family": "creature_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -4.0,
+    "rms_db": -20.7,
+    "rms_a_db": -24.8,
+    "laptop_loss_db": 0.5,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -180.0,
+    "tail_db": -28.6
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/ghost-monster-voice-moaning-growling",
+     "site": "OpenGameArt",
+     "author": "qubodup",
+     "title": "Ghost / Monster Voice Moaning Growling",
+     "license": "CC0 1.0",
+     "raw_download": "oga_ghost-monster-voice-moaning-growling/qubodup-GhostMoans.zip",
+     "raw_sha256": "25962d146f4634a93efa7fbfe9cde63f4182189ced6105b4f92f23c65d8c2a43",
+     "member": "oga_ghost-monster-voice-moaning-growling/x/qubodup-GhostMoans/wav/qubodup-GhostMoan03.wav"
+    }
+   ]
+  },
+  {
+   "file": "shambler_groan_loop_3.mp3",
+   "bytes": 87144,
+   "seconds": 7.197,
+   "family": "creature_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.9,
+    "rms_db": -21.2,
+    "rms_a_db": -23.5,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -180.0,
+    "tail_db": -42.4
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/rpg-sound-pack",
+     "site": "OpenGameArt",
+     "author": "artisticdude",
+     "title": "RPG Sound Pack",
+     "license": "CC0 1.0",
+     "raw_download": "oga_rpg-sound-pack/rpg_sound_pack.zip",
+     "raw_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+     "member": "oga_rpg-sound-pack/x/RPG Sound Pack/NPC/shade/shade12.wav"
+    },
+    {
+     "source_url": "https://opengameart.org/content/rpg-sound-pack",
+     "site": "OpenGameArt",
+     "author": "artisticdude",
+     "title": "RPG Sound Pack",
+     "license": "CC0 1.0",
+     "raw_download": "oga_rpg-sound-pack/rpg_sound_pack.zip",
+     "raw_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+     "member": "oga_rpg-sound-pack/x/RPG Sound Pack/NPC/shade/shade8.wav"
+    }
+   ]
+  },
+  {
+   "file": "shambler_hit.mp3",
+   "bytes": 8463,
+   "seconds": 0.643,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.0,
+    "rms_db": -16.0,
+    "rms_a_db": -19.2,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -140.3,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/rpg-sound-pack",
+     "site": "OpenGameArt",
+     "author": "artisticdude",
+     "title": "RPG Sound Pack",
+     "license": "CC0 1.0",
+     "raw_download": "oga_rpg-sound-pack/rpg_sound_pack.zip",
+     "raw_sha256": "f80754a9c04854e30c9da89d0186540ad097309d98b41387b6e83029e2601421",
+     "member": "oga_rpg-sound-pack/x/RPG Sound Pack/NPC/ogre/ogre3.wav"
+    }
+   ]
+  },
+  {
+   "file": "shotgun_blast.mp3",
+   "bytes": 16927,
+   "seconds": 1.335,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.1,
+    "rms_db": -30.4,
+    "rms_a_db": -32.6,
+    "laptop_loss_db": 0.5,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -99.2,
+    "tail_db": -155.9
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/the-free-firearm-sound-library",
+     "site": "OpenGameArt",
+     "author": "Ben Jaszczak, Brian Nelson, Kevin Heras, Matthew Nanney",
+     "title": "The Free Firearm Sound Library",
+     "license": "CC0 1.0",
+     "raw_download": "oga_free-firearm-library/Prepared_SFX_Library.7z",
+     "raw_sha256": "cc1ab5a99a0a365105c7c5dd783f4b0b1fe90938114d3ceec53856bfe005f7d6",
+     "member": "oga_free-firearm-library/x/Prepared SFX Library/Nova/O_21P.wav"
+    }
+   ]
+  },
+  {
+   "file": "shotgun_rack.mp3",
+   "bytes": 6269,
+   "seconds": 0.455,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -0.6,
+    "rms_db": -14.7,
+    "rms_a_db": -16.5,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -167.6,
+    "tail_db": -93.3
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/shotgun-reload-sound-effects",
+     "site": "OpenGameArt",
+     "author": "zer0_sol",
+     "title": "Shotgun Reload Sound effects",
+     "license": "CC0 1.0",
+     "raw_download": "oga_shotgun-reload-sound-effects/shotgunsounds.zip",
+     "raw_sha256": "31128a93eee729cadcd1cdeabca6b6b1f655578101109b59c0fb5dd4b96e6079",
+     "member": "oga_shotgun-reload-sound-effects/x/ShotgunSounds/Rack.mp3"
+    }
+   ]
+  },
+  {
+   "file": "shotgun_shell.mp3",
+   "bytes": 7523,
+   "seconds": 0.555,
+   "family": "weapon",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -0.9,
+    "rms_db": -22.0,
+    "rms_a_db": -22.0,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -180.0,
+    "tail_db": -104.6
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/shotgun-reload-sound-effects",
+     "site": "OpenGameArt",
+     "author": "zer0_sol",
+     "title": "Shotgun Reload Sound effects",
+     "license": "CC0 1.0",
+     "raw_download": "oga_shotgun-reload-sound-effects/shotgunsounds.zip",
+     "raw_sha256": "31128a93eee729cadcd1cdeabca6b6b1f655578101109b59c0fb5dd4b96e6079",
+     "member": "oga_shotgun-reload-sound-effects/x/ShotgunSounds/First Shell.mp3"
+    }
+   ]
+  },
+  {
+   "file": "sickle_glitch_1.mp3",
+   "bytes": 6896,
+   "seconds": 0.5,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.1,
+    "rms_db": -19.1,
+    "rms_a_db": -20.2,
+    "laptop_loss_db": 1.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -144.0,
+    "tail_db": -66.1
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Thimblerig/sounds/620124/",
+     "site": "Freesound",
+     "author": "Thimblerig",
+     "title": "Interference Static.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_620124/620124-hq.mp3",
+     "raw_sha256": "b541a5c2321e6f4e7b65cef2f72b7061e263e9c26716ed3b882f74f5c9c1e6db",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/error_001.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_001.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_003.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_004.ogg"
+    }
+   ]
+  },
+  {
+   "file": "sickle_glitch_2.mp3",
+   "bytes": 6896,
+   "seconds": 0.5,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.1,
+    "rms_db": -19.2,
+    "rms_a_db": -20.5,
+    "laptop_loss_db": 0.8,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -180.0,
+    "tail_db": -136.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Thimblerig/sounds/620124/",
+     "site": "Freesound",
+     "author": "Thimblerig",
+     "title": "Interference Static.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_620124/620124-hq.mp3",
+     "raw_sha256": "b541a5c2321e6f4e7b65cef2f72b7061e263e9c26716ed3b882f74f5c9c1e6db",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/error_001.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/error_004.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_001.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_003.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_004.ogg"
+    }
+   ]
+  },
+  {
+   "file": "sickle_glitch_3.mp3",
+   "bytes": 6896,
+   "seconds": 0.5,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.2,
+    "rms_db": -19.3,
+    "rms_a_db": -21.0,
+    "laptop_loss_db": 1.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -44.8,
+    "tail_db": -76.4
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Thimblerig/sounds/620124/",
+     "site": "Freesound",
+     "author": "Thimblerig",
+     "title": "Interference Static.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_620124/620124-hq.mp3",
+     "raw_sha256": "b541a5c2321e6f4e7b65cef2f72b7061e263e9c26716ed3b882f74f5c9c1e6db",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/error_004.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_001.ogg"
+    },
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/glitch_003.ogg"
+    }
+   ]
+  },
+  {
+   "file": "sickle_screech.mp3",
+   "bytes": 18181,
+   "seconds": 1.45,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.5,
+    "rms_db": -20.0,
+    "rms_a_db": -20.5,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -71.2,
+    "tail_db": -104.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/JavierSerrat/sounds/470111/",
+     "site": "Freesound",
+     "author": "JavierSerrat",
+     "title": "Microphone feedback.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_470111/470111-hq.mp3",
+     "raw_sha256": "84b01561a72892e3fa29db7b17ba176ec40a140eb6172c577ebf3e13bfcae367",
+     "member": null
+    },
+    {
+     "source_url": "https://freesound.org/people/Thimblerig/sounds/620124/",
+     "site": "Freesound",
+     "author": "Thimblerig",
+     "title": "Interference Static.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_620124/620124-hq.mp3",
+     "raw_sha256": "b541a5c2321e6f4e7b65cef2f72b7061e263e9c26716ed3b882f74f5c9c1e6db",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "sickle_static_loop.mp3",
+   "bytes": 106893,
+   "seconds": 8.85,
+   "family": "bed",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -10.4,
+    "rms_db": -26.4,
+    "rms_a_db": -26.8,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -31.0,
+    "tail_db": -23.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Thimblerig/sounds/620124/",
+     "site": "Freesound",
+     "author": "Thimblerig",
+     "title": "Interference Static.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_620124/620124-hq.mp3",
+     "raw_sha256": "b541a5c2321e6f4e7b65cef2f72b7061e263e9c26716ed3b882f74f5c9c1e6db",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_soft_1.mp3",
+   "bytes": 4075,
+   "seconds": 0.28,
+   "family": "foley_soft",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -9.5,
+    "rms_db": -28.5,
+    "rms_a_db": -33.7,
+    "laptop_loss_db": 0.6,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -86.4,
+    "tail_db": -104.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_soft_2.mp3",
+   "bytes": 4075,
+   "seconds": 0.28,
+   "family": "foley_soft",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -9.5,
+    "rms_db": -26.8,
+    "rms_a_db": -33.6,
+    "laptop_loss_db": 1.2,
+    "laptop_loss_a_db": 0.3,
+    "head_db": -84.1,
+    "tail_db": -97.9
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_soft_3.mp3",
+   "bytes": 4075,
+   "seconds": 0.28,
+   "family": "foley_soft",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -9.4,
+    "rms_db": -29.4,
+    "rms_a_db": -35.6,
+    "laptop_loss_db": 0.6,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -73.0,
+    "tail_db": -90.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_soft_4.mp3",
+   "bytes": 4075,
+   "seconds": 0.28,
+   "family": "foley_soft",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -9.4,
+    "rms_db": -29.2,
+    "rms_a_db": -33.6,
+    "laptop_loss_db": 0.5,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -84.1,
+    "tail_db": -111.7
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_tile_1.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -25.8,
+    "rms_a_db": -29.5,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -64.2,
+    "tail_db": -102.8
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+     "site": "Freesound",
+     "author": "RutgerMuller",
+     "title": "Footsteps on Tiles.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_50725/50725-hq.mp3",
+     "raw_sha256": "0b922371fc4df4a6a39c6755cf9d39ee634ca2905c661c01cf8737d88088fac3",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_tile_2.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -27.3,
+    "rms_a_db": -30.7,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -68.0,
+    "tail_db": -97.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+     "site": "Freesound",
+     "author": "RutgerMuller",
+     "title": "Footsteps on Tiles.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_50725/50725-hq.mp3",
+     "raw_sha256": "0b922371fc4df4a6a39c6755cf9d39ee634ca2905c661c01cf8737d88088fac3",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_tile_3.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -29.2,
+    "rms_a_db": -31.0,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -62.7,
+    "tail_db": -104.7
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+     "site": "Freesound",
+     "author": "RutgerMuller",
+     "title": "Footsteps on Tiles.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_50725/50725-hq.mp3",
+     "raw_sha256": "0b922371fc4df4a6a39c6755cf9d39ee634ca2905c661c01cf8737d88088fac3",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_tile_4.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -26.7,
+    "rms_a_db": -29.9,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -70.5,
+    "tail_db": -99.1
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+     "site": "Freesound",
+     "author": "RutgerMuller",
+     "title": "Footsteps on Tiles.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_50725/50725-hq.mp3",
+     "raw_sha256": "0b922371fc4df4a6a39c6755cf9d39ee634ca2905c661c01cf8737d88088fac3",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_tile_5.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -28.7,
+    "rms_a_db": -30.3,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -65.1,
+    "tail_db": -94.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/RutgerMuller/sounds/50725/",
+     "site": "Freesound",
+     "author": "RutgerMuller",
+     "title": "Footsteps on Tiles.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_50725/50725-hq.mp3",
+     "raw_sha256": "0b922371fc4df4a6a39c6755cf9d39ee634ca2905c661c01cf8737d88088fac3",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_wood_1.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -26.1,
+    "rms_a_db": -29.2,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -70.8,
+    "tail_db": -96.8
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_wood_2.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.1,
+    "rms_db": -22.4,
+    "rms_a_db": -25.1,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -55.7,
+    "tail_db": -98.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_wood_3.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.6,
+    "rms_db": -25.5,
+    "rms_a_db": -29.6,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -75.9,
+    "tail_db": -108.4
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_wood_4.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -28.4,
+    "rms_a_db": -30.6,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -66.8,
+    "tail_db": -111.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_wood_5.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -26.9,
+    "rms_a_db": -30.4,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -68.0,
+    "tail_db": -105.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Rickmk2/sounds/164315/",
+     "site": "Freesound",
+     "author": "Rickmk2",
+     "title": "Footsteps on wooden flooring.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_164315_preview/164315-hq.mp3",
+     "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "sting_dread.mp3",
+   "bytes": 78680,
+   "seconds": 6.5,
+   "family": "sting",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -18.3,
+    "rms_a_db": -25.8,
+    "laptop_loss_db": 3.0,
+    "laptop_loss_a_db": 0.4,
+    "head_db": -156.6,
+    "tail_db": -164.8
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/4-atmospheric-ghostly-loops",
+     "site": "OpenGameArt",
+     "author": "Independent.nu",
+     "title": "4 Atmospheric Ghostly Loops",
+     "license": "CC0 1.0",
+     "raw_download": "oga_4-atmospheric-ghostly-loops/independent_nu_ljudbank-atmosphere_moody.7z",
+     "raw_sha256": "5bb3d4d3fa92c76314eb641a054eacc3e7c4413b8acaef2cfcc5f7121f065bb5",
+     "member": "oga_4-atmospheric-ghostly-loops/x/atmosmoody/atmoseerie03.mp3.flac"
+    },
+    {
+     "source_url": "https://opengameart.org/content/4-atmospheric-ghostly-loops",
+     "site": "OpenGameArt",
+     "author": "Independent.nu",
+     "title": "4 Atmospheric Ghostly Loops",
+     "license": "CC0 1.0",
+     "raw_download": "oga_4-atmospheric-ghostly-loops/independent_nu_ljudbank-atmosphere_moody.7z",
+     "raw_sha256": "5bb3d4d3fa92c76314eb641a054eacc3e7c4413b8acaef2cfcc5f7121f065bb5",
+     "member": "oga_4-atmospheric-ghostly-loops/x/atmosmoody/atmoseerie04.mp3.flac"
+    }
+   ]
+  },
+  {
+   "file": "sting_jump.mp3",
+   "bytes": 16300,
+   "seconds": 1.295,
+   "family": "sting",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -14.8,
+    "rms_a_db": -14.8,
+    "laptop_loss_db": 0.3,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -44.0,
+    "tail_db": -125.2
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Breviceps/sounds/587354/",
+     "site": "Freesound",
+     "author": "Breviceps",
+     "title": "Jumpscare Scream",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_587354/587354-hq.mp3",
+     "raw_sha256": "55ebbe46c8c45b9b84613668f88ec3f0322f3ba85854c73dea01a5b0193b16cc",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactMetal_heavy_001.ogg"
+    },
+    {
+     "source_url": "https://freesound.org/people/Project_Trident/sounds/128103/",
+     "site": "Freesound",
+     "author": "Project_Trident",
+     "title": "Wooden Floor Body Slams",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_128103/128103-hq.mp3",
+     "raw_sha256": "56e29c14ca0ec3c6ed7c13117ef7647d9b721c84027eafb73bc02a04d7cca738",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "sting_reveal.mp3",
+   "bytes": 55484,
+   "seconds": 4.55,
+   "family": "sting",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -22.3,
+    "rms_a_db": -26.6,
+    "laptop_loss_db": 1.3,
+    "laptop_loss_a_db": 0.2,
+    "head_db": -156.6,
+    "tail_db": -172.1
+   },
+   "sources": [
+    {
+     "source_url": "https://opengameart.org/content/bell-dingschimes",
+     "site": "OpenGameArt",
+     "author": "PWL",
+     "title": "Bell dings/chimes",
+     "license": "CC0 1.0",
+     "raw_download": "oga_bell-dingschimes/bell_ding3.wav",
+     "raw_sha256": "99b9cdb7b9536c97c6738f1e0762cc40a3e7ef81bc774b0b6e0322aa70c96434",
+     "member": null
+    },
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactBell_heavy_000.ogg"
+    },
+    {
+     "source_url": "https://freesound.org/people/Sojan/sounds/353233/",
+     "site": "Freesound",
+     "author": "Sojan",
+     "title": "Ship Bell Single Ring",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_353233/353233-hq.mp3",
+     "raw_sha256": "de857755e6caf48a6947d7517330a313df3ff88b103a8e6b1b7cce7982880cd5",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "sting_spotted.mp3",
+   "bytes": 6269,
+   "seconds": 0.465,
+   "family": "sting",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.0,
+    "rms_db": -26.0,
+    "rms_a_db": -28.5,
+    "laptop_loss_db": 0.4,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -33.3,
+    "tail_db": -158.7
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/impactBell_heavy_002.ogg"
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 metal and wood SFX",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
+     "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
+     "member": "oga_100-cc0-metal-and-wood-sfx/x/metal_hit_01.ogg"
+    }
+   ]
+  },
+  {
+   "file": "ui_click_1.mp3",
+   "bytes": 3761,
+   "seconds": 0.25,
+   "family": "ui",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.6,
+    "rms_db": -26.8,
+    "rms_a_db": -27.1,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -40.5,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/switch_002.ogg"
+    }
+   ]
+  },
+  {
+   "file": "ui_click_2.mp3",
+   "bytes": 3448,
+   "seconds": 0.223,
+   "family": "ui",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -6.4,
+    "rms_db": -26.6,
+    "rms_a_db": -26.6,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -41.4,
+    "tail_db": -180.0
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/interface-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Interface Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_interface-sounds/pack.zip",
+     "raw_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+     "member": "kenney_interface-sounds/x/Audio/switch_002.ogg"
+    }
+   ]
+  },
+  {
+   "file": "wet_step_1.mp3",
+   "bytes": 4388,
+   "seconds": 0.3,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -22.8,
+    "rms_a_db": -23.4,
+    "laptop_loss_db": 0.3,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -106.5,
+    "tail_db": -108.9
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 SFX #2",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-sfx-2/sfx_100_v2.zip",
+     "raw_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+     "member": "oga_100-cc0-sfx-2/x/sfx100v2_footstep_wet_01.ogg"
+    }
+   ]
+  },
+  {
+   "file": "wet_step_2.mp3",
+   "bytes": 5642,
+   "seconds": 0.412,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -2.0,
+    "rms_db": -22.1,
+    "rms_a_db": -22.0,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -84.8,
+    "tail_db": -163.1
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 SFX #2",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-sfx-2/sfx_100_v2.zip",
+     "raw_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+     "member": "oga_100-cc0-sfx-2/x/sfx100v2_footstep_wet_02.ogg"
+    }
+   ]
+  },
+  {
+   "file": "wet_step_3.mp3",
+   "bytes": 5642,
+   "seconds": 0.395,
+   "family": "creature_shot",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -1.9,
+    "rms_db": -24.1,
+    "rms_a_db": -24.4,
+    "laptop_loss_db": 0.3,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -90.5,
+    "tail_db": -138.0
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/taure/sounds/362777/",
+     "site": "Freesound",
+     "author": "taure",
+     "title": "Walking_Wood.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_362777/362777-hq.mp3",
+     "raw_sha256": "3c316ae0cd5bead3a4cd328134ae59d6d5aacac946f73ec2e5bbc41f029f7b48",
+     "member": null
+    },
+    {
+     "source_url": "https://opengameart.org/content/100-cc0-sfx-2",
+     "site": "OpenGameArt",
+     "author": "rubberduck",
+     "title": "100 CC0 SFX #2",
+     "license": "CC0 1.0",
+     "raw_download": "oga_100-cc0-sfx-2/sfx_100_v2.zip",
+     "raw_sha256": "0fc61b4494e2e893c0c015ced4877b3f689c7d84a48cb61daecd7ddb52db797b",
+     "member": "oga_100-cc0-sfx-2/x/sfx100v2_footstep_wet_03.ogg"
+    }
+   ]
+  },
+  {
+   "file": "whisper_loop.mp3",
+   "bytes": 83069,
+   "seconds": 6.85,
+   "family": "creature_loop",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.3,
+    "rms_db": -21.0,
+    "rms_a_db": -20.4,
+    "laptop_loss_db": 0.0,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -24.6,
+    "tail_db": -19.6
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/SpliceSound/sounds/260186/",
+     "site": "Freesound",
+     "author": "SpliceSound",
+     "title": "Young boy, frightened breathing.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_260186/260186-hq.mp3",
+     "raw_sha256": "cdf85036d5966ba757000a050cbc70e1259cf938296bd198c5bb8cf68ecd3043",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "wind_loop.mp3",
+   "bytes": 293093,
+   "seconds": 24.35,
+   "family": "bed",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -4.9,
+    "rms_db": -26.5,
+    "rms_a_db": -26.1,
+    "laptop_loss_db": 0.2,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -22.6,
+    "tail_db": -26.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/squashy555/sounds/331892/",
+     "site": "Freesound",
+     "author": "squashy555",
+     "title": "wind whistling spooky haunted howling",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_331892/331892-hq.mp3",
+     "raw_sha256": "07558961f100115fd169fea883c3a499ab9cd2b5a657c357f25a85076cbf5f38",
+     "member": null
+    }
+   ]
+  }
+ ]
+}

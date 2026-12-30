@@ -1,0 +1,4922 @@
+{
+ "generated": "2026-12-30",
+ "conventions": "meters, y up, facing +z, origin on the floor between the feet. three r160 GLTFLoader loads every file as is: textures are WebP (EXT_texture_webp, built into the loader), vertex data is plain floats, no Draco, meshopt or KTX2 decoder is needed.",
+ "budget": {
+  "totalBytes": 4470107,
+  "limitBytes": 10485760
+ },
+ "mixamorig": "not found in any staged file",
+ "files": {
+  "cumshas.glb": {
+   "bytes": 1502216,
+   "triangles": 3584,
+   "vertices": 2310,
+   "boneCount": 61,
+   "height": 2.302,
+   "bindBox": {
+    "min": [
+     -1.315,
+     -0.001,
+     -0.197
+    ],
+    "max": [
+     1.315,
+     2.301,
+     0.207
+    ]
+   },
+   "meshes": [
+    {
+     "name": "cumshas_body",
+     "skinned": true,
+     "triangles": 3584,
+     "vertices": 2310,
+     "attributes": [
+      "position",
+      "skinIndex",
+      "skinWeight",
+      "normal",
+      "uv"
+     ],
+     "joints": 61,
+     "material": "cumshas"
+    }
+   ],
+   "textures": [
+    {
+     "material": "cumshas",
+     "slot": "map",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "cumshas",
+     "slot": "normalMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "cumshas",
+     "slot": "roughnessMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "cumshas",
+     "slot": "metalnessMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "cumshas",
+     "slot": "aoMap",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "what": "The hunter. One skinned mesh (cumshas_body), one 61 joint skeleton, 7 clips. Baked 2.3 m tall in the idle pose with the arms, hands, claws, calves and neck lengthened. Albedo, normal and occlusion-roughness-metallic at 1024 px (occlusion is a crease map derived from the normal map; roughness is 1 minus Unity smoothness; metallic is 0).",
+   "bones": {
+    "hips": "hips (root of the skeleton, the only bone with an animated position besides jaw_end)",
+    "spine": [
+     "spine",
+     "chest"
+    ],
+    "neck": "neck",
+    "head": "head",
+    "jaw": "Jaw (hinge) with jaw_end carrying the lower jaw skin",
+    "upperJaw": "upper_jaw (hinge) with upper_jaw_end carrying the top of the maw",
+    "arms": [
+     "clavicle_l",
+     "upperarm_l",
+     "lowerarm_l",
+     "wrist_l",
+     "hand_l",
+     "clavicle_r",
+     "upperarm_r",
+     "lowerarm_r",
+     "wrist_r",
+     "hand_r"
+    ],
+    "fingers": "thumb_01..02, index_01..05, middle_01..05, ring_01..04, pinky_01, each _l and _r",
+    "legs": [
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "ball_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r",
+     "ball_r"
+    ],
+    "axes": "x runs along each bone (Maya joints). +x of the model is its left, +z its front.",
+    "all": [
+     "hips",
+     "spine",
+     "chest",
+     "neck",
+     "head",
+     "upper_jaw",
+     "upper_jaw_end",
+     "Jaw",
+     "jaw_end",
+     "clavicle_r",
+     "upperarm_r",
+     "lowerarm_r",
+     "wrist_r",
+     "hand_r",
+     "thumb_01_r",
+     "thumb_02_r",
+     "index_01_r",
+     "index_02_r",
+     "index_03_r",
+     "index_04_r",
+     "index_05_r",
+     "middle_01_r",
+     "middle_02_r",
+     "middle_03_r",
+     "middle_04_r",
+     "middle_05_r",
+     "ring_01_r",
+     "ring_02_r",
+     "ring_03_r",
+     "ring_04_r",
+     "pinky_01_r",
+     "clavicle_l",
+     "upperarm_l",
+     "lowerarm_l",
+     "wrist_l",
+     "hand_l",
+     "middle_01_l",
+     "middle_02_l",
+     "middle_03_l",
+     "middle_04_l",
+     "middle_05_l",
+     "ring_01_l",
+     "ring_02_l",
+     "ring_03_l",
+     "ring_04_l",
+     "pinky_01_l",
+     "thumb_01_l",
+     "thumb_02_l",
+     "index_01_l",
+     "index_02_l",
+     "index_03_l",
+     "index_04_l",
+     "index_05_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r",
+     "ball_r",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "ball_l"
+    ]
+   },
+   "clips": {
+    "idle": {
+     "duration": 3.167,
+     "loops": true,
+     "loopErrorDeg": 0.04,
+     "use": "standing, breathing, hands flexing",
+     "source": "Idle.fbx",
+     "rootMotion": "hips.position only bobs and sways; the clip stays over the origin",
+     "lowest": -0.005,
+     "highest": 2.3,
+     "halfWidth": 0.515,
+     "front": 0.288,
+     "back": -0.37
+    },
+    "walk": {
+     "duration": 1.583,
+     "loops": true,
+     "loopErrorDeg": 1.16,
+     "use": "patrol",
+     "source": "Walk.fbx",
+     "rootMotion": "in place (the source had no travel). The planted feet slide back at 0.93 m/s at timeScale 1: timeScale = moveSpeed / 0.93 keeps them planted.",
+     "groundSpeed": 0.93,
+     "lowest": -0.021,
+     "highest": 2.299,
+     "halfWidth": 0.423,
+     "front": 0.524,
+     "back": -0.572
+    },
+    "run": {
+     "duration": 1.583,
+     "loops": true,
+     "loopErrorDeg": 1.64,
+     "use": "the hunt; bounding gait with the arms swinging wide",
+     "source": "Run.fbx",
+     "rootMotion": "in place (the source had no travel). It is a slow bounding lope: the planted feet slide back at only 0.97 m/s at timeScale 1. For a 3 m/s hunt use a timeScale near 2 and accept some slide; past 2.5 it looks frantic.",
+     "groundSpeed": 0.97,
+     "lowest": -0.025,
+     "highest": 2.402,
+     "halfWidth": 0.462,
+     "front": 1.217,
+     "back": -0.58
+    },
+    "lunge": {
+     "duration": 0.417,
+     "loops": false,
+     "loopErrorDeg": 81.83,
+     "use": "the catch: springs up from a crouch, arms flung wide, jaw open, then holds 0.25 s",
+     "source": "Jump.fbx keys 14 to 39",
+     "rootMotion": "in place: the source leapt 0.82 m forward in the first 0.17 s and that travel was removed, so move the creature in code. The hips were also lifted key by key so nothing dips under the floor (the source began below it).",
+     "lowest": -0.001,
+     "highest": 2.19,
+     "halfWidth": 0.948,
+     "front": 0.986,
+     "back": -0.835
+    },
+    "roar": {
+     "duration": 1.8,
+     "loops": false,
+     "loopErrorDeg": 0.04,
+     "use": "head thrown back to the ceiling and held; drive the Jaw bone during the hold",
+     "source": "Poses.fbx keys 16, 0, 1, 16 re-timed",
+     "rootMotion": "hips.position only bobs and sways; the clip stays over the origin",
+     "lowest": 0,
+     "highest": 2.32,
+     "halfWidth": 0.487,
+     "front": 0.259,
+     "back": -0.292
+    },
+    "listen": {
+     "duration": 2.1,
+     "loops": false,
+     "loopErrorDeg": 0.04,
+     "use": "stops and cocks its head sharply to one side (heard a noise)",
+     "source": "Poses.fbx keys 16, 3, 4, 16 re-timed",
+     "rootMotion": "hips.position only bobs and sways; the clip stays over the origin",
+     "lowest": -0.001,
+     "highest": 2.339,
+     "halfWidth": 0.721,
+     "front": 0.426,
+     "back": -0.345
+    },
+    "attack": {
+     "duration": 1.367,
+     "loops": false,
+     "loopErrorDeg": 0.04,
+     "use": "arms up, a crouching forward swipe, recovers to standing",
+     "source": "Poses.fbx keys 8 to 14 re-timed",
+     "rootMotion": "hips.position carries a 0.74 m forward lean and return; it ends where it began",
+     "lowest": -0.001,
+     "highest": 2.355,
+     "halfWidth": 0.801,
+     "front": 1.032,
+     "back": -0.6
+    }
+   }
+  },
+  "humanoid.glb": {
+   "bytes": 862372,
+   "triangles": 13334,
+   "vertices": 7837,
+   "boneCount": 65,
+   "height": 1.82,
+   "bindBox": {
+    "min": [
+     -0.929,
+     -0.01,
+     -0.163
+    ],
+    "max": [
+     0.929,
+     1.81,
+     0.128
+    ]
+   },
+   "meshes": [
+    {
+     "name": "eyes",
+     "skinned": true,
+     "triangles": 768,
+     "vertices": 556,
+     "attributes": [
+      "position",
+      "_restpos",
+      "normal",
+      "uv",
+      "skinIndex",
+      "skinWeight"
+     ],
+     "joints": 65,
+     "material": "eyes"
+    },
+    {
+     "name": "body",
+     "skinned": true,
+     "triangles": 12566,
+     "vertices": 7281,
+     "attributes": [
+      "position",
+      "_restpos",
+      "normal",
+      "uv",
+      "skinIndex",
+      "skinWeight"
+     ],
+     "joints": 65,
+     "material": "body"
+    }
+   ],
+   "textures": [
+    {
+     "material": "eyes",
+     "slot": "map",
+     "width": 128,
+     "height": 128
+    },
+    {
+     "material": "body",
+     "slot": "map",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "normalMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "roughnessMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "metalnessMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "aoMap",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "what": "Quaternius UBC male body. Two skinned meshes on one 65 joint skeleton: body (material body) and eyes (material eyes). No clips: use humanoid_anims.glb. Underwear painted out of the color, normal and roughness maps. Both meshes carry a _RESTPOS vertex attribute (three: geometry.attributes._restpos) that creature-skin.js needs.",
+   "bones": {
+    "root": "root (scaled; do not animate)",
+    "hips": "pelvis (the only bone with a position track)",
+    "spine": [
+     "spine_01",
+     "spine_02",
+     "spine_03"
+    ],
+    "neck": "neck_01",
+    "head": "Head",
+    "arms": [
+     "clavicle_l",
+     "upperarm_l",
+     "lowerarm_l",
+     "hand_l",
+     "clavicle_r",
+     "upperarm_r",
+     "lowerarm_r",
+     "hand_r"
+    ],
+    "fingers": "thumb|index|middle|ring|pinky _01 _02 _03 (_04_leaf) _l|_r",
+    "legs": [
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "ball_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r",
+     "ball_r"
+    ],
+    "jaw": "none: the UBC face has no jaw bone; the gaping mouth is a sculpt brush in creature-cast.js plus the skin shader",
+    "axes": "y runs along each bone; x and z are its thickness. +x of the model is its left, +z its front.",
+    "all": [
+     "root",
+     "pelvis",
+     "spine_01",
+     "spine_02",
+     "spine_03",
+     "neck_01",
+     "Head",
+     "clavicle_l",
+     "upperarm_l",
+     "lowerarm_l",
+     "hand_l",
+     "index_01_l",
+     "index_02_l",
+     "index_03_l",
+     "index_04_leaf_l",
+     "middle_01_l",
+     "middle_02_l",
+     "middle_03_l",
+     "middle_04_leaf_l",
+     "pinky_01_l",
+     "pinky_02_l",
+     "pinky_03_l",
+     "pinky_04_leaf_l",
+     "ring_01_l",
+     "ring_02_l",
+     "ring_03_l",
+     "ring_04_leaf_l",
+     "thumb_01_l",
+     "thumb_02_l",
+     "thumb_03_l",
+     "thumb_04_leaf_l",
+     "clavicle_r",
+     "upperarm_r",
+     "lowerarm_r",
+     "hand_r",
+     "index_01_r",
+     "index_02_r",
+     "index_03_r",
+     "index_04_leaf_r",
+     "middle_01_r",
+     "middle_02_r",
+     "middle_03_r",
+     "middle_04_leaf_r",
+     "pinky_01_r",
+     "pinky_02_r",
+     "pinky_03_r",
+     "pinky_04_leaf_r",
+     "ring_01_r",
+     "ring_02_r",
+     "ring_03_r",
+     "ring_04_leaf_r",
+     "thumb_01_r",
+     "thumb_02_r",
+     "thumb_03_r",
+     "thumb_04_leaf_r",
+     "thigh_l",
+     "calf_l",
+     "foot_l",
+     "ball_l",
+     "ball_leaf_l",
+     "thigh_r",
+     "calf_r",
+     "foot_r",
+     "ball_r",
+     "ball_leaf_r"
+    ]
+   }
+  },
+  "humanoid_f.glb": {
+   "bytes": 834948,
+   "triangles": 13580,
+   "vertices": 7932,
+   "boneCount": 65,
+   "height": 1.775,
+   "bindBox": {
+    "min": [
+     -0.834,
+     -0.008,
+     -0.162
+    ],
+    "max": [
+     0.834,
+     1.767,
+     0.14
+    ]
+   },
+   "meshes": [
+    {
+     "name": "eyes",
+     "skinned": true,
+     "triangles": 768,
+     "vertices": 556,
+     "attributes": [
+      "position",
+      "_restpos",
+      "normal",
+      "uv",
+      "skinIndex",
+      "skinWeight"
+     ],
+     "joints": 65,
+     "material": "eyes"
+    },
+    {
+     "name": "body",
+     "skinned": true,
+     "triangles": 12812,
+     "vertices": 7376,
+     "attributes": [
+      "position",
+      "_restpos",
+      "normal",
+      "uv",
+      "skinIndex",
+      "skinWeight"
+     ],
+     "joints": 65,
+     "material": "body"
+    }
+   ],
+   "textures": [
+    {
+     "material": "eyes",
+     "slot": "map",
+     "width": 128,
+     "height": 128
+    },
+    {
+     "material": "body",
+     "slot": "map",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "normalMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "roughnessMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "metalnessMap",
+     "width": 1024,
+     "height": 1024
+    },
+    {
+     "material": "body",
+     "slot": "aoMap",
+     "width": 1024,
+     "height": 1024
+    }
+   ],
+   "what": "Quaternius UBC female body, same skeleton and bone names, narrower shoulders and a 1.77 m frame. Used for the screamer and one shambler. Same treatment as humanoid.glb.",
+   "bones": "same names as humanoid.glb"
+  },
+  "humanoid_anims.glb": {
+   "bytes": 1230704,
+   "triangles": 0,
+   "meshes": 0,
+   "nodes": 67,
+   "what": "Animation only: a bare joint tree and 29 clips. Load it once and play its gltf.animations on any clone of humanoid.glb or humanoid_f.glb with new THREE.AnimationMixer(bodyRoot).clipAction(clip): tracks bind by bone name.",
+   "tracks": "rotation for every joint except root, plus pelvis.position. No scale tracks and no other position tracks, so each body keeps its own proportions and creature-rig.js can change them.",
+   "retarget": "None needed at runtime. The bodies were re-bound so every joint rests in the same world orientation as the library mannequin, and root is scaled by body hip height over mannequin hip height (pelvis by the inverse) so the shared pelvis track keeps the feet on the floor.",
+   "stripRootMotion": "pelvis.position is the only track that moves the body. It is in root space (x left, y back, z up, mannequin meters). To pin a clip, overwrite x and y of every key with the first key. To remove the bob as well, drop the track.",
+   "clips": {
+    "idle": {
+     "from": "Idle_Loop",
+     "library": "UAL1",
+     "duration": 2.5,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0.4,
+     "use": "upright, breathing",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.773,
+      "halfWidth": 0.369,
+      "front": 0.306,
+      "back": -0.388
+     },
+     "onFemale": {
+      "lowest": -0.014,
+      "highest": 1.73,
+      "halfWidth": 0.323,
+      "front": 0.3,
+      "back": -0.381
+     }
+    },
+    "idle_alert": {
+     "from": "Sword_Idle",
+     "library": "UAL1",
+     "duration": 1.667,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "low coiled stance, weight forward",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.011,
+      "highest": 1.606,
+      "halfWidth": 0.443,
+      "front": 0.522,
+      "back": -0.532
+     },
+     "onFemale": {
+      "lowest": -0.01,
+      "highest": 1.567,
+      "halfWidth": 0.397,
+      "front": 0.446,
+      "back": -0.486
+     }
+    },
+    "zombie_idle": {
+     "from": "Zombie_Idle_Loop",
+     "library": "UAL2",
+     "duration": 1.333,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 1.3,
+     "use": "hunched, arms hanging, swaying",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.006,
+      "highest": 1.474,
+      "halfWidth": 0.394,
+      "front": 0.437,
+      "back": -0.329
+     },
+     "onFemale": {
+      "lowest": 0.004,
+      "highest": 1.447,
+      "halfWidth": 0.333,
+      "front": 0.406,
+      "back": -0.333
+     }
+    },
+    "walk": {
+     "from": "Walk_Loop",
+     "library": "UAL1",
+     "duration": 1.333,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "plain walk",
+     "rootMotion": "in place; made to travel 1.3 m per cycle: 1.01 m/s on the unscaled male body at timeScale 1 (times the creature's scale). timeScale = moveSpeed / (groundSpeed * scale) keeps the feet planted",
+     "groundSpeed": 1.01,
+     "footSlideEstimate": 0.949,
+     "authoredTravel": 1.3,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.804,
+      "halfWidth": 0.386,
+      "front": 0.461,
+      "back": -0.541
+     },
+     "onFemale": {
+      "lowest": -0.006,
+      "highest": 1.761,
+      "halfWidth": 0.324,
+      "front": 0.449,
+      "back": -0.523
+     }
+    },
+    "zombie_walk": {
+     "from": "Zombie_Walk_Fwd_Loop",
+     "library": "UAL2",
+     "duration": 1.333,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "lurching hunched walk",
+     "rootMotion": "in place; made to travel 1.4 m per cycle: 1.09 m/s on the unscaled male body at timeScale 1 (times the creature's scale). timeScale = moveSpeed / (groundSpeed * scale) keeps the feet planted",
+     "groundSpeed": 1.09,
+     "footSlideEstimate": 0.976,
+     "authoredTravel": 1.4,
+     "onMale": {
+      "lowest": -0.012,
+      "highest": 1.563,
+      "halfWidth": 0.487,
+      "front": 0.59,
+      "back": -0.537
+     },
+     "onFemale": {
+      "lowest": -0.005,
+      "highest": 1.529,
+      "halfWidth": 0.469,
+      "front": 0.565,
+      "back": -0.528
+     }
+    },
+    "run": {
+     "from": "Jog_Fwd_Loop",
+     "library": "UAL1",
+     "duration": 0.933,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0.6,
+     "use": "jog",
+     "rootMotion": "in place; made to travel 5 m per cycle: 5.55 m/s on the unscaled male body at timeScale 1 (times the creature's scale). timeScale = moveSpeed / (groundSpeed * scale) keeps the feet planted",
+     "groundSpeed": 5.55,
+     "footSlideEstimate": 6.148,
+     "authoredTravel": 5,
+     "onMale": {
+      "lowest": 0.014,
+      "highest": 1.765,
+      "halfWidth": 0.477,
+      "front": 0.682,
+      "back": -0.901
+     },
+     "onFemale": {
+      "lowest": 0.017,
+      "highest": 1.726,
+      "halfWidth": 0.428,
+      "front": 0.664,
+      "back": -0.877
+     }
+    },
+    "sprint": {
+     "from": "Sprint_Loop",
+     "library": "UAL1",
+     "duration": 0.667,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0.6,
+     "use": "flat out run",
+     "rootMotion": "in place; made to travel 5.5 m per cycle: 8.53 m/s on the unscaled male body at timeScale 1 (times the creature's scale). timeScale = moveSpeed / (groundSpeed * scale) keeps the feet planted",
+     "groundSpeed": 8.53,
+     "footSlideEstimate": 9.381,
+     "authoredTravel": 5.5,
+     "onMale": {
+      "lowest": 0.007,
+      "highest": 1.673,
+      "halfWidth": 0.486,
+      "front": 0.679,
+      "back": -0.81
+     },
+     "onFemale": {
+      "lowest": 0.017,
+      "highest": 1.639,
+      "halfWidth": 0.433,
+      "front": 0.655,
+      "back": -0.789
+     }
+    },
+    "crouch_walk": {
+     "from": "Crouch_Fwd_Loop",
+     "library": "UAL1",
+     "duration": 2,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "low creeping walk",
+     "rootMotion": "in place; made to travel 1.5 m per cycle: 0.78 m/s on the unscaled male body at timeScale 1 (times the creature's scale). timeScale = moveSpeed / (groundSpeed * scale) keeps the feet planted",
+     "groundSpeed": 0.78,
+     "footSlideEstimate": 0.712,
+     "authoredTravel": 1.5,
+     "onMale": {
+      "lowest": 0.012,
+      "highest": 1.124,
+      "halfWidth": 0.474,
+      "front": 0.436,
+      "back": -0.703
+     },
+     "onFemale": {
+      "lowest": 0.025,
+      "highest": 1.106,
+      "halfWidth": 0.405,
+      "front": 0.396,
+      "back": -0.698
+     }
+    },
+    "crouch_idle": {
+     "from": "Crouch_Idle_Loop",
+     "library": "UAL1",
+     "duration": 2.933,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "crouched on the floor, one knee down",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": 0.012,
+      "highest": 1.047,
+      "halfWidth": 0.475,
+      "front": 0.411,
+      "back": -0.472
+     },
+     "onFemale": {
+      "lowest": 0.025,
+      "highest": 1.033,
+      "halfWidth": 0.406,
+      "front": 0.377,
+      "back": -0.482
+     }
+    },
+    "attack_hook": {
+     "from": "Melee_Hook + Melee_Hook_Rec",
+     "library": "UAL2",
+     "duration": 1.067,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": null,
+     "use": "overhand hook with a 0.33 m lunge, then recovery",
+     "rootMotion": "in place; the pelvis reaches 0.33 m ahead of and 0.05 m behind its start, then returns; the library's root motion version carries the body 0.36 m forward over the clip; that travel is not in this file, so add it in code if wanted",
+     "groundSpeed": null,
+     "authoredTravel": 0.355,
+     "onMale": {
+      "lowest": -0.021,
+      "highest": 1.696,
+      "halfWidth": 0.658,
+      "front": 1.492,
+      "back": -0.578
+     },
+     "onFemale": {
+      "lowest": -0.028,
+      "highest": 1.653,
+      "halfWidth": 0.579,
+      "front": 1.396,
+      "back": -0.5
+     }
+    },
+    "attack_swing": {
+     "from": "Sword_Attack",
+     "library": "UAL1",
+     "duration": 1.533,
+     "loops": false,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "wide two-arm sweep ending in a low lunge",
+     "rootMotion": "in place; the library's root motion version carries the body 1.5 m forward over the clip; that travel is not in this file, so add it in code if wanted",
+     "groundSpeed": null,
+     "authoredTravel": 1.501,
+     "onMale": {
+      "lowest": -0.019,
+      "highest": 1.683,
+      "halfWidth": 0.786,
+      "front": 0.862,
+      "back": -0.873
+     },
+     "onFemale": {
+      "lowest": -0.016,
+      "highest": 1.629,
+      "halfWidth": 0.694,
+      "front": 0.772,
+      "back": -0.854
+     }
+    },
+    "attack_scratch": {
+     "from": "Zombie_Scratch",
+     "library": "UAL2",
+     "duration": 1.8,
+     "loops": false,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "rears up with an arm high, claws down and across",
+     "rootMotion": "in place; the pelvis reaches 0.17 m ahead of and 0.12 m behind its start, then returns",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.014,
+      "highest": 1.64,
+      "halfWidth": 0.692,
+      "front": 0.633,
+      "back": -0.812
+     },
+     "onFemale": {
+      "lowest": -0.012,
+      "highest": 1.564,
+      "halfWidth": 0.637,
+      "front": 0.594,
+      "back": -0.735
+     }
+    },
+    "overhead_smash": {
+     "from": "OverhandThrow",
+     "library": "UAL2",
+     "duration": 1.333,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": 59.9,
+     "use": "one arm raised high and slammed down",
+     "rootMotion": "in place; the pelvis reaches 0.32 m ahead of and 0 m behind its start, then returns",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.015,
+      "highest": 1.823,
+      "halfWidth": 0.639,
+      "front": 1.145,
+      "back": -0.639
+     },
+     "onFemale": {
+      "lowest": -0.014,
+      "highest": 1.73,
+      "halfWidth": 0.57,
+      "front": 1.054,
+      "back": -0.58
+     }
+    },
+    "chop": {
+     "from": "TreeChopping_Loop",
+     "library": "UAL2",
+     "duration": 0.967,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "two-handed chop from over the shoulder, loops (door smashing)",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.007,
+      "highest": 1.776,
+      "halfWidth": 0.648,
+      "front": 0.654,
+      "back": -0.536
+     },
+     "onFemale": {
+      "lowest": -0.004,
+      "highest": 1.706,
+      "halfWidth": 0.573,
+      "front": 0.596,
+      "back": -0.454
+     }
+    },
+    "charge": {
+     "from": "Shield_Dash",
+     "library": "UAL2",
+     "duration": 1.1,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": 91.6,
+     "use": "coils low with an arm back, drives a shoulder forward, returns to idle",
+     "rootMotion": "in place; starts low and ends standing; the pelvis reaches 0.28 m ahead of and 0.17 m behind its start, then returns; the library's root motion version carries the body 1 m forward over the clip; that travel is not in this file, so add it in code if wanted",
+     "groundSpeed": null,
+     "authoredTravel": 1,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.772,
+      "halfWidth": 0.659,
+      "front": 0.907,
+      "back": -0.789
+     },
+     "onFemale": {
+      "lowest": -0.014,
+      "highest": 1.729,
+      "halfWidth": 0.658,
+      "front": 0.814,
+      "back": -0.775
+     }
+    },
+    "push": {
+     "from": "Push_Loop",
+     "library": "UAL1",
+     "duration": 2.667,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "both hands thrust forward, head down between the arms, walking",
+     "rootMotion": "in place; made to travel 0.8 m per cycle: 0.31 m/s on the unscaled male body at timeScale 1 (times the creature's scale). timeScale = moveSpeed / (groundSpeed * scale) keeps the feet planted",
+     "groundSpeed": 0.31,
+     "footSlideEstimate": 0.36,
+     "authoredTravel": 0.8,
+     "onMale": {
+      "lowest": 0.026,
+      "highest": 1.41,
+      "halfWidth": 0.353,
+      "front": 0.597,
+      "back": -1.024
+     },
+     "onFemale": {
+      "lowest": 0.038,
+      "highest": 1.378,
+      "halfWidth": 0.25,
+      "front": 0.583,
+      "back": -1.002
+     }
+    },
+    "hit_react": {
+     "from": "Hit_Chest",
+     "library": "UAL1",
+     "duration": 0.333,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": 13.5,
+     "use": "short flinch from a chest hit",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.017,
+      "highest": 1.773,
+      "halfWidth": 0.373,
+      "front": 0.305,
+      "back": -0.388
+     },
+     "onFemale": {
+      "lowest": -0.022,
+      "highest": 1.727,
+      "halfWidth": 0.323,
+      "front": 0.3,
+      "back": -0.38
+     }
+    },
+    "hit_head": {
+     "from": "Hit_Head",
+     "library": "UAL1",
+     "duration": 0.433,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": 13.7,
+     "use": "head snaps back",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.782,
+      "halfWidth": 0.378,
+      "front": 0.306,
+      "back": -0.387
+     },
+     "onFemale": {
+      "lowest": -0.014,
+      "highest": 1.736,
+      "halfWidth": 0.323,
+      "front": 0.301,
+      "back": -0.38
+     }
+    },
+    "knockback": {
+     "from": "Hit_Knockback",
+     "library": "UAL2",
+     "duration": 0.833,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": 164.5,
+     "use": "thrown onto its back, ends lying down",
+     "rootMotion": "in place; ends lying on the floor; the pelvis reaches 0.08 m ahead of and 0.07 m behind its start, then returns; the library's root motion version carries the body 3 m backward over the clip; that travel is not in this file, so add it in code if wanted",
+     "groundSpeed": null,
+     "authoredTravel": -3,
+     "onMale": {
+      "lowest": -0.069,
+      "highest": 1.704,
+      "halfWidth": 0.52,
+      "front": 0.843,
+      "back": -1.102
+     },
+     "onFemale": {
+      "lowest": -0.074,
+      "highest": 1.627,
+      "halfWidth": 0.441,
+      "front": 0.813,
+      "back": -1.068
+     }
+    },
+    "get_up": {
+     "from": "LayToIdle",
+     "library": "UAL2",
+     "duration": 1.533,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": 94.2,
+     "use": "from lying on its back to standing",
+     "rootMotion": "in place; starts low and ends standing; the pelvis finishes 0.153 m ahead of where it began",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.102,
+      "highest": 1.772,
+      "halfWidth": 0.599,
+      "front": 0.793,
+      "back": -1.123
+     },
+     "onFemale": {
+      "lowest": -0.094,
+      "highest": 1.729,
+      "halfWidth": 0.524,
+      "front": 0.782,
+      "back": -1.092
+     }
+    },
+    "stagger": {
+     "from": "Idle_Shield_Break",
+     "library": "UAL2",
+     "duration": 1.067,
+     "loops": false,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "reels backward with the arms flung wide and the chest out, recovers (also reads as a roar or shriek)",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.024,
+      "highest": 1.774,
+      "halfWidth": 0.678,
+      "front": 0.455,
+      "back": -0.605
+     },
+     "onFemale": {
+      "lowest": -0.016,
+      "highest": 1.731,
+      "halfWidth": 0.606,
+      "front": 0.417,
+      "back": -0.593
+     }
+    },
+    "dizzy": {
+     "from": "Idle_No_Loop",
+     "library": "UAL2",
+     "duration": 2.5,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0.2,
+     "use": "slow head shake, loops",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.772,
+      "halfWidth": 0.369,
+      "front": 0.306,
+      "back": -0.388
+     },
+     "onFemale": {
+      "lowest": -0.014,
+      "highest": 1.729,
+      "halfWidth": 0.323,
+      "front": 0.3,
+      "back": -0.381
+     }
+    },
+    "death": {
+     "from": "Death01",
+     "library": "UAL1",
+     "duration": 2.4,
+     "loops": false,
+     "endsWhereItStarts": false,
+     "loopErrorDeg": 134.3,
+     "use": "buckles and falls backward, ends lying 0.46 m behind the origin",
+     "rootMotion": "in place; ends lying on the floor; the pelvis finishes 0.46 m behind where it began; the library's root motion version carries the body 0.65 m backward over the clip; that travel is not in this file, so add it in code if wanted",
+     "groundSpeed": null,
+     "authoredTravel": -0.65,
+     "onMale": {
+      "lowest": -0.069,
+      "highest": 1.774,
+      "halfWidth": 0.673,
+      "front": 0.473,
+      "back": -1.77
+     },
+     "onFemale": {
+      "lowest": -0.068,
+      "highest": 1.731,
+      "halfWidth": 0.601,
+      "front": 0.453,
+      "back": -1.662
+     }
+    },
+    "reach": {
+     "from": "Interact",
+     "library": "UAL1",
+     "duration": 2,
+     "loops": false,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0.1,
+     "use": "one hand out and back",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.774,
+      "halfWidth": 0.363,
+      "front": 0.671,
+      "back": -0.388
+     },
+     "onFemale": {
+      "lowest": -0.014,
+      "highest": 1.731,
+      "halfWidth": 0.323,
+      "front": 0.616,
+      "back": -0.381
+     }
+    },
+    "reach_hold": {
+     "from": "Spell_Simple_Idle_Loop",
+     "library": "UAL1",
+     "duration": 2.1,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "one arm held out toward the player, palm open, loops",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.768,
+      "halfWidth": 0.327,
+      "front": 0.836,
+      "back": -0.464
+     },
+     "onFemale": {
+      "lowest": -0.011,
+      "highest": 1.727,
+      "halfWidth": 0.303,
+      "front": 0.745,
+      "back": -0.413
+     }
+    },
+    "talk": {
+     "from": "Idle_Talking_Loop",
+     "library": "UAL1",
+     "duration": 2.933,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "both hands gesturing, loops",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.012,
+      "highest": 1.77,
+      "halfWidth": 0.372,
+      "front": 0.418,
+      "back": -0.388
+     },
+     "onFemale": {
+      "lowest": -0.013,
+      "highest": 1.727,
+      "halfWidth": 0.322,
+      "front": 0.381,
+      "back": -0.381
+     }
+    },
+    "talk_phone": {
+     "from": "Idle_TalkingPhone_Loop",
+     "library": "UAL2",
+     "duration": 2.933,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0,
+     "use": "a hand at the ear, the other gesturing, loops",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.012,
+      "highest": 1.772,
+      "halfWidth": 0.429,
+      "front": 0.418,
+      "back": -0.388
+     },
+     "onFemale": {
+      "lowest": -0.013,
+      "highest": 1.729,
+      "halfWidth": 0.351,
+      "front": 0.381,
+      "back": -0.381
+     }
+    },
+    "beckon": {
+     "from": "Idle_Rail_Call",
+     "library": "UAL2",
+     "duration": 2.5,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0.9,
+     "use": "leaning forward, waving someone over",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": 0.009,
+      "highest": 1.62,
+      "halfWidth": 0.4,
+      "front": 0.717,
+      "back": -0.291
+     },
+     "onFemale": {
+      "lowest": 0.024,
+      "highest": 1.587,
+      "halfWidth": 0.322,
+      "front": 0.689,
+      "back": -0.289
+     }
+    },
+    "lantern_idle": {
+     "from": "Idle_Lantern_Loop",
+     "library": "UAL2",
+     "duration": 2.5,
+     "loops": true,
+     "endsWhereItStarts": true,
+     "loopErrorDeg": 0.2,
+     "use": "one arm held out as if carrying a lantern, loops",
+     "rootMotion": "in place",
+     "groundSpeed": null,
+     "authoredTravel": 0,
+     "onMale": {
+      "lowest": -0.013,
+      "highest": 1.773,
+      "halfWidth": 0.397,
+      "front": 0.443,
+      "back": -0.388
+     },
+     "onFemale": {
+      "lowest": -0.014,
+      "highest": 1.73,
+      "halfWidth": 0.323,
+      "front": 0.434,
+      "back": -0.381
+     }
+    }
+   }
+  },
+  "creature-skin.js": {
+   "bytes": 17842,
+   "exports": [
+    "applyCorpseSkin(material, opts)",
+    "applyHunterSkin(material, opts)",
+    "applyGhostSkin(material, opts)",
+    "BODY_MARKS"
+   ],
+   "what": "Material patches (onBeforeCompile). Options and defaults are documented at the top of each section. Live uniforms end up on material.userData.skin."
+  },
+  "creature-rig.js": {
+   "bytes": 11182,
+   "exports": [
+    "reshapeBody(root, spec, opts)",
+    "boneMap(root)"
+   ],
+   "what": "Bakes bone scales, a bent posture and soft sculpt brushes into a clone at load: no per-frame cost and no shearing. Use it instead of setting bone.scale."
+  },
+  "creature-cast.js": {
+   "bytes": 10843,
+   "exports": [
+    "CAST",
+    "dressCreature(root, kind, opts)"
+   ],
+   "what": "The recipes below as code, and the function the viewer uses to dress a clone."
+  }
+ },
+ "cast": {
+  "cumshas": {
+   "body": "cumshas.glb",
+   "anims": "cumshas.glb",
+   "bodyMarks": null,
+   "scale": 1,
+   "standingHeight": 2.3,
+   "tallestInAnyState": 2.402,
+   "widestHalfWidth": 0.948,
+   "reshape": null,
+   "skin": {
+    "kind": "hunter",
+    "wetness": 0.75,
+    "blood": 0.6,
+    "folds": 0.85
+   },
+   "clips": {
+    "idle": "idle",
+    "walk": "walk",
+    "hunt": "run",
+    "investigate": "listen",
+    "windup": "roar",
+    "attack": "attack",
+    "charge": "run",
+    "stunned": "listen",
+    "hit": "listen",
+    "death": null,
+    "catch": "lunge"
+   },
+   "measured": {
+    "idle": {
+     "clip": "idle",
+     "duration": 3.167,
+     "highest": 2.3,
+     "lowest": -0.005,
+     "halfWidth": 0.515,
+     "front": 0.288,
+     "back": -0.37
+    },
+    "walk": {
+     "clip": "walk",
+     "duration": 1.583,
+     "highest": 2.299,
+     "lowest": -0.021,
+     "halfWidth": 0.423,
+     "front": 0.524,
+     "back": -0.572,
+     "groundSpeed": 0.93
+    },
+    "hunt": {
+     "clip": "run",
+     "duration": 1.583,
+     "highest": 2.402,
+     "lowest": -0.025,
+     "halfWidth": 0.462,
+     "front": 1.217,
+     "back": -0.58,
+     "groundSpeed": 0.97
+    },
+    "investigate": {
+     "clip": "listen",
+     "duration": 2.1,
+     "highest": 2.339,
+     "lowest": -0.001,
+     "halfWidth": 0.721,
+     "front": 0.426,
+     "back": -0.345
+    },
+    "windup": {
+     "clip": "roar",
+     "duration": 1.8,
+     "highest": 2.32,
+     "lowest": 0,
+     "halfWidth": 0.487,
+     "front": 0.259,
+     "back": -0.292
+    },
+    "attack": {
+     "clip": "attack",
+     "duration": 1.367,
+     "highest": 2.355,
+     "lowest": -0.001,
+     "halfWidth": 0.801,
+     "front": 1.032,
+     "back": -0.6
+    },
+    "charge": {
+     "clip": "run",
+     "duration": 1.583,
+     "highest": 2.402,
+     "lowest": -0.025,
+     "halfWidth": 0.462,
+     "front": 1.217,
+     "back": -0.58,
+     "groundSpeed": 0.97
+    },
+    "stunned": {
+     "clip": "listen",
+     "duration": 2.1,
+     "highest": 2.339,
+     "lowest": -0.001,
+     "halfWidth": 0.721,
+     "front": 0.426,
+     "back": -0.345
+    },
+    "hit": {
+     "clip": "listen",
+     "duration": 2.1,
+     "highest": 2.339,
+     "lowest": -0.001,
+     "halfWidth": 0.721,
+     "front": 0.426,
+     "back": -0.345
+    },
+    "catch": {
+     "clip": "lunge",
+     "duration": 0.417,
+     "highest": 2.19,
+     "lowest": -0.001,
+     "halfWidth": 0.948,
+     "front": 0.986,
+     "back": -0.835
+    }
+   },
+   "notes": "Already 2.3 m with long arms and claws: no reshape, scale 1. Unkillable, so stunned and hit both use listen. To scream, add a rotation to the Jaw bone after mixer.update(): local +x drops the lower jaw (0 to 0.5 rad); upper_jaw local +z lifts the top of the maw (0 to 0.4 rad)."
+  },
+  "jeyan": {
+   "body": "humanoid.glb",
+   "anims": "humanoid_anims.glb",
+   "bodyMarks": "male",
+   "scale": 1.34,
+   "standingHeight": 2.19,
+   "tallestInAnyState": 2.454,
+   "widestHalfWidth": 1.2,
+   "reshape": {
+    "scale": {
+     "pelvis": [
+      1.3,
+      1,
+      1.25
+     ],
+     "spine_01": [
+      1.35,
+      1,
+      1.4
+     ],
+     "spine_02": [
+      1.4,
+      1.05,
+      1.45
+     ],
+     "spine_03": [
+      1.45,
+      1.05,
+      1.45
+     ],
+     "neck_01": [
+      1.55,
+      0.7,
+      1.5
+     ],
+     "Head": [
+      0.92,
+      0.92,
+      0.92
+     ],
+     "clavicle_l": [
+      1.1,
+      1.24,
+      1.1
+     ],
+     "clavicle_r": [
+      1.1,
+      1.24,
+      1.1
+     ],
+     "upperarm_l": [
+      1.55,
+      1.05,
+      1.55
+     ],
+     "upperarm_r": [
+      1.55,
+      1.05,
+      1.55
+     ],
+     "lowerarm_l": [
+      1.5,
+      1.08,
+      1.5
+     ],
+     "lowerarm_r": [
+      1.5,
+      1.08,
+      1.5
+     ],
+     "hand_l": [
+      1.4,
+      1.4,
+      1.4
+     ],
+     "hand_r": [
+      1.4,
+      1.4,
+      1.4
+     ],
+     "thigh_l": [
+      1.45,
+      0.9,
+      1.45
+     ],
+     "thigh_r": [
+      1.45,
+      0.9,
+      1.45
+     ],
+     "calf_l": [
+      1.4,
+      0.92,
+      1.4
+     ],
+     "calf_r": [
+      1.4,
+      0.92,
+      1.4
+     ],
+     "foot_l": [
+      1.3,
+      1.2,
+      1.3
+     ],
+     "foot_r": [
+      1.3,
+      1.2,
+      1.3
+     ]
+    },
+    "bend": {
+     "spine_02": [
+      0.16,
+      0,
+      0
+     ],
+     "spine_03": [
+      0.14,
+      0,
+      0
+     ],
+     "neck_01": [
+      0.2,
+      0,
+      0
+     ]
+    },
+    "sculpt": [
+     {
+      "at": [
+       0,
+       1.725,
+       0.085
+      ],
+      "r": 0.07,
+      "move": [
+       0,
+       -0.004,
+       0.012
+      ]
+     },
+     {
+      "at": [
+       0.05,
+       1.6,
+       0.07
+      ],
+      "r": 0.06,
+      "move": [
+       0.008,
+       -0.006,
+       0.006
+      ],
+      "mirror": true
+     }
+    ]
+   },
+   "skin": {
+    "kind": "corpse",
+    "skin": 5325628,
+    "skinAlt": 6771786,
+    "bruise": 2890274,
+    "vein": 1182992,
+    "veins": 1,
+    "grime": 0.9,
+    "blood": 0.5,
+    "wetness": 0.45,
+    "mottle": 1,
+    "mouth": 0.55,
+    "eyes": "glint",
+    "eyeColor": 14250015,
+    "eyeGlow": 2.6,
+    "seed": 4
+   },
+   "clips": {
+    "idle": "idle",
+    "walk": "walk",
+    "hunt": "walk",
+    "windup": "stagger",
+    "charge": "sprint",
+    "attack": "attack_swing",
+    "smash": "chop",
+    "stunned": "dizzy",
+    "hit": "hit_react",
+    "death": "death",
+    "catch": "attack_hook"
+   },
+   "measured": {
+    "idle": {
+     "clip": "idle",
+     "duration": 2.5,
+     "highest": 2.19,
+     "lowest": -0.017,
+     "halfWidth": 0.591,
+     "front": 0.443,
+     "back": -0.518
+    },
+    "walk": {
+     "clip": "walk",
+     "duration": 1.333,
+     "highest": 2.214,
+     "lowest": -0.028,
+     "halfWidth": 0.621,
+     "front": 0.695,
+     "back": -0.701,
+     "groundSpeed": 1.184
+    },
+    "hunt": {
+     "clip": "walk",
+     "duration": 1.333,
+     "highest": 2.214,
+     "lowest": -0.028,
+     "halfWidth": 0.621,
+     "front": 0.695,
+     "back": -0.701,
+     "groundSpeed": 1.184
+    },
+    "windup": {
+     "clip": "stagger",
+     "duration": 1.067,
+     "highest": 2.221,
+     "lowest": -0.04,
+     "halfWidth": 1.086,
+     "front": 0.81,
+     "back": -0.836
+    },
+    "charge": {
+     "clip": "sprint",
+     "duration": 0.667,
+     "highest": 2.056,
+     "lowest": -0.003,
+     "halfWidth": 0.799,
+     "front": 1.001,
+     "back": -1.027,
+     "groundSpeed": 11.465
+    },
+    "attack": {
+     "clip": "attack_swing",
+     "duration": 1.533,
+     "highest": 2.279,
+     "lowest": -0.028,
+     "halfWidth": 1.2,
+     "front": 1.376,
+     "back": -1.217
+    },
+    "smash": {
+     "clip": "chop",
+     "duration": 0.967,
+     "highest": 2.454,
+     "lowest": -0.014,
+     "halfWidth": 1.058,
+     "front": 1.097,
+     "back": -0.737
+    },
+    "stunned": {
+     "clip": "dizzy",
+     "duration": 2.5,
+     "highest": 2.183,
+     "lowest": -0.017,
+     "halfWidth": 0.591,
+     "front": 0.443,
+     "back": -0.518
+    },
+    "hit": {
+     "clip": "hit_react",
+     "duration": 0.333,
+     "highest": 2.248,
+     "lowest": -0.022,
+     "halfWidth": 0.593,
+     "front": 0.587,
+     "back": -0.518
+    },
+    "death": {
+     "clip": "death",
+     "duration": 2.4,
+     "highest": 2.194,
+     "lowest": -0.149,
+     "halfWidth": 1.049,
+     "front": 0.636,
+     "back": -2.451
+    },
+    "catch": {
+     "clip": "attack_hook",
+     "duration": 1.067,
+     "highest": 2.157,
+     "lowest": -0.027,
+     "halfWidth": 1.041,
+     "front": 2.145,
+     "back": -0.886
+    }
+   },
+   "notes": "The widest thing in the house: shoulders about 1.0 m across, 2.2 m tall. Windup is the stagger clip played at 0.7 speed (rears back, chest out, arms wide: reads as a roar), then sprint for the charge. chop loops for battering a door."
+  },
+  "stalker": {
+   "body": "humanoid.glb",
+   "anims": "humanoid_anims.glb",
+   "bodyMarks": "male",
+   "scale": 1.16,
+   "standingHeight": 2.339,
+   "tallestInAnyState": 2.379,
+   "widestHalfWidth": 0.998,
+   "reshape": {
+    "scale": {
+     "pelvis": [
+      0.8,
+      1,
+      0.8
+     ],
+     "spine_01": [
+      0.72,
+      1.12,
+      0.72
+     ],
+     "spine_02": [
+      0.72,
+      1.12,
+      0.72
+     ],
+     "spine_03": [
+      0.76,
+      1.1,
+      0.74
+     ],
+     "neck_01": [
+      0.68,
+      1.9,
+      0.68
+     ],
+     "Head": [
+      0.9,
+      1.06,
+      0.92
+     ],
+     "clavicle_l": [
+      0.8,
+      0.78,
+      0.8
+     ],
+     "clavicle_r": [
+      0.8,
+      0.78,
+      0.8
+     ],
+     "upperarm_l": [
+      0.68,
+      1.3,
+      0.68
+     ],
+     "upperarm_r": [
+      0.68,
+      1.3,
+      0.68
+     ],
+     "lowerarm_l": [
+      0.64,
+      1.45,
+      0.64
+     ],
+     "lowerarm_r": [
+      0.64,
+      1.45,
+      0.64
+     ],
+     "hand_l": [
+      0.82,
+      1.3,
+      0.82
+     ],
+     "hand_r": [
+      0.82,
+      1.3,
+      0.82
+     ],
+     "thumb_01_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "thumb_02_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "thumb_03_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "thumb_01_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "thumb_02_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "thumb_03_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "index_01_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "index_02_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "index_03_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "index_01_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "index_02_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "index_03_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "middle_01_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "middle_02_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "middle_03_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "middle_01_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "middle_02_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "middle_03_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "ring_01_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "ring_02_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "ring_03_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "ring_01_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "ring_02_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "ring_03_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "pinky_01_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "pinky_02_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "pinky_03_l": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "pinky_01_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "pinky_02_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "pinky_03_r": [
+      0.8,
+      1.55,
+      0.8
+     ],
+     "thigh_l": [
+      0.72,
+      1.1,
+      0.72
+     ],
+     "thigh_r": [
+      0.72,
+      1.1,
+      0.72
+     ],
+     "calf_l": [
+      0.68,
+      1.14,
+      0.68
+     ],
+     "calf_r": [
+      0.68,
+      1.14,
+      0.68
+     ],
+     "foot_l": [
+      0.86,
+      1.08,
+      0.86
+     ],
+     "foot_r": [
+      0.86,
+      1.08,
+      0.86
+     ]
+    },
+    "bend": {
+     "spine_03": [
+      0.1,
+      0,
+      0
+     ],
+     "neck_01": [
+      0.12,
+      0,
+      0.1
+     ]
+    },
+    "sculpt": [
+     {
+      "at": [
+       0,
+       1.79,
+       -0.02
+      ],
+      "r": 0.13,
+      "move": [
+       0,
+       0.035,
+       -0.012
+      ]
+     },
+     {
+      "at": [
+       0.047,
+       1.64,
+       0.07
+      ],
+      "r": 0.04,
+      "move": [
+       -0.008,
+       0,
+       -0.008
+      ],
+      "mirror": true
+     },
+     {
+      "at": [
+       0,
+       1.59,
+       0.08
+      ],
+      "r": 0.05,
+      "move": [
+       0,
+       -0.022,
+       -0.004
+      ]
+     }
+    ]
+   },
+   "skin": {
+    "kind": "corpse",
+    "skin": 9145732,
+    "skinAlt": 10723993,
+    "bruise": 4867926,
+    "mottle": 0.45,
+    "veins": 1,
+    "blood": 0,
+    "wetness": 0.15,
+    "socketRadius": 0.056,
+    "sink": 0.01,
+    "eyes": "glint",
+    "eyeColor": 13818582,
+    "eyeGlow": 1.2,
+    "seed": 7
+   },
+   "clips": {
+    "idle": "idle",
+    "walk": "walk",
+    "hunt": "run",
+    "windup": "reach_hold",
+    "attack": "attack_scratch",
+    "stunned": "stagger",
+    "hit": "hit_head",
+    "death": "knockback",
+    "catch": "push"
+   },
+   "measured": {
+    "idle": {
+     "clip": "idle",
+     "duration": 2.5,
+     "highest": 2.339,
+     "lowest": -0.018,
+     "halfWidth": 0.422,
+     "front": 0.368,
+     "back": -0.479
+    },
+    "walk": {
+     "clip": "walk",
+     "duration": 1.333,
+     "highest": 2.37,
+     "lowest": -0.01,
+     "halfWidth": 0.448,
+     "front": 0.601,
+     "back": -0.689,
+     "groundSpeed": 1.238
+    },
+    "hunt": {
+     "clip": "run",
+     "duration": 0.933,
+     "highest": 2.285,
+     "lowest": 0.011,
+     "halfWidth": 0.636,
+     "front": 0.87,
+     "back": -1.173,
+     "groundSpeed": 8.001
+    },
+    "windup": {
+     "clip": "reach_hold",
+     "duration": 2.1,
+     "highest": 2.331,
+     "lowest": -0.018,
+     "halfWidth": 0.492,
+     "front": 1.228,
+     "back": -0.557
+    },
+    "attack": {
+     "clip": "attack_scratch",
+     "duration": 1.8,
+     "highest": 2.261,
+     "lowest": -0.027,
+     "halfWidth": 0.998,
+     "front": 0.973,
+     "back": -1.074
+    },
+    "stunned": {
+     "clip": "stagger",
+     "duration": 1.067,
+     "highest": 2.356,
+     "lowest": -0.033,
+     "halfWidth": 0.952,
+     "front": 0.735,
+     "back": -0.686
+    },
+    "hit": {
+     "clip": "hit_head",
+     "duration": 0.433,
+     "highest": 2.379,
+     "lowest": -0.018,
+     "halfWidth": 0.435,
+     "front": 0.369,
+     "back": -0.478
+    },
+    "death": {
+     "clip": "knockback",
+     "duration": 0.833,
+     "highest": 2.352,
+     "lowest": -0.073,
+     "halfWidth": 0.682,
+     "front": 1.092,
+     "back": -1.491
+    },
+    "catch": {
+     "clip": "push",
+     "duration": 2.667,
+     "highest": 1.807,
+     "lowest": 0.033,
+     "halfWidth": 0.32,
+     "front": 0.974,
+     "back": -1.317
+    }
+   },
+   "notes": "Rail thin, 2.3 m, long neck, arms past the knees, pale with lit pupils. To fade it in and out without sorting seams, animate material.userData.skin.uFade.value from 0 to 1 on both materials. Play idle at 0.4 speed so it stands almost still."
+  },
+  "shambler": {
+   "body": "humanoid.glb",
+   "anims": "humanoid_anims.glb",
+   "bodyMarks": "male",
+   "scale": 0.97,
+   "standingHeight": 1.509,
+   "tallestInAnyState": 1.739,
+   "widestHalfWidth": 0.696,
+   "reshape": {
+    "scale": {
+     "spine_01": [
+      1.12,
+      1,
+      1.25
+     ],
+     "spine_03": [
+      0.9,
+      1,
+      0.9
+     ],
+     "neck_01": [
+      0.8,
+      1.15,
+      0.8
+     ],
+     "clavicle_l": [
+      0.9,
+      0.9,
+      0.9
+     ],
+     "upperarm_l": [
+      0.8,
+      1.1,
+      0.8
+     ],
+     "lowerarm_l": [
+      0.8,
+      1.22,
+      0.8
+     ],
+     "hand_l": [
+      1.15,
+      1.2,
+      1.15
+     ],
+     "clavicle_r": [
+      0.9,
+      0.8,
+      0.9
+     ],
+     "upperarm_r": [
+      0.76,
+      0.95,
+      0.76
+     ],
+     "lowerarm_r": [
+      0.82,
+      1,
+      0.82
+     ],
+     "thigh_l": [
+      0.86,
+      1,
+      0.86
+     ],
+     "thigh_r": [
+      0.9,
+      1,
+      0.9
+     ],
+     "calf_l": [
+      0.85,
+      1,
+      0.85
+     ],
+     "calf_r": [
+      1.2,
+      1,
+      1.2
+     ],
+     "foot_r": [
+      1.2,
+      1,
+      1.2
+     ]
+    },
+    "bend": {
+     "spine_02": [
+      -0.1,
+      0,
+      0.07
+     ],
+     "spine_03": [
+      0,
+      0.1,
+      0
+     ],
+     "neck_01": [
+      -0.28,
+      0,
+      0.3
+     ],
+     "clavicle_l": [
+      0,
+      0,
+      0.18
+     ]
+    },
+    "sculpt": [
+     {
+      "at": [
+       0.2,
+       1.5,
+       -0.03
+      ],
+      "r": 0.12,
+      "puff": 0.03
+     },
+     {
+      "at": [
+       -0.047,
+       1.64,
+       0.07
+      ],
+      "r": 0.04,
+      "move": [
+       0.008,
+       0,
+       -0.008
+      ]
+     }
+    ]
+   },
+   "skin": {
+    "kind": "corpse",
+    "blood": 0.55,
+    "wetness": 0.4,
+    "eyes": "dead",
+    "seed": 2
+   },
+   "clips": {
+    "idle": "zombie_idle",
+    "walk": "zombie_walk",
+    "hunt": "zombie_walk",
+    "windup": "zombie_idle",
+    "attack": "attack_scratch",
+    "stunned": "stagger",
+    "hit": "hit_react",
+    "death": "death",
+    "catch": "attack_scratch"
+   },
+   "measured": {
+    "idle": {
+     "clip": "zombie_idle",
+     "duration": 1.333,
+     "highest": 1.509,
+     "lowest": 0,
+     "halfWidth": 0.468,
+     "front": 0.336,
+     "back": -0.333
+    },
+    "walk": {
+     "clip": "zombie_walk",
+     "duration": 1.333,
+     "highest": 1.567,
+     "lowest": -0.01,
+     "halfWidth": 0.512,
+     "front": 0.507,
+     "back": -0.537,
+     "groundSpeed": 0.951
+    },
+    "hunt": {
+     "clip": "zombie_walk",
+     "duration": 1.333,
+     "highest": 1.567,
+     "lowest": -0.01,
+     "halfWidth": 0.512,
+     "front": 0.507,
+     "back": -0.537,
+     "groundSpeed": 0.951
+    },
+    "windup": {
+     "clip": "zombie_idle",
+     "duration": 1.333,
+     "highest": 1.509,
+     "lowest": 0,
+     "halfWidth": 0.468,
+     "front": 0.336,
+     "back": -0.333
+    },
+    "attack": {
+     "clip": "attack_scratch",
+     "duration": 1.8,
+     "highest": 1.558,
+     "lowest": -0.008,
+     "halfWidth": 0.696,
+     "front": 0.627,
+     "back": -0.709
+    },
+    "stunned": {
+     "clip": "stagger",
+     "duration": 1.067,
+     "highest": 1.739,
+     "lowest": -0.016,
+     "halfWidth": 0.639,
+     "front": 0.405,
+     "back": -0.617
+    },
+    "hit": {
+     "clip": "hit_react",
+     "duration": 0.333,
+     "highest": 1.732,
+     "lowest": -0.012,
+     "halfWidth": 0.429,
+     "front": 0.297,
+     "back": -0.446
+    },
+    "death": {
+     "clip": "death",
+     "duration": 2.4,
+     "highest": 1.732,
+     "lowest": -0.144,
+     "halfWidth": 0.64,
+     "front": 0.455,
+     "back": -1.657
+    },
+    "catch": {
+     "clip": "attack_scratch",
+     "duration": 1.8,
+     "highest": 1.558,
+     "lowest": -0.008,
+     "halfWidth": 0.696,
+     "front": 0.627,
+     "back": -0.709
+    }
+   },
+   "notes": "Three variants so a group is not clones: shambler (lean, head cocked left), shambler_b (bloated, heavy right arm, short), shambler_c (female body, head lolling right). Give each instance its own skin seed."
+  },
+  "shambler_b": {
+   "body": "humanoid.glb",
+   "anims": "humanoid_anims.glb",
+   "bodyMarks": "male",
+   "scale": 0.94,
+   "standingHeight": 1.413,
+   "tallestInAnyState": 1.578,
+   "widestHalfWidth": 0.645,
+   "reshape": {
+    "scale": {
+     "pelvis": [
+      1.15,
+      1,
+      1.2
+     ],
+     "spine_01": [
+      1.4,
+      1,
+      1.55
+     ],
+     "spine_02": [
+      1.25,
+      0.95,
+      1.35
+     ],
+     "neck_01": [
+      1.1,
+      0.8,
+      1.1
+     ],
+     "upperarm_r": [
+      1.05,
+      1.12,
+      1.05
+     ],
+     "lowerarm_r": [
+      1.15,
+      1.2,
+      1.15
+     ],
+     "hand_r": [
+      1.3,
+      1.25,
+      1.3
+     ],
+     "clavicle_l": [
+      1,
+      0.82,
+      1
+     ],
+     "lowerarm_l": [
+      0.8,
+      0.9,
+      0.8
+     ],
+     "thigh_l": [
+      1.2,
+      0.92,
+      1.2
+     ],
+     "thigh_r": [
+      1.2,
+      0.92,
+      1.2
+     ],
+     "calf_l": [
+      1.1,
+      0.92,
+      1.1
+     ],
+     "calf_r": [
+      1.1,
+      0.92,
+      1.1
+     ]
+    },
+    "bend": {
+     "spine_01": [
+      -0.08,
+      0,
+      0
+     ],
+     "spine_02": [
+      -0.16,
+      0,
+      -0.09
+     ],
+     "spine_03": [
+      0,
+      -0.12,
+      0
+     ],
+     "neck_01": [
+      -0.38,
+      0,
+      -0.22
+     ],
+     "clavicle_r": [
+      0,
+      0,
+      -0.2
+     ]
+    },
+    "sculpt": [
+     {
+      "at": [
+       0,
+       1.12,
+       0.12
+      ],
+      "r": 0.2,
+      "puff": 0.035
+     },
+     {
+      "at": [
+       0.03,
+       1.72,
+       0.08
+      ],
+      "r": 0.05,
+      "puff": 0.012
+     }
+    ]
+   },
+   "skin": {
+    "kind": "corpse",
+    "skin": 7236432,
+    "skinAlt": 8354143,
+    "bruise": 4533563,
+    "blood": 0.35,
+    "wetness": 0.55,
+    "eyes": "dead",
+    "seed": 5
+   },
+   "clips": {
+    "idle": "zombie_idle",
+    "walk": "zombie_walk",
+    "hunt": "zombie_walk",
+    "windup": "zombie_idle",
+    "attack": "attack_scratch",
+    "stunned": "stagger",
+    "hit": "hit_react",
+    "death": "death",
+    "catch": "attack_scratch"
+   },
+   "measured": {
+    "idle": {
+     "clip": "zombie_idle",
+     "duration": 1.333,
+     "highest": 1.413,
+     "lowest": -0.006,
+     "halfWidth": 0.37,
+     "front": 0.309,
+     "back": -0.396
+    },
+    "walk": {
+     "clip": "zombie_walk",
+     "duration": 1.333,
+     "highest": 1.501,
+     "lowest": -0.012,
+     "halfWidth": 0.464,
+     "front": 0.418,
+     "back": -0.473,
+     "groundSpeed": 0.819
+    },
+    "hunt": {
+     "clip": "zombie_walk",
+     "duration": 1.333,
+     "highest": 1.501,
+     "lowest": -0.012,
+     "halfWidth": 0.464,
+     "front": 0.418,
+     "back": -0.473,
+     "groundSpeed": 0.819
+    },
+    "windup": {
+     "clip": "zombie_idle",
+     "duration": 1.333,
+     "highest": 1.413,
+     "lowest": -0.006,
+     "halfWidth": 0.37,
+     "front": 0.309,
+     "back": -0.396
+    },
+    "attack": {
+     "clip": "attack_scratch",
+     "duration": 1.8,
+     "highest": 1.506,
+     "lowest": -0.012,
+     "halfWidth": 0.574,
+     "front": 0.717,
+     "back": -0.967
+    },
+    "stunned": {
+     "clip": "stagger",
+     "duration": 1.067,
+     "highest": 1.578,
+     "lowest": -0.022,
+     "halfWidth": 0.595,
+     "front": 0.38,
+     "back": -0.723
+    },
+    "hit": {
+     "clip": "hit_react",
+     "duration": 0.333,
+     "highest": 1.578,
+     "lowest": -0.015,
+     "halfWidth": 0.326,
+     "front": 0.286,
+     "back": -0.489
+    },
+    "death": {
+     "clip": "death",
+     "duration": 2.4,
+     "highest": 1.572,
+     "lowest": -0.276,
+     "halfWidth": 0.645,
+     "front": 0.425,
+     "back": -1.702
+    },
+    "catch": {
+     "clip": "attack_scratch",
+     "duration": 1.8,
+     "highest": 1.506,
+     "lowest": -0.012,
+     "halfWidth": 0.574,
+     "front": 0.717,
+     "back": -0.967
+    }
+   },
+   "notes": "See shambler."
+  },
+  "shambler_c": {
+   "body": "humanoid_f.glb",
+   "anims": "humanoid_anims.glb",
+   "bodyMarks": "female",
+   "scale": 0.98,
+   "standingHeight": 1.496,
+   "tallestInAnyState": 1.711,
+   "widestHalfWidth": 0.698,
+   "reshape": {
+    "scale": {
+     "spine_01": [
+      0.9,
+      1,
+      0.9
+     ],
+     "neck_01": [
+      0.8,
+      1.25,
+      0.8
+     ],
+     "upperarm_l": [
+      0.85,
+      1.05,
+      0.85
+     ],
+     "upperarm_r": [
+      0.85,
+      1.05,
+      0.85
+     ],
+     "lowerarm_r": [
+      0.8,
+      1.2,
+      0.8
+     ],
+     "hand_r": [
+      1.1,
+      1.2,
+      1.1
+     ],
+     "thigh_l": [
+      0.9,
+      1,
+      0.9
+     ],
+     "calf_l": [
+      0.85,
+      1,
+      0.85
+     ]
+    },
+    "bend": {
+     "spine_01": [
+      0,
+      0,
+      0.1
+     ],
+     "spine_02": [
+      -0.14,
+      0,
+      0
+     ],
+     "neck_01": [
+      -0.1,
+      0.1,
+      -0.4
+     ],
+     "clavicle_r": [
+      0,
+      0,
+      -0.22
+     ]
+    },
+    "sculpt": [
+     {
+      "at": [
+       0.045,
+       1.6,
+       0.065
+      ],
+      "r": 0.04,
+      "move": [
+       -0.008,
+       0,
+       -0.008
+      ],
+      "mirror": true
+     },
+     {
+      "at": [
+       0.075,
+       1.285,
+       0.1
+      ],
+      "r": 0.09,
+      "move": [
+       -0.006,
+       0.01,
+       -0.045
+      ],
+      "mirror": true
+     }
+    ]
+   },
+   "skin": {
+    "kind": "corpse",
+    "skin": 6252122,
+    "skinAlt": 7894891,
+    "blood": 0.6,
+    "wetness": 0.35,
+    "eyes": "black",
+    "seed": 9
+   },
+   "clips": {
+    "idle": "zombie_idle",
+    "walk": "zombie_walk",
+    "hunt": "zombie_walk",
+    "windup": "zombie_idle",
+    "attack": "attack_scratch",
+    "stunned": "stagger",
+    "hit": "hit_react",
+    "death": "death",
+    "catch": "attack_scratch"
+   },
+   "measured": {
+    "idle": {
+     "clip": "zombie_idle",
+     "duration": 1.333,
+     "highest": 1.496,
+     "lowest": 0.003,
+     "halfWidth": 0.334,
+     "front": 0.356,
+     "back": -0.349
+    },
+    "walk": {
+     "clip": "zombie_walk",
+     "duration": 1.333,
+     "highest": 1.583,
+     "lowest": -0.005,
+     "halfWidth": 0.459,
+     "front": 0.501,
+     "back": -0.517,
+     "groundSpeed": 0.891
+    },
+    "hunt": {
+     "clip": "zombie_walk",
+     "duration": 1.333,
+     "highest": 1.583,
+     "lowest": -0.005,
+     "halfWidth": 0.459,
+     "front": 0.501,
+     "back": -0.517,
+     "groundSpeed": 0.891
+    },
+    "windup": {
+     "clip": "zombie_idle",
+     "duration": 1.333,
+     "highest": 1.496,
+     "lowest": 0.003,
+     "halfWidth": 0.334,
+     "front": 0.356,
+     "back": -0.349
+    },
+    "attack": {
+     "clip": "attack_scratch",
+     "duration": 1.8,
+     "highest": 1.49,
+     "lowest": -0.014,
+     "halfWidth": 0.637,
+     "front": 0.645,
+     "back": -0.865
+    },
+    "stunned": {
+     "clip": "stagger",
+     "duration": 1.067,
+     "highest": 1.71,
+     "lowest": -0.017,
+     "halfWidth": 0.601,
+     "front": 0.41,
+     "back": -0.676
+    },
+    "hit": {
+     "clip": "hit_react",
+     "duration": 0.333,
+     "highest": 1.711,
+     "lowest": -0.021,
+     "halfWidth": 0.33,
+     "front": 0.293,
+     "back": -0.43
+    },
+    "death": {
+     "clip": "death",
+     "duration": 2.4,
+     "highest": 1.71,
+     "lowest": -0.174,
+     "halfWidth": 0.698,
+     "front": 0.444,
+     "back": -1.646
+    },
+    "catch": {
+     "clip": "attack_scratch",
+     "duration": 1.8,
+     "highest": 1.49,
+     "lowest": -0.014,
+     "halfWidth": 0.637,
+     "front": 0.645,
+     "back": -0.865
+    }
+   },
+   "notes": "See shambler."
+  },
+  "screamer": {
+   "body": "humanoid_f.glb",
+   "anims": "humanoid_anims.glb",
+   "bodyMarks": "female",
+   "scale": 1,
+   "standingHeight": 1.043,
+   "tallestInAnyState": 1.82,
+   "widestHalfWidth": 0.692,
+   "reshape": {
+    "scale": {
+     "pelvis": [
+      0.86,
+      1,
+      0.84
+     ],
+     "spine_01": [
+      0.7,
+      1.05,
+      0.7
+     ],
+     "spine_02": [
+      0.78,
+      1.05,
+      0.76
+     ],
+     "spine_03": [
+      0.9,
+      1.02,
+      0.86
+     ],
+     "neck_01": [
+      0.72,
+      1.4,
+      0.72
+     ],
+     "Head": [
+      1,
+      1.04,
+      1
+     ],
+     "upperarm_l": [
+      0.72,
+      1.14,
+      0.72
+     ],
+     "upperarm_r": [
+      0.72,
+      1.14,
+      0.72
+     ],
+     "lowerarm_l": [
+      0.7,
+      1.24,
+      0.7
+     ],
+     "lowerarm_r": [
+      0.7,
+      1.24,
+      0.7
+     ],
+     "hand_l": [
+      0.9,
+      1.2,
+      0.9
+     ],
+     "hand_r": [
+      0.9,
+      1.2,
+      0.9
+     ],
+     "thumb_01_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "thumb_02_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "thumb_03_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "thumb_01_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "thumb_02_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "thumb_03_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "index_01_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "index_02_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "index_03_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "index_01_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "index_02_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "index_03_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "middle_01_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "middle_02_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "middle_03_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "middle_01_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "middle_02_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "middle_03_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "ring_01_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "ring_02_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "ring_03_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "ring_01_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "ring_02_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "ring_03_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "pinky_01_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "pinky_02_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "pinky_03_l": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "pinky_01_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "pinky_02_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "pinky_03_r": [
+      0.85,
+      1.3,
+      0.85
+     ],
+     "thigh_l": [
+      0.74,
+      1.03,
+      0.74
+     ],
+     "thigh_r": [
+      0.74,
+      1.03,
+      0.74
+     ],
+     "calf_l": [
+      0.72,
+      1.05,
+      0.72
+     ],
+     "calf_r": [
+      0.72,
+      1.05,
+      0.72
+     ]
+    },
+    "bend": {
+     "spine_03": [
+      0.12,
+      0,
+      0
+     ],
+     "neck_01": [
+      -0.08,
+      0,
+      0
+     ]
+    },
+    "sculpt": [
+     {
+      "at": [
+       0,
+       1.545,
+       0.075
+      ],
+      "r": 0.055,
+      "move": [
+       0,
+       -0.04,
+       -0.006
+      ]
+     },
+     {
+      "at": [
+       0.047,
+       1.6,
+       0.065
+      ],
+      "r": 0.042,
+      "move": [
+       -0.01,
+       -0.004,
+       -0.01
+      ],
+      "mirror": true
+     },
+     {
+      "at": [
+       0.075,
+       1.285,
+       0.1
+      ],
+      "r": 0.09,
+      "move": [
+       -0.006,
+       0.01,
+       -0.05
+      ],
+      "mirror": true
+     },
+     {
+      "at": [
+       0,
+       1.12,
+       0.1
+      ],
+      "r": 0.14,
+      "move": [
+       0,
+       0,
+       -0.03
+      ]
+     }
+    ]
+   },
+   "skin": {
+    "kind": "corpse",
+    "skin": 9671306,
+    "skinAlt": 11118495,
+    "bruise": 4996944,
+    "mottle": 0.55,
+    "blood": 0.3,
+    "wetness": 0.2,
+    "mouth": 1,
+    "socketRadius": 0.058,
+    "sink": 0.011,
+    "eyes": "black",
+    "seed": 3
+   },
+   "clips": {
+    "idle": "crouch_idle",
+    "walk": "zombie_walk",
+    "hunt": "sprint",
+    "windup": "stagger",
+    "attack": "attack_hook",
+    "stunned": "dizzy",
+    "hit": "hit_head",
+    "death": "death",
+    "catch": "push"
+   },
+   "measured": {
+    "idle": {
+     "clip": "crouch_idle",
+     "duration": 2.933,
+     "highest": 1.043,
+     "lowest": 0.019,
+     "halfWidth": 0.432,
+     "front": 0.418,
+     "back": -0.506
+    },
+    "walk": {
+     "clip": "zombie_walk",
+     "duration": 1.333,
+     "highest": 1.572,
+     "lowest": -0.004,
+     "halfWidth": 0.469,
+     "front": 0.614,
+     "back": -0.55,
+     "groundSpeed": 0.979
+    },
+    "hunt": {
+     "clip": "sprint",
+     "duration": 0.667,
+     "highest": 1.695,
+     "lowest": 0.023,
+     "halfWidth": 0.488,
+     "front": 0.669,
+     "back": -0.823,
+     "groundSpeed": 9.425
+    },
+    "windup": {
+     "clip": "stagger",
+     "duration": 1.067,
+     "highest": 1.813,
+     "lowest": -0.019,
+     "halfWidth": 0.692,
+     "front": 0.513,
+     "back": -0.596
+    },
+    "attack": {
+     "clip": "attack_hook",
+     "duration": 1.067,
+     "highest": 1.723,
+     "lowest": -0.028,
+     "halfWidth": 0.664,
+     "front": 1.528,
+     "back": -0.579
+    },
+    "stunned": {
+     "clip": "dizzy",
+     "duration": 2.5,
+     "highest": 1.807,
+     "lowest": -0.014,
+     "halfWidth": 0.331,
+     "front": 0.295,
+     "back": -0.389
+    },
+    "hit": {
+     "clip": "hit_head",
+     "duration": 0.433,
+     "highest": 1.82,
+     "lowest": -0.014,
+     "halfWidth": 0.341,
+     "front": 0.296,
+     "back": -0.387
+    },
+    "death": {
+     "clip": "death",
+     "duration": 2.4,
+     "highest": 1.811,
+     "lowest": -0.043,
+     "halfWidth": 0.689,
+     "front": 0.465,
+     "back": -1.809
+    },
+    "catch": {
+     "clip": "push",
+     "duration": 2.667,
+     "highest": 1.422,
+     "lowest": 0.047,
+     "halfWidth": 0.228,
+     "front": 0.705,
+     "back": -1.043
+    }
+   },
+   "notes": "Female body, gaunt and chalk white with the jaw hanging open. Dormant state is crouch_idle (down on the floor, 1.0 m tall); the shriek is stagger (rears up, arms flung wide); then sprint."
+  },
+  "cumbert": {
+   "body": "humanoid.glb",
+   "anims": "humanoid_anims.glb",
+   "bodyMarks": "male",
+   "scale": 1,
+   "standingHeight": 1.773,
+   "tallestInAnyState": 1.804,
+   "widestHalfWidth": 0.429,
+   "reshape": null,
+   "skin": {
+    "kind": "ghost",
+    "color": 16756832
+   },
+   "clips": {
+    "idle": "lantern_idle",
+    "walk": "walk",
+    "talk": "talk",
+    "phone": "talk_phone",
+    "beckon": "beckon"
+   },
+   "measured": {
+    "idle": {
+     "clip": "lantern_idle",
+     "duration": 2.5,
+     "highest": 1.773,
+     "lowest": -0.013,
+     "halfWidth": 0.397,
+     "front": 0.443,
+     "back": -0.388
+    },
+    "walk": {
+     "clip": "walk",
+     "duration": 1.333,
+     "highest": 1.804,
+     "lowest": -0.013,
+     "halfWidth": 0.386,
+     "front": 0.461,
+     "back": -0.541,
+     "groundSpeed": 0.949
+    },
+    "talk": {
+     "clip": "talk",
+     "duration": 2.933,
+     "highest": 1.77,
+     "lowest": -0.012,
+     "halfWidth": 0.372,
+     "front": 0.418,
+     "back": -0.388
+    },
+    "phone": {
+     "clip": "talk_phone",
+     "duration": 2.933,
+     "highest": 1.772,
+     "lowest": -0.012,
+     "halfWidth": 0.429,
+     "front": 0.418,
+     "back": -0.388
+    },
+    "beckon": {
+     "clip": "beckon",
+     "duration": 2.5,
+     "highest": 1.62,
+     "lowest": 0.009,
+     "halfWidth": 0.4,
+     "front": 0.717,
+     "back": -0.291
+    }
+   },
+   "notes": "Unreshaped male body with the ghost skin: additive amber, brighter at the edges, legs fading into the floor. Eye mesh hidden. Fade with material.userData.skin.uStrength.value. Does not cast shadows."
+  }
+ },
+ "integration": [
+  "Load cumshas.glb, humanoid.glb, humanoid_f.glb and humanoid_anims.glb once with GLTFLoader.",
+  "Per creature: root = SkeletonUtils.clone(gltf.scene); dressCreature(root, kind) (clones materials, reshapes, skins, sets root.scale); put root in a holder Group and move the holder.",
+  "mixer = new THREE.AnimationMixer(root); actions from humanoid_anims.glb clips (or cumshas.glb own clips); crossFadeTo over 0.15 to 0.25 s between states.",
+  "Call dressCreature before the first mixer.update: reshapeBody needs the bind pose.",
+  "Skinned bounds do not follow the animation: dressCreature sets mesh.frustumCulled = false.",
+  "Feet: gait clips are in place. timeScale = moveSpeed / (groundSpeed * scale) keeps the feet from sliding. The cast entries list groundSpeed per state with the scale and reshape already applied (a foot slide estimate, within about 15% of the authored speed).",
+  "One-shot clips (attack, stagger, knockback, death, get_up) do not loop: play them with LoopOnce and clampWhenFinished.",
+  "Eye glow: the glint eyes emit above 1.0 so the bloom pass picks them up; change material.userData.skin.uEyeGlow.value on the eyes material."
+ ],
+ "library": [
+  {
+   "name": "A_TPose",
+   "library": "UAL1",
+   "duration": 2.5,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.05,
+    -0.05
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Crouch_Fwd_Loop",
+   "library": "UAL1",
+   "duration": 2,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.28,
+    -0.274
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.5,
+    "up": 0,
+    "speed": 0.75
+   },
+   "usedAs": [
+    "crouch_walk"
+   ]
+  },
+  {
+   "name": "Crouch_Idle_Loop",
+   "library": "UAL1",
+   "duration": 2.933,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.282,
+    -0.28
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "crouch_idle"
+   ]
+  },
+  {
+   "name": "Dance_Loop",
+   "library": "UAL1",
+   "duration": 1,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.116,
+    -0.067
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Death01",
+   "library": "UAL1",
+   "duration": 2.4,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 134.3,
+   "pelvisForwardRange": [
+    -0.568,
+    -0.086
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": true,
+   "authoredTravel": {
+    "forward": -0.65,
+    "up": 0,
+    "speed": -0.27
+   },
+   "usedAs": [
+    "death"
+   ]
+  },
+  {
+   "name": "Driving_Loop",
+   "library": "UAL1",
+   "duration": 1.667,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.31,
+    -0.31
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Fixing_Kneeling",
+   "library": "UAL1",
+   "duration": 5.2,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.9,
+   "pelvisForwardRange": [
+    -0.087,
+    0.084
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Hit_Chest",
+   "library": "UAL1",
+   "duration": 0.333,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 13.5,
+   "pelvisForwardRange": [
+    -0.087,
+    -0.059
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "hit_react"
+   ]
+  },
+  {
+   "name": "Hit_Head",
+   "library": "UAL1",
+   "duration": 0.433,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 13.7,
+   "pelvisForwardRange": [
+    -0.111,
+    -0.087
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "hit_head"
+   ]
+  },
+  {
+   "name": "Idle_Loop",
+   "library": "UAL1",
+   "duration": 2.5,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.4,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "idle"
+   ]
+  },
+  {
+   "name": "Idle_Talking_Loop",
+   "library": "UAL1",
+   "duration": 2.933,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.087
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "talk"
+   ]
+  },
+  {
+   "name": "Idle_Torch_Loop",
+   "library": "UAL1",
+   "duration": 1.267,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.1,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Interact",
+   "library": "UAL1",
+   "duration": 2,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.1,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "reach"
+   ]
+  },
+  {
+   "name": "Jog_Fwd_Loop",
+   "library": "UAL1",
+   "duration": 0.933,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.6,
+   "pelvisForwardRange": [
+    -0.057,
+    -0.057
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 5,
+    "up": 0,
+    "speed": 5.36
+   },
+   "usedAs": [
+    "run"
+   ]
+  },
+  {
+   "name": "Jump_Land",
+   "library": "UAL1",
+   "duration": 1.267,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 95.6,
+   "pelvisForwardRange": [
+    -0.176,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Jump_Loop",
+   "library": "UAL1",
+   "duration": 2.5,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.09,
+    -0.087
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Jump_Start",
+   "library": "UAL1",
+   "duration": 1.333,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 95.6,
+   "pelvisForwardRange": [
+    -0.168,
+    -0.043
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "PickUp_Table",
+   "library": "UAL1",
+   "duration": 0.833,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.1,
+   "pelvisForwardRange": [
+    -0.089,
+    -0.064
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Pistol_Aim_Down",
+   "library": "UAL1",
+   "duration": 0.167,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Pistol_Aim_Neutral",
+   "library": "UAL1",
+   "duration": 0.167,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Pistol_Aim_Up",
+   "library": "UAL1",
+   "duration": 0.167,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Pistol_Idle_Loop",
+   "library": "UAL1",
+   "duration": 1.667,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Pistol_Reload",
+   "library": "UAL1",
+   "duration": 1.667,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Pistol_Shoot",
+   "library": "UAL1",
+   "duration": 0.633,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Punch_Cross",
+   "library": "UAL1",
+   "duration": 1,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.022,
+    -0.015
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Punch_Jab",
+   "library": "UAL1",
+   "duration": 0.867,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.037,
+    0.042
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Push_Loop",
+   "library": "UAL1",
+   "duration": 2.667,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.317,
+    -0.308
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 0.8,
+    "up": 0,
+    "speed": 0.3
+   },
+   "usedAs": [
+    "push"
+   ]
+  },
+  {
+   "name": "Roll",
+   "library": "UAL1",
+   "duration": 1.467,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 104.4,
+   "pelvisForwardRange": [
+    -0.199,
+    0.134
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 4.991,
+    "up": 0,
+    "speed": 3.4
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sitting_Enter",
+   "library": "UAL1",
+   "duration": 1.3,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 98.3,
+   "pelvisForwardRange": [
+    -0.332,
+    -0.083
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": true,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Sitting_Exit",
+   "library": "UAL1",
+   "duration": 1.033,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 98.3,
+   "pelvisForwardRange": [
+    -0.346,
+    -0.083
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Sitting_Idle_Loop",
+   "library": "UAL1",
+   "duration": 1.667,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.331,
+    -0.331
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Sitting_Talking_Loop",
+   "library": "UAL1",
+   "duration": 2.933,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.331,
+    -0.331
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Spell_Simple_Enter",
+   "library": "UAL1",
+   "duration": 0.533,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 115.8,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.084
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Spell_Simple_Exit",
+   "library": "UAL1",
+   "duration": 0.433,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 115.8,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.084
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Spell_Simple_Idle_Loop",
+   "library": "UAL1",
+   "duration": 2.1,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.084,
+    -0.08
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "reach_hold"
+   ]
+  },
+  {
+   "name": "Spell_Simple_Shoot",
+   "library": "UAL1",
+   "duration": 0.5,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.104,
+    -0.084
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Sprint_Loop",
+   "library": "UAL1",
+   "duration": 0.667,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.6,
+   "pelvisForwardRange": [
+    -0.075,
+    -0.074
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 5.5,
+    "up": 0,
+    "speed": 8.25
+   },
+   "usedAs": [
+    "sprint"
+   ]
+  },
+  {
+   "name": "Swim_Fwd_Loop",
+   "library": "UAL1",
+   "duration": 1.333,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.102,
+    -0.1
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 2.9,
+    "up": 0,
+    "speed": 2.18
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Swim_Idle_Loop",
+   "library": "UAL1",
+   "duration": 3.333,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.051,
+    -0.05
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Attack",
+   "library": "UAL1",
+   "duration": 1.533,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.117,
+    -0.071
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.501,
+    "up": 0,
+    "speed": 0.98
+   },
+   "usedAs": [
+    "attack_swing"
+   ]
+  },
+  {
+   "name": "Sword_Idle",
+   "library": "UAL1",
+   "duration": 1.667,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.11,
+    -0.109
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "idle_alert"
+   ]
+  },
+  {
+   "name": "Walk_Formal_Loop",
+   "library": "UAL1",
+   "duration": 1.333,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 1.2,
+   "pelvisForwardRange": [
+    -0.05,
+    -0.05
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.3,
+    "up": 0,
+    "speed": 0.97
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Walk_Loop",
+   "library": "UAL1",
+   "duration": 1.333,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.05,
+    -0.05
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.3,
+    "up": 0,
+    "speed": 0.97
+   },
+   "usedAs": [
+    "walk"
+   ]
+  },
+  {
+   "name": "Chest_Open",
+   "library": "UAL2",
+   "duration": 1.367,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.135,
+    -0.079
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "ClimbUp_1m",
+   "library": "UAL2",
+   "duration": 0.667,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.192,
+    -0.057
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.676,
+    "up": 1,
+    "speed": 2.51
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Consume",
+   "library": "UAL2",
+   "duration": 1.333,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Farm_Harvest",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.221,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Farm_PlantSeed",
+   "library": "UAL2",
+   "duration": 2.767,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.078
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Farm_Watering",
+   "library": "UAL2",
+   "duration": 3.8,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.099,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Hit_Knockback",
+   "library": "UAL2",
+   "duration": 0.833,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 164.5,
+   "pelvisForwardRange": [
+    -0.253,
+    -0.102
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": true,
+   "authoredTravel": {
+    "forward": -3,
+    "up": 0,
+    "speed": -3.6
+   },
+   "usedAs": [
+    "knockback"
+   ]
+  },
+  {
+   "name": "Idle_FoldArms_Loop",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.5,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Idle_Lantern_Loop",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.2,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "lantern_idle"
+   ]
+  },
+  {
+   "name": "Idle_No_Loop",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.2,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "dizzy"
+   ]
+  },
+  {
+   "name": "Idle_Rail_Call",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.9,
+   "pelvisForwardRange": [
+    -0.465,
+    -0.464
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "beckon"
+   ]
+  },
+  {
+   "name": "Idle_Rail_Loop",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.465,
+    -0.465
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Idle_Shield_Break",
+   "library": "UAL2",
+   "duration": 1.067,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.211,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "stagger"
+   ]
+  },
+  {
+   "name": "Idle_Shield_Loop",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.4,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Idle_TalkingPhone_Loop",
+   "library": "UAL2",
+   "duration": 2.933,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.088,
+    -0.087
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "talk_phone"
+   ]
+  },
+  {
+   "name": "LayToIdle",
+   "library": "UAL2",
+   "duration": 1.533,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 94.2,
+   "pelvisForwardRange": [
+    -0.246,
+    -0.086
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "get_up"
+   ]
+  },
+  {
+   "name": "Melee_Hook",
+   "library": "UAL2",
+   "duration": 0.467,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 108.5,
+   "pelvisForwardRange": [
+    0.024,
+    0.353
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 0.355,
+    "up": 0,
+    "speed": 0.76
+   },
+   "usedAs": [
+    "attack_hook"
+   ]
+  },
+  {
+   "name": "Melee_Hook_Rec",
+   "library": "UAL2",
+   "duration": 0.6,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 108.5,
+   "pelvisForwardRange": [
+    -0.022,
+    0.311
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "attack_hook"
+   ]
+  },
+  {
+   "name": "NinjaJump_Idle_Loop",
+   "library": "UAL2",
+   "duration": 2,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.042,
+    -0.041
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "NinjaJump_Land",
+   "library": "UAL2",
+   "duration": 1.267,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 142.9,
+   "pelvisForwardRange": [
+    -0.176,
+    -0.041
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "NinjaJump_Start",
+   "library": "UAL2",
+   "duration": 0.967,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 89.3,
+   "pelvisForwardRange": [
+    -0.168,
+    -0.035
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "OverhandThrow",
+   "library": "UAL2",
+   "duration": 1.333,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 59.9,
+   "pelvisForwardRange": [
+    -0.086,
+    0.232
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "overhead_smash"
+   ]
+  },
+  {
+   "name": "Shield_Dash",
+   "library": "UAL2",
+   "duration": 1.1,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 91.6,
+   "pelvisForwardRange": [
+    -0.247,
+    0.197
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1,
+    "up": 0,
+    "speed": 0.91
+   },
+   "usedAs": [
+    "charge"
+   ]
+  },
+  {
+   "name": "Shield_OneShot",
+   "library": "UAL2",
+   "duration": 0.833,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.131,
+    -0.086
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Slide_Exit",
+   "library": "UAL2",
+   "duration": 0.5,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 135.1,
+   "pelvisForwardRange": [
+    -0.057,
+    0.161
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 2,
+    "up": 0,
+    "speed": 4
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Slide_Loop",
+   "library": "UAL2",
+   "duration": 2,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    0.01,
+    0.019
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 9,
+    "up": 0,
+    "speed": 4.5
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Slide_Start",
+   "library": "UAL2",
+   "duration": 0.833,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 135.1,
+   "pelvisForwardRange": [
+    -0.154,
+    0.03
+   ],
+   "endsDisplaced": true,
+   "endsOnFloor": true,
+   "authoredTravel": {
+    "forward": 4,
+    "up": 0,
+    "speed": 4.8
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Block",
+   "library": "UAL2",
+   "duration": 1.233,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.105,
+    -0.003
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Dash",
+   "library": "UAL2",
+   "duration": 1.567,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.1,
+   "pelvisForwardRange": [
+    -0.133,
+    -0.045
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 3.692,
+    "up": 0,
+    "speed": 2.36
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Heavy_Combo",
+   "library": "UAL2",
+   "duration": 4.333,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 44.3,
+   "pelvisForwardRange": [
+    -0.058,
+    0.417
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 5.324,
+    "up": 0,
+    "speed": 1.23
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Regular_A",
+   "library": "UAL2",
+   "duration": 0.433,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 134.3,
+   "pelvisForwardRange": [
+    -0.033,
+    0.127
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 0.825,
+    "up": 0,
+    "speed": 1.9
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Regular_A_Rec",
+   "library": "UAL2",
+   "duration": 0.967,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 134.3,
+   "pelvisForwardRange": [
+    -0.033,
+    0.018
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 0.309,
+    "up": 0,
+    "speed": 0.32
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Regular_B",
+   "library": "UAL2",
+   "duration": 0.533,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 140.7,
+   "pelvisForwardRange": [
+    -0.049,
+    -0.003
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": -0.053,
+    "up": 0,
+    "speed": -0.1
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Regular_B_Rec",
+   "library": "UAL2",
+   "duration": 1.033,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 124.1,
+   "pelvisForwardRange": [
+    -0.048,
+    0.003
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 0.37,
+    "up": 0,
+    "speed": 0.36
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Regular_C",
+   "library": "UAL2",
+   "duration": 2,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 118.8,
+   "pelvisForwardRange": [
+    -0.059,
+    0.11
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.556,
+    "up": 0,
+    "speed": 0.78
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Sword_Regular_Combo",
+   "library": "UAL2",
+   "duration": 3,
+   "loops": false,
+   "endsWhereItStarts": false,
+   "loopErrorDeg": 20.5,
+   "pelvisForwardRange": [
+    -0.055,
+    0.139
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 2.343,
+    "up": 0,
+    "speed": 0.78
+   },
+   "usedAs": []
+  },
+  {
+   "name": "TreeChopping_Loop",
+   "library": "UAL2",
+   "duration": 0.967,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.1,
+    -0.061
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "chop"
+   ]
+  },
+  {
+   "name": "Walk_Carry_Loop",
+   "library": "UAL2",
+   "duration": 2,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.1,
+   "pelvisForwardRange": [
+    -0.011,
+    -0.011
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.3,
+    "up": 0,
+    "speed": 0.65
+   },
+   "usedAs": []
+  },
+  {
+   "name": "Yes",
+   "library": "UAL2",
+   "duration": 2.5,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0.2,
+   "pelvisForwardRange": [
+    -0.086,
+    -0.074
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": []
+  },
+  {
+   "name": "Zombie_Idle_Loop",
+   "library": "UAL2",
+   "duration": 1.333,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 1.3,
+   "pelvisForwardRange": [
+    -0.173,
+    -0.154
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "zombie_idle"
+   ]
+  },
+  {
+   "name": "Zombie_Scratch",
+   "library": "UAL2",
+   "duration": 1.8,
+   "loops": false,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.297,
+    -0.001
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": null,
+   "usedAs": [
+    "attack_scratch"
+   ]
+  },
+  {
+   "name": "Zombie_Walk_Fwd_Loop",
+   "library": "UAL2",
+   "duration": 1.333,
+   "loops": true,
+   "endsWhereItStarts": true,
+   "loopErrorDeg": 0,
+   "pelvisForwardRange": [
+    -0.154,
+    -0.059
+   ],
+   "endsDisplaced": false,
+   "endsOnFloor": false,
+   "authoredTravel": {
+    "forward": 1.4,
+    "up": 0,
+    "speed": 1.05
+   },
+   "usedAs": [
+    "zombie_walk"
+   ]
+  }
+ ],
+ "libraryNote": "Every clip in Universal Animation Library 1 and 2 (Standard). To add one, put it in CLIPS in tools/assets/creatures/build-anims.mjs and rebuild; no retargeting step is involved."
+}

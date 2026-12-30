@@ -1,0 +1,218 @@
+{
+ "generated": "2026-12-30",
+ "note": "All creature sources are CC0 1.0. No CC-BY material, no Mixamo data (no bone named mixamorig in any staged file). The itch zips are stored in the cache under their upload id.",
+ "totalBytes": 4470107,
+ "files": [
+  {
+   "file": "cumshas.glb",
+   "bytes": 1502216,
+   "sha256": "5c96e584c60b015b8c5688e307d7b10843a27c511acc17a2438397d52cdb1719",
+   "sources": [
+    {
+     "title": "3D Horror Game Monster",
+     "author": "City Building Game Art (HorrorGameMaker.com)",
+     "license": "CC0 1.0",
+     "url": "https://opengameart.org/content/3d-horror-game-monster",
+     "download": "https://opengameart.org/sites/default/files/Poses.zip",
+     "licenseEvidence": [
+      "licenses/creatures/oga-3d-horror-game-monster.html",
+      "licenses/creatures/oga-monster-README.txt"
+     ],
+     "checked": "2026-12-30",
+     "raw": [
+      {
+       "file": "Poses.zip",
+       "bytes": 86723187,
+       "sha256": "10b7f947b64a6e1cf4f845800f8417d91e830f6df56c24a03922065df2cf0af3"
+      }
+     ]
+    }
+   ],
+   "changes": "Five FBX files merged into one mesh, skeleton and clip set; bones renamed; meters; bind pose as rest pose; arms, claws, calves and neck lengthened; lunge re-based and lifted to the floor; three clips composed from the key poses in Poses.fbx; textures 2048 to 1024 px WebP; Unity MetallicSmoothness repacked to occlusion-roughness-metallic."
+  },
+  {
+   "file": "humanoid.glb",
+   "bytes": 862372,
+   "sha256": "490a4783f04792460584cf8b9f63c5fdcaaca023b016e83d840eac818cf6e70a",
+   "sources": [
+    {
+     "title": "Universal Base Characters (Standard)",
+     "author": "Quaternius",
+     "license": "CC0 1.0",
+     "url": "https://quaternius.itch.io/universal-base-characters",
+     "licensePage": "https://quaternius.com/packs/universalbasecharacters.html",
+     "licenseEvidence": [
+      "licenses/creatures/quaternius-universalbasecharacters.html",
+      "licenses/creatures/itch-universal-base-characters.html",
+      "licenses/creatures/quaternius-UBC-License_Standard.txt"
+     ],
+     "checked": "2026-12-30",
+     "raw": [
+      {
+       "file": "upload_15861669.bin",
+       "bytes": 128968391,
+       "sha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40"
+      }
+     ]
+    },
+    {
+     "title": "Universal Animation Library (Standard)",
+     "author": "Quaternius",
+     "license": "CC0 1.0",
+     "url": "https://quaternius.itch.io/universal-animation-library",
+     "licensePage": "https://quaternius.com/packs/universalanimationlibrary.html",
+     "licenseEvidence": [
+      "licenses/creatures/quaternius-universalanimationlibrary.html",
+      "licenses/creatures/itch-universal-animation-library.html",
+      "licenses/creatures/quaternius-UAL1-License.txt"
+     ],
+     "checked": "2026-12-30",
+     "raw": [
+      {
+       "file": "UAL_standard.zip",
+       "bytes": 15904933,
+       "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724"
+      }
+     ]
+    }
+   ],
+   "changes": "Hair and eyebrow cards removed; rest pose matched to the animation library mannequin (its rest rotations come from the UAL1 file); underwear painted out; textures 2048 to 1024 px WebP; eye texture clouded and shrunk to 128 px."
+  },
+  {
+   "file": "humanoid_f.glb",
+   "bytes": 834948,
+   "sha256": "40de66a997918de21f77a9494fe70d666d4b59ff458f103e56ed7b229445d859",
+   "sources": [
+    {
+     "title": "Universal Base Characters (Standard)",
+     "author": "Quaternius",
+     "license": "CC0 1.0",
+     "url": "https://quaternius.itch.io/universal-base-characters",
+     "licensePage": "https://quaternius.com/packs/universalbasecharacters.html",
+     "licenseEvidence": [
+      "licenses/creatures/quaternius-universalbasecharacters.html",
+      "licenses/creatures/itch-universal-base-characters.html",
+      "licenses/creatures/quaternius-UBC-License_Standard.txt"
+     ],
+     "checked": "2026-12-30",
+     "raw": [
+      {
+       "file": "upload_15861669.bin",
+       "bytes": 128968391,
+       "sha256": "fdbf1804c90dfc1ea03e992bff7da2dfd1a79318e13270a660180f9308455f40"
+      }
+     ]
+    },
+    {
+     "title": "Universal Animation Library (Standard)",
+     "author": "Quaternius",
+     "license": "CC0 1.0",
+     "url": "https://quaternius.itch.io/universal-animation-library",
+     "licensePage": "https://quaternius.com/packs/universalanimationlibrary.html",
+     "licenseEvidence": [
+      "licenses/creatures/quaternius-universalanimationlibrary.html",
+      "licenses/creatures/itch-universal-animation-library.html",
+      "licenses/creatures/quaternius-UAL1-License.txt"
+     ],
+     "checked": "2026-12-30",
+     "raw": [
+      {
+       "file": "UAL_standard.zip",
+       "bytes": 15904933,
+       "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724"
+      }
+     ]
+    }
+   ],
+   "changes": "Same treatment as humanoid.glb."
+  },
+  {
+   "file": "humanoid_anims.glb",
+   "bytes": 1230704,
+   "sha256": "a655301fefcc786c1e152104a0bede0df8e5b3e5b63765329d2aa8cd54b68ae5",
+   "sources": [
+    {
+     "title": "Universal Animation Library (Standard)",
+     "author": "Quaternius",
+     "license": "CC0 1.0",
+     "url": "https://quaternius.itch.io/universal-animation-library",
+     "licensePage": "https://quaternius.com/packs/universalanimationlibrary.html",
+     "licenseEvidence": [
+      "licenses/creatures/quaternius-universalanimationlibrary.html",
+      "licenses/creatures/itch-universal-animation-library.html",
+      "licenses/creatures/quaternius-UAL1-License.txt"
+     ],
+     "checked": "2026-12-30",
+     "raw": [
+      {
+       "file": "UAL_standard.zip",
+       "bytes": 15904933,
+       "sha256": "cc73fc4e495b82958207316596317a3f40b9fa38065bde1027937452da537724"
+      }
+     ]
+    },
+    {
+     "title": "Universal Animation Library 2 (Standard)",
+     "author": "Quaternius",
+     "license": "CC0 1.0",
+     "url": "https://quaternius.itch.io/universal-animation-library-2",
+     "licenseEvidence": [
+      "licenses/creatures/itch-universal-animation-library-2.html",
+      "licenses/creatures/quaternius-UAL2-License.txt"
+     ],
+     "checked": "2026-12-30",
+     "raw": [
+      {
+       "file": "upload_17958478.bin",
+       "bytes": 18735003,
+       "sha256": "4008ea208a604773a2b2177d965f0f5d3195498b5bf838c3f5785d68e95f2a68"
+      }
+     ]
+    }
+   ],
+   "changes": "29 of the 85 clips, renamed; mannequin mesh, scale tracks and constant position tracks dropped; keys reduced without changing the motion; beckon re-centered over the feet."
+  },
+  {
+   "file": "creature-skin.js",
+   "bytes": 17842,
+   "sha256": "0acf3dfb0afc3425b270086224d93f397bd9dabd08f6efb8118b015469c4dbc4",
+   "sources": [
+    {
+     "title": "written for this project",
+     "author": "project",
+     "license": "same as the repository",
+     "checked": "2026-12-30"
+    }
+   ],
+   "changes": null
+  },
+  {
+   "file": "creature-rig.js",
+   "bytes": 11182,
+   "sha256": "ad29199aca0c57e39864f68172ae92316df5c7218bb45fb5c08da7295ca12807",
+   "sources": [
+    {
+     "title": "written for this project",
+     "author": "project",
+     "license": "same as the repository",
+     "checked": "2026-12-30"
+    }
+   ],
+   "changes": null
+  },
+  {
+   "file": "creature-cast.js",
+   "bytes": 10843,
+   "sha256": "838c5b1b93324726f479e9a7d8acc4c445886b2df4eb95910eea709cc00c9f1c",
+   "sources": [
+    {
+     "title": "written for this project",
+     "author": "project",
+     "license": "same as the repository",
+     "checked": "2026-12-30"
+    }
+   ],
+   "changes": null
+  }
+ ]
+}

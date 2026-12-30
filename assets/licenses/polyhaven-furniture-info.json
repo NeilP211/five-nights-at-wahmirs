@@ -1,0 +1,5364 @@
+{
+ "vintage_grandfather_clock_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "antique",
+   "fancy",
+   "time",
+   "clock",
+   "old",
+   "wooden",
+   "ornate"
+  ],
+  "name": "Vintage Grandfather Clock 01",
+  "date_published": 1627430400,
+  "staging": null,
+  "sponsors": [
+   "26820710"
+  ],
+  "categories": [
+   "decorative",
+   "appliances",
+   "rigged"
+  ],
+  "authors": {
+   "Yann Kervran": "Rigging",
+   "James Ray Cock": "Modeling & Texturing"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 12604,
+  "dimensions": [
+   996.6365396976471,
+   795.2136099338531,
+   2190.5919313430786
+  ],
+  "description": "Free 8K model - ornate vintage wooden grandfather clock with antique brass dial and moonphase, fully rigged for animation; ideal for decorative or period sets.",
+  "category_id": "78e2cdf4-5d1e-5e5a-9396-933299fbe72b",
+  "category": "Electronics & Appliances/Clocks & Timepieces/Grandfather Clocks",
+  "img_version": "72714663",
+  "geonodes": true,
+  "texel_density": 3056.349470879425,
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "brass",
+    "glass"
+   ],
+   "rigged": true,
+   "geonodes": true
+  },
+  "files_hash": "12fcf527dcce0b3c73e9e060a150cf900ed9b782",
+  "download_count": 30697,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_grandfather_clock_01.png?width=256&height=256&format=webp&v=72714663"
+ },
+ "ClassicConsole_01": {
+  "type": 2,
+  "tags": [
+   "wood",
+   "vintage",
+   "table",
+   "gothic",
+   "victorian",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Classic Console 01",
+  "old_id": 15,
+  "categories": [
+   "furniture",
+   "table"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "sponsors": [
+   "7934315"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 7566,
+  "texel_density": 2160.386627472063,
+  "dimensions": [
+   1543.0203676223755,
+   589.2754197120667,
+   949.0714100943478
+  ],
+  "files_hash": "acd2b694a1823478102c4fde925d1db6220acdcd",
+  "description": "Free 4K model: a carved Victorian Gothic wooden console table with ornate decorative scrollwork, cabriole legs and aged finish - ideal for vintage interiors.",
+  "category_id": "0eb01da8-4b18-53fb-8638-2fd1e3868432",
+  "category": "Furniture/Tables/Console Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "c007d2fa",
+  "download_count": 40671,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ClassicConsole_01.png?width=256&height=256&format=webp&v=c007d2fa"
+ },
+ "ornate_mirror_01": {
+  "type": 2,
+  "tags": [
+   "decor",
+   "decoration",
+   "ornate",
+   "fancy",
+   "wealthy",
+   "mansion",
+   "manor",
+   "vintage",
+   "victorian",
+   "floral",
+   "gold",
+   "mirror"
+  ],
+  "name": "Ornate Mirror 01",
+  "categories": [
+   "decorative",
+   "wall decoration",
+   "furniture"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1630454400,
+  "staging": null,
+  "sponsors": [
+   "42579608"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 14246,
+  "texel_density": 7970.298501672059,
+  "dimensions": [
+   486.4957332611084,
+   25.958335027098656,
+   744.1554069519043
+  ],
+  "files_hash": "dce07cbb7de9a3c517163291f4bc452fbd11624c",
+  "description": "Free 8K model - Victorian-style arched mirror with gilded floral crest, carved rope trim and aged, speckled glass showing subtle patina.",
+  "category_id": "5640a861-92f3-5989-9bb1-b505941fe0a9",
+  "category": "Decor & Art/Wall Decor/Mirrors",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "metal",
+    "glass"
+   ]
+  },
+  "img_version": "5976a01a",
+  "download_count": 34979,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ornate_mirror_01.png?width=256&height=256&format=webp&v=5976a01a"
+ },
+ "Chandelier_01": {
+  "date_published": 1585605600,
+  "sponsors": [
+   "66627515"
+  ],
+  "name": "Chandelier 01",
+  "old_id": 9,
+  "categories": [
+   "lighting",
+   "decorative"
+  ],
+  "type": 2,
+  "tags": [
+   "lighting",
+   "ceiling",
+   "hanging",
+   "fixture",
+   "chandelier",
+   "ornate",
+   "vintage"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 26860,
+  "texel_density": 48.18698572680034,
+  "dimensions": [
+   746.4556992053986,
+   815.5497610569,
+   798.2709443223541
+  ],
+  "files_hash": "4de97a301043c23293772a3f8d5498a088141ddf",
+  "description": "Free 4K model of an ornate vintage brass chandelier with six fabric shades, decorative beads and hanging ceiling mount, detailed for archviz and games.",
+  "category_id": "f0e24a22-b694-5cc0-8624-dd68b862c9ef",
+  "category": "Lighting/Ceiling/Chandeliers",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "fabric"
+   ]
+  },
+  "img_version": "6f35a661",
+  "download_count": 36569,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Chandelier_01.png?width=256&height=256&format=webp&v=6f35a661"
+ },
+ "lantern_chandelier_01": {
+  "type": 2,
+  "name": "Lantern Chandelier 01",
+  "categories": [
+   "lighting"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "date_published": 1623767622,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 5971,
+  "texel_density": 6701.141128634447,
+  "dimensions": [
+   579.170286655426,
+   574.6368169784546,
+   877.587977796793
+  ],
+  "files_hash": "9fa2671b82fa607b5060f188595686ad50572bce",
+  "tags": [
+   "lighting",
+   "old",
+   "victorian",
+   "metal",
+   "antique",
+   "ornate",
+   "vintage",
+   "brass",
+   "fancy",
+   "ornamental",
+   "chandelier",
+   "light",
+   "indoor light",
+   "light fixture"
+  ],
+  "description": "Free 8K model - ornate Victorian brass lantern chandelier with aged metal, decorative panels and single bulb; antique ornamental indoor light fixture.",
+  "category_id": "f0e24a22-b694-5cc0-8624-dd68b862c9ef",
+  "category": "Lighting/Ceiling/Chandeliers",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "glass"
+   ]
+  },
+  "img_version": "316ffada",
+  "sponsors": [
+   "68131842",
+   "4714267",
+   "128081732"
+  ],
+  "download_count": 13840,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/lantern_chandelier_01.png?width=256&height=256&format=webp&v=316ffada"
+ },
+ "painted_wooden_bench": {
+  "name": "Painted Wooden Bench",
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "type": 2,
+  "tags": [
+   "vintage",
+   "old",
+   "wooden",
+   "worn",
+   "antique",
+   "farmhouse",
+   "aged",
+   "rustic",
+   "small",
+   "seat",
+   "stool"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "info": null,
+  "date_published": 1712707200,
+  "staging": null,
+  "polycount": 630,
+  "dimensions": [
+   1164.9435758590698,
+   496.5430945158005,
+   889.2914750613272
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "texel_density": 1621.0608929808423,
+  "files_hash": "6784218e3b57df8750c5aa76ece84edfdd53b797",
+  "description": "Free 4K painted wooden bench model with worn, antique red finish, rustic farmhouse charm, compact seating and lower shelf - great aged prop for interiors.",
+  "category_id": "c7642d58-13d1-5289-844b-dd12b1455a27",
+  "category": "Furniture/Seating/Benches",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "68ce259c",
+  "download_count": 4466,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_bench.png?width=256&height=256&format=webp&v=68ce259c"
+ },
+ "vintage_suitcase": {
+  "donated": true,
+  "name": "Vintage Suitcase",
+  "categories": [
+   "decorative",
+   "props"
+  ],
+  "type": 2,
+  "tags": [
+   "vintage",
+   "old",
+   "hand made",
+   "stickers",
+   "travel",
+   "garbage",
+   "suitcase",
+   "trunk",
+   "rustic",
+   "luggage",
+   "worn",
+   "aged"
+  ],
+  "authors": {
+   "Maximilian Schuster": "All"
+  },
+  "info": null,
+  "staging": null,
+  "date_published": 1705881600,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 16474,
+  "texel_density": 4542.008996519132,
+  "dimensions": [
+   1608.1829071044922,
+   239.17551338672638,
+   567.9050989929237
+  ],
+  "files_hash": "990b81368d2e3271bc560aa3b47dbf44e80e8d32",
+  "description": "Free 8K vintage suitcase model with worn green leather, stitched edges, rusted clasps and weathered travel stickers, showing rustic, hand-made aged character.",
+  "category_id": "11f0d2e2-263e-5698-99b4-219eb209f3b3",
+  "category": "Apparel & Personal Items/Bags & Luggage",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "leather",
+    "metal"
+   ]
+  },
+  "img_version": "98a717b3",
+  "download_count": 12656,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_suitcase.png?width=256&height=256&format=webp&v=98a717b3"
+ },
+ "antique_ceramic_vase_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "antique",
+   "pot",
+   "fancy",
+   "pattern",
+   "vase"
+  ],
+  "date_published": 1623767593,
+  "name": "Antique Ceramic Vase 01",
+  "categories": [
+   "decorative",
+   "containers",
+   "vases"
+  ],
+  "staging": null,
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 9408,
+  "texel_density": 8522.485524139776,
+  "dimensions": [
+   255.02996146678925,
+   255.02994656562805,
+   439.553053722193
+  ],
+  "files_hash": "14acbdecea40d7a8992d0d78a740a56bbe23ed9f",
+  "description": "Free 8K model - antique ceramic vase with blue floral transferware pattern, crackle glaze and subtle wear; perfect vintage decorative pot.",
+  "category_id": "bda68bac-fe45-5d4f-aab6-ea0162d45774",
+  "category": "Decor & Art/Vases & Vessels/Ceramic Vases",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "ceramic"
+   ]
+  },
+  "img_version": "6b3162a9",
+  "download_count": 25919,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/antique_ceramic_vase_01.png?width=256&height=256&format=webp&v=6b3162a9"
+ },
+ "marble_bust_01": {
+  "type": 2,
+  "tags": [
+   "sculpt",
+   "sculpture",
+   "statue",
+   "art",
+   "sandstone",
+   "bust",
+   "marble",
+   "mansion",
+   "renaissance",
+   "man"
+  ],
+  "name": "Marble Bust 01",
+  "categories": [
+   "decorative"
+  ],
+  "authors": {
+   "Rico Cilliers": "All"
+  },
+  "date_published": 1626268906,
+  "staging": null,
+  "sponsors": [
+   "20953239"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 17456,
+  "texel_density": 10590.343457008395,
+  "dimensions": [
+   271.7496156692505,
+   299.713671207428,
+   514.9431824684143
+  ],
+  "files_hash": "7a118fddaa2d7823e16cf3647b9075d373a81164",
+  "description": "Free 8K model: a marble Renaissance-style male bust with finely carved features, subtle surface veining, light weathering and a round plinth.",
+  "category_id": "bbda01c8-0508-5535-ad8d-ade71896f0bf",
+  "category": "Decor & Art/Sculptures & Figurines/Busts & Human Figures",
+  "attributes": {
+   "condition": [
+    "weathered"
+   ],
+   "material": [
+    "stone"
+   ]
+  },
+  "img_version": "7c4218a8",
+  "download_count": 106784,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/marble_bust_01.png?width=256&height=256&format=webp&v=7c4218a8"
+ },
+ "gothic_statue": {
+  "type": 2,
+  "name": "Gothic Statue",
+  "categories": [
+   "collection: project_lighthouse",
+   "decorative"
+  ],
+  "tags": [
+   "old",
+   "stones",
+   "sculpture",
+   "medieval",
+   "statue",
+   "artwork",
+   "ornamental",
+   "gothic",
+   "weathered",
+   "ornate"
+  ],
+  "description": "Free 8K model of a weathered gothic statue: robed, veiled figure with crown, heavy chains, book and sword. Mossy stone, chipped edges, detailed base.",
+  "authors": {
+   "Benny Weimer": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 27739,
+  "texel_density": 2369.364595434453,
+  "dimensions": [
+   1477.4640202522278,
+   1563.7580156326294,
+   1739.8978471755981
+  ],
+  "date_published": 1782777600,
+  "staging": null,
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "condition": [
+    "weathered"
+   ],
+   "material": [
+    "stone"
+   ]
+  },
+  "category_id": "bbda01c8-0508-5535-ad8d-ade71896f0bf",
+  "category": "Decor & Art/Sculptures & Figurines/Busts & Human Figures",
+  "img_version": "10aaa08d",
+  "files_hash": "a5ab34a553e56861fbfe79bd39a1ca5925b5faef",
+  "download_count": 4444,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/gothic_statue.png?width=256&height=256&format=webp&v=10aaa08d"
+ },
+ "side_table_tall_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "antique",
+   "worn",
+   "old",
+   "wood",
+   "side table",
+   "side",
+   "table"
+  ],
+  "name": "Side Table Tall 01",
+  "categories": [
+   "furniture",
+   "table"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1623767631,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 6408,
+  "dimensions": [
+   383.98271799087524,
+   383.98271799087524,
+   761.1514969321433
+  ],
+  "description": "Free 8K model of a tall vintage wooden side table with slender curved legs, lower shelf and brass medallions - worn patina perfect for antique interiors.",
+  "category_id": "7d0d2d4a-62ed-5630-b9aa-a300ea86c609",
+  "category": "Furniture/Tables/Side & End Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "brass"
+   ]
+  },
+  "img_version": "3198b3f5",
+  "texel_density": 8157.933100880607,
+  "files_hash": "74237ec0d9fda46ee621a903b23fbbdf0e1e856a",
+  "download_count": 15414,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/side_table_tall_01.png?width=256&height=256&format=webp&v=3198b3f5"
+ },
+ "industrial_wall_sconce": {
+  "type": 2,
+  "name": "Industrial Wall Sconce",
+  "categories": [
+   "lighting",
+   "decorative"
+  ],
+  "tags": [
+   "old",
+   "vintage",
+   "antique",
+   "fancy",
+   "farmhouse",
+   "rustic",
+   "brass",
+   "copper",
+   "wall light"
+  ],
+  "authors": {
+   "Ulan Cabanilla": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 9826,
+  "texel_density": 8048.494109862261,
+  "dimensions": [
+   150.348000228405,
+   251.5759002417326,
+   341.7818397283554
+  ],
+  "date_published": 1742342400,
+  "staging": null,
+  "files_hash": "aa185f8f5968206d2240a1e39b3fce85dc68dff5",
+  "description": "Free 4K model: vintage industrial wall sconce with aged brass/copper backplate, curved arm and black conical shade showing worn, rustic patina.",
+  "category_id": "30d3bf62-e52b-5b8f-9ef0-d600b9067973",
+  "category": "Lighting/Wall/Sconces",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "metal"
+   ]
+  },
+  "img_version": "66f0059e",
+  "download_count": 9593,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/industrial_wall_sconce.png?width=256&height=256&format=webp&v=66f0059e"
+ },
+ "wooden_lantern_01": {
+  "type": 2,
+  "name": "Wooden Lantern 01",
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1646956800,
+  "staging": null,
+  "sponsors": [
+   "26820710",
+   "11109006"
+  ],
+  "categories": [
+   "props",
+   "lighting",
+   "collection: smugglers_cove"
+  ],
+  "tags": [
+   "lantern",
+   "wooden",
+   "wood",
+   "old",
+   "worn",
+   "farmhouse",
+   "maritime",
+   "colonial",
+   "cove",
+   "prop",
+   "vintage",
+   "candle"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 8321,
+  "texel_density": 10954.95455495773,
+  "dimensions": [
+   221.04809433221817,
+   234.72441732883453,
+   530.1365610212088
+  ],
+  "files_hash": "3bbe436bb3d4b7c1a53e679a3ba3c509009996ac",
+  "description": "Free 8K wooden lantern model - worn colonial/maritime farmhouse style with glass panels, metal top and handle; candle prop. Vintage farmhouse/colonial maritime prop from the Smugglers Cove collection.",
+  "category_id": "96b36a4f-e094-52da-912e-e51ca9eb7aa0",
+  "category": "Lighting/Portable/Lanterns",
+  "collections": [
+   "smugglers_cove"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "glass",
+    "metal",
+    "wax"
+   ]
+  },
+  "img_version": "ddb2c1b6",
+  "download_count": 18526,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_lantern_01.png?width=256&height=256&format=webp&v=ddb2c1b6"
+ },
+ "Lantern_01": {
+  "date_published": 1590680464,
+  "name": "Lantern 01",
+  "old_id": 43,
+  "categories": [
+   "props",
+   "lighting"
+  ],
+  "type": 2,
+  "tags": [
+   "prop",
+   "metal",
+   "glass",
+   "lantern",
+   "antique",
+   "vintage",
+   "hurricane",
+   "lamp",
+   "bronze",
+   "oldfashioned",
+   "brass",
+   "copper"
+  ],
+  "authors": {
+   "Rajil Jose Macatangay": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 33902,
+  "texel_density": 10425.298212954804,
+  "dimensions": [
+   122.08568677306175,
+   97.18310832977295,
+   294.2466139793396
+  ],
+  "files_hash": "e8a56bd66bee21140aa3272268bd207bac37a7e1",
+  "description": "Free 4K model of an antique brass/bronze hurricane lantern with textured glass globe, worn patina, metal handle and detailed rivets for vintage character.",
+  "sponsors": [
+   "11109006",
+   "84390067"
+  ],
+  "category_id": "96b36a4f-e094-52da-912e-e51ca9eb7aa0",
+  "category": "Lighting/Portable/Lanterns",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "glass"
+   ]
+  },
+  "img_version": "0b1827f5",
+  "download_count": 68514,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Lantern_01.png?width=256&height=256&format=webp&v=0b1827f5"
+ },
+ "fancy_picture_frame_01": {
+  "type": 2,
+  "tags": [
+   "art",
+   "vintage",
+   "old",
+   "dutch",
+   "painting",
+   "oil",
+   "antique",
+   "fancy",
+   "frame",
+   "picture"
+  ],
+  "name": "Fancy Picture Frame 01",
+  "categories": [
+   "decorative",
+   "wall decoration"
+  ],
+  "date_published": 1631059200,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 938,
+  "texel_density": 12144.195669870945,
+  "dimensions": [
+   603.030264377594,
+   19.993074471130967,
+   464.12645280361176
+  ],
+  "files_hash": "f8fc816a4ab84e0b88d024cd7ae23bc7bbe6963f",
+  "description": "Free 8K model - ornate antique gilt picture frame with beaded and rope molding around a warm Dutch oil landscape of a mill, bridge, river and distant riders.",
+  "sponsors": [
+   "20953239"
+  ],
+  "authors": {
+   "Rob Tuytel": "Scan & Painting",
+   "Rico Cilliers": "modeling"
+  },
+  "category_id": "120bc7c7-4121-53e5-848a-89f3cb7cbf51",
+  "category": "Decor & Art/Wall Decor/Picture Frames & Art",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "5c41a9f6",
+  "download_count": 51788,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/fancy_picture_frame_01.png?width=256&height=256&format=webp&v=5c41a9f6"
+ },
+ "fancy_picture_frame_02": {
+  "type": 2,
+  "tags": [
+   "art",
+   "vintage",
+   "old",
+   "dutch",
+   "painting",
+   "oil",
+   "antique",
+   "fancy",
+   "frame",
+   "picture"
+  ],
+  "name": "Fancy Picture Frame 02",
+  "categories": [
+   "decorative",
+   "wall decoration"
+  ],
+  "date_published": 1631232000,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 35102,
+  "texel_density": 7611.923857905008,
+  "dimensions": [
+   660.5590283870697,
+   89.04315833933651,
+   771.0452079772949
+  ],
+  "files_hash": "53929893cbeaef7e3bce4784bfbf8afa2cd7bcca",
+  "description": "Free 8K model: ornate antique gold gilt frame with carved rococo flourishes, worn patina and an inset Dutch oil painting of gabled canal houses.",
+  "authors": {
+   "Rob Tuytel": "Scan & Painting",
+   "Rico Cilliers": "modeling"
+  },
+  "category_id": "120bc7c7-4121-53e5-848a-89f3cb7cbf51",
+  "category": "Decor & Art/Wall Decor/Picture Frames & Art",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "61f0ea2a",
+  "download_count": 30397,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/fancy_picture_frame_02.png?width=256&height=256&format=webp&v=61f0ea2a"
+ },
+ "hanging_picture_frame_02": {
+  "type": 2,
+  "tags": [
+   "wood",
+   "painting",
+   "old",
+   "art",
+   "frame"
+  ],
+  "name": "Hanging Picture Frame 02",
+  "categories": [
+   "decorative",
+   "wall decoration"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1623767614,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 3678,
+  "texel_density": 8788.73899561775,
+  "dimensions": [
+   751.8134415149689,
+   33.07514381594956,
+   499.9999701976776
+  ],
+  "files_hash": "f03e795394b46309121f238f59e712801a0e6e90",
+  "description": "Free 8K model of a vintage wooden hanging picture frame with distressed white finish and faded painted artwork - perfect for decorative wall scenes and period interiors.",
+  "category_id": "120bc7c7-4121-53e5-848a-89f3cb7cbf51",
+  "category": "Decor & Art/Wall Decor/Picture Frames & Art",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "85c54925",
+  "download_count": 24901,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/hanging_picture_frame_02.png?width=256&height=256&format=webp&v=85c54925"
+ },
+ "hanging_picture_frame_03": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "photo",
+   "photograph",
+   "old",
+   "antique",
+   "picture",
+   "fancy",
+   "wooden",
+   "varnished"
+  ],
+  "name": "Hanging Picture Frame 03",
+  "categories": [
+   "wall decoration",
+   "decorative"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1631664000,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 24348,
+  "texel_density": 13398.10794173108,
+  "dimensions": [
+   385.00405848026276,
+   31.757352175191045,
+   502.39527225494385
+  ],
+  "files_hash": "6861338cad64c7960760adaeb8df7d112daa8208",
+  "description": "Free 8K - ornate oval wooden hanging picture frame with varnished vintage finish, carved floral details and antique photo insert; decorative wall prop.",
+  "category_id": "120bc7c7-4121-53e5-848a-89f3cb7cbf51",
+  "category": "Decor & Art/Wall Decor/Picture Frames & Art",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "ee373210",
+  "download_count": 16651,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/hanging_picture_frame_03.png?width=256&height=256&format=webp&v=ee373210"
+ },
+ "standing_picture_frame_02": {
+  "type": 2,
+  "tags": [
+   "wood",
+   "painting",
+   "old",
+   "art",
+   "frame",
+   "photo"
+  ],
+  "name": "Standing Picture Frame 02",
+  "categories": [
+   "decorative"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1623767639,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 2986,
+  "texel_density": 22541.226408175713,
+  "dimensions": [
+   216.89216047525406,
+   102.28872299194336,
+   266.3925290107727
+  ],
+  "files_hash": "99bde08b0a79a5d1cab68ff69ad9dbc022c3b901",
+  "description": "Free 8K standing wooden picture frame model with whitewashed, gently worn moulding and classic bevel - ideal for vintage photos or paintings in decorative scenes.",
+  "category_id": "e0c1bab2-d150-5501-ae35-0c401c54f7a9",
+  "category": "Decor & Art/Ornaments/Display Pieces",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "0f74e2d9",
+  "download_count": 17700,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/standing_picture_frame_02.png?width=256&height=256&format=webp&v=0f74e2d9"
+ },
+ "GreenChair_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "wood",
+   "gothic",
+   "furniture",
+   "chair",
+   "fabric",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Green Chair 01",
+  "old_id": 24,
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 4213,
+  "texel_density": 2359.4248090455103,
+  "dimensions": [
+   673.0944514274597,
+   664.3875539302826,
+   1058.5118799936026
+  ],
+  "files_hash": "71a65e8de6b5547fb605a460c87f3d37c5b8fe5b",
+  "description": "Free 4K model of a vintage Gothic wooden armchair with carved decorative details, green fabric upholstery and elegant curved legs; ideal for period interiors.",
+  "category_id": "11261ec6-df2b-5150-9904-684d2558070d",
+  "category": "Furniture/Seating/Chairs",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "fabric"
+   ]
+  },
+  "img_version": "1946911e",
+  "download_count": 43237,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/GreenChair_01.png?width=256&height=256&format=webp&v=1946911e"
+ },
+ "WoodenTable_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "wood",
+   "prop",
+   "table",
+   "school",
+   "desk",
+   "old",
+   "worn"
+  ],
+  "date_published": 1585605600,
+  "name": "Wooden Table 01",
+  "old_id": 30,
+  "categories": [
+   "furniture"
+  ],
+  "authors": {
+   "Ethan Place": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 952,
+  "texel_density": 1731.2816139937538,
+  "dimensions": [
+   1799.6479272842407,
+   657.1746468544006,
+   548.8492709302584
+  ],
+  "files_hash": "acee43a6468dd85f1da716a4c6d77793e6c7c02f",
+  "description": "Free 4K model: vintage wooden coffee table with warm worn patina, visible grain, rounded corners, stretcher base and scuffed edges.",
+  "category_id": "14a9e15a-6ae7-5665-8142-d5fbda6b6a75",
+  "category": "Furniture/Tables/Coffee Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "b5952517",
+  "download_count": 35742,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/WoodenTable_01.png?width=256&height=256&format=webp&v=b5952517"
+ },
+ "dining_table": {
+  "type": 2,
+  "name": "Dining Table",
+  "categories": [
+   "collection: project_lighthouse",
+   "furniture",
+   "table"
+  ],
+  "category": "Furniture/Tables/Dining Tables",
+  "tags": [
+   "old",
+   "scratched",
+   "cloth-covered",
+   "rectangular",
+   "checkered-tablecloth",
+   "tapered-legs",
+   "worn"
+  ],
+  "description": "Free 8K rustic wooden dining table with worn grain and tapered legs, draped in a blue-beige gingham cloth with realistic folds and subtle frays.",
+  "authors": {
+   "Aron Łyczek": "All"
+  },
+  "donated": true,
+  "category_id": "dfe0e21f-ebb5-57e6-b76e-1b2c58bae1a3",
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 1048,
+  "texel_density": 1985.843238463546,
+  "dimensions": [
+   2255.895972251892,
+   1390.2360200881958,
+   876.989221200347
+  ],
+  "date_published": 1783036800,
+  "staging": null,
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "material": [
+    "wood",
+    "fabric"
+   ],
+   "condition": [
+    "worn"
+   ]
+  },
+  "img_version": "1e739968",
+  "files_hash": "5f5acd9c8cbacbe596526023f25f04155fa3f67a",
+  "download_count": 4879,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/dining_table.png?width=256&height=256&format=webp&v=1e739968"
+ },
+ "round_wooden_table_01": {
+  "donated": true,
+  "type": 2,
+  "tags": [
+   "vintage",
+   "wooden",
+   "wood",
+   "polish",
+   "circle",
+   "dark",
+   "old"
+  ],
+  "name": "Round Wooden Table 01",
+  "categories": [
+   "furniture",
+   "table"
+  ],
+  "authors": {
+   "Ulan Cabanilla": "All"
+  },
+  "date_published": 1633046400,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 8640,
+  "texel_density": 3073.888077370229,
+  "dimensions": [
+   1399.3489742279053,
+   1399.3489146232605,
+   1005.0213932991028
+  ],
+  "files_hash": "68d8afc5c698ecb2b91c3773864c78f58fa75c5a",
+  "description": "Free 8K model of a vintage round wooden table with a turned pedestal, splayed legs, dark polished finish and subtle surface wear.",
+  "category_id": "dfe0e21f-ebb5-57e6-b76e-1b2c58bae1a3",
+  "category": "Furniture/Tables/Dining Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "1841a84a",
+  "download_count": 48135,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/round_wooden_table_01.png?width=256&height=256&format=webp&v=1841a84a"
+ },
+ "WoodenChair_01": {
+  "type": 2,
+  "tags": [
+   "wood",
+   "prop",
+   "vintage",
+   "furniture",
+   "chair",
+   "gothic",
+   "victorian",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Wooden Chair 01",
+  "old_id": 39,
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "authors": {
+   "Jake Mobley": "All"
+  },
+  "sponsors": [
+   "68131842"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 19992,
+  "texel_density": 1907.9500506608497,
+  "dimensions": [
+   688.1728172302246,
+   658.4618389606476,
+   2273.514856118709
+  ],
+  "files_hash": "62044fc04038e8a8192783c6c0db8cb879935209",
+  "description": "Free 4K model: ornate Victorian Gothic wooden chair with pointed tracery back, carved floral motif, turned legs, armrests and worn dark-stained finish.",
+  "category_id": "11261ec6-df2b-5150-9904-684d2558070d",
+  "category": "Furniture/Seating/Chairs",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "d6d73c04",
+  "download_count": 20186,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/WoodenChair_01.png?width=256&height=256&format=webp&v=d6d73c04"
+ },
+ "dining_chair_02": {
+  "type": 2,
+  "tags": [
+   "modern",
+   "chair",
+   "seat",
+   "dining",
+   "fancy",
+   "leather"
+  ],
+  "name": "Dining Chair 02",
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1623767234,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 22013,
+  "texel_density": 5968.990589289396,
+  "dimensions": [
+   433.5707724094391,
+   576.4201134443283,
+   973.3776897192001
+  ],
+  "files_hash": "b99b2f907424bbc55b77541f9616fa9da770dcde",
+  "description": "Free 8K model: modern dining chair with tufted brown leather, high cushioned back and seat, dark wooden legs - fancy, comfy and ideal for elegant interior scenes.",
+  "category_id": "11261ec6-df2b-5150-9904-684d2558070d",
+  "category": "Furniture/Seating/Chairs",
+  "attributes": {
+   "condition": [
+    "clean"
+   ],
+   "material": [
+    "leather",
+    "wood"
+   ]
+  },
+  "img_version": "efb5662a",
+  "download_count": 17984,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/dining_chair_02.png?width=256&height=256&format=webp&v=efb5662a"
+ },
+ "Chandelier_03": {
+  "date_published": 1585605600,
+  "name": "Chandelier 03",
+  "old_id": 11,
+  "categories": [
+   "lighting",
+   "decorative"
+  ],
+  "type": 2,
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "tags": [
+   "lighting",
+   "ceiling",
+   "hanging",
+   "fixture",
+   "chandelier",
+   "ornate",
+   "decor",
+   "elegant"
+  ],
+  "sponsors": [
+   "20953239"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 29301,
+  "texel_density": 5381.751396880296,
+  "dimensions": [
+   780.4270684719086,
+   785.4602336883545,
+   1040.6459806239354
+  ],
+  "files_hash": "69e7cbdf2f16db6a22efd043f6d584a58ee9a5f8",
+  "description": "Free 4K model of an ornate hanging chandelier: elegant brass fixture with crystal dishes and multiple candle-style bulbs, perfect for classic interiors.",
+  "category_id": "f0e24a22-b694-5cc0-8624-dd68b862c9ef",
+  "category": "Lighting/Ceiling/Chandeliers",
+  "attributes": {
+   "condition": [
+    "clean"
+   ],
+   "material": [
+    "brass",
+    "glass"
+   ]
+  },
+  "img_version": "acd7de4e",
+  "download_count": 39407,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Chandelier_03.png?width=256&height=256&format=webp&v=acd7de4e"
+ },
+ "Chandelier_02": {
+  "date_published": 1585605600,
+  "name": "Chandelier 02",
+  "old_id": 10,
+  "categories": [
+   "lighting"
+  ],
+  "type": 2,
+  "tags": [
+   "lighting",
+   "ceiling",
+   "decorative",
+   "chandelier",
+   "elegant",
+   "hanging",
+   "ornate",
+   "vintage"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 21514,
+  "texel_density": 5737.948210646185,
+  "dimensions": [
+   678.9563298225403,
+   619.0831661224365,
+   848.0727672576904
+  ],
+  "files_hash": "92f4825de2702b09d11b990655bdbd24ba504a09",
+  "description": "Free 4K model of an elegant vintage hanging ceiling chandelier, an ornate brass six-arm fixture with pleated fabric shades - ideal for classic interior scenes.",
+  "category_id": "f0e24a22-b694-5cc0-8624-dd68b862c9ef",
+  "category": "Lighting/Ceiling/Chandeliers",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "fabric"
+   ]
+  },
+  "img_version": "11d6c83e",
+  "sponsors": [
+   "26820710",
+   "20953239"
+  ],
+  "download_count": 22175,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Chandelier_02.png?width=256&height=256&format=webp&v=11d6c83e"
+ },
+ "GothicCabinet_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "wood",
+   "gothic",
+   "furniture",
+   "table",
+   "shelf",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Gothic Cabinet 01",
+  "old_id": 23,
+  "categories": [
+   "furniture",
+   "shelves"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "sponsors": [
+   "26820710"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 12170,
+  "texel_density": 628.1039053145677,
+  "dimensions": [
+   1719.1437482833862,
+   1128.6656260490417,
+   2360.900953424988
+  ],
+  "files_hash": "d00370c71bc0545009b85e8ba406b74c04efab65",
+  "description": "Free 4K model: vintage Gothic wooden cabinet with ornate carved panels, iron hinges and stacked shelving - characterful furniture for period interiors.",
+  "category_id": "14debc4f-6ceb-597a-a824-8de173aa95a9",
+  "category": "Furniture/Storage Furniture/Cabinets & Cupboards",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "648e8205",
+  "download_count": 46506,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/GothicCabinet_01.png?width=256&height=256&format=webp&v=648e8205"
+ },
+ "vintage_cabinet_01": {
+  "date_published": 1628121600,
+  "sponsors": [
+   "9716107",
+   "59361351"
+  ],
+  "name": "Vintage Cabinet 01",
+  "categories": [
+   "furniture",
+   "shelves"
+  ],
+  "type": 2,
+  "staging": null,
+  "tags": [
+   "vintage",
+   "farmhouse",
+   "old",
+   "antique",
+   "fancy",
+   "wooden",
+   "varnished",
+   "cupboard",
+   "shelf",
+   "cabinet"
+  ],
+  "authors": {
+   "Rico Cilliers": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 61096,
+  "texel_density": 1698.6160855524683,
+  "dimensions": [
+   2021.7604637145996,
+   669.8037981987,
+   2235.0515127764083
+  ],
+  "files_hash": "bf62cfcce0951dc45080086064486e4a2b3757d8",
+  "description": "Free 8K model: varnished dark-wood vintage cabinet with carved detailing, glass-front upper doors, paneled lower cupboards and brass knobs.",
+  "category_id": "14debc4f-6ceb-597a-a824-8de173aa95a9",
+  "category": "Furniture/Storage Furniture/Cabinets & Cupboards",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "glass",
+    "brass"
+   ]
+  },
+  "img_version": "2cb0e049",
+  "download_count": 21736,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_cabinet_01.png?width=256&height=256&format=webp&v=2cb0e049"
+ },
+ "WoodenTable_03": {
+  "date_published": 1585605600,
+  "sponsors": [
+   "9910225",
+   "4714267"
+  ],
+  "name": "Wooden Table 03",
+  "old_id": 31,
+  "type": 2,
+  "authors": {
+   "Gabriel Radić": "All"
+  },
+  "categories": [
+   "furniture",
+   "collection: the_shed"
+  ],
+  "tags": [
+   "vintage",
+   "wood",
+   "prop",
+   "table",
+   "furniture",
+   "metal",
+   "shelf"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 2298,
+  "texel_density": 1112.8293461036199,
+  "dimensions": [
+   1326.8529176712036,
+   561.7093443870544,
+   830.0816416740417
+  ],
+  "files_hash": "fda4446b0ce06f3bdd7fd51cc50d83257341bbbc",
+  "description": "Free 4K model. Vintage wooden sideboard with worn planks, metal trim, riveted mesh cabinet door and three drawers, showing aged industrial detailing.",
+  "category_id": "20eb61bb-4671-58e6-abbb-de591236c98c",
+  "category": "Furniture/Storage Furniture/Sideboards",
+  "collections": [
+   "the_shed"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "b2fc9e79",
+  "download_count": 21936,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/WoodenTable_03.png?width=256&height=256&format=webp&v=b2fc9e79"
+ },
+ "brass_candleholders": {
+  "donated": true,
+  "name": "Brass Candleholders",
+  "categories": [
+   "decorative",
+   "lighting"
+  ],
+  "type": 2,
+  "tags": [
+   "vintage",
+   "antique",
+   "ornate",
+   "fancy",
+   "brass",
+   "pattern",
+   "candleholders",
+   "elegant",
+   "classic",
+   "ornamental"
+  ],
+  "authors": {
+   "Tina": "All"
+  },
+  "info": null,
+  "date_published": 1704672000,
+  "staging": null,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 41936,
+  "texel_density": 22869.95913444471,
+  "dimensions": [
+   1052.9398620128632,
+   364.6823465824127,
+   835.2597653865814
+  ],
+  "files_hash": "4f01be71cd89efe0a7c1f678354a80b22943ff38",
+  "description": "Free 4K model of ornate antique brass candleholders - classic engraved bases, scrolling arms, and lit taper candles with a warm, aged patina.",
+  "category_id": "a6e7909a-ba81-58d2-831a-3a259e00e847",
+  "category": "Lighting/Portable/Candles & Candlesticks",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "wax"
+   ]
+  },
+  "img_version": "58dc472b",
+  "download_count": 31307,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brass_candleholders.png?width=256&height=256&format=webp&v=58dc472b"
+ },
+ "brass_goblets": {
+  "donated": true,
+  "name": "Brass Goblets",
+  "categories": [
+   "props",
+   "dishes",
+   "decorative",
+   "containers"
+  ],
+  "type": 2,
+  "tags": [
+   "vintage",
+   "old",
+   "antique",
+   "fancy",
+   "brass",
+   "cup",
+   "chalice",
+   "goblet",
+   "engraved",
+   "ornate",
+   "container"
+  ],
+  "authors": {
+   "Tina": "All"
+  },
+  "info": null,
+  "date_published": 1702684800,
+  "staging": null,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 9600,
+  "texel_density": 8079.6515249966915,
+  "dimensions": [
+   453.39466631412506,
+   297.6139709353447,
+   273.377850651741
+  ],
+  "files_hash": "5b9625f91aafb878f745d78543e395020b35b8ca",
+  "description": "Free 4K model of three ornate vintage brass goblets, engraved rims and bases, warm aged patina and polished golden interiors.",
+  "category_id": "c90b2e84-08ee-5258-8f59-b525a1db7022",
+  "category": "Food & Kitchen/Tableware/Cups & Goblets",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass"
+   ]
+  },
+  "img_version": "d186073b",
+  "download_count": 28169,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brass_goblets.png?width=256&height=256&format=webp&v=d186073b"
+ },
+ "tea_set_01": {
+  "type": 2,
+  "tags": [
+   "antique",
+   "tea",
+   "cup",
+   "english",
+   "ornate",
+   "vintage",
+   "floral",
+   "decorative",
+   "ceramic",
+   "food",
+   "coffee",
+   "victorian"
+  ],
+  "name": "Tea Set 01",
+  "categories": [
+   "props",
+   "dishes"
+  ],
+  "date_published": 1636070400,
+  "staging": null,
+  "sponsors": [
+   "66627515"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 40296,
+  "texel_density": 10027.140686194824,
+  "dimensions": [
+   918.4822738170624,
+   483.876571059227,
+   164.99304870376363
+  ],
+  "files_hash": "56e8ed17e683a9335871e8e8ad9a444ba44e6c1c",
+  "description": "Free 8K model of an antique Victorian English ceramic tea set with ornate floral decals, gold trim, teapot, cups, saucers, perfect as decorative props and dishes.",
+  "authors": {
+   "James Ray Cock": "texturing",
+   "Rico Cilliers": "modeling",
+   "Jurita Burger": "graphic design"
+  },
+  "category_id": "fa8c9a42-0ea9-51d5-8cb9-734e1d7b9212",
+  "category": "Food & Kitchen/Tableware/Tea & Coffee Sets",
+  "attributes": {
+   "material": [
+    "ceramic",
+    "metal"
+   ],
+   "condition": [
+    "clean"
+   ]
+  },
+  "img_version": "8e009379",
+  "download_count": 56674,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/tea_set_01.png?width=256&height=256&format=webp&v=8e009379"
+ },
+ "wine_bottles_01": {
+  "type": 2,
+  "tags": [
+   "wine",
+   "drink",
+   "bottle",
+   "champagne",
+   "grape",
+   "farmhouse",
+   "vineyard"
+  ],
+  "name": "Wine Bottles 01",
+  "categories": [
+   "props",
+   "containers",
+   "dishes"
+  ],
+  "date_published": 1648166400,
+  "staging": null,
+  "sponsors": [
+   "4714267",
+   "11109006"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 28848,
+  "texel_density": 18488.1271867906,
+  "dimensions": [
+   676.3246953487396,
+   80.56290075182915,
+   331.367195234634
+  ],
+  "files_hash": "9426086370c86485039d330f47b99c93d333ff38",
+  "description": "Free 8K model of four wine and champagne bottles with realistic glass, varied labels, foil/wax tops and subtle wear, evoking a rustic vineyard farmhouse character.",
+  "authors": {
+   "Rico Cilliers": "modeling",
+   "Jurita Burger": "graphic design"
+  },
+  "category_id": "8632e0a1-9dd5-54b0-a83d-84e7004ea855",
+  "category": "Food & Kitchen/Drinks/Bottles & Wine",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "glass",
+    "wax"
+   ]
+  },
+  "img_version": "ff1e806c",
+  "download_count": 64529,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wine_bottles_01.png?width=256&height=256&format=webp&v=ff1e806c"
+ },
+ "carved_wooden_plate": {
+  "donated": true,
+  "name": "Carved Wooden Plate",
+  "categories": [
+   "props",
+   "decorative",
+   "dishes"
+  ],
+  "type": 2,
+  "tags": [
+   "vintage",
+   "wood",
+   "antique",
+   "carved",
+   "hand made",
+   "crafted",
+   "fruitbowl",
+   "plate"
+  ],
+  "authors": {
+   "Jan Martens": "All"
+  },
+  "info": null,
+  "staging": null,
+  "date_published": 1698451200,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 2112,
+  "texel_density": 17162.439008936908,
+  "dimensions": [
+   271.8309164047241,
+   268.7795162200928,
+   38.11051766388118
+  ],
+  "files_hash": "39a0c6ebce60b891533dad0fc0ed42be6b255bf1",
+  "description": "Free 8K model, hand-carved antique wooden plate with shallow bowl, visible tool marks, knotty grain and carved geometric border.",
+  "category_id": "24c79735-ce8c-5dc0-b30a-5018b8b7167c",
+  "category": "Food & Kitchen/Tableware/Plates",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "76e3584a",
+  "download_count": 7402,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/carved_wooden_plate.png?width=256&height=256&format=webp&v=76e3584a"
+ },
+ "jug_01": {
+  "donated": true,
+  "name": "Jug 01",
+  "categories": [
+   "props",
+   "decorative",
+   "dishes",
+   "containers"
+  ],
+  "type": 2,
+  "authors": {
+   "Kuutti Siitonen": "All"
+  },
+  "tags": [
+   "ceramic",
+   "milk",
+   "white",
+   "antique",
+   "vintage",
+   "old",
+   "fancy",
+   "decorative"
+  ],
+  "date_published": 1661472000,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 5770,
+  "texel_density": 14145.936781948765,
+  "dimensions": [
+   275.3216624259949,
+   167.5262302160263,
+   211.31345149478875
+  ],
+  "files_hash": "c9c08b43eee157b95f9f8d0102a7a88259bbccfe",
+  "description": "Free 8K model of a white ceramic milk jug featuring glossy antique glazing, a metallic rim, rounded handle, and a hand-painted pink tulip bouquet decal.",
+  "category_id": "f3bacf0f-3dc8-548f-b50b-c51cf4140973",
+  "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
+  "attributes": {
+   "condition": [
+    "clean"
+   ],
+   "material": [
+    "ceramic",
+    "metal"
+   ]
+  },
+  "img_version": "accaeb42",
+  "download_count": 15338,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/jug_01.png?width=256&height=256&format=webp&v=accaeb42"
+ },
+ "painted_wooden_table": {
+  "name": "Painted Wooden Table",
+  "categories": [
+   "furniture",
+   "table"
+  ],
+  "type": 2,
+  "tags": [
+   "old",
+   "wooden",
+   "vintage",
+   "farmhouse",
+   "aged",
+   "worn",
+   "carpentry"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "info": null,
+  "date_published": 1709078400,
+  "staging": null,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 600,
+  "texel_density": 1233.1849517624858,
+  "dimensions": [
+   2405.603766441345,
+   1136.9839906692505,
+   958.6371183395386
+  ],
+  "files_hash": "ecd402d73fb1f798e08b575a49282bd89856db86",
+  "description": "Free 4K model of a painted wooden farmhouse table with worn, aged paint, visible wood grain and simple carpentry details - vintage, rustic charm.",
+  "sponsors": [
+   "26820710"
+  ],
+  "category_id": "dfe0e21f-ebb5-57e6-b76e-1b2c58bae1a3",
+  "category": "Furniture/Tables/Dining Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "5c1fbde7",
+  "download_count": 9427,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_table.png?width=256&height=256&format=webp&v=5c1fbde7"
+ },
+ "painted_wooden_shelves": {
+  "name": "Painted Wooden Shelves",
+  "categories": [
+   "furniture",
+   "shelves"
+  ],
+  "type": 2,
+  "tags": [
+   "old",
+   "wooden",
+   "worn",
+   "vintage",
+   "farmhouse",
+   "aged"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "info": null,
+  "date_published": 1709510400,
+  "staging": null,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 524,
+  "texel_density": 2069.9165499188025,
+  "dimensions": [
+   511.115700006485,
+   367.09491535348883,
+   1125.072093855124
+  ],
+  "files_hash": "76a6c2e7243607651f07a050c5a4d730ac275905",
+  "description": "Free 4K model of painted wooden shelves with worn, vintage farmhouse character - aged paint, visible grain, rounded shelves, and nailed details.",
+  "category_id": "306ba141-9b10-54f2-8d06-09031cea8318",
+  "category": "Furniture/Storage Furniture/Shelving & Bookcases",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "5125935a",
+  "download_count": 3118,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_shelves.png?width=256&height=256&format=webp&v=5125935a"
+ },
+ "painted_wooden_cabinet": {
+  "name": "Painted Wooden Cabinet",
+  "categories": [
+   "furniture",
+   "shelves"
+  ],
+  "type": 2,
+  "tags": [
+   "old",
+   "worn",
+   "antique",
+   "wooden",
+   "vintage",
+   "colonial",
+   "farmhouse",
+   "storage",
+   "aged",
+   "rustic",
+   "weathered"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "info": null,
+  "date_published": 1708300800,
+  "staging": null,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 2227,
+  "texel_density": 975.0750687842874,
+  "dimensions": [
+   1194.674551486969,
+   616.6356205940247,
+   1181.8697528215125
+  ],
+  "sponsors": [
+   "77433244"
+  ],
+  "files_hash": "f8cce862d9eaac61abef0246a662aa937ec04332",
+  "description": "Free 4K model: a weathered painted wooden cabinet with chipped farmhouse paint, colonial details, two drawers and double-door storage - rustic, antique character.",
+  "category_id": "14debc4f-6ceb-597a-a824-8de173aa95a9",
+  "category": "Furniture/Storage Furniture/Cabinets & Cupboards",
+  "attributes": {
+   "condition": [
+    "weathered"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "fb205a21",
+  "download_count": 19454,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_cabinet.png?width=256&height=256&format=webp&v=fb205a21"
+ },
+ "painted_wooden_cabinet_02": {
+  "name": "Painted Wooden Cabinet 02",
+  "categories": [
+   "furniture",
+   "shelves"
+  ],
+  "type": 2,
+  "tags": [
+   "storage",
+   "cabinet",
+   "wood",
+   "vintage",
+   "rustic",
+   "worn",
+   "carpentry",
+   "aged",
+   "bookcase"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "info": null,
+  "date_published": 1710720000,
+  "staging": null,
+  "polycount": 966,
+  "dimensions": [
+   996.9334602355957,
+   729.429692029953,
+   2568.572537857108
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "texel_density": 769.8343893811391,
+  "files_hash": "2f601a35a11252f78512bd915689567fd8782150",
+  "description": "Free 4K model of a painted wooden cabinet: rustic, vintage bookcase with worn blue paint, aged wood, shelves, drawer and lower cupboard.",
+  "category_id": "14debc4f-6ceb-597a-a824-8de173aa95a9",
+  "category": "Furniture/Storage Furniture/Cabinets & Cupboards",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "28d0e953",
+  "download_count": 5265,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_cabinet_02.png?width=256&height=256&format=webp&v=28d0e953"
+ },
+ "pot_enamel_01": {
+  "donated": true,
+  "date_published": 1662681600,
+  "name": "Pot Enamel 01",
+  "categories": [
+   "props",
+   "decorative",
+   "dishes"
+  ],
+  "type": 2,
+  "staging": null,
+  "authors": {
+   "Kuutti Siitonen": "All"
+  },
+  "tags": [
+   "pot",
+   "container",
+   "cooking",
+   "cookware",
+   "kitchen",
+   "enamel",
+   "crockery",
+   "cuisine"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "sponsors": [
+   "77433244"
+  ],
+  "polycount": 11416,
+  "texel_density": 14474.246184477663,
+  "dimensions": [
+   262.93012499809265,
+   180.4744154214859,
+   178.26278507709503
+  ],
+  "files_hash": "2332da616c0701d4556f6e272426f8459611c7f3",
+  "description": "Free 8K enamel pot model, dark brown with worn scuffs, lid and rounded handles, decorated with bold red-orange flame-like pattern around the base.",
+  "category_id": "e6058a1a-0864-52d4-a70b-596d5f08ce64",
+  "category": "Food & Kitchen/Cookware/Pots & Pans",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "metal"
+   ]
+  },
+  "img_version": "159e0103",
+  "download_count": 5534,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/pot_enamel_01.png?width=256&height=256&format=webp&v=159e0103"
+ },
+ "brass_pot_01": {
+  "type": 2,
+  "tags": [
+   "brass",
+   "metal",
+   "prop",
+   "pot",
+   "cooking",
+   "container",
+   "pattern",
+   "decorative",
+   "copper",
+   "old",
+   "fancy",
+   "cookware"
+  ],
+  "name": "Brass Pot 01",
+  "categories": [
+   "props",
+   "containers",
+   "decorative"
+  ],
+  "authors": {
+   "Rico Cilliers": "All"
+  },
+  "date_published": 1656633600,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 3760,
+  "texel_density": 9112.70155306243,
+  "dimensions": [
+   301.94565653800964,
+   301.69259011745453,
+   290.94765486661345
+  ],
+  "files_hash": "a2b74ef3895196b2e372fa43f1abfe896ee35ffe",
+  "description": "Free 8K model of an aged brass cooking pot with lid - cylindrical body, ornate embossed rim, worn patina, subtle verdigris and a dark wooden knob.",
+  "category_id": "e6058a1a-0864-52d4-a70b-596d5f08ce64",
+  "category": "Food & Kitchen/Cookware/Pots & Pans",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "wood"
+   ]
+  },
+  "img_version": "f903e2d3",
+  "download_count": 8538,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brass_pot_01.png?width=256&height=256&format=webp&v=f903e2d3"
+ },
+ "brass_pan_01": {
+  "type": 2,
+  "tags": [
+   "brass",
+   "pan",
+   "copper",
+   "old",
+   "metal",
+   "prop",
+   "container",
+   "cooking",
+   "pot",
+   "cookware",
+   "decorative",
+   "fancy",
+   "gold"
+  ],
+  "name": "Brass Pan 01",
+  "categories": [
+   "props",
+   "containers",
+   "decorative",
+   "dishes"
+  ],
+  "authors": {
+   "Rico Cilliers": "All"
+  },
+  "staging": null,
+  "date_published": 1659657600,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 4340,
+  "texel_density": 21662.591972725266,
+  "dimensions": [
+   191.2703588604927,
+   449.6646225452423,
+   52.509385510347784
+  ],
+  "files_hash": "3ec9abfb8af6f1cd8a8188f2869476420e4d54f5",
+  "description": "Free 8K model of a worn brass pan with warm aged patina, subtle dents and hammer marks, polished inner surface and a carved wooden handle.",
+  "category_id": "e6058a1a-0864-52d4-a70b-596d5f08ce64",
+  "category": "Food & Kitchen/Cookware/Pots & Pans",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass",
+    "wood"
+   ]
+  },
+  "img_version": "027154c2",
+  "download_count": 12297,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brass_pan_01.png?width=256&height=256&format=webp&v=027154c2"
+ },
+ "wine_barrel_01": {
+  "type": 2,
+  "tags": [
+   "barrel",
+   "wine",
+   "celler",
+   "old",
+   "worn",
+   "grape",
+   "farmhouse",
+   "farm"
+  ],
+  "date_published": 1623767646,
+  "sponsors": [
+   "3267566"
+  ],
+  "name": "Wine Barrel 01",
+  "categories": [
+   "containers"
+  ],
+  "staging": null,
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 10820,
+  "texel_density": 2580.2600580932635,
+  "dimensions": [
+   741.9015169143677,
+   756.035715341568,
+   871.2633550167084
+  ],
+  "files_hash": "943d486d1d003b1f56157522fd5382e24ab4bf07",
+  "description": "Free 8K wine barrel model with worn oak staves, weathered metal hoops and bung hole - high-detail farmhouse/cellar prop perfect for rustic farm scenes.",
+  "category_id": "fb26976a-7974-5a13-bbc8-05494b04962a",
+  "category": "Containers & Storage/Barrels & Drums/Wooden Barrels",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "00ae3356",
+  "download_count": 28086,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wine_barrel_01.png?width=256&height=256&format=webp&v=00ae3356"
+ },
+ "wooden_crate_01": {
+  "date_published": 1645747200,
+  "name": "Wooden Crate 01",
+  "type": 2,
+  "staging": null,
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "categories": [
+   "containers",
+   "collection: smugglers_cove"
+  ],
+  "tags": [
+   "vintage",
+   "wood",
+   "old",
+   "wooden",
+   "fancy",
+   "colonial",
+   "chest",
+   "box",
+   "prop",
+   "antique",
+   "farmhouse",
+   "crate",
+   "maritime",
+   "commercial",
+   "container"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 6576,
+  "texel_density": 4578.689151712849,
+  "dimensions": [
+   825.2729177474976,
+   408.9537411928177,
+   349.6182831004262
+  ],
+  "files_hash": "1ac5d053ce4c72e3fbb4c3065e7979522bf1908e",
+  "description": "Free 8K model of a vintage wooden crate - weathered colonial chest with rope handles, metal rivets and latch; ideal as maritime, farmhouse or prop container.",
+  "category_id": "7db08e6b-4676-50ac-8387-ecec2d7ffeb2",
+  "category": "Containers & Storage/Boxes & Crates/Wooden Crates",
+  "sponsors": [
+   "7934315"
+  ],
+  "collections": [
+   "smugglers_cove"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "3b8df674",
+  "download_count": 28863,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_crate_01.png?width=256&height=256&format=webp&v=3b8df674"
+ },
+ "wooden_crate_02": {
+  "date_published": 1646179200,
+  "name": "Wooden Crate 02",
+  "type": 2,
+  "staging": null,
+  "sponsors": [
+   "26820710"
+  ],
+  "categories": [
+   "containers",
+   "props",
+   "collection: smugglers_cove"
+  ],
+  "tags": [
+   "vintage",
+   "wood",
+   "old",
+   "wooden",
+   "worn",
+   "colonial",
+   "commercial",
+   "maritime",
+   "chest",
+   "box",
+   "container",
+   "prop",
+   "farmhouse",
+   "crate",
+   "farm"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 5176,
+  "texel_density": 3166.7987598321547,
+  "dimensions": [
+   1166.325867176056,
+   529.1010439395905,
+   463.95453810691833
+  ],
+  "files_hash": "2733eca1a1c1aaa3b4be262939692a4c02a9315a",
+  "description": "Free 8K model of a vintage wooden crate with worn planks, dovetail joins, brass corner plates and rope handles - ideal for maritime, colonial or farmhouse props.",
+  "authors": {
+   "James Ray Cock": "modeling",
+   "Jurita Burger": "graphic design"
+  },
+  "category_id": "7db08e6b-4676-50ac-8387-ecec2d7ffeb2",
+  "category": "Containers & Storage/Boxes & Crates/Wooden Crates",
+  "collections": [
+   "smugglers_cove"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "brass",
+    "metal"
+   ]
+  },
+  "img_version": "067477fc",
+  "download_count": 14285,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_crate_02.png?width=256&height=256&format=webp&v=067477fc"
+ },
+ "wooden_bucket_01": {
+  "type": 2,
+  "name": "Wooden Bucket 01",
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1648598400,
+  "staging": null,
+  "categories": [
+   "props",
+   "containers",
+   "collection: smugglers_cove"
+  ],
+  "tags": [
+   "wooden",
+   "bucket",
+   "old",
+   "worn",
+   "wood",
+   "prop",
+   "container"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 5116,
+  "texel_density": 7673.335509768572,
+  "dimensions": [
+   366.97085201740265,
+   342.2211855649948,
+   549.862340092659
+  ],
+  "files_hash": "8d260ae5188bca1ef50676560a2c7a4160c82100",
+  "description": "Free 8K model of a worn wooden bucket with metal bands and an iron handle - rustic, weathered prop container. Vintage farmhouse/colonial maritime prop from the Smugglers Cove collection.",
+  "sponsors": [
+   "9910225",
+   "26820710"
+  ],
+  "category_id": "1d2ebe30-8c69-5f58-bc61-fcf2e6a03cba",
+  "category": "Containers & Storage/Baskets & Buckets/Buckets",
+  "collections": [
+   "smugglers_cove"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "e3a59ddb",
+  "download_count": 15137,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_bucket_01.png?width=256&height=256&format=webp&v=e3a59ddb"
+ },
+ "wooden_bucket_02": {
+  "type": 2,
+  "name": "Wooden Bucket 02",
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1649808000,
+  "staging": null,
+  "sponsors": [
+   "7934315"
+  ],
+  "categories": [
+   "props",
+   "containers",
+   "collection: smugglers_cove"
+  ],
+  "tags": [
+   "old",
+   "wooden",
+   "bucket",
+   "vintage",
+   "wood",
+   "prop",
+   "worn",
+   "antique",
+   "farmhouse",
+   "colonial",
+   "maritime",
+   "container"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 7252,
+  "texel_density": 4358.73177821933,
+  "dimensions": [
+   615.3266429901123,
+   616.3034439086914,
+   350.42548179626465
+  ],
+  "files_hash": "a40353bab070ec4e81471ce7c16feabad6b2a163",
+  "description": "Free 8K model of a worn antique wooden bucket with metal bands and handles - vintage farmhouse/colonial maritime prop from the Smugglers Cove collection.",
+  "category_id": "1d2ebe30-8c69-5f58-bc61-fcf2e6a03cba",
+  "category": "Containers & Storage/Baskets & Buckets/Buckets",
+  "collections": [
+   "smugglers_cove"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "e14ccffa",
+  "download_count": 18256,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_bucket_02.png?width=256&height=256&format=webp&v=e14ccffa"
+ },
+ "metal_jug": {
+  "donated": true,
+  "name": "Metal Jug",
+  "categories": [
+   "containers",
+   "decorative",
+   "vases"
+  ],
+  "type": 2,
+  "tags": [
+   "milk jug",
+   "metal",
+   "vase",
+   "farmhouse",
+   "countryside",
+   "kitchen decor",
+   "vintage",
+   "farmhouse decor",
+   "pitcher",
+   "rustic"
+  ],
+  "authors": {
+   "Anzor Lezhava": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 6040,
+  "texel_density": 5597.759805786606,
+  "dimensions": [
+   196.82172685861588,
+   195.4544335603714,
+   287.5497347122291
+  ],
+  "date_published": 1716336000,
+  "staging": null,
+  "files_hash": "19b56fb1a714da6cb21144ef125ed71a5721318d",
+  "description": "Free 4K model. Weathered metal milk jug with pale chipped paint, rusted edges, two handles and subtle dents - a vintage farmhouse pitcher with worn patina.",
+  "category_id": "f3bacf0f-3dc8-548f-b50b-c51cf4140973",
+  "category": "Food & Kitchen/Tableware/Jugs & Pitchers",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "metal"
+   ]
+  },
+  "img_version": "f3184bde",
+  "download_count": 3164,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/metal_jug.png?width=256&height=256&format=webp&v=f3184bde"
+ },
+ "ceramic_pot": {
+  "type": 2,
+  "name": "Ceramic Pot",
+  "categories": [
+   "containers",
+   "props",
+   "decorative",
+   "dishes",
+   "collection: project_lighthouse"
+  ],
+  "category": "Food & Kitchen/Cookware/Pots & Pans",
+  "tags": [
+   "earthenware",
+   "glazed",
+   "aged",
+   "weathered",
+   "ceramic"
+  ],
+  "description": "Free 4K model of a lidded ceramic pot with twin side handles, aged beige glaze, chipped rim, and rich patina, showing stains, scratches, and hand-thrown form.",
+  "authors": {
+   "Aron Łyczek": "All"
+  },
+  "donated": true,
+  "category_id": "e6058a1a-0864-52d4-a70b-596d5f08ce64",
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 3592,
+  "texel_density": 3219.361079581328,
+  "dimensions": [
+   656.2502980232239,
+   501.7523765563965,
+   371.66545377112925
+  ],
+  "date_published": 1783036800,
+  "staging": null,
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "material": [
+    "ceramic"
+   ],
+   "condition": [
+    "weathered"
+   ]
+  },
+  "img_version": "2b85aca4",
+  "files_hash": "2581f4087799e186ae60c0b2da01eebf2a0698b3",
+  "download_count": 1742,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ceramic_pot.png?width=256&height=256&format=webp&v=2b85aca4"
+ },
+ "street_rat": {
+  "donated": true,
+  "name": "Street Rat",
+  "type": 2,
+  "authors": {
+   "Sean Buckley": "All"
+  },
+  "info": null,
+  "date_published": 1693785600,
+  "staging": null,
+  "categories": [
+   "nature",
+   "creature",
+   "collection: hidden_alley"
+  ],
+  "tags": [
+   "rat",
+   "mouse",
+   "animal",
+   "vermin",
+   "rodent",
+   "alleyway",
+   "pest",
+   "feral"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 14286,
+  "texel_density": 69522.93943774853,
+  "dimensions": [
+   32.26977214217186,
+   148.4108306467533,
+   34.03247334063053
+  ],
+  "sponsors": [
+   "78546118",
+   "111686399"
+  ],
+  "files_hash": "7d499946dd91cfc66cb4e0ec8825012643ee832c",
+  "description": "Free 8K model of a realistic street rat with dense dark fur, glossy black eyes, detailed whiskers, ears and claws, and gritty, lifelike feral character.",
+  "category_id": "4226eda2-01e8-5dd3-a216-5d09f58c4fe7",
+  "category": "Nature/Wildlife/Mammals",
+  "collections": [
+   "hidden_alley"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ]
+  },
+  "img_version": "315e3d94",
+  "download_count": 52216,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/street_rat.png?width=256&height=256&format=webp&v=315e3d94"
+ },
+ "wooden_bowl_01": {
+  "donated": true,
+  "type": 2,
+  "tags": [
+   "bowl",
+   "wooden",
+   "carved",
+   "fruit",
+   "fruitbowl",
+   "decoration"
+  ],
+  "name": "Wooden Bowl 01",
+  "categories": [
+   "props",
+   "decorative",
+   "dishes"
+  ],
+  "authors": {
+   "Oliver Harries": "All"
+  },
+  "date_published": 1628553600,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 14122,
+  "texel_density": 14009.285372655248,
+  "dimensions": [
+   313.08163702487946,
+   309.1423809528351,
+   93.69255532510579
+  ],
+  "files_hash": "ff38f8071c92479217e80fabee05cb78ca6ef1a0",
+  "description": "Free 8K model - hand-carved, rustic wooden bowl with irregular, worn rim, smooth shallow interior and rich aged grain and patina.",
+  "category_id": "2e20c653-c7cf-5e53-bb6b-378fa9ad5722",
+  "category": "Food & Kitchen/Tableware/Bowls",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "8229abc8",
+  "download_count": 15396,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_bowl_01.png?width=256&height=256&format=webp&v=8229abc8"
+ },
+ "wooden_cutting_board": {
+  "name": "Wooden Cutting Board",
+  "categories": [
+   "props",
+   "food"
+  ],
+  "type": 2,
+  "tags": [
+   "culinary",
+   "cooking",
+   "kitchen",
+   "cutting",
+   "chopping",
+   "cheese",
+   "cooking equipment",
+   "wood"
+  ],
+  "authors": {
+   "Kuutti Siitonen": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 3520,
+  "texel_density": 14372.835103505327,
+  "dimensions": [
+   449.8896151781082,
+   246.6525286436081,
+   41.25304119224893
+  ],
+  "date_published": 1721606400,
+  "staging": null,
+  "files_hash": "bf62fd6c3b52e068d9f8f47a30ede3363c206b75",
+  "description": "Free 8K wooden cutting board model: thick, worn hardwood planks with scratched surface, juice groove, rounded edges and realistic weathered patina.",
+  "category_id": "407c152a-31e8-51f9-a042-4427bf6b2623",
+  "category": "Food & Kitchen/Utensils/Cutting Boards",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "abe43800",
+  "download_count": 8137,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_cutting_board.png?width=256&height=256&format=webp&v=abe43800"
+ },
+ "scandinavian_masonry_heater": {
+  "type": 2,
+  "name": "Scandinavian Masonry Heater",
+  "categories": [
+   "appliances"
+  ],
+  "tags": [
+   "heater",
+   "home heating",
+   "furnace",
+   "fireplace",
+   "wood stove",
+   "central heating"
+  ],
+  "authors": {
+   "Kuutti Siitonen": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 9350,
+  "texel_density": 2577.397018142742,
+  "dimensions": [
+   1167.6969528198242,
+   1335.2788388729095,
+   2360.4823132336605
+  ],
+  "date_published": 1747612800,
+  "staging": null,
+  "sponsors": [
+   "121968951"
+  ],
+  "files_hash": "1df0efcec018e691b441ce2b2d246a0edea14fab",
+  "description": "Free 8K model of a Scandinavian masonry heater - cylindrical metal wood stove with vintage patina, detailed door and realistic textures, perfect for cozy interiors.",
+  "category_id": "920c0586-f6bc-5ceb-b0a9-48161da19eba",
+  "category": "Electronics & Appliances/Home Appliances/Stoves & Heaters",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "metal"
+   ]
+  },
+  "img_version": "af4eea56",
+  "download_count": 1332,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/scandinavian_masonry_heater.png?width=256&height=256&format=webp&v=af4eea56"
+ },
+ "GothicBed_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "gothic",
+   "furniture",
+   "bed",
+   "wood",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Gothic Bed 01",
+  "old_id": 22,
+  "categories": [
+   "furniture",
+   "bed"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 18741,
+  "texel_density": 1182.0984415645028,
+  "dimensions": [
+   1493.751883506775,
+   2039.9999022483826,
+   1533.8402975614968
+  ],
+  "files_hash": "1ab8ed2b813d573962623fdafa37c84def8e8447",
+  "description": "Free 4K model of a vintage Gothic wooden four-poster bed with ornate carved headboard/footboard, rich dark finish and decorative medieval-inspired detailing.",
+  "category_id": "51157f97-6c7b-5c3c-9b53-c48dd454ee74",
+  "category": "Furniture/Beds",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "5d1af62c",
+  "download_count": 38705,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/GothicBed_01.png?width=256&height=256&format=webp&v=5d1af62c"
+ },
+ "ClassicNightstand_01": {
+  "type": 2,
+  "tags": [
+   "wood",
+   "vintage",
+   "table",
+   "gothic",
+   "victorian",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Classic Nightstand 01",
+  "old_id": 16,
+  "categories": [
+   "furniture",
+   "table"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "sponsors": [
+   "44302755"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 2002,
+  "texel_density": 2187.8989666731377,
+  "dimensions": [
+   567.7522718906403,
+   424.192875623703,
+   699.9649838462041
+  ],
+  "files_hash": "7128adabb43129d3a868602cc864cb0c1222767e",
+  "description": "Free 4K model of a vintage Victorian Gothic wooden nightstand - ornate carved details, cabriole legs and open shelf; perfect decorative table/furniture prop.",
+  "category_id": "7d0d2d4a-62ed-5630-b9aa-a300ea86c609",
+  "category": "Furniture/Tables/Side & End Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "bcf335f6",
+  "download_count": 21508,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ClassicNightstand_01.png?width=256&height=256&format=webp&v=bcf335f6"
+ },
+ "GothicCommode_01": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "wood",
+   "table",
+   "gothic",
+   "shelf",
+   "furniture",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Gothic Commode 01",
+  "old_id": 21,
+  "categories": [
+   "furniture",
+   "shelves"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "sponsors": [
+   "66627515"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 3897,
+  "texel_density": 11.58479802006512,
+  "dimensions": [
+   1201.4026641845703,
+   580.6596577167511,
+   1212.042630148815
+  ],
+  "files_hash": "44af11eb2a3a9261b91143b84907aeede142858e",
+  "description": "Free 4K model: vintage Gothic wooden commode with carved arches, three drawers and decorative trim.",
+  "category_id": "f4401003-06dc-5a1f-97c1-f7a27a1c88d4",
+  "category": "Furniture/Storage Furniture/Drawers & Dressers",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "209ed365",
+  "download_count": 40063,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/GothicCommode_01.png?width=256&height=256&format=webp&v=209ed365"
+ },
+ "Rockingchair_01": {
+  "type": 2,
+  "date_published": 1588208147,
+  "name": "Rockingchair 01",
+  "old_id": 42,
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "authors": {
+   "Jorge Camacho": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 11866,
+  "texel_density": 2936.8192993983985,
+  "dimensions": [
+   708.1280946731567,
+   833.482027053833,
+   994.9284568428993
+  ],
+  "files_hash": "cad30a6e8f6569971447bd4d7c4d9064ca17aec3",
+  "tags": [
+   "chair",
+   "vintage",
+   "prop",
+   "wood",
+   "furniture",
+   "rocking chair",
+   "rocking",
+   "decorative",
+   "curved legs",
+   "traditional",
+   "solid wood",
+   "armrest",
+   "slatted backrest",
+   "antique style"
+  ],
+  "description": "Free 4K model, solid wood vintage rocking chair with slatted back, curved legs, armrests, turned spindles and an antique worn finish.",
+  "category_id": "11261ec6-df2b-5150-9904-684d2558070d",
+  "category": "Furniture/Seating/Chairs",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "738ac8ea",
+  "download_count": 32597,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Rockingchair_01.png?width=256&height=256&format=webp&v=738ac8ea"
+ },
+ "vintage_oil_lamp": {
+  "donated": true,
+  "name": "Vintage Oil Lamp",
+  "categories": [
+   "lighting",
+   "decorative"
+  ],
+  "type": 2,
+  "tags": [
+   "lamp",
+   "oil",
+   "antique",
+   "victorian",
+   "manor",
+   "historic"
+  ],
+  "authors": {
+   "Monsta3D": "All"
+  },
+  "info": null,
+  "date_published": 1685318400,
+  "staging": null,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 7208,
+  "texel_density": 14281.103682416018,
+  "dimensions": [
+   219.9999988079071,
+   219.9999913573265,
+   801.6371909276536
+  ],
+  "sponsors": [
+   "77433244",
+   "3237733"
+  ],
+  "files_hash": "b086de19794124868b2979b794d8a659e6451f1c",
+  "description": "Free 4K model, ornate Victorian oil lamp with brass base, floral porcelain globe, tall glass chimney and lit wick - detailed antique decorative charm.",
+  "category_id": "68f93037-d68a-5cb0-b10f-920243f9adbe",
+  "category": "Lighting/Portable/Oil Lamps",
+  "attributes": {
+   "condition": [
+    "clean"
+   ],
+   "material": [
+    "brass",
+    "ceramic",
+    "glass"
+   ]
+  },
+  "img_version": "8bc88754",
+  "download_count": 6655,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_oil_lamp.png?width=256&height=256&format=webp&v=8bc88754"
+ },
+ "treasure_chest": {
+  "type": 2,
+  "name": "Treasure Chest",
+  "authors": {
+   "Rico Cilliers": "All"
+  },
+  "date_published": 1650585600,
+  "staging": null,
+  "categories": [
+   "props",
+   "containers",
+   "decorative",
+   "collection: smugglers_cove"
+  ],
+  "tags": [
+   "old",
+   "wooden",
+   "chest",
+   "treasure",
+   "pirates",
+   "gold",
+   "crate",
+   "maritime",
+   "colonial",
+   "worn",
+   "antique",
+   "wood",
+   "prop",
+   "container",
+   "metal",
+   "box",
+   "ornate"
+  ],
+  "polycount": 103330,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "texel_density": 2947.164483897876,
+  "dimensions": [
+   959.0365290641785,
+   522.853434085846,
+   618.9745217561722
+  ],
+  "sponsors": [
+   "25436656",
+   "68131842",
+   "26820710"
+  ],
+  "files_hash": "0ae2580ba667a1c67340426abc76f7665306406e",
+  "description": "Free 8K model of a worn wooden treasure chest with ornate iron straps, rivets and a weathered, antique maritime look.",
+  "category_id": "be4936dd-7967-5545-a51a-72e71ff47aa7",
+  "category": "Containers & Storage/Boxes & Crates/Chests & Trunks",
+  "collections": [
+   "smugglers_cove"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "0a748403",
+  "download_count": 43879,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/treasure_chest.png?width=256&height=256&format=webp&v=0a748403"
+ },
+ "mantel_clock_01": {
+  "date_published": 1631836800,
+  "sponsors": [
+   "9716107"
+  ],
+  "name": "Mantel Clock 01",
+  "categories": [
+   "decorative",
+   "appliances",
+   "rigged"
+  ],
+  "type": 2,
+  "staging": null,
+  "tags": [
+   "vintage",
+   "antique",
+   "old",
+   "clock",
+   "time",
+   "wooden",
+   "shelf",
+   "mantel",
+   "fireplace",
+   "ornate"
+  ],
+  "authors": {
+   "Yann Kervran": "Rigging",
+   "Rico Cilliers": "Modeling & Texturing"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 29742,
+  "texel_density": 17950.808021309545,
+  "dimensions": [
+   483.6633503437042,
+   250.80496072769165,
+   160.9499454498291
+  ],
+  "files_hash": "de687045899d468bf7dad80f71f6c47992d5d63c",
+  "description": "Free 8K mantel clock model - ornate vintage wooden shelf clock with carved floral details, brass bezel and aged face; decorative, rigged for animation.",
+  "category_id": "dae1f0d4-1903-5922-a657-a048b67700cd",
+  "category": "Electronics & Appliances/Clocks & Timepieces/Mantel Clocks",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "brass",
+    "metal"
+   ],
+   "rigged": true
+  },
+  "img_version": "63262511",
+  "download_count": 21476,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/mantel_clock_01.png?width=256&height=256&format=webp&v=63262511"
+ },
+ "Sofa_01": {
+  "type": 2,
+  "tags": [
+   "wood",
+   "prop",
+   "furniture",
+   "vintage",
+   "gothic",
+   "chair",
+   "couch",
+   "victorian",
+   "decorative"
+  ],
+  "date_published": 1585605600,
+  "name": "Sofa 01",
+  "old_id": 33,
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 4101,
+  "texel_density": 1881.557650237209,
+  "dimensions": [
+   1571.4675784111023,
+   658.0145359039307,
+   796.515051391907
+  ],
+  "files_hash": "06d253c13e53259a35bd5291b921bf959c4a025a",
+  "description": "Free 4K vintage Victorian wooden sofa - decorative gothic-style upholstered couch with carved frame, elegant seating prop for period interiors.",
+  "category_id": "a995f351-c031-54f6-b317-dc5928df17a3",
+  "category": "Furniture/Seating/Sofas & Couches",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "fabric"
+   ]
+  },
+  "img_version": "4f8a0e72",
+  "download_count": 52661,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Sofa_01.png?width=256&height=256&format=webp&v=4f8a0e72"
+ },
+ "sofa_03": {
+  "type": 2,
+  "tags": [
+   "vintage",
+   "chair",
+   "couch",
+   "seat",
+   "fancy",
+   "mansion",
+   "manor",
+   "victorian",
+   "antique",
+   "leather"
+  ],
+  "name": "Sofa 03",
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "authors": {
+   "Fran Calvente": "All"
+  },
+  "date_published": 1632441600,
+  "staging": null,
+  "sponsors": [
+   "9716107"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 8004,
+  "texel_density": 2473.260796497094,
+  "dimensions": [
+   2731.17733001709,
+   925.0842034816742,
+   1118.2640366605483
+  ],
+  "files_hash": "6304a0e5c6e96371ba5b427ce5baa763f1405e2c",
+  "description": "Free 8K model of a vintage Victorian leather sofa with carved wooden frame, scrolled arms, patterned fringe cushions and rich antique brown finish.",
+  "category_id": "a995f351-c031-54f6-b317-dc5928df17a3",
+  "category": "Furniture/Seating/Sofas & Couches",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "leather",
+    "wood",
+    "fabric"
+   ]
+  },
+  "img_version": "8e75f00a",
+  "download_count": 60696,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/sofa_03.png?width=256&height=256&format=webp&v=8e75f00a"
+ },
+ "ArmChair_01": {
+  "date_published": 1585605600,
+  "name": "Arm Chair 01",
+  "old_id": 3,
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "type": 2,
+  "tags": [
+   "gothic",
+   "vintage",
+   "chair",
+   "furniture",
+   "victorian",
+   "couch",
+   "wood",
+   "varnished",
+   "classic"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "sponsors": [
+   "66627515",
+   "4047949"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 5626,
+  "texel_density": 1972.3631956341671,
+  "dimensions": [
+   848.4309017658234,
+   765.7602727413177,
+   1065.087635157397
+  ],
+  "files_hash": "8a04a102d4a1e1a480bc4288384d4a2dfd649608",
+  "description": "Free (CC0) vintage Victorian armchair 3D model - varnished carved wood frame, upholstered seat; gothic/classic styling ideal for interiors, period scenes, and renders.",
+  "category_id": "11261ec6-df2b-5150-9904-684d2558070d",
+  "category": "Furniture/Seating/Chairs",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "fabric"
+   ]
+  },
+  "img_version": "abbc4732",
+  "download_count": 34401,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ArmChair_01.png?width=256&height=256&format=webp&v=abbc4732"
+ },
+ "gothic_coffee_table": {
+  "type": 2,
+  "name": "Gothic Coffee Table",
+  "categories": [
+   "furniture",
+   "table"
+  ],
+  "tags": [
+   "vintage",
+   "antique",
+   "old",
+   "wooden",
+   "gothic",
+   "medieval",
+   "dark decor"
+  ],
+  "description": "Free 8K model of a Gothic wooden coffee table featuring ornate details, dark antique finish, medieval motifs, rich wood grain and aged patina.",
+  "authors": {
+   "Ulan Cabanilla": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 23836,
+  "texel_density": 1781.276531950161,
+  "dimensions": [
+   1443.0902004241943,
+   1443.0902004241943,
+   558.7729810795281
+  ],
+  "date_published": 1759881600,
+  "staging": null,
+  "sponsors": [
+   "198244970"
+  ],
+  "category_id": "14a9e15a-6ae7-5665-8142-d5fbda6b6a75",
+  "category": "Furniture/Tables/Coffee Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "4f421bd7",
+  "files_hash": "a02fdae7edade4f375a511175ad424ae62f75bb5",
+  "download_count": 12137,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/gothic_coffee_table.png?width=256&height=256&format=webp&v=4f421bd7"
+ },
+ "wooden_bookshelf_worn": {
+  "donated": true,
+  "type": 2,
+  "date_published": 1684108800,
+  "name": "Wooden Bookshelf Worn",
+  "staging": null,
+  "authors": {
+   "Ulan Cabanilla": "All"
+  },
+  "info": null,
+  "categories": [
+   "furniture",
+   "shelves",
+   "collection: the_shed"
+  ],
+  "tags": [
+   "old",
+   "wooden",
+   "wood",
+   "worn",
+   "garage",
+   "shed",
+   "rustic",
+   "antique",
+   "distressed",
+   "aged",
+   "weathered",
+   "bookcase",
+   "shelves",
+   "carpentry",
+   "vintage",
+   "storage"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 10106,
+  "texel_density": 761.2948053157476,
+  "dimensions": [
+   1373.95179271698,
+   581.3020169734955,
+   2063.442051410675
+  ],
+  "files_hash": "7db4a47cb5d2cf4dccb714c4ada6008321217fcb",
+  "description": "Free 4K model of a worn wooden bookshelf with multiple shelves, distressed weathered grain, layered plywood edges, visible nail holes and rustic vintage finish.",
+  "sponsors": [
+   "11167855",
+   "26820710"
+  ],
+  "category_id": "306ba141-9b10-54f2-8d06-09031cea8318",
+  "category": "Furniture/Storage Furniture/Shelving & Bookcases",
+  "collections": [
+   "the_shed"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "47d9afff",
+  "download_count": 11844,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_bookshelf_worn.png?width=256&height=256&format=webp&v=47d9afff"
+ },
+ "chess_set": {
+  "donated": true,
+  "type": 2,
+  "tags": [
+   "boardgame",
+   "game",
+   "old",
+   "decor",
+   "home",
+   "vintage",
+   "antique",
+   "tabletop",
+   "display piece",
+   "ornamental",
+   "elegant"
+  ],
+  "date_published": 1684886400,
+  "name": "Chess Set",
+  "categories": [
+   "decorative",
+   "props"
+  ],
+  "staging": null,
+  "authors": {
+   "Riley Queen": "All"
+  },
+  "info": null,
+  "sponsors": [
+   "78546118"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 76920,
+  "texel_density": 16502.576681437942,
+  "dimensions": [
+   553.2379746437073,
+   553.2379746437073,
+   112.3529537471768
+  ],
+  "files_hash": "fe02fd16e17017a92c414b79d7f81047708e89ee",
+  "description": "Free 8K model: elegant vintage marble chess set with polished black and white pieces on a beveled, high-gloss checkered board.",
+  "category_id": "6b0b63c2-02df-5221-a199-f86a820e0d2b",
+  "category": "Leisure/Games & Toys/Board Games",
+  "attributes": {
+   "condition": [
+    "clean"
+   ],
+   "material": [
+    "stone"
+   ]
+  },
+  "img_version": "6eb87cfb",
+  "download_count": 58864,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/chess_set.png?width=256&height=256&format=webp&v=6eb87cfb"
+ },
+ "lion_head": {
+  "type": 2,
+  "name": "Lion Head",
+  "categories": [
+   "decorative"
+  ],
+  "tags": [
+   "old",
+   "wooden",
+   "vintage",
+   "sculpture",
+   "ornament",
+   "wildlife",
+   "figurine",
+   "art",
+   "animal"
+  ],
+  "authors": {
+   "Tina": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 47214,
+  "texel_density": 11392.456188039978,
+  "dimensions": [
+   320.7782953977585,
+   206.57429099082947,
+   436.3649595399668
+  ],
+  "staging": null,
+  "date_published": 1740096000,
+  "files_hash": "e7e73761f23f501655f1b5b8aa1eb3b2ad8919b1",
+  "description": "Free 8K model of a vintage carved lion head sculpture with dramatic flowing mane, ornate wood-like texture, weathered patina and detailed square plinth.",
+  "category_id": "7640f984-6f63-523f-8953-8ddc8f33d39a",
+  "category": "Decor & Art/Sculptures & Figurines/Animal Figures",
+  "attributes": {
+   "condition": [
+    "weathered"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "4199da2a",
+  "download_count": 20369,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/lion_head.png?width=256&height=256&format=webp&v=4199da2a"
+ },
+ "Ottoman_01": {
+  "date_published": 1585605600,
+  "name": "Ottoman 01",
+  "old_id": 28,
+  "categories": [
+   "furniture",
+   "seating"
+  ],
+  "type": 2,
+  "tags": [
+   "furniture",
+   "leather",
+   "chair",
+   "fabric",
+   "ottoman",
+   "upholstery",
+   "interior design",
+   "living room",
+   "lounge"
+  ],
+  "authors": {
+   "Caspian Fortune": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 4240,
+  "texel_density": 2191.152903771073,
+  "dimensions": [
+   884.5577836036682,
+   621.1484670639038,
+   624.3239195573551
+  ],
+  "files_hash": "bc9b99f10b19594d926dbd9ed049cb7c7ccd6e77",
+  "description": "Free 4K model: dark brown leather ottoman with stacked, cushioned tiers, visible stitching, subtle creases and short black feet.",
+  "category_id": "4b33da37-997a-5075-afd0-a89da2c4d237",
+  "category": "Furniture/Seating/Ottomans & Footstools",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "leather"
+   ]
+  },
+  "img_version": "9aff473b",
+  "download_count": 35582,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/Ottoman_01.png?width=256&height=256&format=webp&v=9aff473b"
+ },
+ "round_wooden_table_02": {
+  "type": 2,
+  "name": "Round Wooden Table 02",
+  "categories": [
+   "furniture",
+   "table"
+  ],
+  "tags": [
+   "antique",
+   "vintage",
+   "wooden",
+   "traditional",
+   "circle",
+   "lounge",
+   "dining"
+  ],
+  "authors": {
+   "Ulan Cabanilla": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 4254,
+  "texel_density": 1873.5038461661652,
+  "dimensions": [
+   796.1780428886414,
+   796.1780428886414,
+   746.0266395536621
+  ],
+  "date_published": 1742774400,
+  "staging": null,
+  "files_hash": "f21803c204b5835f887cdc37016c77a16fa1d8fb",
+  "description": "Free 4K round wooden table with dark-stained top, paneled pedestal, slim metal legs and worn antique patina, exuding traditional, vintage character.",
+  "category_id": "dfe0e21f-ebb5-57e6-b76e-1b2c58bae1a3",
+  "category": "Furniture/Tables/Dining Tables",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "f6193089",
+  "download_count": 10822,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/round_wooden_table_02.png?width=256&height=256&format=webp&v=f6193089"
+ },
+ "spinning_wheel_01": {
+  "donated": true,
+  "type": 2,
+  "tags": [
+   "vintage",
+   "victorian",
+   "loom",
+   "fabric",
+   "cloth",
+   "yarn",
+   "village",
+   "wooden",
+   "old"
+  ],
+  "name": "Spinning Wheel 01",
+  "categories": [
+   "props",
+   "tools"
+  ],
+  "date_published": 1633651200,
+  "staging": null,
+  "sponsors": [
+   "68131842"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 52023,
+  "texel_density": 7468.031975973728,
+  "dimensions": [
+   489.3998056650162,
+   1024.8570144176483,
+   966.2211883987766
+  ],
+  "files_hash": "752a2a4337f51a3bfe69b4d35cca17cd80839bde",
+  "description": "Free 8K model of a vintage Victorian wooden spinning wheel, with turned legs, spoked wheel, bobbin and worn paint patina, detailed aged wood and metal.",
+  "authors": {
+   "Sofia Pahaoja": "All"
+  },
+  "category_id": "770e3239-035e-5fad-a8b5-fedeb6c26b7f",
+  "category": "Tools & Equipment/Workshop Equipment/Vices & Clamps",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "795da71a",
+  "download_count": 6696,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/spinning_wheel_01.png?width=256&height=256&format=webp&v=795da71a"
+ },
+ "painted_wooden_stool": {
+  "name": "Painted Wooden Stool",
+  "categories": [
+   "seating",
+   "furniture"
+  ],
+  "type": 2,
+  "tags": [
+   "painted",
+   "worn",
+   "old",
+   "antique",
+   "vintage",
+   "farmhouse",
+   "rustic",
+   "carpentry",
+   "aged",
+   "chair"
+  ],
+  "authors": {
+   "Kirill Sannikov": "All"
+  },
+  "info": null,
+  "date_published": 1707868800,
+  "staging": null,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 676,
+  "texel_density": 3462.278760856598,
+  "dimensions": [
+   384.83743369579315,
+   406.07430040836334,
+   578.9150850614533
+  ],
+  "files_hash": "05124979aecd8b4eb15587a43eccae4bb0a5b7e4",
+  "description": "Free 4K model - painted wooden stool with chipped paint, worn edges and rustic farmhouse charm; simple antique carpentry.",
+  "category_id": "302a40f3-e544-5721-b63b-ca3574e9975a",
+  "category": "Furniture/Seating/Stools & Bar Seating",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "110f3adb",
+  "download_count": 13684,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/painted_wooden_stool.png?width=256&height=256&format=webp&v=110f3adb"
+ },
+ "wooden_stool_01": {
+  "donated": true,
+  "date_published": 1634688000,
+  "name": "Wooden Stool 01",
+  "type": 2,
+  "staging": null,
+  "authors": {
+   "Kuutti Siitonen": "All"
+  },
+  "categories": [
+   "seating",
+   "furniture",
+   "collection: the_shed"
+  ],
+  "tags": [
+   "old",
+   "worn",
+   "dirty",
+   "workshop",
+   "outdoor",
+   "stool",
+   "woodwork",
+   "shop"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 10946,
+  "texel_density": 10354.855086104666,
+  "dimensions": [
+   425.3551661968231,
+   442.36281514167786,
+   437.35266576914
+  ],
+  "files_hash": "8649ad7ef50e62cfd22d57a62ac0c3d525fb93f3",
+  "description": "Free 8K model of an old, worn wooden stool with a cracked round seat, turned legs and weathered grain, dusty finish and workshop-aged patina.",
+  "category_id": "302a40f3-e544-5721-b63b-ca3574e9975a",
+  "category": "Furniture/Seating/Stools & Bar Seating",
+  "collections": [
+   "the_shed"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "1163a287",
+  "download_count": 13438,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_stool_01.png?width=256&height=256&format=webp&v=1163a287"
+ },
+ "book_encyclopedia_set_01": {
+  "date_published": 1623767600,
+  "sponsors": [
+   "44302755"
+  ],
+  "name": "Book Encyclopedia Set 01",
+  "categories": [
+   "props",
+   "decorative",
+   "books"
+  ],
+  "type": 2,
+  "staging": null,
+  "tags": [
+   "bookshelf",
+   "books",
+   "library",
+   "reading",
+   "encyclopedia",
+   "set"
+  ],
+  "authors": {
+   "John Malcolm": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 67306,
+  "texel_density": 15321.204426492131,
+  "dimensions": [
+   551.2974057346582,
+   163.06233406066895,
+   237.41818653931634
+  ],
+  "files_hash": "e9912207a0e5af455662c910d23d34ccbabb26ac",
+  "description": "Free 8K set of vintage leather-bound encyclopedia volumes with gold-embossed spines, alphabetic labels and realistic wear, warm brown tones.",
+  "category_id": "69489d99-3ce8-5187-8be1-9a7ef5cdaa94",
+  "category": "Office & Stationery/Books & Documents/Books",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "leather",
+    "paper"
+   ]
+  },
+  "img_version": "81c5e12b",
+  "download_count": 50207,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/book_encyclopedia_set_01.png?width=256&height=256&format=webp&v=81c5e12b"
+ },
+ "binder_notebook": {
+  "type": 2,
+  "name": "Binder Notebook",
+  "categories": [
+   "collection: project_lighthouse",
+   "books",
+   "props"
+  ],
+  "tags": [
+   "old",
+   "leather",
+   "vintage",
+   "worn",
+   "paper",
+   "pencil",
+   "pen",
+   "journal"
+  ],
+  "description": "Free 8K leather binder notebook with worn patina, brass rings, stitched pockets, snap strap and pen, embossed logo, realistic paper stack and metal details.",
+  "authors": {
+   "DaDrood": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 18077,
+  "texel_density": 15126.472513750494,
+  "dimensions": [
+   584.0288400650024,
+   199.95832443237305,
+   25.289426557719707
+  ],
+  "date_published": 1782777600,
+  "staging": null,
+  "category_id": "38ef0f61-f29a-5fa7-acda-a2aef9bf6d66",
+  "category": "Office & Stationery/Stationery & Supplies/Notebooks & Pads",
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "leather",
+    "paper",
+    "brass",
+    "metal"
+   ]
+  },
+  "img_version": "cdb2824f",
+  "files_hash": "1f8e0cf9d62c34e84b263aad4f607074d581ab17",
+  "download_count": 6401,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/binder_notebook.png?width=256&height=256&format=webp&v=cdb2824f"
+ },
+ "vintage_microscope": {
+  "type": 2,
+  "name": "Vintage Microscope",
+  "categories": [
+   "collection: project_lighthouse",
+   "instrument",
+   "industrial",
+   "tools"
+  ],
+  "category": "Electronics & Appliances/Devices & Instruments/Lab Equipment",
+  "tags": [
+   "antique",
+   "brass",
+   "scientific",
+   "optical",
+   "lab equipment",
+   "gold"
+  ],
+  "description": "Free 8K model of a vintage brass microscope with black enamel body, knurled focus wheels, rotating dual objectives, engraved metal stage, and a cast base.",
+  "authors": {
+   "Luis José Fernández Rodríguez": "All"
+  },
+  "donated": true,
+  "category_id": "d6c96414-71f9-5680-854b-9d6351c735e1",
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 20631,
+  "texel_density": 12303.048683962677,
+  "dimensions": [
+   106.79882764816284,
+   181.8750947713852,
+   399.5528370141983
+  ],
+  "date_published": 1783036800,
+  "staging": null,
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "material": [
+    "brass",
+    "steel",
+    "glass"
+   ],
+   "condition": [
+    "clean"
+   ]
+  },
+  "img_version": "c289adb4",
+  "files_hash": "22ed4ab2900167f5d3e408f9d35c46ec4cb6a8b7",
+  "sponsors": [
+   "3237733"
+  ],
+  "download_count": 760,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_microscope.png?width=256&height=256&format=webp&v=c289adb4"
+ },
+ "vintage_wooden_drawer_01": {
+  "date_published": 1629244800,
+  "name": "Vintage Wooden Drawer 01",
+  "categories": [
+   "furniture",
+   "shelves",
+   "table"
+  ],
+  "type": 2,
+  "staging": null,
+  "tags": [
+   "vintage",
+   "old",
+   "filing",
+   "drawer",
+   "office",
+   "wooden",
+   "worn",
+   "cabinet"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 5184,
+  "description": "Free 8K model of a vintage wooden six-drawer filing cabinet with worn patina and brass label handles - ideal for period office, study, or furniture scenes.",
+  "category_id": "f4401003-06dc-5a1f-97c1-f7a27a1c88d4",
+  "category": "Furniture/Storage Furniture/Drawers & Dressers",
+  "img_version": "bbe53104",
+  "geonodes": true,
+  "texel_density": 1104.975044834068,
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "brass"
+   ],
+   "geonodes": true
+  },
+  "dimensions": [
+   1715.1139974594116,
+   1006.912887096405,
+   1090.839296579361
+  ],
+  "files_hash": "e69bd9d075f5690013ddc01c1ce9534cab9c0657",
+  "download_count": 29224,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/vintage_wooden_drawer_01.png?width=256&height=256&format=webp&v=bbe53104"
+ },
+ "wooden_barrels_01": {
+  "type": 2,
+  "name": "Wooden Barrels 01",
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1644969600,
+  "staging": null,
+  "categories": [
+   "containers",
+   "props",
+   "collection: smugglers_cove"
+  ],
+  "tags": [
+   "barrel",
+   "celler",
+   "old",
+   "worn",
+   "wood",
+   "antique",
+   "prop",
+   "maritime",
+   "colonial",
+   "cove",
+   "farmhouse",
+   "farm",
+   "furniture",
+   "wooden"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 33142,
+  "texel_density": 2086.7684233728796,
+  "dimensions": [
+   4440.432071685791,
+   3344.5359468460083,
+   956.7059241235256
+  ],
+  "sponsors": [
+   "26820710",
+   "4714267"
+  ],
+  "files_hash": "fb7a0e11ec57aaef718bc90c26fa626a65cf9f30",
+  "description": "Free 8K model of weathered wooden barrels and loose staves - antique colonial/maritime props for smugglers' cove, farmhouse, or cellar scenes.",
+  "category_id": "fb26976a-7974-5a13-bbc8-05494b04962a",
+  "category": "Containers & Storage/Barrels & Drums/Wooden Barrels",
+  "collections": [
+   "smugglers_cove"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "2f6882ae",
+  "download_count": 15036,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_barrels_01.png?width=256&height=256&format=webp&v=2f6882ae"
+ },
+ "wooden_ladder_02": {
+  "type": 2,
+  "name": "Wooden Ladder 02",
+  "categories": [
+   "collection: project_lighthouse",
+   "tools"
+  ],
+  "category": "Tools & Equipment/Workshop Equipment/Ladders",
+  "tags": [
+   "wooden",
+   "step-ladder",
+   "vintage",
+   "traditional",
+   "folding",
+   "garage",
+   "freestanding"
+  ],
+  "description": "Free 8K model of a worn wooden step ladder with weathered grain, rusted hinges, and detailed screws, featuring an A-frame and scuffed wide steps.",
+  "authors": {
+   "JN_3DPRINTINGNERD": "All"
+  },
+  "donated": true,
+  "category_id": "35e65347-76a7-53d6-b3b7-117229a4548e",
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 6126,
+  "texel_density": 3642.75648407343,
+  "dimensions": [
+   989.5061254501343,
+   618.1379556655884,
+   1722.179728676565
+  ],
+  "date_published": 1783036800,
+  "staging": null,
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "material": [
+    "wood",
+    "steel"
+   ],
+   "condition": [
+    "weathered"
+   ]
+  },
+  "img_version": "a5735638",
+  "files_hash": "4db599c7a9d090c5663610eb2fdba8cdeddf3957",
+  "download_count": 1922,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_ladder_02.png?width=256&height=256&format=webp&v=a5735638"
+ },
+ "large_iron_gate": {
+  "donated": true,
+  "name": "Large Iron Gate",
+  "type": 2,
+  "authors": {
+   "Josh Dean": "All"
+  },
+  "info": null,
+  "date_published": 1697155200,
+  "staging": null,
+  "categories": [
+   "structures",
+   "buildings",
+   "collection: hidden_alley"
+  ],
+  "tags": [
+   "gate",
+   "entrance",
+   "drive way",
+   "cast iron",
+   "iron",
+   "stylish",
+   "security"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 38140,
+  "texel_density": 2384.2255333714465,
+  "dimensions": [
+   2950.09183883667,
+   97.33648598194122,
+   2928.6537868902087
+  ],
+  "files_hash": "93b045958194b830c41c9a16d3f3aa7a5cb8bced",
+  "description": "Free 8K model - large cast-iron double gate with arched tops, ring motifs, spear finials and weathered rust; ornate, sturdy entrance panels.",
+  "category_id": "5bb3aebe-e23c-523e-9749-a0723e1e7c0f",
+  "category": "Architecture/Gates/Gates",
+  "collections": [
+   "hidden_alley"
+  ],
+  "attributes": {
+   "condition": [
+    "rusted"
+   ],
+   "material": [
+    "metal"
+   ]
+  },
+  "img_version": "00abc708",
+  "download_count": 8672,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/large_iron_gate.png?width=256&height=256&format=webp&v=00abc708"
+ },
+ "wooden_broom": {
+  "type": 2,
+  "name": "Wooden Broom",
+  "categories": [
+   "collection: project_lighthouse",
+   "props",
+   "tools"
+  ],
+  "tags": [
+   "cleaning",
+   "janitorial",
+   "housekeeping",
+   "wood",
+   "worn",
+   "old"
+  ],
+  "description": "Free 4K model of a weathered wooden broom with stiff straw bristles, rusted metal supports, cracked wood grain, and authentic wear.",
+  "authors": {
+   "Balen": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 14258,
+  "texel_density": 30761.981151108153,
+  "dimensions": [
+   490.23744463920593,
+   112.51410469412804,
+   1453.56784760952
+  ],
+  "date_published": 1781913600,
+  "staging": null,
+  "category_id": "bd5a3a66-33cd-52d7-b0f2-a152f8921e78",
+  "category": "Tools & Equipment/Garden Tools/Brooms & Cleaning",
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "47c9f648",
+  "files_hash": "904cce22fb05bb6bef9516a748b4d81ebc54153f",
+  "download_count": 1574,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_broom.png?width=256&height=256&format=webp&v=47c9f648"
+ },
+ "wooden_candlestick": {
+  "donated": true,
+  "name": "Wooden Candlestick",
+  "categories": [
+   "decorative",
+   "lighting"
+  ],
+  "type": 2,
+  "tags": [
+   "old",
+   "antique",
+   "vintage",
+   "fancy",
+   "candle",
+   "historic",
+   "victorian"
+  ],
+  "authors": {
+   "Josh Dean": "All"
+  },
+  "info": null,
+  "staging": null,
+  "date_published": 1701388800,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 3328,
+  "texel_density": 17505.827944960634,
+  "dimensions": [
+   98.3029305934906,
+   99.87897053360939,
+   219.74407136440277
+  ],
+  "files_hash": "e65687ac7e9e5ceebac628f1648e939f39347d9f",
+  "description": "Free 4K model: a Victorian wooden candlestick with turned profile, warm worn patina, surface scuffs and a partially melted candle with a charred wick.",
+  "category_id": "a6e7909a-ba81-58d2-831a-3a259e00e847",
+  "category": "Lighting/Portable/Candles & Candlesticks",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "wax"
+   ]
+  },
+  "img_version": "4939a755",
+  "download_count": 8460,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_candlestick.png?width=256&height=256&format=webp&v=4939a755"
+ },
+ "ceramic_vase_01": {
+  "type": 2,
+  "tags": [
+   "pot",
+   "clean",
+   "tall",
+   "modern",
+   "fancy",
+   "decor"
+  ],
+  "name": "Ceramic Vase 01",
+  "categories": [
+   "vases",
+   "containers",
+   "decorative"
+  ],
+  "authors": {
+   "James Ray Cock": "All"
+  },
+  "date_published": 1623767601,
+  "staging": null,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 2548,
+  "texel_density": 12083.371395475848,
+  "dimensions": [
+   204.87193763256073,
+   206.37669414281845,
+   401.379804010503
+  ],
+  "files_hash": "989b1a754be36032e5d643c9c333a08e218c65cf",
+  "description": "Free 8K Ceramic Vase 01 - a tall, modern glossy white pot with an elegant fluted rim and clean lines; a fancy decorative vase/container for stylish interiors.",
+  "category_id": "bda68bac-fe45-5d4f-aab6-ea0162d45774",
+  "category": "Decor & Art/Vases & Vessels/Ceramic Vases",
+  "attributes": {
+   "condition": [
+    "clean"
+   ],
+   "material": [
+    "ceramic"
+   ]
+  },
+  "img_version": "ff07fd46",
+  "download_count": 21299,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/ceramic_vase_01.png?width=256&height=256&format=webp&v=ff07fd46"
+ },
+ "brass_vase_01": {
+  "type": 2,
+  "tags": [
+   "brass",
+   "antique",
+   "metal",
+   "ancient",
+   "artifact",
+   "vase",
+   "old",
+   "clean"
+  ],
+  "name": "Brass Vase 01",
+  "categories": [
+   "decorative",
+   "vases"
+  ],
+  "authors": {
+   "Rico Cilliers": "All"
+  },
+  "staging": null,
+  "date_published": 1629936000,
+  "sponsors": [
+   "42579608"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "polycount": 21440,
+  "texel_density": 12315.222890980545,
+  "dimensions": [
+   227.3191586136818,
+   227.31918096542358,
+   692.4719526432455
+  ],
+  "files_hash": "c7c0ecd0be363f53878e45bda4f10cbb382bca54",
+  "description": "Free 8K brass vase with an antique patina, elegant elongated silhouette, engraved decorative bands and subtle wear for a believable vintage metal look.",
+  "category_id": "86ab645d-670f-57c4-93ac-f2f50c1e1a73",
+  "category": "Decor & Art/Vases & Vessels/Metal Vases",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "brass"
+   ]
+  },
+  "img_version": "b13b3d73",
+  "download_count": 10592,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/brass_vase_01.png?width=256&height=256&format=webp&v=b13b3d73"
+ },
+ "CheeseBox_01": {
+  "date_published": 1585605600,
+  "name": "CheeseBox_01",
+  "old_id": 12,
+  "type": 2,
+  "authors": {
+   "Gabriel Radić": "All"
+  },
+  "categories": [
+   "props",
+   "containers",
+   "collection: the_shed"
+  ],
+  "tags": [
+   "box",
+   "wood",
+   "storage",
+   "crate",
+   "wooden",
+   "vintage",
+   "farmhouse",
+   "aged",
+   "distressed",
+   "weathered",
+   "carpentry"
+  ],
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 884,
+  "texel_density": 9632.370636084637,
+  "dimensions": [
+   240.39557576179504,
+   135.5806179344654,
+   92.68356184475124
+  ],
+  "files_hash": "2bbc42bb8b45c087b98a46d205691999e440daaa",
+  "description": "Free 4K model - weathered wooden cheese crate with dovetail joints, interior divider and distressed red stamp; aged, farmhouse-style finish.",
+  "category_id": "7db08e6b-4676-50ac-8387-ecec2d7ffeb2",
+  "category": "Containers & Storage/Boxes & Crates/Wooden Crates",
+  "collections": [
+   "the_shed"
+  ],
+  "attributes": {
+   "condition": [
+    "weathered"
+   ],
+   "material": [
+    "wood"
+   ]
+  },
+  "img_version": "4d5440f9",
+  "download_count": 14124,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/CheeseBox_01.png?width=256&height=256&format=webp&v=4d5440f9"
+ },
+ "service_pistol": {
+  "type": 2,
+  "name": "Service Pistol",
+  "categories": [
+   "collection: project_lighthouse",
+   "props",
+   "weapons",
+   "firearms"
+  ],
+  "tags": [
+   "vintage",
+   "semi-automatic",
+   "metal",
+   "cold war",
+   "bullet",
+   "gun",
+   "handgun"
+  ],
+  "description": "Free 4k model of a worn pistol with realistic metal surfaces, two grip variants (wood and blue tape), detachable magazines, and bullets.",
+  "authors": {
+   "Mateusz Sadek": "All"
+  },
+  "donated": true,
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "dimensions": [
+   301.6076236963272,
+   31.82433918118477,
+   280.66837787628174
+  ],
+  "date_published": 1774015661,
+  "staging": null,
+  "social_post_pending": false,
+  "polycount": 27548,
+  "texel_density": 10203.434785803875,
+  "category_id": "bd67da3d-2ba9-5168-ab7b-932c7d0abf69",
+  "category": "Weapons/Firearms/Handguns",
+  "collections": [
+   "project_lighthouse"
+  ],
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "metal",
+    "wood"
+   ]
+  },
+  "img_version": "b979e867",
+  "files_hash": "13d07c68a498e4de5b8e584cac68e985cfc0d508",
+  "download_count": 10078,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/service_pistol.png?width=256&height=256&format=webp&v=b979e867"
+ },
+ "wooden_axe": {
+  "donated": true,
+  "name": "Wooden Axe",
+  "categories": [
+   "props"
+  ],
+  "type": 2,
+  "tags": [
+   "tool",
+   "axe",
+   "weapon",
+   "sharp",
+   "lumberjack",
+   "forestry",
+   "forestry tools",
+   "chopping",
+   "gardening",
+   "garden",
+   "firewood",
+   "camping",
+   "survival",
+   "hand tool"
+  ],
+  "authors": {
+   "Ulan Cabanilla": "All"
+  },
+  "max_resolution": [
+   4096,
+   4096
+  ],
+  "polycount": 3348,
+  "texel_density": 9367.687547932484,
+  "dimensions": [
+   47.16496914625168,
+   214.3455445766449,
+   630.3347498178482
+  ],
+  "date_published": 1715126400,
+  "staging": null,
+  "sponsors": [
+   "121968951"
+  ],
+  "files_hash": "c709a9e4f56f12e3f4cf9b10228760dfbf6ac490",
+  "description": "Free 4K model of a weathered wooden-handled axe with a rusted, chipped blade, scuffed wood grain and metal butt cap, featuring high-detail worn textures.",
+  "category_id": "dcc84150-95a1-5bf9-bf5c-342d07b342e4",
+  "category": "Tools & Equipment/Hand Tools/Axes & Hatchets",
+  "attributes": {
+   "condition": [
+    "worn"
+   ],
+   "material": [
+    "wood",
+    "metal"
+   ]
+  },
+  "img_version": "5c63e72e",
+  "download_count": 6756,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_axe.png?width=256&height=256&format=webp&v=5c63e72e"
+ },
+ "decrepit_wallpaper": {
+  "name": "Decrepit Wallpaper",
+  "categories": [
+   "wall",
+   "man made"
+  ],
+  "type": 1,
+  "tags": [
+   "weathered",
+   "wall",
+   "discolored",
+   "peeling",
+   "scratched",
+   "wallpaper",
+   "dilapidated",
+   "worn",
+   "grungy",
+   "flaking",
+   "distressed",
+   "dirty"
+  ],
+  "authors": {
+   "Rob Tuytel": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "dimensions": [
+   2500,
+   2500
+  ],
+  "staging": null,
+  "date_published": 1727740800,
+  "files_hash": "f6841364d8ffe92586da8532834a6c59d2161476",
+  "description": "Free 8K texture of decrepit wallpaper with flaking, peeling, scratched and discolored surface, grime streaks and subtle cracks, worn, grungy wall material.",
+  "category_id": "e1c3a164-85a9-5ca0-adac-d36185e4f063",
+  "category": "Paper & Card/Wallpaper/Peeling & Distressed Wallpaper",
+  "attributes": {
+   "surface_use": "wall",
+   "condition": [
+    "weathered",
+    "damaged",
+    "worn"
+   ],
+   "origin": "man_made"
+  },
+  "img_version": "fdba728d",
+  "download_count": 12044,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/decrepit_wallpaper.png?width=256&height=256&format=webp&v=fdba728d"
+ },
+ "peeling_painted_wall": {
+  "name": "Peeling Painted Wall",
+  "categories": [
+   "wall",
+   "man made"
+  ],
+  "type": 1,
+  "tags": [
+   "painted",
+   "peeling",
+   "peeling paint",
+   "wall",
+   "concrete",
+   "cracked",
+   "scuffed",
+   "scratched",
+   "deteriorated",
+   "cracking paint",
+   "flaking"
+  ],
+  "authors": {
+   "Dimitrios Savva": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "dimensions": [
+   1800.0000715255737,
+   1800.0000715255737
+  ],
+  "date_published": 1732147200,
+  "staging": null,
+  "files_hash": "e3a5ea448465b946fd1281e8e1c20c6a71114f33",
+  "description": "Free 8K texture of a peeling painted concrete wall - cracked, flaking paint with scuffs, scratches and rough exposed substrate showing pronounced surface relief.",
+  "category_id": "3dbd0e49-fa4a-5494-ab0a-08e11ce9bb29",
+  "category": "Concrete/Cast Walls & Floors/Painted Concrete",
+  "attributes": {
+   "surface_use": "wall",
+   "condition": [
+    "painted",
+    "damaged",
+    "cracked",
+    "worn"
+   ],
+   "origin": "man_made"
+  },
+  "sponsors": [
+   "128081732"
+  ],
+  "img_version": "c9e036dd",
+  "download_count": 14232,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/peeling_painted_wall.png?width=256&height=256&format=webp&v=c9e036dd"
+ },
+ "floral_jacquard": {
+  "type": 1,
+  "name": "Floral Jacquard",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "max_resolution": [
+   7694,
+   11668
+  ],
+  "dimensions": [
+   252.9498182468769,
+   383.59999656677246
+  ],
+  "staging": null,
+  "files_hash": "85ce792736452bdf8f584d4dbc2dc559b3160018",
+  "tags": [
+   "decorative",
+   "dark",
+   "pattern",
+   "fabric",
+   "textile ",
+   "cloth",
+   "floral",
+   "embossed",
+   "black",
+   "woven",
+   "rich"
+  ],
+  "description": "Free rich black jacquard fabric with embossed floral weave - tactile PBR-ready surface, subtle sheen and pronounced normals, ideal for upholstery, drapery, and garments.",
+  "date_published": 1757078158,
+  "categories": [
+   "fabric",
+   "jacquard"
+  ],
+  "category_id": "fa75cb2c-b488-5fcc-ac0c-312e9e93f192",
+  "category": "Textiles & Leather/Patterned & Jacquard/Floral Weave",
+  "attributes": {
+   "surface_use": "object",
+   "origin": "man_made",
+   "condition": [
+    "clean"
+   ]
+  },
+  "vault": "fabric",
+  "img_version": "0f84d4db",
+  "download_count": 16880,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/floral_jacquard.png?width=256&height=256&format=webp&v=0f84d4db"
+ },
+ "quatrefoil_jacquard_fabric": {
+  "type": 1,
+  "name": "Quatrefoil Jacquard Fabric",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "max_resolution": [
+   8522,
+   8634
+  ],
+  "dimensions": [
+   280.11855714681565,
+   283.80000591278076
+  ],
+  "staging": null,
+  "files_hash": "289ec1d471e918d27f469f0247b40cc6894f7204",
+  "tags": [
+   "red",
+   "patterned",
+   "floral",
+   "jacquard",
+   "quatrefoil pattern",
+   "red fabric",
+   "burgundy",
+   "material",
+   "fabric",
+   "woven",
+   "brocade",
+   "damask",
+   "matelasse",
+   "complex weave"
+  ],
+  "description": "Free 8K material - burgundy jacquard fabric with woven quatrefoil brocade pattern, subtle sheen, raised weave; ideal for upholstery, drapery and interiors.",
+  "date_published": 1757078158,
+  "categories": [
+   "fabric",
+   "jacquard"
+  ],
+  "category_id": "674fd9ef-3222-5c95-a057-d92a8404acfd",
+  "category": "Textiles & Leather/Patterned & Jacquard/Jacquard & Brocade",
+  "attributes": {
+   "surface_use": "object",
+   "origin": "man_made",
+   "condition": [
+    "clean"
+   ]
+  },
+  "vault": "fabric",
+  "img_version": "6938622a",
+  "download_count": 24693,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/quatrefoil_jacquard_fabric.png?width=256&height=256&format=webp&v=6938622a"
+ },
+ "herringbone_parquet": {
+  "name": "Herringbone Parquet",
+  "categories": [
+   "man made",
+   "floor",
+   "wood"
+  ],
+  "type": 1,
+  "tags": [
+   "smooth",
+   "wood",
+   "coated",
+   "shiny",
+   "plank",
+   "herringbone",
+   "wooden planks",
+   "parquet flooring",
+   "flooring",
+   "polished",
+   "pattern",
+   "interior design"
+  ],
+  "info": null,
+  "dimensions": [
+   3400.0000953674316,
+   3400.0000953674316
+  ],
+  "date_published": 1688428800,
+  "staging": null,
+  "max_resolution": [
+   16384,
+   16384
+  ],
+  "files_hash": "4bdcf23af4b65d7983d801dc3b2ba4e7c4c387ca",
+  "description": "Free 16K texture of glossy herringbone parquet - smooth, coated wooden planks with polished shine and subtle grain, ideal for interior flooring materials.",
+  "authors": {
+   "Jenelle van Heerden": "Processing",
+   "Sergej Majboroda": "Photography"
+  },
+  "category_id": "54423151-f808-5819-a54c-665c5838d52e",
+  "category": "Wood/Boards & Planks/Parquet",
+  "attributes": {
+   "surface_use": "floor",
+   "origin": "man_made",
+   "condition": [
+    "clean"
+   ]
+  },
+  "img_version": "b5cd2d3a",
+  "download_count": 88776,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/herringbone_parquet.png?width=256&height=256&format=webp&v=b5cd2d3a"
+ },
+ "dirty_carpet": {
+  "name": "Dirty Carpet",
+  "type": 1,
+  "tags": [
+   "carpet",
+   "dirty",
+   "floor",
+   "textile ",
+   "rug",
+   "discolored",
+   "faded"
+  ],
+  "authors": {
+   "Rohit Seervi": "All"
+  },
+  "info": null,
+  "dimensions": [
+   599.9999046325684,
+   599.9999046325684
+  ],
+  "date_published": 1699315200,
+  "staging": null,
+  "donated": true,
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "categories": [
+   "floor",
+   "fabric",
+   "carpet"
+  ],
+  "files_hash": "5a10cbdb900933c85bebdd7abc6efe94bf5caa36",
+  "description": "Free 8K texture of a dirty, faded carpet with coarse, flattened pile, discolored olive-brown tones, subtle stripe detail, worn fibers and surface grime.",
+  "category_id": "745bbd34-5a32-52b8-8899-f9ebe482797a",
+  "category": "Textiles & Leather/Carpet & Matting/Carpet",
+  "attributes": {
+   "surface_use": "floor",
+   "condition": [
+    "worn",
+    "weathered"
+   ],
+   "origin": "man_made"
+  },
+  "img_version": "c2afaeb5",
+  "download_count": 90477,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/dirty_carpet.png?width=256&height=256&format=webp&v=c2afaeb5"
+ },
+ "velour_velvet": {
+  "type": 1,
+  "name": "Velour Velvet",
+  "authors": {
+   "colormass": "Photography",
+   "Rico Cilliers": "Processing"
+  },
+  "max_resolution": [
+   8319,
+   8005
+  ],
+  "dimensions": [
+   284.22817052147235,
+   273.499995470047
+  ],
+  "staging": null,
+  "files_hash": "e306095d7fc7da415ba88dcfcc36cb894846a6ff",
+  "sponsors": [
+   "84390067"
+  ],
+  "tags": [
+   "red",
+   "luxury",
+   "royal",
+   "patchey",
+   "velvet",
+   "velveteen",
+   "microsuede",
+   "napped",
+   "upholstery",
+   "fashion",
+   "soft",
+   "plush"
+  ],
+  "description": "Free 8K texture: plush red velour with napped, microsuede-like surface and patchy highlights - luxury upholstery and fashion material for soft, royal interiors.",
+  "date_published": 1757078158,
+  "categories": [
+   "fabric",
+   "velvet"
+  ],
+  "category_id": "77a70d04-78d8-5731-8f0c-106ddabcb9dd",
+  "category": "Textiles & Leather/Pile & Velvet/Velvet & Velour",
+  "attributes": {
+   "surface_use": "object",
+   "origin": "man_made",
+   "condition": [
+    "clean"
+   ]
+  },
+  "vault": "fabric",
+  "img_version": "78f4b9e4",
+  "download_count": 71600,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/velour_velvet.png?width=256&height=256&format=webp&v=78f4b9e4"
+ },
+ "castle_brick_02_red": {
+  "scale": "2M x 2M",
+  "type": 1,
+  "tags": [
+   "rough",
+   "red",
+   "sewer",
+   "damp",
+   "old",
+   "uneven"
+  ],
+  "date_published": 1571797760,
+  "name": "Castle Brick 02 Red",
+  "old_id": 229,
+  "categories": [
+   "brick",
+   "outdoor",
+   "man made",
+   "wall",
+   "dirty"
+  ],
+  "authors": {
+   "Rob Tuytel": "All"
+  },
+  "dimensions": [
+   1500,
+   1500
+  ],
+  "sponsors": [
+   "540619",
+   "4714267"
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "files_hash": "d4d70e454efd6d2c76008afe609d58c87d54cfb1",
+  "description": "Free 8K texture of old red castle brick with rough, uneven surfaces, damp discoloration, weathered mortar and gritty, dirty detailing.",
+  "category_id": "9ef0955b-87fa-5826-aa87-98b047ad9143",
+  "category": "Brick & Block/Clay Brick/Running-Bond",
+  "attributes": {
+   "surface_use": "wall",
+   "condition": [
+    "weathered",
+    "damaged"
+   ],
+   "origin": "man_made",
+   "setting": "outdoor"
+  },
+  "img_version": "fd920d58",
+  "download_count": 134050,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/castle_brick_02_red.png?width=256&height=256&format=webp&v=fd920d58"
+ },
+ "wooden_panels": {
+  "type": 1,
+  "name": "Wooden Panels",
+  "categories": [
+   "wood",
+   "man made"
+  ],
+  "tags": [
+   "rough",
+   "wood",
+   "paneling",
+   "lacquered",
+   "wood panel ",
+   "wood grain",
+   "recessed panels",
+   "varnished",
+   "framed panels",
+   "garage door"
+  ],
+  "description": "Free 8K texture of dark varnished wooden panels with framed recessed boards, rich grain, subtle lacquer sheen, gentle wear and rougher edges.",
+  "authors": {
+   "Dimitrios Savva": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "dimensions": [
+   2099.9999046325684,
+   2099.9999046325684
+  ],
+  "files_hash": "9598a21ac90fbb2ecb01e6df10e6da2a4ff8d6e8",
+  "date_published": 1779148800,
+  "staging": null,
+  "category_id": "a7bb33c4-8575-586e-a502-7094517b10c5",
+  "category": "Wood/Boards & Planks/Finished & Varnished",
+  "attributes": {
+   "surface_use": "wall",
+   "condition": [
+    "worn"
+   ],
+   "origin": "man_made"
+  },
+  "img_version": "372582e1",
+  "download_count": 9342,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/wooden_panels.png?width=256&height=256&format=webp&v=372582e1"
+ },
+ "dark_paneled_wood": {
+  "type": 1,
+  "name": "Dark Paneled Wood",
+  "categories": [
+   "wood"
+  ],
+  "category": "Wood/Boards & Planks/Finished & Varnished",
+  "attributes": {
+   "surface_use": "object",
+   "origin": "man_made",
+   "setting": "either",
+   "condition": [
+    "clean"
+   ]
+  },
+  "tags": [
+   "rough",
+   "wood",
+   "painted wood",
+   "lacquered",
+   "paneling",
+   "wood panel ",
+   "inlaid",
+   "door"
+  ],
+  "description": "Free 8K texture of dark paneled wood: deep brown with red undertones, recessed square panels with crisp bevels, fine grain and subtle sheen.",
+  "authors": {
+   "Dimitrios Savva": "All"
+  },
+  "category_id": "a7bb33c4-8575-586e-a502-7094517b10c5",
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "dimensions": [
+   1400.0000953674316,
+   1400.0000953674316
+  ],
+  "files_hash": "d3c970a2009adb3906630cd4c71cf9b70e6758f8",
+  "date_published": 1788739200,
+  "staging": null,
+  "img_version": "4956ac3a",
+  "download_count": 7123,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/dark_paneled_wood.png?width=256&height=256&format=webp&v=4956ac3a"
+ },
+ "floor_tiles_06": {
+  "type": 1,
+  "date_published": 1538356638,
+  "name": "Floor Tiles 06",
+  "old_id": 164,
+  "categories": [
+   "floor",
+   "indoor",
+   "clean",
+   "man made"
+  ],
+  "authors": {
+   "Rob Tuytel": "All"
+  },
+  "dimensions": [
+   3000,
+   3000
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "files_hash": "22b151bef1f180591e0d306e551fb15e4bdf2990",
+  "tags": [
+   "marble",
+   "tiles",
+   "checkerboard",
+   "checkered",
+   "floor",
+   "tiled",
+   "square tiles",
+   "dirty"
+  ],
+  "description": "Free 8K texture of checkered marble floor tiles - alternating brown and beige squares with subtle veining, thin grout lines, light wear, scuffs and low gloss.",
+  "category_id": "332a7c92-1556-5937-b7a9-8a0f52d20df4",
+  "category": "Stone/Slabs & Tiles/Marble",
+  "attributes": {
+   "surface_use": "floor",
+   "condition": [
+    "worn"
+   ],
+   "origin": "man_made",
+   "setting": "indoor"
+  },
+  "img_version": "ae4a445d",
+  "sponsors": [
+   "7934315"
+  ],
+  "download_count": 177112,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/floor_tiles_06.png?width=256&height=256&format=webp&v=ae4a445d"
+ },
+ "white_rough_plaster": {
+  "type": 1,
+  "tags": [
+   "broken",
+   "chipped",
+   "damaged",
+   "rough"
+  ],
+  "date_published": 1529806028,
+  "name": "White Rough Plaster",
+  "old_id": 138,
+  "categories": [
+   "plaster-concrete",
+   "man made",
+   "wall",
+   "outdoor",
+   "indoor",
+   "dirty"
+  ],
+  "authors": {
+   "Rob Tuytel": "All"
+  },
+  "dimensions": [
+   1000,
+   1000
+  ],
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "files_hash": "160b7fd720a094bae0ce72222c9bbc8101fdbcdd",
+  "description": "Free 8K texture of white rough plaster with chipped, flaking surface, exposed backing and gritty, dirty weathering.",
+  "category_id": "ebaa964c-b45c-52e2-bd50-892d64616d87",
+  "category": "Concrete/Plaster & Stucco/Bare Plaster",
+  "attributes": {
+   "surface_use": "wall",
+   "condition": [
+    "weathered",
+    "damaged"
+   ],
+   "origin": "man_made",
+   "setting": "either"
+  },
+  "img_version": "509ac268",
+  "download_count": 85818,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/white_rough_plaster.png?width=256&height=256&format=webp&v=509ac268"
+ },
+ "worn_cracked_plaster": {
+  "type": 1,
+  "name": "Worn Cracked Plaster",
+  "categories": [
+   "wall",
+   "man made",
+   "plaster-concrete",
+   "plaster"
+  ],
+  "tags": [
+   "rough",
+   "weathered",
+   "cracked",
+   "cracks",
+   "damaged",
+   "old",
+   "worn",
+   "wall",
+   "discolored",
+   "weatherbeaten",
+   "snaking cracks",
+   "dilapidated"
+  ],
+  "description": "Free 8k texture of worn, cracked plaster with rough, weathered surface, snaking dark cracks, discoloration and pitted dilapidated detailing.",
+  "authors": {
+   "Amal Kumar": "All"
+  },
+  "max_resolution": [
+   8192,
+   8192
+  ],
+  "dimensions": [
+   1799.9999523162842,
+   1799.9999523162842
+  ],
+  "files_hash": "d85f5d7f59ec87f109c992323ac810173847f1b8",
+  "date_published": 1771459200,
+  "staging": null,
+  "category_id": "ebaa964c-b45c-52e2-bd50-892d64616d87",
+  "category": "Concrete/Plaster & Stucco/Bare Plaster",
+  "attributes": {
+   "surface_use": "wall",
+   "condition": [
+    "weathered",
+    "cracked",
+    "damaged",
+    "worn"
+   ],
+   "origin": "man_made"
+  },
+  "img_version": "5d86301b",
+  "download_count": 1573,
+  "thumbnail_url": "https://cdn.polyhaven.com/asset_img/thumbs/worn_cracked_plaster.png?width=256&height=256&format=webp&v=5d86301b"
+ }
+}
