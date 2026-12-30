@@ -1,4 +1,579 @@
 {
- "files": {},
- "total_bytes": 0
+ "files": {
+  "axe_hit_1.mp3": {
+   "bytes": 10971,
+   "channels": 1,
+   "seconds": 0.845
+  },
+  "axe_hit_2.mp3": {
+   "bytes": 9717,
+   "channels": 1,
+   "seconds": 0.754
+  },
+  "axe_swing_1.mp3": {
+   "bytes": 4702,
+   "channels": 1,
+   "seconds": 0.32
+  },
+  "axe_swing_2.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.306
+  },
+  "body_fall.mp3": {
+   "bytes": 10344,
+   "channels": 1,
+   "seconds": 0.8
+  },
+  "breath_panic_loop.mp3": {
+   "bytes": 83069,
+   "channels": 1,
+   "loopEnd": 6.65,
+   "loopStart": 0.15,
+   "seconds": 6.85
+  },
+  "clock_strike.mp3": {
+   "bytes": 36675,
+   "channels": 1,
+   "seconds": 2.996
+  },
+  "clock_tick_loop.mp3": {
+   "bytes": 28839,
+   "channels": 1,
+   "loopEnd": 2.15,
+   "loopStart": 0.15,
+   "seconds": 2.35
+  },
+  "creak_1.mp3": {
+   "bytes": 9717,
+   "channels": 1,
+   "seconds": 0.74
+  },
+  "creak_2.mp3": {
+   "bytes": 9090,
+   "channels": 1,
+   "seconds": 0.69
+  },
+  "creak_3.mp3": {
+   "bytes": 13479,
+   "channels": 1,
+   "seconds": 1.05
+  },
+  "creak_4.mp3": {
+   "bytes": 12852,
+   "channels": 1,
+   "seconds": 1.01
+  },
+  "creak_5.mp3": {
+   "bytes": 7209,
+   "channels": 1,
+   "seconds": 0.547
+  },
+  "creak_6.mp3": {
+   "bytes": 13165,
+   "channels": 1,
+   "seconds": 1.038
+  },
+  "cumbert_chime.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.29
+  },
+  "cumshas_breath_loop.mp3": {
+   "bytes": 159869,
+   "channels": 1,
+   "loopEnd": 13.05,
+   "loopStart": 0.15,
+   "seconds": 13.25
+  },
+  "cumshas_catch.mp3": {
+   "bytes": 28525,
+   "channels": 1,
+   "seconds": 2.3
+  },
+  "cumshas_drag_loop.mp3": {
+   "bytes": 72724,
+   "channels": 1,
+   "loopEnd": 5.78333,
+   "loopStart": 0.15,
+   "seconds": 5.983
+  },
+  "cumshas_lost.mp3": {
+   "bytes": 26018,
+   "channels": 1,
+   "seconds": 2.1
+  },
+  "cumshas_spotted.mp3": {
+   "bytes": 27898,
+   "channels": 1,
+   "seconds": 2.25
+  },
+  "cumshas_step_1.mp3": {
+   "bytes": 6269,
+   "channels": 1,
+   "seconds": 0.46
+  },
+  "cumshas_step_2.mp3": {
+   "bytes": 6582,
+   "channels": 1,
+   "seconds": 0.482
+  },
+  "cumshas_step_3.mp3": {
+   "bytes": 6896,
+   "channels": 1,
+   "seconds": 0.511
+  },
+  "cumshas_step_4.mp3": {
+   "bytes": 7523,
+   "channels": 1,
+   "seconds": 0.562
+  },
+  "dawn_chorus.mp3": {
+   "bytes": 417122,
+   "channels": 2,
+   "seconds": 26.0
+  },
+  "door_close_1.mp3": {
+   "bytes": 12852,
+   "channels": 1,
+   "seconds": 1.0
+  },
+  "door_close_2.mp3": {
+   "bytes": 12852,
+   "channels": 1,
+   "seconds": 1.0
+  },
+  "door_close_3.mp3": {
+   "bytes": 12852,
+   "channels": 1,
+   "seconds": 1.0
+  },
+  "door_creak_1.mp3": {
+   "bytes": 10344,
+   "channels": 1,
+   "seconds": 0.804
+  },
+  "door_creak_2.mp3": {
+   "bytes": 14733,
+   "channels": 1,
+   "seconds": 1.163
+  },
+  "door_creak_3.mp3": {
+   "bytes": 9717,
+   "channels": 1,
+   "seconds": 0.739
+  },
+  "door_locked_1.mp3": {
+   "bytes": 11911,
+   "channels": 1,
+   "seconds": 0.934
+  },
+  "door_locked_2.mp3": {
+   "bytes": 18181,
+   "channels": 1,
+   "seconds": 1.46
+  },
+  "door_open_1.mp3": {
+   "bytes": 12852,
+   "channels": 1,
+   "seconds": 1.0
+  },
+  "door_open_2.mp3": {
+   "bytes": 12852,
+   "channels": 1,
+   "seconds": 1.0
+  },
+  "door_open_3.mp3": {
+   "bytes": 12852,
+   "channels": 1,
+   "seconds": 1.0
+  },
+  "door_slam.mp3": {
+   "bytes": 8777,
+   "channels": 1,
+   "seconds": 0.66
+  },
+  "dry_fire.mp3": {
+   "bytes": 3448,
+   "channels": 1,
+   "seconds": 0.22
+  },
+  "gate_open.mp3": {
+   "bytes": 29466,
+   "channels": 1,
+   "seconds": 2.382
+  },
+  "heartbeat.mp3": {
+   "bytes": 7523,
+   "channels": 1,
+   "seconds": 0.55
+  },
+  "hurt_1.mp3": {
+   "bytes": 8777,
+   "channels": 1,
+   "seconds": 0.67
+  },
+  "hurt_2.mp3": {
+   "bytes": 8777,
+   "channels": 1,
+   "seconds": 0.66
+  },
+  "jeyan_crash.mp3": {
+   "bytes": 28839,
+   "channels": 1,
+   "seconds": 2.35
+  },
+  "jeyan_growl_loop.mp3": {
+   "bytes": 144509,
+   "channels": 1,
+   "loopEnd": 11.77499,
+   "loopStart": 0.15,
+   "seconds": 11.975
+  },
+  "jeyan_roar.mp3": {
+   "bytes": 22569,
+   "channels": 1,
+   "seconds": 1.811
+  },
+  "jeyan_step_1.mp3": {
+   "bytes": 11911,
+   "channels": 1,
+   "seconds": 0.924
+  },
+  "jeyan_step_2.mp3": {
+   "bytes": 11911,
+   "channels": 1,
+   "seconds": 0.924
+  },
+  "jeyan_step_3.mp3": {
+   "bytes": 11911,
+   "channels": 1,
+   "seconds": 0.924
+  },
+  "jeyan_step_4.mp3": {
+   "bytes": 11911,
+   "channels": 1,
+   "seconds": 0.924
+  },
+  "key_turn.mp3": {
+   "bytes": 7523,
+   "channels": 1,
+   "seconds": 0.568
+  },
+  "knock_1.mp3": {
+   "bytes": 10971,
+   "channels": 1,
+   "seconds": 0.85
+  },
+  "knock_2.mp3": {
+   "bytes": 13479,
+   "channels": 1,
+   "seconds": 1.05
+  },
+  "paper_1.mp3": {
+   "bytes": 11598,
+   "channels": 1,
+   "seconds": 0.9
+  },
+  "paper_2.mp3": {
+   "bytes": 6896,
+   "channels": 1,
+   "seconds": 0.51
+  },
+  "peal_bell_1.mp3": {
+   "bytes": 24764,
+   "channels": 1,
+   "seconds": 2.0
+  },
+  "peal_bell_2.mp3": {
+   "bytes": 24764,
+   "channels": 1,
+   "seconds": 2.0
+  },
+  "peal_bell_3.mp3": {
+   "bytes": 24764,
+   "channels": 1,
+   "seconds": 2.0
+  },
+  "peal_catch.mp3": {
+   "bytes": 27271,
+   "channels": 1,
+   "seconds": 2.2
+  },
+  "phone_lower.mp3": {
+   "bytes": 3448,
+   "channels": 1,
+   "seconds": 0.212
+  },
+  "phone_ping.mp3": {
+   "bytes": 2194,
+   "channels": 1,
+   "seconds": 0.122
+  },
+  "phone_raise.mp3": {
+   "bytes": 3448,
+   "channels": 1,
+   "seconds": 0.212
+  },
+  "pickup_item.mp3": {
+   "bytes": 6269,
+   "channels": 1,
+   "seconds": 0.461
+  },
+  "pickup_keys.mp3": {
+   "bytes": 7836,
+   "channels": 1,
+   "seconds": 0.59
+  },
+  "pistol_mag.mp3": {
+   "bytes": 3761,
+   "channels": 1,
+   "seconds": 0.245
+  },
+  "pistol_shot_1.mp3": {
+   "bytes": 9717,
+   "channels": 1,
+   "seconds": 0.75
+  },
+  "pistol_shot_2.mp3": {
+   "bytes": 9717,
+   "channels": 1,
+   "seconds": 0.75
+  },
+  "pistol_slide.mp3": {
+   "bytes": 5015,
+   "channels": 1,
+   "seconds": 0.355
+  },
+  "room_tone_loop.mp3": {
+   "bytes": 454738,
+   "channels": 2,
+   "loopEnd": 28.15,
+   "loopStart": 0.15,
+   "seconds": 28.35
+  },
+  "scratch_1.mp3": {
+   "bytes": 14733,
+   "channels": 1,
+   "seconds": 1.17
+  },
+  "scratch_2.mp3": {
+   "bytes": 22883,
+   "channels": 1,
+   "seconds": 1.84
+  },
+  "screamer_shriek.mp3": {
+   "bytes": 27898,
+   "channels": 1,
+   "seconds": 2.25
+  },
+  "shambler_alert.mp3": {
+   "bytes": 24137,
+   "channels": 1,
+   "seconds": 1.953
+  },
+  "shambler_death.mp3": {
+   "bytes": 25391,
+   "channels": 1,
+   "seconds": 2.04
+  },
+  "shambler_groan_loop_1.mp3": {
+   "bytes": 86831,
+   "channels": 1,
+   "loopEnd": 6.96571,
+   "loopStart": 0.15,
+   "seconds": 7.166
+  },
+  "shambler_groan_loop_2.mp3": {
+   "bytes": 82755,
+   "channels": 1,
+   "loopEnd": 6.62268,
+   "loopStart": 0.15,
+   "seconds": 6.823
+  },
+  "shambler_groan_loop_3.mp3": {
+   "bytes": 87144,
+   "channels": 1,
+   "loopEnd": 6.99717,
+   "loopStart": 0.15,
+   "seconds": 7.197
+  },
+  "shambler_hit.mp3": {
+   "bytes": 8463,
+   "channels": 1,
+   "seconds": 0.643
+  },
+  "shotgun_blast.mp3": {
+   "bytes": 16927,
+   "channels": 1,
+   "seconds": 1.335
+  },
+  "shotgun_rack.mp3": {
+   "bytes": 6269,
+   "channels": 1,
+   "seconds": 0.455
+  },
+  "shotgun_shell.mp3": {
+   "bytes": 7523,
+   "channels": 1,
+   "seconds": 0.555
+  },
+  "sickle_glitch_1.mp3": {
+   "bytes": 6896,
+   "channels": 1,
+   "seconds": 0.5
+  },
+  "sickle_glitch_2.mp3": {
+   "bytes": 6896,
+   "channels": 1,
+   "seconds": 0.5
+  },
+  "sickle_glitch_3.mp3": {
+   "bytes": 6896,
+   "channels": 1,
+   "seconds": 0.5
+  },
+  "sickle_screech.mp3": {
+   "bytes": 18181,
+   "channels": 1,
+   "seconds": 1.45
+  },
+  "sickle_static_loop.mp3": {
+   "bytes": 106893,
+   "channels": 1,
+   "loopEnd": 8.65,
+   "loopStart": 0.15,
+   "seconds": 8.85
+  },
+  "step_soft_1.mp3": {
+   "bytes": 4075,
+   "channels": 1,
+   "seconds": 0.28
+  },
+  "step_soft_2.mp3": {
+   "bytes": 4075,
+   "channels": 1,
+   "seconds": 0.28
+  },
+  "step_soft_3.mp3": {
+   "bytes": 4075,
+   "channels": 1,
+   "seconds": 0.28
+  },
+  "step_soft_4.mp3": {
+   "bytes": 4075,
+   "channels": 1,
+   "seconds": 0.28
+  },
+  "step_tile_1.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_tile_2.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_tile_3.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_tile_4.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_tile_5.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_wood_1.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_wood_2.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_wood_3.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_wood_4.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "step_wood_5.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "sting_dread.mp3": {
+   "bytes": 78680,
+   "channels": 1,
+   "seconds": 6.5
+  },
+  "sting_jump.mp3": {
+   "bytes": 16300,
+   "channels": 1,
+   "seconds": 1.295
+  },
+  "sting_reveal.mp3": {
+   "bytes": 55484,
+   "channels": 1,
+   "seconds": 4.55
+  },
+  "sting_spotted.mp3": {
+   "bytes": 6269,
+   "channels": 1,
+   "seconds": 0.465
+  },
+  "ui_click_1.mp3": {
+   "bytes": 3761,
+   "channels": 1,
+   "seconds": 0.25
+  },
+  "ui_click_2.mp3": {
+   "bytes": 3448,
+   "channels": 1,
+   "seconds": 0.223
+  },
+  "wet_step_1.mp3": {
+   "bytes": 4388,
+   "channels": 1,
+   "seconds": 0.3
+  },
+  "wet_step_2.mp3": {
+   "bytes": 5642,
+   "channels": 1,
+   "seconds": 0.412
+  },
+  "wet_step_3.mp3": {
+   "bytes": 5642,
+   "channels": 1,
+   "seconds": 0.395
+  },
+  "whisper_loop.mp3": {
+   "bytes": 83069,
+   "channels": 1,
+   "loopEnd": 6.65,
+   "loopStart": 0.15,
+   "seconds": 6.85
+  },
+  "wind_loop.mp3": {
+   "bytes": 293093,
+   "channels": 1,
+   "loopEnd": 24.15,
+   "loopStart": 0.15,
+   "seconds": 24.35
+  }
+ },
+ "total_bytes": 3301203
 }
