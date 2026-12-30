@@ -3,5 +3,5 @@
 // until the door is unlocked and the player steps in.
 export default [
   { id: 'studyLight', kind: 'chandelier', at: [8, -22], arms: 3, radius: 0.34, drop: 1.05, on: false,
-    color: 0xffb25e, strength: 30, range: 9, flicker: 'candle', shadow: true, angle: 1.1, priority: 3 },
+    color: 0xffc084, strength: 22, range: 7.5, flicker: 'candle', shadow: true, angle: 1.1, priority: 3 },
 ];

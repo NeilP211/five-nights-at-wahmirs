@@ -22,13 +22,13 @@
 // Moonlight comes through world.windows = [{ x, z, facing: [nx, nz] pointing
 // out, width, height, sill }] (the shell publishes it; MOON_WINDOWS below
 // stands in until it does). Each window gets a cookie spot from outside (when
-// it wins a shadow slot), a floor pool that stands in for it at a distance, a
-// dusty shaft and a cold fill.
+// it wins a shadow slot), a floor pool that stands in for it at a distance and
+// a cold fill.
 
 import * as THREE from 'three';
 import {
   LightRig, chandelierFixture, sconceFixture, tableLampFixture, oilLampFixture,
-  candleFixture, bulbFixture, fluorescentFixture, fireGlow, moonShaft,
+  candleFixture, bulbFixture, fluorescentFixture, fireGlow,
 } from './lightrig.js';
 import { place, mergeSlots } from './archkit.js';
 import { H, WT, ROOMS } from './layout.js';
@@ -56,13 +56,16 @@ const MOON_WINDOWS = [
   { x: -14, z: -5.35, facing: [-1, 0] }, { x: -10.5, z: -1, facing: [0, 1] },       // dining
   { x: -14, z: -13.35, facing: [-1, 0] },                                           // kitchen
   { x: -14, z: -21.5, facing: [-1, 0] }, { x: -10.5, z: -26, facing: [0, -1] },     // master
-  { x: 6, z: -1, facing: [0, 1] }, { x: 11, z: -1, facing: [0, 1] },                // parlor
+  { x: 14, z: -3.0, facing: [1, 0] }, { x: 14, z: -7.7, facing: [1, 0] },           // parlor, either side of the fire
   { x: 11, z: -12.85, facing: [1, 0], width: 0.8, height: 1.0, sill: 1.35 },        // bath
   { x: 14, z: -22, facing: [1, 0] },                                                // study
   { x: -7, z: -27.75, facing: [-1, 0] }, { x: 7, z: -27.75, facing: [1, 0] },       // back hall ends
 ];
 
-const MOON = { color: 0x8fb0ff, strength: 85, slope: 0.7, back: 3.4, skew: 0.2, fill: 1.5, pool: 0.05, shaft: 0.03 };
+// lux is what the beam puts on the floor (the strength follows from it), slope
+// its fall per meter inward, back how far outside the wall the light stands
+// (far enough that the panes land nearly square), skew its lean along the wall
+const MOON = { color: 0x8fb0ff, lux: 2.0, slope: 0.7, back: 7, skew: 0.2, fill: 1.0, floor: 0.16 };
 const FIRST_STRIKE = 14;            // seconds into a night before the first lightning
 const STRIKE_MIN = 40, STRIKE_MAX = 90;
 const GLOW_NEAR = 7;                // pickup glows only get a pool light this close
@@ -70,13 +73,18 @@ const GLOW_COUNT = 2;               // and only this many of them at once
 const SHADOW_EVERY = 3;            // frames between redraws of a fixture's shadow map
 const CLIP_SLOTS = 9;               // one per pooled point light, plus slot 0 for "not clipped"
 
+const _v = new THREE.Vector3();
+
 // ---------------------------------------------------------------- room clip
 // Point lights cast no shadows, so a lamp would light the floor of the room
 // behind its own wall. Each pooled point light is clipped to the rectangle of
 // its room instead, fading out a little way past it (through a doorway, into a
 // wall). The slot number rides in the light's decay (2 + 8 * slot) and the
 // rectangles live in two vec4 arrays every lit material shares. A light with
-// the plain decay 2 is not clipped.
+// the plain decay 2 is not clipped. A pooled light is also treated as the
+// lamp-sized source it is, not a point: within arm's reach of it the inverse
+// square law is eased, so a sconce does not burn a white hole in its own wall.
+const SOURCE_SIZE = '0.2';        // square meters added to the squared distance
 const clipA = new Float32Array(4 * CLIP_SLOTS);   // x0, x1, z0, z1
 const clipB = new Float32Array(4 * CLIP_SLOTS);   // 1 / fade width for each side
 const clipPatched = (() => {
@@ -91,6 +99,7 @@ const clipPatched = (() => {
     .replace(falloff, `float clipSlot = floor( pointLight.decay * 0.125 );
 		light.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay - 8.0 * clipSlot );
 		if ( clipSlot > 0.5 ) {
+			light.color *= lightDistance * lightDistance / ( lightDistance * lightDistance + ${SOURCE_SIZE} );
 			vec3 clipAt = cameraPosition + ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz;
 			vec4 clipRect = roomClipA[ int( clipSlot ) ];
 			vec4 clipIn = vec4( clipAt.x - clipRect.x, clipRect.y - clipAt.x, clipAt.z - clipRect.z, clipRect.w - clipAt.z );
@@ -146,19 +155,8 @@ function clipFor(room, x, z) {
 }
 
 // ---------------------------------------------------------------- materials
-function softened(material) {
-  // The light of a fitting sits inside its own metalwork: treat it as the
-  // finite source it is there, or an inverse square point burns the arms white.
-  material.onBeforeCompile = (shader) => {
-    const pars = THREE.ShaderChunk.lights_pars_begin.replace(
-      'pow( lightDistance, decayExponent )', 'pow( lightDistance, decayExponent ) + 0.45');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <lights_pars_begin>', pars);
-  };
-  return material;
-}
-
 function bodyMaterials() {
-  const std = (color, roughness, metalness = 0) => softened(new THREE.MeshStandardMaterial({ color, roughness, metalness }));
+  const std = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const metal = std(0x9a7444, 0.4, 0.72);
   metal.emissive.setHex(0x1c1209);
   const glass = new THREE.MeshStandardMaterial({
@@ -283,11 +281,21 @@ function tableUnder(world, x, z) {
   return null;
 }
 
+// Every cookie a spot can hold is sampled the same way (linear, no mips), the
+// rig's plain white one included, so handing a slot to another fixture changes
+// a texture and nothing else about the pipeline.
+function plainSampler(texture) {
+  texture.magFilter = texture.minFilter = THREE.LinearFilter;
+  texture.generateMipmaps = false;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 // ---------------------------------------------------------------- moonlight
 // the glass of one sash window as quads on the wall plane: [[a, b, c, d] ...]
 function paneQuads(center, tx, tz, width, height, sill, boarded) {
   const quads = [];
-  const w = width - 0.2, h = (height - 0.062) / 2 - 0.1, cols = 2, rows = 2, bar = 0.03;
+  const w = width - 0.2, h = (height - 0.062) / 2 - 0.1, cols = 2, rows = 2, bar = 0.07;
   const corner = (u, y) => new THREE.Vector3(center.x + tx * u, y, center.z + tz * u);
   for (const sash of [0.5, 1.5]) {
     const y0 = sill + (h + 0.1) * sash - h / 2;
@@ -302,7 +310,7 @@ function paneQuads(center, tx, tz, width, height, sill, boarded) {
   return quads;
 }
 
-function addMoon(world, L, win, index, shafts) {
+function addMoon(world, L, win, index) {
   const width = win.width || 1.1, height = win.height || 1.7, sill = win.sill != null ? win.sill : 0.85;
   let [ox, oz] = win.facing || [0, 1];
   const len = Math.hypot(ox, oz) || 1;
@@ -313,6 +321,8 @@ function addMoon(world, L, win, index, shafts) {
     if (!room) return;
     ox = -ox; oz = -oz;
   }
+  // the beam comes down from outside: no window that looks into another room
+  if (world.roomAt(win.x + ox * 1.5, win.z + oz * 1.5) || world.roomAt(win.x + ox * 4, win.z + oz * 4)) return;
   const tx = -oz, tz = ox;                          // along the wall
   const side = index % 2 ? MOON.skew : -MOON.skew;  // the pools lean a little, not all one way
   const center = new THREE.Vector3(win.x, sill + height / 2, win.z);
@@ -337,7 +347,7 @@ function addMoon(world, L, win, index, shafts) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, SIZE, SIZE);
-  ctx.filter = 'blur(1.6px)';
+  ctx.filter = 'blur(1.2px)';
   const floor = [], shade = [];
   let n = 0;
   for (const q of quads) {
@@ -356,17 +366,25 @@ function addMoon(world, L, win, index, shafts) {
     ctx.fill();
     for (const i of [0, 1, 2, 0, 2, 3]) {
       floor.push(ground[i].x, ground[i].y, ground[i].z);
-      const k = (dirt / 255) * 60 / ground[i].distanceToSquared(pos);   // falls off like the real beam
-      shade.push(k, k, k);
+      shade.push(dirt / 255, dirt / 255, dirt / 255);
     }
   }
-  const cookie = new THREE.CanvasTexture(canvas);
+  const cookie = plainSampler(new THREE.CanvasTexture(canvas));
 
-  const strength = MOON.strength * (win.boarded ? 0.6 : 1);
+  // The shadow map starts just inside the wall, at the deepest corner of the
+  // opening: the wall, the frame and the glass never block the beam (the cookie
+  // is the opening), and everything in the room still casts into it.
+  let near = 0;
+  for (const u of [-width / 2, width / 2]) for (const y of [sill, sill + height]) {
+    _v.set(win.x + tx * u - ox * (WT / 2 + 0.12), y, win.z + tz * u - oz * (WT / 2 + 0.12));
+    near = Math.max(near, _v.sub(pos).dot(axis));
+  }
+  const reach = pos.distanceTo(aim);
+  const scale = win.boarded ? 0.6 : 1;
   const def = {
     room, kind: 'moon', pos: pos.toArray(), aim: aim.toArray(), cookie,
-    color: MOON.color, strength, range: 16, angle, shadow: true, spill: 0, priority: 1.5,
-    penumbra: 0.12, near: pos.distanceTo(center) + 0.25,
+    color: MOON.color, strength: scale * MOON.lux * reach * reach / -axis.y, range: reach * 1.7,
+    angle, shadow: true, spill: 0, priority: 1.5, penumbra: 0.12, near,
   };
   const handle = L.rig.addFixture(def);
 
@@ -375,23 +393,14 @@ function addMoon(world, L, win, index, shafts) {
   geo.setAttribute('position', new THREE.Float32BufferAttribute(floor, 3));
   geo.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
   const mat = new THREE.MeshBasicMaterial({
-    color: MOON.color, vertexColors: true, transparent: true, opacity: MOON.pool,
+    color: MOON.color, vertexColors: true, transparent: true, opacity: 0,
     blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
   });
   const pool = new THREE.Mesh(geo, mat);
   pool.renderOrder = 1;
   world.group.add(pool);
-  L.moons.push({ handle, pool: mat, scale: win.boarded ? 0.6 : 1 });
+  L.moons.push({ handle, pool: mat, level: scale * MOON.lux * MOON.floor / Math.PI });   // lux on a floor of that albedo
   L.moonRooms.add(room);
-
-  // the shaft of dusty air, leaning the way the beam does
-  if (!win.boarded) {
-    const reach = center.y / MOON.slope;
-    const shaft = moonShaft({ width: width - 0.2, height: height - 0.25, length: reach });
-    const lean = new THREE.Matrix4().makeShear(0, 0, 0, 0, side, 0);   // x += side * z
-    const turn = new THREE.Matrix4().makeRotationY(Math.atan2(-ox, -oz)).setPosition(win.x - ox * 0.16, center.y, win.z - oz * 0.16);
-    shafts.push(place(shaft, turn.multiply(lean)));
-  }
 
   // the cold glow of the lit patch on the room around it
   const fill = center.clone().addScaledVector(ray, 0.6 * center.y / MOON.slope);
@@ -403,17 +412,7 @@ function addMoon(world, L, win, index, shafts) {
 }
 
 function buildMoon(world, L) {
-  const shafts = [];
-  (world.windows || MOON_WINDOWS).forEach((win, i) => { if (win.moon !== false) addMoon(world, L, win, i, shafts); });
-  if (shafts.length) {
-    L.shaft = new THREE.MeshBasicMaterial({
-      color: 0x75a8ff, vertexColors: true, transparent: true, opacity: MOON.shaft,
-      blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false,
-    });
-    const mesh = new THREE.Mesh(mergeSlots(shafts).shaft, L.shaft);
-    mesh.renderOrder = 2;
-    world.group.add(mesh);
-  }
+  (world.windows || MOON_WINDOWS).forEach((win, i) => { if (win.moon !== false) addMoon(world, L, win, i); });
 }
 
 // ---------------------------------------------------------------- strays
@@ -442,7 +441,6 @@ function findStrays(world, L) {
   });
 }
 
-const _v = new THREE.Vector3();
 function shown(o) {
   for (; o; o = o.parent) if (!o.visible) return false;
   return true;
@@ -468,16 +466,19 @@ function updateStrays(L, eye) {
 
 // ---------------------------------------------------------------- build
 export function buildLights(world) {
+  // the pool: fixed for the life of the page. A software renderer gets a
+  // smaller one, since its shaders are built on the CPU and their size is time.
   const rig = new LightRig(world.scene, {
-    points: 8, shadowSpots: 2, shadowMapSize: 1024, seed: 11,
+    points: image.software ? 4 : 8, shadowSpots: image.software ? 1 : 2, shadowMapSize: 1024, seed: 11,
     ambient: { intensity: 0 }, hemi: { intensity: 0 },   // the base fill is gfx.js's; these two only flash
   });
   const L = world._light = {
     rig, materials: bodyMaterials(), moons: [], moonRooms: new Set(), strays: [], adopted: new Set(),
-    pool: new Set(), rested: [], owners: [], shaft: null, eye: new THREE.Vector3(), tick: 0,
+    pool: new Set(), rested: [], owners: [], eye: new THREE.Vector3(), tick: 0,
     storm: { wait: FIRST_STRIKE, seed: 20260 },
   };
   L.view = { getWorldPosition: (v) => v.copy(L.eye) };   // the rig only asks the camera where it is
+  plainSampler(rig.white);
   world.rig = rig;
 
   rig.points.forEach((slot, i) => {
@@ -573,9 +574,8 @@ function afterRig(L) {
   for (const m of L.moons) {
     const slot = rig.spots.find((s) => s.owner && s.owner.handle === m.handle);
     const beam = slot ? THREE.MathUtils.smoothstep(slot.gain, 0, 1) : 0;
-    m.pool.opacity = MOON.pool * m.scale * (1 - beam) * (1 + 5 * flash);
+    m.pool.opacity = m.level * (1 - beam) * (1 + 5 * flash);
   }
-  if (L.shaft) L.shaft.opacity = MOON.shaft * (1 + 6 * flash);
 }
 
 // the light part of World.update

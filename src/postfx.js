@@ -18,6 +18,7 @@
 //     update(dt, params),       // params: { ca, vignette, grain, damage }, all optional 0..1
 //     setGrade(k),              // grade strength, 0 is the plain tone mapped image
 //     setScale(k),              // share of the canvas resolution the scene is drawn at
+//     warm(),                   // compile every shader now (after models or creatures are added)
 //     bloom, final, sceneTarget
 //   }
 // The grade strength belongs to this file: a `grade` in params is ignored.
@@ -166,13 +167,16 @@ export function createPostFX(renderer, scene, camera) {
   const clear = new THREE.Color();
 
   // the scene target: HDR, 4x MSAA, resolved by three when the scene is drawn
-  const sceneTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: MSAA_SAMPLES });
+  // (a software renderer gets neither MSAA nor bloom: both are pure cost there)
+  const sceneTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: image.software ? 0 : MSAA_SAMPLES });
 
   // bloom: high threshold so only emissive sources (which exceed 1 in HDR)
   // glow, not lit surfaces. Only its mip chain is used here; the final pass
   // adds the result, because blending into an MSAA target after its resolve is
   // not defined.
   const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.62, 0.5, 1.05);
+
+  bloom.enabled = !image.software;
 
   const finalMat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.clone(FinalShader.uniforms),
@@ -244,7 +248,53 @@ export function createPostFX(renderer, scene, camera) {
 
   function setGrade(k) { u.grade.value = k; }
 
+  // Build every shader and upload every texture and mesh the scene can need
+  // now, off screen: three.js otherwise does that the first time a thing comes
+  // into view, which is a hitch on the first step into each room and the first
+  // time the phone comes up. compile() covers what is hidden; one frame drawn
+  // with nothing culled (and every shadow map redrawn) covers the rest. Runs on
+  // the first frame and again when the environment map arrives (it changes
+  // every program), except on a software renderer, where building a shader
+  // nobody looks at costs seconds; call warm() after adding models or creatures.
+  let warmedFor;
+  function warm() {
+    warmedFor = scene.environment;
+    renderer.setRenderTarget(sceneTarget);
+    renderer.compile(scene, camera);
+    const culled = [], shadows = [];
+    scene.traverse((o) => {
+      if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && o.frustumCulled) { culled.push(o); o.frustumCulled = false; }
+      if (o.isLight && o.castShadow && o.shadow && !o.shadow.autoUpdate && !o.shadow.needsUpdate) { shadows.push(o.shadow); o.shadow.needsUpdate = true; }
+    });
+    renderer.render(scene, camera);
+    for (const o of culled) o.frustumCulled = true;
+    // a shadow map drawn only for the warm up is drawn again when its light asks
+    for (const shadow of shadows) shadow.needsUpdate = false;
+  }
+
+  // Things made later (a creature spawned, a model that finished loading, a
+  // decal): once a second, any material not seen before has its shader built
+  // while the thing is most likely still out of sight.
+  const known = new WeakSet();
+  let frames = 0;
+  function compileNew() {
+    let fresh = false;
+    scene.traverse((o) => {
+      const m = o.material;
+      if (!m) return;
+      for (const one of Array.isArray(m) ? m : [m]) if (!known.has(one)) { known.add(one); fresh = true; }
+    });
+    if (fresh) {
+      renderer.setRenderTarget(sceneTarget);
+      renderer.compile(scene, camera);
+    }
+  }
+
   function render(dt, opts = {}) {
+    if (!image.software) {
+      if (warmedFor !== scene.environment) { compileNew(); warm(); }
+      else if (++frames % 60 === 0) compileNew();
+    }
     renderer.setRenderTarget(sceneTarget);
     renderer.render(scene, opts.camera || camera);
 
@@ -264,5 +314,5 @@ export function createPostFX(renderer, scene, camera) {
     quad.render(renderer);
   }
 
-  return { render, setSize, setScale, update, setGrade, bloom, final: finalMat, sceneTarget };
+  return { render, setSize, setScale, update, setGrade, warm, bloom, final: finalMat, sceneTarget, image };
 }

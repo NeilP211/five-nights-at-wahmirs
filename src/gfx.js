@@ -11,7 +11,10 @@ const FOG_DENSITY = 0.06;
 // the pause menu slider (1 is as designed): world.setBrightness(k) writes it.
 // scale is how much of the canvas resolution the 3D scene is drawn at (each
 // way) before the final pass brings it up to the canvas.
-export const image = { brightness: 1, scale: 0.8 };
+// software is true when WebGL runs on the CPU (no GPU, or the headless
+// browser the tests use): shadows are left out and nothing is compiled ahead
+// of need there, because every shader costs seconds to build.
+export const image = { brightness: 1, scale: 0.8, software: false };
 
 // returns { renderer, scene, camera, ambient, hemi, onResize }. Set onResize to
 // a (width, height) callback to follow window resizes (main.js sizes the post
@@ -30,6 +33,10 @@ export function createGfx(canvas) {
   // shadow maps are sampled per pixel (the flashlight and two fixtures)
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = true;
+  const gl = renderer.getContext();
+  const info = gl.getExtension('WEBGL_debug_renderer_info');
+  image.software = /swiftshader|llvmpipe|software/i.test(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '');
+  if (image.software) renderer.shadowMap.enabled = false;
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(FOG_COLOR);
@@ -53,7 +60,7 @@ export function createGfx(canvas) {
   // 0.08 because the dev overlay toggles these two back to those values; the
   // level is set by the colours. The light rig adds its own pair on top, which
   // only the lightning drives.
-  const ambient = new THREE.AmbientLight(0x8a9bc4, 0.16);
+  const ambient = new THREE.AmbientLight(0xa5bceb, 0.16);
   scene.add(ambient);
   const hemi = new THREE.HemisphereLight(0x9fb4e6, 0x2a2622, 0.08);
   scene.add(hemi);

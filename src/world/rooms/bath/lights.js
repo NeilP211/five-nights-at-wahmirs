@@ -3,5 +3,5 @@
 // fluorescent that buzzes and drops out.
 export default [
   { id: 'bathLight', kind: 'fluorescent', at: [6.5, -12.85], color: 0x9dffb4, glowColor: 0xb8ffd0,
-    strength: 13, range: 7, flicker: 'fluorescent', shadow: true, angle: 1.18, priority: 3 },
+    strength: 24, range: 8, flicker: 'fluorescent', shadow: true, angle: 1.18, priority: 3 },
 ];

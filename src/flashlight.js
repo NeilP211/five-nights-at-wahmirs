@@ -11,8 +11,8 @@ import { Flashlight as Torch } from './world/lightrig.js';
 const BATTERY_DRAIN = 100 / 180;   // percent per second with the light on (3 minutes a cell)
 const LOW = 20;                    // percent below which the beam dims and flickers
 const PHONE_LEVEL = 0.1;           // how much of the beam is left while the phone is raised
-const STRENGTH = 190;              // candela on the axis, in the open
-const EASE = 5.7;                  // meters: nearer than this the beam eases off, so a close wall does not blow out
+const STRENGTH = 170;              // candela on the axis, in the open
+const EASE = 6.2;                  // meters: nearer than this the beam eases off, so a close wall does not blow out
 const KIT_EASE = 3.6;              // the distance the kit's own easing is built around
 const REACH = 7;                   // meters ahead the wall probe looks
 const CEILING = 3.3;
@@ -20,6 +20,33 @@ const CEILING = 3.3;
 // the world the beam probes for the wall ahead; world/lights.js sets it
 let probeWorld = null;
 export function setFlashlightWorld(world) { probeWorld = world; }
+
+// The beam: a hot core, a broad even spill around it, a faint ring where the
+// reflector ends and a soft rim, all a little off round like a real lens.
+function beamCookie(size = 256) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const img = ctx.createImageData(size, size);
+  const { smoothstep } = THREE.MathUtils;
+  for (let j = 0; j < size; j++) for (let i = 0; i < size; i++) {
+    const x = (2 * (i + 0.5)) / size - 1, y = (2 * (j + 0.5)) / size - 1;
+    const a = Math.atan2(y, x);
+    const r = Math.hypot(x, y) + 0.01 * Math.sin(7 * a) + 0.007 * Math.cos(3 * a);
+    const core = 0.74 * Math.exp(-4.6 * ((x - 0.03) ** 2 + (y + 0.02) ** 2));
+    const spill = 0.24 * (1 - smoothstep(r, 0.4, 0.95));
+    const ring = 0.05 * Math.exp(-(((r - 0.72) / 0.05) ** 2));
+    const v = 255 * Math.min(1, (core + spill + ring) * (1 - smoothstep(r, 0.88, 1)));
+    const o = 4 * (i + j * size);
+    img.data[o] = img.data[o + 1] = img.data[o + 2] = v;
+    img.data[o + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.magFilter = texture.minFilter = THREE.LinearFilter;   // sampled like every other spot cookie
+  texture.generateMipmaps = false;
+  return texture;
+}
 
 export class Flashlight {
   constructor(camera, deps = {}) {
@@ -31,7 +58,9 @@ export class Flashlight {
     // player.flashlight is this THREE.SpotLight
     this.light = this.torch.light;
     this.light.shadow.radius = 1.6;
-    this.light.penumbra = 0.5;
+    this.light.penumbra = 0.25;
+    this.light.map.dispose();
+    this.light.map = beamCookie();
     this.target = this.light.target;
     this.baseIntensity = this.torch.strength;
 
