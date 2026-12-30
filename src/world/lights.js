@@ -33,8 +33,8 @@ import {
 import { place, mergeSlots } from './archkit.js';
 import { H, WT, ROOMS } from './layout.js';
 import { image } from '../gfx.js';
+import { clipA, clipB, patched } from './lightshader.js';
 import { audio } from '../audio.js';
-import { setFlashlightWorld } from '../flashlight.js';
 import foyer from './rooms/foyer/lights.js';
 import hall from './rooms/hall/lights.js';
 import dining from './rooms/dining/lights.js';
@@ -71,78 +71,10 @@ const STRIKE_MIN = 40, STRIKE_MAX = 90;
 const GLOW_NEAR = 7;                // pickup glows only get a pool light this close
 const GLOW_COUNT = 2;               // and only this many of them at once
 const SHADOW_EVERY = 3;            // frames between redraws of a fixture's shadow map
-const CLIP_SLOTS = 9;               // one per pooled point light, plus slot 0 for "not clipped"
 
 const _v = new THREE.Vector3();
 
 // ---------------------------------------------------------------- room clip
-// Point lights cast no shadows, so a lamp would light the floor of the room
-// behind its own wall. Each pooled point light is clipped to the rectangle of
-// its room instead, fading out a little way past it (through a doorway, into a
-// wall). The slot number rides in the light's decay (2 + 8 * slot) and the
-// rectangles live in two vec4 arrays every lit material shares. A light with
-// the plain decay 2 is not clipped. A pooled light is also treated as the
-// lamp-sized source it is, not a point: within arm's reach of it the inverse
-// square law is eased, so a sconce does not burn a white hole in its own wall.
-const SOURCE_SIZE = '0.2';        // square meters added to the squared distance
-const clipA = new Float32Array(4 * CLIP_SLOTS);   // x0, x1, z0, z1
-const clipB = new Float32Array(4 * CLIP_SLOTS);   // 1 / fade width for each side
-const clipPatched = (() => {
-  const chunk = THREE.ShaderChunk.lights_pars_begin;
-  const pool = 'uniform PointLight pointLights[ NUM_POINT_LIGHTS ];';
-  const falloff = 'light.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay );';
-  if (!chunk || !chunk.includes(pool) || !chunk.includes(falloff)) return false;
-  THREE.ShaderChunk.lights_pars_begin = chunk
-    .replace(pool, `${pool}
-	uniform vec4 roomClipA[ ${CLIP_SLOTS} ];
-	uniform vec4 roomClipB[ ${CLIP_SLOTS} ];`)
-    .replace(falloff, `float clipSlot = floor( pointLight.decay * 0.125 );
-		light.color *= getDistanceAttenuation( lightDistance, pointLight.distance, pointLight.decay - 8.0 * clipSlot );
-		if ( clipSlot > 0.5 ) {
-			light.color *= lightDistance * lightDistance / ( lightDistance * lightDistance + ${SOURCE_SIZE} );
-			vec3 clipAt = cameraPosition + ( vec4( geometryPosition, 0.0 ) * viewMatrix ).xyz;
-			vec4 clipRect = roomClipA[ int( clipSlot ) ];
-			vec4 clipIn = vec4( clipAt.x - clipRect.x, clipRect.y - clipAt.x, clipAt.z - clipRect.z, clipRect.w - clipAt.z );
-			vec4 clipFade = clamp( clipIn * roomClipB[ int( clipSlot ) ] + 1.0, 0.0, 1.0 );
-			light.color *= clipFade.x * clipFade.y * clipFade.z * clipFade.w;
-		}`);
-  for (const name of ['standard', 'physical', 'phong', 'lambert', 'toon', 'shadow']) {
-    const lib = THREE.ShaderLib[name];
-    if (!lib) continue;
-    lib.uniforms.roomClipA = { value: clipA };
-    lib.uniforms.roomClipB = { value: clipB };
-  }
-  return true;
-})();
-
-// Two more edits to the stock shaders, both for speed and neither changing a
-// lit pixel. A light that does not reach a pixel (out of range, outside its
-// cone or its room, or an idle pool light at zero) skips its whole BRDF: with
-// a fixed pool most pixels are in reach of two or three lights, not eleven.
-// And the spot shadows are filtered with 5 taps in place of 17.
-(() => {
-  const begin = THREE.ShaderChunk.lights_fragment_begin;
-  const direct = 'RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );';
-  if (begin && begin.includes(direct)) {
-    THREE.ShaderChunk.lights_fragment_begin = begin.split(direct).join(`if ( directLight.visible ) { ${direct} }`);
-  }
-  const shadow = THREE.ShaderChunk.shadowmap_pars_fragment;
-  const from = shadow ? shadow.indexOf('#if defined( SHADOWMAP_TYPE_PCF )') : -1;
-  const to = shadow ? shadow.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )') : -1;
-  if (from >= 0 && to > from) {
-    THREE.ShaderChunk.shadowmap_pars_fragment = `${shadow.slice(0, from)}#if defined( SHADOWMAP_TYPE_PCF )
-			vec2 tap = shadowRadius / shadowMapSize;
-			shadow = (
-				texture2DCompare( shadowMap, shadowCoord.xy, shadowCoord.z ) * 2.0 +
-				texture2DCompare( shadowMap, shadowCoord.xy + vec2( - tap.x, - tap.y * 0.4 ), shadowCoord.z ) +
-				texture2DCompare( shadowMap, shadowCoord.xy + vec2( tap.x * 0.4, - tap.y ), shadowCoord.z ) +
-				texture2DCompare( shadowMap, shadowCoord.xy + vec2( tap.x, tap.y * 0.4 ), shadowCoord.z ) +
-				texture2DCompare( shadowMap, shadowCoord.xy + vec2( - tap.x * 0.4, tap.y ), shadowCoord.z )
-			) * ( 1.0 / 6.0 );
-		${shadow.slice(to)}`;
-  }
-})();
-
 // the clip rectangle of a light at (x, z) in a room: the room out to the middle
 // of its walls, with a fade past each side that is wider the farther the light
 // is from that side (a sconce does not shine through its own wall)
@@ -483,7 +415,7 @@ export function buildLights(world) {
 
   rig.points.forEach((slot, i) => {
     L.pool.add(slot.light);
-    if (clipPatched) slot.light.decay = 2 + 8 * (i + 1);
+    if (patched.clip) slot.light.decay = 2 + 8 * (i + 1);
   });
   for (const slot of rig.spots) {
     L.pool.add(slot.light);
@@ -502,7 +434,6 @@ export function buildLights(world) {
   }
   if (world.windows) buildMoon(world, L);   // otherwise once the house is whole: settle()
 
-  setFlashlightWorld(world);
   world.setBrightness = (k) => { image.brightness = k; };
   world.lightning = (strength) => strike(world, L, strength);
   world.lightStats = () => rig.stats();
@@ -563,7 +494,7 @@ function afterRig(L) {
     shadow.autoUpdate = false;
     shadow.needsUpdate = !!slot.owner && (moved || (L.tick + i) % SHADOW_EVERY === 0);
   });
-  if (clipPatched) {
+  if (patched.clip) {
     rig.points.forEach((slot, i) => {
       const clip = slot.owner && slot.owner.def.clip, o = 4 * (i + 1);
       for (let k = 0; k < 4; k++) { clipA[o + k] = clip ? clip[k] : 0; clipB[o + k] = clip ? clip[4 + k] : 0; }

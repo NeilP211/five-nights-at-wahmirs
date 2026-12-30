@@ -1,25 +1,23 @@
-// flashlight.js - the player's flashlight: the kit's cookie spot on the camera,
-// the battery drain, the dying flicker, the dim while the phone is up, and the
-// toggle. Owned by the Player.
+// flashlight.js - the player's flashlight: the kit's spot on the camera with
+// its own beam cookie and near field, the battery drain, the dying flicker,
+// the dim while the phone is up, and the toggle. Owned by the Player.
 //
 // The light is never hidden: off is intensity zero, so the number of lights the
 // shaders are built for never changes and toggling it never recompiles one.
 
 import * as THREE from 'three';
 import { Flashlight as Torch } from './world/lightrig.js';
+import { patched } from './world/lightshader.js';
 
 const BATTERY_DRAIN = 100 / 180;   // percent per second with the light on (3 minutes a cell)
 const LOW = 20;                    // percent below which the beam dims and flickers
 const PHONE_LEVEL = 0.1;           // how much of the beam is left while the phone is raised
-const STRENGTH = 170;              // candela on the axis, in the open
-const EASE = 6.2;                  // meters: nearer than this the beam eases off, so a close wall does not blow out
-const KIT_EASE = 3.6;              // the distance the kit's own easing is built around
-const REACH = 7;                   // meters ahead the wall probe looks
-const CEILING = 3.3;
-
-// the world the beam probes for the wall ahead; world/lights.js sets it
-let probeWorld = null;
-export function setFlashlightWorld(world) { probeWorld = world; }
+const STRENGTH = 200;              // candela on the axis, far away
+// The beam's near field, in square meters (lightshader.js): it puts I / (d*d + NEAR)
+// on a surface, so nothing closer than a few meters gets more than
+// STRENGTH / NEAR however close it is. A wall at arm's length, the gun in the
+// player's hand and the phone are lit, not blown out.
+const NEAR = 36;
 
 // The beam: a hot core, a broad even spill around it, a faint ring where the
 // reflector ends and a soft rim, all a little off round like a real lens.
@@ -54,9 +52,11 @@ export class Flashlight {
     this.audio = deps.audio;
     this.camera = camera;
 
-    this.torch = new Torch(camera, { strength: STRENGTH, angle: 0.6, range: 28 });
+    // without the shader edit the beam is a bare point source: keep it weak
+    this.torch = new Torch(camera, { strength: patched.beam ? STRENGTH : 60, angle: 0.6, range: 28 });
     // player.flashlight is this THREE.SpotLight
     this.light = this.torch.light;
+    if (patched.beam) this.light.decay = 2 + NEAR;
     this.light.shadow.radius = 1.6;
     this.light.penumbra = 0.25;
     this.light.map.dispose();
@@ -66,8 +66,6 @@ export class Flashlight {
 
     this.time = 0;
     this._last = new THREE.Vector3().copy(camera.position);
-    this._dir = new THREE.Vector3();
-    this._ahead = REACH;
   }
 
   toggle() {
@@ -84,24 +82,7 @@ export class Flashlight {
     this.audio && this.audio.click();
   }
 
-  // meters from the eye to what the middle of the beam lands on: a wall or a
-  // closed door (the world's colliders), the floor or the ceiling
-  _distanceAhead() {
-    const cam = this.camera, d = this._dir;
-    cam.getWorldDirection(d);
-    let dist = REACH;
-    if (d.y < -0.01) dist = Math.min(dist, cam.position.y / -d.y);
-    else if (d.y > 0.01) dist = Math.min(dist, (CEILING - cam.position.y) / d.y);
-    const flat = Math.hypot(d.x, d.z);
-    if (probeWorld && flat > 0.05) {
-      const x = cam.position.x, z = cam.position.z;
-      const t = probeWorld.firstHit(x, z, x + (d.x / flat) * REACH, z + (d.z / flat) * REACH);
-      if (t < 1) dist = Math.min(dist, (t * REACH) / flat);
-    }
-    return dist;
-  }
-
-  // battery, the level of the beam, and the kit's sway and easing
+  // battery, the level of the beam, and the kit's sway and fade
   update(dt) {
     const st = this.state;
     this.time += dt;
@@ -125,11 +106,10 @@ export class Flashlight {
     const cam = this.camera;
     const moving = dt > 0 && this._last.distanceTo(cam.position) / dt > 0.6;
     this._last.copy(cam.position);
-    this._ahead += (this._distanceAhead() - this._ahead) * Math.min(1, dt * 10);
 
     this.torch.setOn(st.flashlightOn);
     this.torch.setLevel(level);
-    this.torch.update(dt, t, { moving, distanceAhead: this._ahead * (KIT_EASE / EASE) });
+    this.torch.update(dt, t, { moving });
     // no shadow map is drawn for a light that is out
     this.light.shadow.autoUpdate = this.light.intensity > 0;
   }
