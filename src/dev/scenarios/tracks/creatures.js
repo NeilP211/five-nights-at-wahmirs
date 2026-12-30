@@ -414,6 +414,21 @@ scenario('chase-furniture', (t) => {
   t.expect(failed.slice(0, 5).join('; '), 'chasers held up by furniture').toBe('');
 });
 
+scenario('chase-stuck', (t) => {
+  const g = emptyHouse(t, 206), r = 0.35, w = 0.2, x = 0, z = -12;
+  // four crates close around it, too tight to stand in and with no way out
+  for (const [x0, x1, z0, z1] of [[-r - w, -r, -r, r], [r, r + w, -r, r], [-r - w, r + w, -r - w, -r], [-r - w, r + w, r, r + w]]) {
+    g.world.colliders.push({ minX: x + x0, maxX: x + x1, minZ: z + z0, maxZ: z + z1, door: null, h: 0.9 });
+  }
+  g.world.rebuildNav();
+  t.place(0, -4);
+  const e = chaser(t, 'shambler', { x: 0, z: -16 });
+  e.pos.set(x, 0, z);
+  const secs = secondsToReach(t, g, e, 12);
+  t.info('secs', secs && +secs.toFixed(1));
+  t.expect(secs !== null, 'a chaser boxed in on all sides gets free and reaches the player').toBe(true);
+});
+
 scenario('crowd-spacing', (t) => {
   const g = emptyHouse(t, 204), PLAYER_GAP = 0.45;
   t.place(0, 4);
