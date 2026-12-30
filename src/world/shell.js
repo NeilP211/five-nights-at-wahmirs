@@ -22,6 +22,7 @@ import { FINISH, SURFACES } from './finishes.js';
 
 const CORE_INSET = 0.01;     // how far the core sits behind each wall face
 const SEED = 7;              // the weather outside
+const RAIN_REACH = 6.2;      // how far out from a window exterior.js lets rain fall
 
 // ------------------------------------------------------------- materials
 const _materials = new Map();
@@ -242,9 +243,22 @@ function buildExterior(world) {
     minX: Math.min(...rooms.map((r) => r.x0)), maxX: Math.max(...rooms.map((r) => r.x1)),
     minZ: Math.min(...rooms.map((r) => r.z0)), maxZ: Math.max(...rooms.map((r) => r.z1)),
   };
+  // rain falls up to 6 m out from a window and spreads sideways as it goes: where
+  // a wing of the house stands beside the window it has to stop short of it
+  const rainHalf = (w) => {
+    const [nx, nz] = w.facing;
+    let half = Infinity;
+    for (const r of rooms) {
+      const [d0, d1] = nx ? [(r.x0 - w.x) * nx, (r.x1 - w.x) * nx] : [(r.z0 - w.z) * nz, (r.z1 - w.z) * nz];
+      if (Math.max(d0, d1) <= 0 || Math.min(d0, d1) >= RAIN_REACH) continue;   // not out in front
+      const [s0, s1] = nx ? [r.z0 - w.z, r.z1 - w.z] : [r.x0 - w.x, r.x1 - w.x];
+      half = Math.min(half, s0 > 0 ? s0 : s1 < 0 ? -s1 : 0);
+    }
+    return half;
+  };
   const ext = createExterior({
     bounds, wallHeight: H, seed: SEED,
-    windows: world.windows.map((w) => ({ x: w.x, z: w.z, facing: w.facing, width: w.width, height: w.height, sill: w.sill })),
+    windows: world.windows.map((w) => ({ x: w.x, z: w.z, facing: w.facing, width: w.width, height: w.height, sill: w.sill, rainHalf: rainHalf(w) })),
   });
   ext.group.traverse((o) => { o.userData.shell = true; });
   world.group.add(ext.group);
