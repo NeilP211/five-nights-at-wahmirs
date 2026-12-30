@@ -1,9 +1,18 @@
-// enemies/base.js - shared enemy behavior: nav-graph movement, line of sight,
+// enemies/base.js - shared enemy behavior: walking the nav grid, line of sight,
 // melee attacks, damage, and death. The body and its limb animation live in
 // body.js. Each threat type extends this and overrides update().
 
 import * as THREE from 'three';
 import * as BODY from './body.js';
+import { segmentHit } from '../core/geom.js';
+
+const REPLAN = 0.4;         // seconds a path is good for
+const REPLAN_LEAST = 0.1;   // and at least this long, even when its next leg is blocked
+const GOAL_MOVED = 1;       // meters the target moves before the path is planned afresh
+const DOOR_REACH = 0.8;     // it opens a door this far ahead of it
+const STUCK_SECS = 1.5;     // this long without moving STUCK_MOVED meters is stuck,
+const STUCK_MOVED = 0.3;
+const STUCK_LEFT = 2;       // unless it has less than this left to walk
 
 let _idCounter = 0;
 
@@ -44,6 +53,11 @@ export class Enemy {
     this.group.visible = false; // until spawned
     this._tmp = new THREE.Vector3();
     this._np = new THREE.Vector3();
+    // walking: the path under way, the leg of it, what it leads to, the patrol
+    this._path = null; this._leg = 0; this._planT = 0;
+    this._goal = { x: 0, z: 0 };
+    this._stuck = { x: 0, z: 0, t: 0 };
+    this._patrol = null; this._restT = 0; this._resting = false;
   }
 
   // ---- silhouette ---------------------------------------------------------
@@ -116,25 +130,97 @@ export class Enemy {
     return d;
   }
 
-  navMoveToPlayer(speed, dt, ctx) {
-    // cache the waypoint: the room graph is tiny and only changes when the
-    // player crosses a room boundary, so recomputing every frame is wasteful.
-    this._wpT = (this._wpT || 0) - dt;
-    if (!this._wp || this._wpT <= 0) {
-      this._wp = this.world.nextWaypoint(this.pos, ctx.playerPos);
-      this._wpT = 0.35;
+  // Walk to (x, z) around walls and furniture and through any door that is not
+  // locked or sealed. A spot it cannot reach or fit in is walked to as closely
+  // as it can. Returns the meters left to walk, 0 at the end of the path.
+  navMoveTo(x, z, speed, dt) {
+    const nav = this.world.nav, pos = this.pos;
+    this._planT -= dt;
+    let to = this._path && this._path[this._leg];
+    if (!this._path || this._planT <= 0 || Math.hypot(x - this._goal.x, z - this._goal.z) > GOAL_MOVED
+      || (to && this._planT < REPLAN - REPLAN_LEAST && !nav.segmentClear(pos.x, pos.z, to.x, to.z, this.radius))) {
+      const path = nav.findPath(pos.x, pos.z, x, z, { radius: this.radius });
+      if (!path) return this.moveToward(x, z, speed, dt);
+      this._path = path.points; this._leg = 1; this._planT = REPLAN;
+      this._goal.x = x; this._goal.z = z;
+      to = this._path[1];
     }
-    return this.moveToward(this._wp.x, this._wp.z, speed, dt);
+    if (!to) return 0;
+    this._openDoors(to);
+
+    let step = speed * dt, nx = pos.x, nz = pos.z;
+    while (to && step > 0) {
+      const dx = to.x - nx, dz = to.z - nz, d = Math.hypot(dx, dz);
+      if (d > step) { nx += dx / d * step; nz += dz / d * step; break; }
+      nx = to.x; nz = to.z; step -= d;
+      to = this._path[++this._leg];
+    }
+    const res = this.world.collide(nx, nz, this.radius, { forEnemy: true });
+    pos.x = res.x; pos.z = res.z;
+    if (!to) return 0;
+    this.faceToward(to.x, to.z, dt, 6);
+
+    let left = Math.hypot(to.x - pos.x, to.z - pos.z);
+    for (let i = this._leg + 1; i < this._path.length; i++) left += Math.hypot(this._path[i].x - this._path[i - 1].x, this._path[i].z - this._path[i - 1].z);
+    this._checkStuck(left, dt);
+    return left;
   }
 
-  wander(speed, dt, ctx) {
-    if (!this._wanderTarget || this._wanderT <= 0 || this.pos.distanceTo(this._wanderTarget) < 1) {
-      const room = this.world.roomAt(this.pos.x, this.pos.z) || 'hall';
-      this._wanderTarget = this.world.randomPoint(room);
-      this._wanderT = 3 + Math.random() * 4;
+  // open the closed doors just ahead on the way to a point
+  _openDoors(to) {
+    const { x, z } = this.pos, len = Math.hypot(to.x - x, to.z - z);
+    for (const d of this.world.doors) {
+      if (!d.closed || d.locked || d.sealed) continue;
+      const t = segmentHit(x, z, to.x, to.z, d.collider, this.radius);
+      if (t >= 0 && t * len < DOOR_REACH) this.world.openDoor(d);
     }
-    this._wanderT -= dt;
-    this.moveToward(this._wanderTarget.x, this._wanderTarget.z, speed, dt);
+  }
+
+  // held on one spot with a way still to go: step to free floor and plan afresh
+  _checkStuck(left, dt) {
+    const pos = this.pos, s = this._stuck;
+    if (left < STUCK_LEFT || Math.hypot(pos.x - s.x, pos.z - s.z) > STUCK_MOVED) { s.x = pos.x; s.z = pos.z; s.t = 0; return; }
+    s.t += dt;
+    if (s.t < STUCK_SECS) return;
+    s.t = 0;
+    const free = this.world.nav.nearestFree(pos.x, pos.z, this.radius);
+    if (free) { pos.x = free.x; pos.z = free.z; }
+    this._path = this._patrol = null;
+  }
+
+  // Close in until the player is within attack range with nothing between. The
+  // manager keeps every body out of the player's own space.
+  navMoveToPlayer(speed, dt, ctx) {
+    const p = ctx.playerPos;
+    this._patrol = null; this._restT = 0;
+    if (this.distToPlayerXZ(ctx) <= this.attackRange && this.world.los(this.pos.x, this.pos.z, p.x, p.z)) {
+      this.faceToward(p.x, p.z, dt, 6);
+      return 0;
+    }
+    return this.navMoveTo(p.x, p.z, speed, dt);
+  }
+
+  // patrol: walk to a spot in another room, stand a little, pick the next
+  wander(speed, dt, ctx) {
+    if (this._restT > 0) { this._restT -= dt; this._resting = true; return; }
+    if (!this._patrol) this._patrol = this._pickPatrol();
+    if (this._patrol && this.navMoveTo(this._patrol.x, this._patrol.z, speed, dt) > 0) return;
+    this._patrol = null;
+    this._restT = 1.5 + Math.random() * 2.5;
+  }
+
+  // a free spot in one of the other rooms it can walk to, nearer ones more often
+  _pickPatrol() {
+    const { x, z } = this.pos, here = this.world.roomAt(x, z);
+    let pick = null, total = 0;
+    for (const name in this.world.rooms) {
+      const p = name !== here && this.world.spawnPoint(name, this.radius);
+      if (!p) continue;
+      const weight = 1 / (1 + this.world.pathDistance(x, z, p.x, p.z, this.radius)) ** 2;   // 0 when there is no way
+      total += weight;
+      if (Math.random() * total < weight) pick = p;
+    }
+    return pick;
   }
 
   faceToward(tx, tz, dt, rate = 5) {
@@ -147,7 +233,10 @@ export class Enemy {
   }
 
   // ---- animation ----------------------------------------------------------
-  walkAnim(dt, intensity, lurch) { BODY.walkAnim(this, dt, intensity, lurch); }
+  walkAnim(dt, intensity, lurch) {
+    if (this._resting) { intensity = Math.min(intensity, 0.1); this._resting = false; }   // no walking on the spot
+    BODY.walkAnim(this, dt, intensity, lurch);
+  }
   idleTwitch(dt) { BODY.idleTwitch(this, dt); }
 
   // ---- combat -------------------------------------------------------------
