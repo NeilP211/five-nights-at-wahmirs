@@ -19,6 +19,11 @@ two pick lists are committed. Run from the repo root, in this order:
 5. `node tools/assets/build-catalog.mjs ...`: writes the catalog the room
    dressers read and the provenance manifest, and fails on any gap.
 
+6. `node tools/assets/build-models.mjs`: rewrites `src/world/models.js` (file,
+   bounding box, front, mount and scale of every model) from the two catalogs.
+   The house is dressed from that table, and `tests/dressing.test.js` fails
+   until it matches the catalogs.
+
 After any change to the files or records under `assets/` or `textures/`, run
 `node tools/assets/build-manifest.mjs`. It checks every binary against the
 per-track manifests (`assets/manifest-*.json`) and rewrites
