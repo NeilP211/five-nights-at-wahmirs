@@ -16,13 +16,14 @@ import * as patterns from './patterns.js';
 import { createExterior, rainGlassMaterial } from './exterior.js';
 import {
   H, WT, DOOR_H, ROOMS, DOORS, STAIR, roomFaces, wallPieces, wallColliders, boxFootprint,
-  windowSpecs, doorSpecs, doorHang, builtIns,
+  windowSpecs, frontDoorSpec, doorSpecs, doorHang, builtIns,
 } from './layout.js';
 import { FINISH, SURFACES } from './finishes.js';
 
 const CORE_INSET = 0.01;     // how far the core sits behind each wall face
 const SEED = 7;              // the weather outside
 const GROUND_Y = -0.14;       // the lawn of exterior.js
+const PANE_MARGIN = 0.4;      // slack round a window when asking whether it is in view
 const RAIN_REACH = 6.2;      // how far out from a window exterior.js lets rain fall
 
 // ------------------------------------------------------------- materials
@@ -321,10 +322,17 @@ function buildExterior(world) {
   world.group.add(ext.group);
   world.exterior = ext;                         // LIGHT calls world.exterior.flash() on a lightning strike
   world._shell.glass = rainGlassMaterial({ exterior: ext });
+  // every pane the outside can be seen through, with some room round it: see updateShell
+  const pane = (o, y0, y1) => {
+    const hw = o.isH ? o.w / 2 + PANE_MARGIN : WT, hd = o.isH ? WT : o.w / 2 + PANE_MARGIN;
+    return new THREE.Box3(new THREE.Vector3(o.x - hw, y0 - PANE_MARGIN, o.z - hd), new THREE.Vector3(o.x + hw, y1 + PANE_MARGIN, o.z + hd));
+  };
+  const fd = frontDoorSpec();
+  world._shell.panes = [...windowSpecs().map((w) => pane(w, w.sill, w.sill + w.h)), pane(fd, fd.h - 0.4, fd.h)];
 }
 
 export function buildShell(world) {
-  world._shell = { parts: {}, glass: null };
+  world._shell = { parts: {}, glass: null, panes: [], camera: null };
   world.windows = [];        // every window opening, for moonlight: see buildWindows
   world.roses = [];          // where a plaster rose waits for a chandelier: { room, x, z }
   for (const name in ROOMS) buildRoom(world, name);
@@ -389,7 +397,18 @@ export function finalizeStatic(world) {
   world._shell.parts = null;
 }
 
-// the shell's part of World.update
+const _frustum = new THREE.Frustum();
+const _viewProj = new THREE.Matrix4();
+
+// The shell's part of World.update: the weather moves, and the whole exterior
+// is only drawn while a window (or the fanlight over the front door) is in view.
 export function updateShell(world, dt, ctx) {
-  if (world.exterior) world.exterior.update(dt, ctx.time);
+  const ext = world.exterior, shell = world._shell;
+  if (!ext) return;
+  ext.update(dt, ctx.time);
+  const camera = shell.camera || (shell.camera = world.scene.children.find((o) => o.isCamera));
+  if (!camera) return;
+  camera.updateMatrixWorld();
+  _frustum.setFromProjectionMatrix(_viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+  ext.group.visible = shell.panes.some((b) => _frustum.intersectsBox(b));
 }
