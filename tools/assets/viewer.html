@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Model viewer</title>
+<!--
+  tools/assets/viewer.html - look at one optimized .glb the way the game will
+  load it (GLTFLoader + MeshoptDecoder, three r160) under neutral studio light.
+
+    python3 serve.py 8137
+    http://localhost:8137/tools/assets/viewer.html?model=/models/gothicbed_01.glb
+
+  In the scene: a 1 m floor grid (10 cm sub-grid under small props), a 1.7 m
+  human-height marker on the -X side, a red arrow along +X and a blue arrow
+  along +Z, and a yellow dot at the model origin. Drag to orbit.
+
+  Query: model=<url>  view=quarter|front|side|top  marker=0 to hide the helpers.
+  When loading ends, window.__viewer = { done, error, info } with the triangle
+  count, bounding box and node list (tools/assets/sheets.mjs reads it).
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #777c80; }
+  canvas { display: block; }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+</head>
+<body>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const query = new URLSearchParams(location.search);
+const state = (window.__viewer = { done: false, error: null, info: null });
+
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x777c80);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+const key = new THREE.DirectionalLight(0xffffff, 2.2);
+key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.bias = -0.0005;
+scene.add(key, key.target);
+
+const camera = new THREE.PerspectiveCamera(32, innerWidth / innerHeight, 0.01, 200);
+const controls = new OrbitControls(camera, renderer.domElement);
+
+function label(text, color) {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 96;
+  const g = c.getContext('2d');
+  g.font = 'bold 60px Helvetica, Arial, sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.lineWidth = 8; g.strokeStyle = '#1b1d1f'; g.strokeText(text, 128, 48);
+  g.fillStyle = color; g.fillText(text, 128, 48);
+  const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), depthTest: false, toneMapped: false }));
+  sprite.renderOrder = 10;
+  return sprite;
+}
+
+// Floor grid, human marker, axis arrows and origin dot, sized to the model.
+function helpers(box) {
+  const group = new THREE.Group();
+  group.userData.reach = [];   // points the camera should keep in frame
+  const size = box.getSize(new THREE.Vector3());
+  const biggest = Math.max(size.x, size.y, size.z);
+  const flat = (hex, opacity = 1) => new THREE.MeshBasicMaterial({ color: hex, transparent: opacity < 1, opacity, depthWrite: opacity === 1, toneMapped: false });
+
+  const half = Math.max(2, Math.ceil(biggest) + 1);
+  const grid = new THREE.GridHelper(half * 2, half * 2, 0x24282b, 0x3a3f43);
+  group.add(grid);
+  if (biggest < 0.9) {
+    const fine = new THREE.GridHelper(2, 20, 0x5e6468, 0x5e6468);
+    fine.position.y = -0.0005;
+    group.add(fine);
+  }
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, half * 2), new THREE.ShadowMaterial({ opacity: 0.35 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = Math.min(0, box.min.y) - 0.001;
+  floor.receiveShadow = true;
+  group.add(floor);
+
+  // 1.7 m person: legs and torso as a capsule, a head, and a tick every 0.5 m.
+  const person = new THREE.Group();
+  const skin = flat(0x2f6f8f, 0.55);
+  const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.16, 1.14, 6, 16), skin);
+  body.position.y = 0.73;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 20, 14), skin);
+  head.position.y = 1.585;
+  person.add(body, head);
+  for (const y of [0.5, 1.0, 1.5, 1.7]) {
+    const tick = new THREE.Mesh(new THREE.BoxGeometry(y === 1.7 ? 0.5 : 0.36, 0.008, 0.008), flat(0xf2f2f2));
+    tick.position.y = y;
+    person.add(tick);
+  }
+  const tag = label('1.7 m', '#f2f2f2');
+  tag.scale.set(0.5, 0.19, 1);
+  tag.position.y = 1.86;
+  person.add(tag);
+  person.position.set(Math.min(box.min.x, 0) - 0.45, 0, 0);
+  group.add(person);
+
+  // Axis arrows on the floor, a little longer than the model.
+  const reach = (max) => Math.max(max, 0) + biggest * 0.28;
+  const thick = biggest * 0.006;
+  const arrow = (dir, length, hex, text) => {
+    const mat = flat(hex);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(thick, thick, length, 8), mat);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(thick * 3.2, thick * 9, 12), mat);
+    shaft.position.y = length / 2;
+    tip.position.y = length;
+    const a = new THREE.Group();
+    a.add(shaft, tip);
+    a.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+    const t = label(text, '#' + hex.toString(16).padStart(6, '0'));
+    const s = biggest * 0.2;
+    t.scale.set(s, s * 0.375, 1);
+    t.position.copy(dir).multiplyScalar(length + thick * 9 + s * 0.3);
+    t.position.y += s * 0.2;
+    group.add(a, t);
+    group.userData.reach.push(t.position.clone());
+  };
+  arrow(new THREE.Vector3(1, 0, 0), reach(box.max.x), 0xe0483a, '+X');
+  arrow(new THREE.Vector3(0, 0, 1), reach(box.max.z), 0x3f7fe8, '+Z');
+
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(biggest * 0.012, 16, 12),
+    new THREE.MeshBasicMaterial({ color: 0xffd21f, depthTest: false, toneMapped: false }));
+  dot.renderOrder = 9;
+  group.add(dot);
+  return group;
+}
+
+function frame(box, extra) {
+  const view = query.get('view') || 'quarter';
+  const dir = {
+    quarter: new THREE.Vector3(0.62, 0.42, 1),
+    front: new THREE.Vector3(0, 0.12, 1),
+    side: new THREE.Vector3(1, 0.12, 0),
+    top: new THREE.Vector3(0, 1, 0.001),
+  }[view] || new THREE.Vector3(0.62, 0.42, 1);
+  dir.normalize();
+  const fit = box.clone().expandByPoint(new THREE.Vector3(0, 0, 0));
+  for (const point of extra) fit.expandByPoint(point);
+  const size = box.getSize(new THREE.Vector3());
+  // Bring the whole 1.7 m marker into frame for anything furniture sized that
+  // stands on the floor (ceiling pieces hang below their origin).
+  if (Math.max(size.x, size.y, size.z) >= 0.9 && box.max.y > 0.3 && query.get('marker') !== '0') {
+    fit.expandByPoint(new THREE.Vector3(Math.min(box.min.x, 0) - 0.65, 1.95, 0));
+  }
+  const sphere = fit.getBoundingSphere(new THREE.Sphere());
+  const fov = THREE.MathUtils.degToRad(camera.fov);
+  const narrow = Math.min(fov, 2 * Math.atan(Math.tan(fov / 2) * camera.aspect));
+  const distance = (sphere.radius / Math.sin(narrow / 2)) * 1.04;
+  camera.position.copy(sphere.center).addScaledVector(dir, distance);
+  camera.near = distance / 100;
+  camera.far = distance * 20;
+  camera.updateProjectionMatrix();
+  controls.target.copy(sphere.center);
+  controls.update();
+
+  key.position.copy(sphere.center).add(new THREE.Vector3(-0.5, 1.25, 0.9).multiplyScalar(sphere.radius * 3));
+  key.target.position.copy(sphere.center);
+  const cam = key.shadow.camera;
+  cam.left = cam.bottom = -sphere.radius * 1.6;
+  cam.right = cam.top = sphere.radius * 1.6;
+  cam.near = 0.01;
+  cam.far = sphere.radius * 8;
+  cam.updateProjectionMatrix();
+}
+
+function describe(gltf, box) {
+  const round = (v) => v.toArray().map((n) => Math.round(n * 10000) / 10000);
+  const info = { triangles: 0, meshes: 0, materials: 0, textures: 0, maxTexture: 0, transparent: 0, nodes: [], bbox: { min: round(box.min), max: round(box.max) } };
+  const materials = new Set();
+  const textures = new Set();
+  gltf.scene.traverse((o) => {
+    if (o !== gltf.scene) {
+      const world = new THREE.Box3().setFromObject(o);
+      info.nodes.push({
+        name: o.name, type: o.type, parent: o.parent === gltf.scene ? null : o.parent.name,
+        position: round(o.position), origin: round(o.getWorldPosition(new THREE.Vector3())),
+        min: world.isEmpty() ? null : round(world.min), max: world.isEmpty() ? null : round(world.max),
+      });
+    }
+    if (!o.isMesh) return;
+    info.meshes++;
+    const g = o.geometry;
+    info.triangles += (g.index ? g.index.count : g.attributes.position.count) / 3;
+    for (const m of [].concat(o.material)) {
+      materials.add(m);
+      if (m.transparent || m.transmission > 0) info.transparent++;
+      for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) {
+        if (m[k]) textures.add(m[k]);
+      }
+    }
+  });
+  info.materials = materials.size;
+  info.textures = textures.size;
+  for (const t of textures) info.maxTexture = Math.max(info.maxTexture, t.image.width || 0, t.image.height || 0);
+  return info;
+}
+
+function draw() {
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+const loader = new GLTFLoader();
+loader.setMeshoptDecoder(MeshoptDecoder);
+const url = query.get('model');
+if (!url) {
+  state.error = 'add ?model=<url of a .glb>';
+  state.done = true;
+} else {
+  loader.load(url, (gltf) => {
+    try {
+      gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
+      scene.add(gltf.scene);
+      gltf.scene.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(gltf.scene);
+      const marks = query.get('marker') !== '0' ? helpers(box) : null;
+      if (marks) scene.add(marks);
+      frame(box, marks ? marks.userData.reach : []);
+      state.info = describe(gltf, box);
+      window.__scene = scene;
+      renderer.setAnimationLoop(draw);
+      // Two frames so the shadow map and every texture upload are on screen.
+      requestAnimationFrame(() => requestAnimationFrame(() => { state.done = true; }));
+    } catch (err) {
+      state.error = String(err && err.stack || err);
+      state.done = true;
+    }
+  }, undefined, (err) => {
+    state.error = String(err && err.message || err);
+    state.done = true;
+  });
+}
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
