@@ -16,7 +16,7 @@ import { join, resolve } from 'node:path';
 import { require, args } from './lib.mjs';
 
 const THREE = require('three');
-const { NodeIO, Document } = require('@gltf-transform/core');
+const { NodeIO, Document, VertexLayout } = require('@gltf-transform/core');
 const { prune, resample } = require('@gltf-transform/functions');
 
 const out = resolve(args('out'));
@@ -58,7 +58,7 @@ export const CLIPS = {
 // Idle_Rail_Call leans on a rail 0.38 m behind the origin: bring it back over the feet
 const RECENTER_FORWARD = { beckon: 0.3 };
 
-const io = new NodeIO();
+const io = new NodeIO().setVertexLayout(VertexLayout.SEPARATE);
 const libs = [await io.read(resolve(args('ual1'))), await io.read(resolve(args('ual2')))];
 const all = args('all');
 

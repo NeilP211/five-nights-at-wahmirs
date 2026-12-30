@@ -19,6 +19,10 @@ const _p = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _s = new THREE.Vector3();
 
+// component k of element i; interleaved attributes have no getComponent in r160
+const GET = ['getX', 'getY', 'getZ', 'getW'];
+const comp = (attr, i, k) => attr[GET[k]](i);
+
 function toVec3(v, dflt) {
   if (v == null) return new THREE.Vector3(dflt, dflt, dflt);
   if (typeof v === 'number') return new THREE.Vector3(v, v, v);
@@ -162,9 +166,9 @@ export function reshapeBody(root, spec = {}, opts = {}) {
       acc.set(0, 0, 0); accN.set(0, 0, 0);
       let wsum = 0, top = 0, topBone = null;
       for (let k = 0; k < 4; k++) {
-        const w = sw.getComponent(i, k);
+        const w = comp(sw, i, k);
         if (w <= 0) continue;
-        const bone = skel[si.getComponent(i, k)], d = data.get(bone);
+        const bone = skel[comp(si, i, k)], d = data.get(bone);
         acc.addScaledVector(tv.copy(v).applyMatrix4(d.M), w);
         accN.addScaledVector(tn.copy(n).transformDirection(d.N), w);
         wsum += w;
@@ -218,7 +222,8 @@ export function reshapeBody(root, spec = {}, opts = {}) {
     b.updateMatrix();
   }
   for (const mesh of meshes) {
-    mesh.skeleton.bones.forEach((b, i) => mesh.skeleton.boneInverses[i].copy(world.get(b)).invert());
+    // new matrices, not edits in place: SkeletonUtils.clone shares the source's inverses
+    mesh.skeleton.boneInverses = mesh.skeleton.bones.map((b) => world.get(b).clone().invert());
   }
   root.updateMatrixWorld(true);
   return { hipScale };

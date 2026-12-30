@@ -59,7 +59,7 @@ const cfg = {
 };
 const finishOpts = {
   rootMotion: { walk: 'strip', run: 'strip', lunge: 'inplace' },
-  height: HEIGHT, heightClip: 'idle', gaits: ['walk', 'run'], floorClamp: ['lunge'],
+  height: HEIGHT, heightClip: 'idle', gaits: ['walk', 'run'], floorClamp: ['lunge', 'roar', 'listen', 'attack'],
 };
 
 const { report, glb } = await withPage({ src }, async (page, base, errors) => {
@@ -98,10 +98,10 @@ const tex = {
 for (const [k, b] of Object.entries(tex)) { writeFileSync(join(work, `cumshas_${k}.webp`), b); console.log('texture', k, b.length); }
 
 // ---- assemble ----
-const { NodeIO } = require('@gltf-transform/core');
+const { NodeIO, VertexLayout } = require('@gltf-transform/core');
 const { EXTTextureWebP } = require('@gltf-transform/extensions');
 const { prune, dedup, resample } = require('@gltf-transform/functions');
-const io = new NodeIO().registerExtensions([EXTTextureWebP]);
+const io = new NodeIO().registerExtensions([EXTTextureWebP]).setVertexLayout(VertexLayout.SEPARATE);
 const doc = await io.readBinary(new Uint8Array(rawGlb));
 doc.createExtension(EXTTextureWebP).setRequired(true);
 const root = doc.getRoot();

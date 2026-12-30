@@ -23,7 +23,7 @@ import { resizeRaw, normalMapWebp, cavityFromNormals, webp, clothMask, inpaint }
 
 const THREE = require('three');
 const sharp = require('sharp');
-const { NodeIO } = require('@gltf-transform/core');
+const { NodeIO, VertexLayout } = require('@gltf-transform/core');
 const { EXTTextureWebP } = require('@gltf-transform/extensions');
 const { prune, dedup } = require('@gltf-transform/functions');
 
@@ -39,7 +39,7 @@ const BODIES = [
   { out: 'humanoid_f.glb', gltf: 'Superhero_Female_FullBody.gltf', color: 'T_Superhero_Female_Light_BaseColor.png', normal: 'T_Superhero_Female_Normal.png', rough: 'T_Superhero_Female_Roughness.png' },
 ];
 
-const io = new NodeIO().registerExtensions([EXTTextureWebP]);
+const io = new NodeIO().registerExtensions([EXTTextureWebP]).setVertexLayout(VertexLayout.SEPARATE);
 
 // world matrices of every node of a document, by name
 function worldMatrices(doc) {
@@ -84,7 +84,10 @@ for (const body of BODIES) {
     }
   }
   const bodyPrim = bodyNode.getMesh().listPrimitives()[0];
-  bodyPrim.setAttribute('_RESTPOS', bodyPrim.getAttribute('POSITION').clone());
+  for (const node of [bodyNode, eyesNode]) {
+    const prim = node.getMesh().listPrimitives()[0];
+    prim.setAttribute('_RESTPOS', prim.getAttribute('POSITION').clone());
+  }
   bodyNode.setName('body'); bodyNode.getMesh().setName('body_mesh');
   eyesNode.setName('eyes'); eyesNode.getMesh().setName('eyes_mesh');
 
