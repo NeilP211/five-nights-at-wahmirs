@@ -30,6 +30,7 @@
 //   Identical opts reuse cached GPU textures.
 
 import * as THREE from 'three';
+import { loadTexture } from './assets.js';
 
 export const PALETTE = {
   black:        0x05070a,
@@ -859,19 +860,16 @@ function standard(opts, defaults) {
 // ARM packs ambient-occlusion (R), roughness (G) and metalness (B); three.js
 // reads roughnessMap.g and metalnessMap.b, so the same map drives both.
 // ---------------------------------------------------------------------------
-const _texLoader = new THREE.TextureLoader();
-
+// loadTexture (assets.js) keeps one image and one GPU upload per file, however
+// many materials ask for it (the wall and the ceiling share one plaster scan).
 function pbr(dir, slug, opts = {}) {
   const rep = opts.repeat || [1, 1];
   const p = `./textures/${dir}/${slug}/${slug}`;
-  const diff = _texLoader.load(`${p}_diff_1k.jpg`);
-  const nor = _texLoader.load(`${p}_nor_gl_1k.jpg`);
-  const arm = _texLoader.load(`${p}_arm_1k.jpg`);
-  diff.colorSpace = THREE.SRGBColorSpace;
+  const diff = loadTexture(`${p}_diff_1k.jpg`, { srgb: true });
+  const nor = loadTexture(`${p}_nor_gl_1k.jpg`);
+  const arm = loadTexture(`${p}_arm_1k.jpg`);
   for (const t of [diff, nor, arm]) {
-    t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.repeat.set(rep[0], rep[1]);
-    t.anisotropy = 8;
     _disposables.push(t);
   }
   return new THREE.MeshStandardMaterial({
