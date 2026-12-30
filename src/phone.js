@@ -234,23 +234,21 @@ export class Phone {
     ctx.beginPath(); ctx.moveTo(cx, cy - 7); ctx.lineTo(cx - 5, cy + 5); ctx.lineTo(cx + 5, cy + 5); ctx.closePath(); ctx.fill();
 
     // ward bar
-    ctx.fillStyle = green; ctx.font = '10px monospace';
-    ctx.fillText(this.upT < WARD_ARM ? 'WARD  ARMING' : 'WARD  [ LMB ]', 8, wy);
+    const close = this.pealAlert > IN_REACH, armed = this.upT >= WARD_ARM;
+    const pulse = 0.75 + Math.sin(performance.now() * 0.02) * 0.25;
+    ctx.fillStyle = close ? `rgba(255,150,110,${pulse.toFixed(2)})` : green;
+    ctx.font = close ? 'bold 11px monospace' : '10px monospace';
+    ctx.fillText((close ? '! SIGNAL CLOSE !  ' : 'WARD  ') + (armed ? '[ LMB ]' : 'ARMING'), 8, wy);
     ctx.strokeStyle = dim; ctx.strokeRect(8, wy + 6, W - 16, 12);
     const wc = st.wardCharge / 100;
-    ctx.fillStyle = (this._wardFlash > 0) ? '#dfe9c0' : (this.pealAlert > IN_REACH ? '#d6b23a' : green);
+    ctx.fillStyle = (this._wardFlash > 0) ? '#dfe9c0' : (close ? '#d6b23a' : green);
     ctx.fillRect(9, wy + 7, (W - 18) * wc, 10);
-    if (this.pealAlert > IN_REACH) {
-      ctx.fillStyle = `rgba(214,60,40,${(0.5 + Math.sin(performance.now() * 0.02) * 0.4).toFixed(2)})`;
-      ctx.font = 'bold 11px monospace'; ctx.textAlign = 'right';
-      ctx.fillText('! SIGNAL CLOSE !', W - 8, wy); ctx.textAlign = 'left';
-    }
 
     if (sab > 0.25) {
       this._glitch(sab);
       // the way out stays readable through the static
       ctx.fillStyle = 'rgba(4,6,10,0.85)'; ctx.fillRect(cx - 62, cy + 16, 124, 20);
-      ctx.fillStyle = `rgba(214,74,52,${(0.75 + Math.sin(performance.now() * 0.02) * 0.25).toFixed(2)})`;
+      ctx.fillStyle = `rgba(255,150,110,${pulse.toFixed(2)})`;
       ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center';
       ctx.fillText('[ R ] REBOOT', cx, cy + 30);
       if (Math.random() < 0.7) { ctx.font = 'bold 12px monospace'; ctx.fillText('SIGNAL CORRUPTED', cx, cy - 20); }
