@@ -1096,26 +1096,10 @@ export function disposeAll() {
 // loaded once however many finishes use it: a finish gets clones that share the
 // image and carry their own repeat, so a tile size in meters costs no memory.
 // ---------------------------------------------------------------------------
-const _scans = new Map();
-
 function scanTexture(dir, slug, kind, repeat) {
-  const key = `${dir}/${slug}/${kind}`;
-  let entry = _scans.get(key);
-  if (!entry) {
-    entry = { clones: [] };
-    entry.base = _texLoader.load(`./textures/${dir}/${slug}/${slug}_${kind}_1k.jpg`, () => {
-      for (const c of entry.clones) c.needsUpdate = true;
-    });
-    entry.base.wrapS = entry.base.wrapT = THREE.RepeatWrapping;
-    entry.base.anisotropy = 8;
-    if (kind === 'diff') entry.base.colorSpace = THREE.SRGBColorSpace;
-    _scans.set(key, entry);
-    _disposables.push(entry.base);
-  }
-  const t = entry.base.clone();
+  // loadTexture (assets.js) keeps one image and one GPU upload per file
+  const t = loadTexture(`./textures/${dir}/${slug}/${slug}_${kind}_1k.jpg`, { srgb: kind === 'diff' });
   t.repeat.set(repeat[0], repeat[1]);
-  if (entry.base.image) t.needsUpdate = true;
-  entry.clones.push(t);
   _disposables.push(t);
   return t;
 }
