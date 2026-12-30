@@ -66,6 +66,9 @@ scenario('death-card-retry', (t) => {
   t.expect(st.spareBatteries, 'spare cells after taking one').toBe(began.cells + 1);
   t.expect(g.world.interactables.includes(battery), 'the battery is still in the world after it was taken').toBe(false);
   st.pills += 2;
+  st.flashlightOn = false;
+  g.hud.toast('A notice from the last try', 60);
+  g.hud.message('A line from the last try', 60);
 
   // caught by a shambler standing in front of the player
   const p = g.camera.position;
@@ -95,6 +98,10 @@ scenario('death-card-retry', (t) => {
   if (!retry) return;
   retry.click();
   t.expect(st.dead, 'dead after RETRY NIGHT').toBe(false);
+  t.expect(st.flashlightOn, 'the flashlight at the start of the retried night').toBe(true);
+  t.expect($('toasts').textContent.includes('last try'), 'a notice left over from the last try').toBe(false);
+  t.expect($('subtitle').classList.contains('show') && $('subtitle').textContent.includes('last try'), 'a subtitle left over from the last try').toBe(false);
+  t.expect(g.player.damageFlash, 'the red flash of the last blow after a retry').toBe(0);
   t.expect(st.night, 'the night after a retry').toBe(1);
   t.expect(g.hud.cardKind(), 'the card after a retry').toBe('night');
   t.expect(st.spareBatteries, 'spare cells after a retry').toBe(began.cells);
@@ -150,9 +157,13 @@ scenario('win-play-again', (t) => {
   const gate = g.world.doors.find((d) => d.isGate);
   t.expect(gate.locked, 'the gate is locked after E with the key on Night 5').toBe(false);
   const { aabb } = g.world.triggers.find((x) => x.kind === 'descend');
+  let ended = 0;
+  const endScreen = g.audio.endScreen.bind(g.audio);
+  g.audio.endScreen = () => { ended++; endScreen(); };
   t.place((aabb.minX + aabb.maxX) / 2, (aabb.minZ + aabb.maxZ) / 2, Math.PI);
   t.step(0.2);
   t.expect(st.won, 'won').toBe(true);
+  t.expect(ended, 'audio.endScreen calls on the escape card').toBe(1);
   t.expect(g.hud.cardKind(), 'the card at the bottom of the stairs').toBe('escape');
   const stats = $('cardStats').textContent;
   t.info('stats', stats);
@@ -412,6 +423,81 @@ scenario('pause-menu', async (t) => {
   t.expect(g.flow.save.data.stats.deaths, 'deaths after a restart').toBe(0);
 });
 
+// ------------------------------------------------------------- mouse capture
+
+// The browser's pointer lock is stood in for here (the headless shell has none),
+// so the scenario decides when a request is granted and when it is refused.
+scenario('mouse-capture', async (t) => {
+  const g = t.game(), st = g.state, canvas = $('game');
+  await g.loaded;
+  const asked = [], unhandled = [];
+  let refuse = true, locked = false;
+  const setLock = (on) => { locked = on; document.dispatchEvent(new Event('pointerlockchange')); };
+  Object.defineProperty(document, 'pointerLockElement', { configurable: true, get: () => (locked ? canvas : null) });
+  document.exitPointerLock = () => { if (locked) setLock(false); };
+  canvas.requestPointerLock = () => {
+    asked.push('lock');
+    if (refuse) return Promise.reject(new DOMException('refused by the scenario', 'NotAllowedError'));
+    setLock(true);
+    return Promise.resolve();
+  };
+  document.documentElement.requestFullscreen = () => { asked.push('fullscreen'); return Promise.resolve(); };
+  window.addEventListener('unhandledrejection', (e) => { unhandled.push(String(e.reason)); e.preventDefault(); });
+  const gate = () => ($('lockGate').classList.contains('hidden') ? '' : $('lockGateText').textContent);
+  g.sim.paused = true;
+  t.seedRandom(73);
+  g.player.godMode = true;
+
+  // the title: refused, then granted
+  $('btnNew').click();
+  await sleep(20);
+  t.expect(asked.join(), 'what one click on NEW GAME asks the browser for').toBe('lock');
+  t.expect(st.started, 'started without the mouse').toBe(false);
+  t.expect(gate(), 'the notice when the mouse is refused on the title').toBe('Click to play');
+  refuse = false;
+  $('lockGate').click();
+  await sleep(20);
+  t.expect(st.started && locked, 'started, with the mouse, after one click on the notice').toBe(true);
+  t.expect(gate(), 'the notice once the mouse is granted').toBe('');
+  t.step(4);
+  t.expect(st.mode, 'the mode after the night card').toBe('playing');
+
+  // losing the mouse pauses, and a refused resume stays paused behind the notice
+  setLock(false);
+  t.expect(st.paused, 'paused after losing the mouse').toBe(true);
+  refuse = true;
+  $('btnResume').click();
+  await sleep(20);
+  t.expect(st.paused, 'still paused when the mouse is refused').toBe(true);
+  t.expect(gate(), 'the notice when a resume is refused').toBe('Click to resume');
+  refuse = false;
+  $('lockGate').click();
+  await sleep(20);
+  t.expect(st.paused, 'paused after one click on the notice').toBe(false);
+  t.step(0.05);
+  setLock(false);
+  t.expect(st.paused, 'paused after losing the mouse right after a resume').toBe(true);
+  $('btnResume').click();
+  t.step(0.05);
+
+  // a death lets the mouse go, and RETRY NIGHT waits for it too
+  g.player.godMode = false; g.player.invuln = 0;
+  g.player.takeDamage(1000, g.camera.position);
+  t.step(0.05);
+  t.expect(locked, 'the mouse is held on the death card').toBe(false);
+  t.expect(st.paused, 'paused under the death card').toBe(false);
+  refuse = true;
+  cardButton('retry night').click();
+  await sleep(20);
+  t.expect(st.dead && gate() === 'Click to resume', 'still dead, behind the notice, when the mouse is refused').toBe(true);
+  refuse = false;
+  $('lockGate').click();
+  await sleep(20);
+  t.expect(!st.dead && locked && g.hud.cardKind() === 'night', 'the night starts over once the mouse is granted').toBe(true);
+  t.expect(asked.includes('fullscreen'), 'fullscreen was asked for along the way').toBe(false);
+  t.expect(unhandled.join('; '), 'unhandled promise rejections').toBe('');
+});
+
 // --------------------------------------------------------------------- HUD
 
 scenario('objective-always-visible', (t) => {
@@ -588,6 +674,17 @@ scenario('title-screen', async (t) => {
   await g.loaded;
   t.expect($('loading').classList.contains('done'), 'the loading screen is done once the assets are in').toBe(true);
   t.expect($('loadPct').textContent, 'the loading percentage at the end').toBe('100%');
+  let maps = 0, blank = 0;
+  g.scene.traverse((o) => {
+    for (const m of [].concat(o.material || [])) for (const k of ['map', 'normalMap', 'roughnessMap', 'aoMap']) {
+      if (!m[k]) continue;
+      maps++;
+      if (!m[k].image) blank++;
+    }
+  });
+  t.info('textures', { maps, blank });
+  t.expect(maps, 'textured surfaces in the house').toBeGreaterThan(50);
+  t.expect(blank, 'surfaces whose texture had not arrived when the title opened').toBe(0);
   const title = $('startScreen');
   t.expect(title.classList.contains('hidden'), 'the title is hidden before a start').toBe(false);
   t.expect(document.body.dataset.mode, 'the mode on the title').toBe('title');
