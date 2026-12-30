@@ -13,3 +13,6 @@ Thumbs.db
 
 # npm (only the smoke run installs anything)
 node_modules/
+
+# agent worktrees
+.claude/
