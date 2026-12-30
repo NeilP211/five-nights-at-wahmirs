@@ -32,6 +32,28 @@ const watchdog = setTimeout(() => {
   Promise.resolve(browser && browser.close()).finally(() => process.exit(1));
 }, 240000);
 
+// runs in the page: call every public method once, return what threw
+const exercise = () => {
+  const a = window.__ashgrove.audio;
+  const names = [];
+  const run = (name, fn) => { try { fn(); } catch (e) { names.push(name + ': ' + e.message); } };
+  run('footstep', () => { a.footstep('wood', 0.8); a.footstep('concrete', 0.8); a.footstep('wood', 0.4); a.footstep('water', 1); });
+  run('door', () => { a.door(true); a.door(false); a.door(true, 'gate'); a.door(true, 'locked'); });
+  run('doorAt', () => { for (const k of ['open', 'close', 'creak', 'slam', 'locked', 'gate', 'unlock', 'crash']) a.doorAt(3, 3, k); });
+  run('pickup', () => { a.pickup(); a.pickup('key'); a.pickup('paper'); a.note(); });
+  run('weapons', () => { a.gunshot(); a.shotgunBlast(); a.melee(); a.meleeHit(); a.reload(); a.reload('shotgun', 1.5); a.dryFire(); a.click(); });
+  run('phone', () => { a.phoneRaise(); a.phoneLower(); a.phonePing(); a.wardPulse(); a.phoneReboot(); a.phoneRebootDone(); });
+  run('cast', () => { a.pealChime(2, 1.4, 2, 0.5); a.jeyanStep(2, 2, 1); a.jeyanRoar(2, 2); a.shriek(4, 4, 0.5); a.shriek(4, 4, 0.7); a.shriek(4, 4, 0.85); });
+  run('new', () => { a.spotted(2, 2); a.lostYou(2, 2); a.catchSting('jeyan'); a.clockStrike(2); a.clockStrike(1, 0, 3); a.dawn(); a.ambientPunctuation(5, 5); a.sickleGlitch(); a.setStatic(0.5); a.setStatic(0); });
+  run('stingers', () => { for (const n of ['jump', 'screamer', 'reveal', 'sting', 'drone']) a.stinger(n); a.heartSpike(); });
+  run('mix', () => { a.setBusVolume('ui', 0.5); a.setBusVolume('ui', 1); a.muffle(1); a.muffle(0); a.setRoom('hall'); a.setRoom('room'); a.setOutput('speakers'); a.setOutput('headphones'); a.setOcclusionTest(() => true); a.setOcclusionTest(null); });
+  run('positional', () => {
+    for (const n of ['entityBreath', 'entityDrag', 'shamblerGroan', 'whisper', 'jeyanGrowl', 'clockTick', 'scuttle']) { const h = a.loopAt(n, 3, 1.5, 3, { volume: 0.5 }); h.setPosition(4, 1.5, 4); h.setVolume(0.3); h.stop(); }
+    for (const n of ['screamerShriek', 'wetStep', 'scuttle', 'cumshasStep', 'shamblerHit', 'shamblerDeath', 'bodyFall']) a.playAt(n, 3, 1, 3, { volume: 0.5 });
+  });
+  return names;
+};
+
 // open the game, start it without pointer lock, wait for the samples to settle
 async function game(routes) {
   const page = await browser.newPage({ viewport: { width: 320, height: 180 } });
@@ -70,26 +92,7 @@ try {
     });
     check('the recorded room tone and wind are playing', beds.roomTone && beds.wind);
 
-    const calls = await page.evaluate(() => {
-      const a = window.__ashgrove.audio;
-      const names = [];
-      const run = (name, fn) => { try { fn(); } catch (e) { names.push(name + ': ' + e.message); } };
-      run('footstep', () => { a.footstep('wood', 0.8); a.footstep('concrete', 0.8); a.footstep('wood', 0.4); a.footstep('water', 1); });
-      run('door', () => { a.door(true); a.door(false); a.door(true, 'gate'); a.door(true, 'locked'); });
-      run('doorAt', () => { for (const k of ['open', 'close', 'creak', 'slam', 'locked', 'gate', 'unlock', 'crash']) a.doorAt(3, 3, k); });
-      run('pickup', () => { a.pickup(); a.pickup('key'); a.pickup('paper'); a.note(); });
-      run('weapons', () => { a.gunshot(); a.shotgunBlast(); a.melee(); a.meleeHit(); a.reload(); a.reload('shotgun', 1.5); a.dryFire(); a.click(); });
-      run('phone', () => { a.phoneRaise(); a.phoneLower(); a.phonePing(); a.wardPulse(); a.phoneReboot(); a.phoneRebootDone(); });
-      run('cast', () => { a.pealChime(2, 1.4, 2, 0.5); a.jeyanStep(2, 2, 1); a.jeyanRoar(2, 2); a.shriek(4, 4, 0.5); a.shriek(4, 4, 0.7); a.shriek(4, 4, 0.85); });
-      run('new', () => { a.spotted(2, 2); a.lostYou(2, 2); a.catchSting('jeyan'); a.clockStrike(2); a.clockStrike(1, 0, 3); a.dawn(); a.ambientPunctuation(5, 5); a.sickleGlitch(); a.setStatic(0.5); a.setStatic(0); });
-      run('stingers', () => { for (const n of ['jump', 'screamer', 'reveal', 'sting', 'drone']) a.stinger(n); a.heartSpike(); });
-      run('mix', () => { a.setBusVolume('ui', 0.5); a.setBusVolume('ui', 1); a.muffle(1); a.muffle(0); a.setRoom('hall'); a.setRoom('room'); a.setOutput('speakers'); a.setOutput('headphones'); a.setOcclusionTest(() => true); a.setOcclusionTest(null); });
-      run('positional', () => {
-        for (const n of ['entityBreath', 'entityDrag', 'shamblerGroan', 'whisper', 'jeyanGrowl', 'clockTick', 'scuttle']) { const h = a.loopAt(n, 3, 1.5, 3, { volume: 0.5 }); h.setPosition(4, 1.5, 4); h.setVolume(0.3); h.stop(); }
-        for (const n of ['screamerShriek', 'wetStep', 'scuttle', 'cumshasStep', 'shamblerHit', 'shamblerDeath', 'bodyFall']) a.playAt(n, 3, 1, 3, { volume: 0.5 });
-      });
-      return names;
-    });
+    const calls = await page.evaluate(exercise);
     check('every public method runs without throwing', calls.length === 0, calls.join('; '));
 
     // B18: the duck is a request that lapses
@@ -177,7 +180,19 @@ try {
     await page.close();
   }
 
-  // ---- 3. B89: Jeyan's synth roar goes through its envelope and ends clean
+  // ---- 3. no files at all: the whole game on the synthesizer
+  {
+    const { page, errors } = await game(async (page) => {
+      await page.route('**/assets/audio/index.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"files":{}}' }));
+    });
+    const calls = await page.evaluate(exercise);
+    const st = await page.evaluate(() => { const a = window.__ashgrove.audio; return { loaded: a.sampleStatus().loaded, synth: Object.keys(a.stats.synth).length, sample: Object.keys(a.stats.sample).length }; });
+    check('with no files every public method runs on the synth without throwing', calls.length === 0 && st.loaded === 0 && st.sample === 0 && st.synth > 40, calls.join('; ') || `${st.synth} sounds synthesized`);
+    check('no console errors on the synth alone', errors.length === 0, errors.slice(0, 3).join(' | '));
+    await page.close();
+  }
+
+  // ---- 4. B89: Jeyan's synth roar goes through its envelope and ends clean
   {
     const page = await browser.newPage();
     await page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`);

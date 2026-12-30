@@ -46,7 +46,7 @@ const OCCLUDED_GAIN = 0.5;
 const CEILING = 0.98;           // no output sample can pass this
 const LIMIT_DB = -5;            // limiter threshold
 const LIMIT_RATIO = 20;
-const OUTPUT_DB = 4;            // level after the limiter (quiet sound passes this much up)
+const OUTPUT_DB = 3;            // gain after the limiter: held sound tops out near 0.8, where the clipper's knee begins
 const ROOMS = { small: 0.5, room: 0.85, hall: 1.3 };   // reverb RT60 in seconds
 
 const dB = (v) => Math.pow(10, v / 20);
@@ -1525,8 +1525,8 @@ export class AudioEngine {
     lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.9);
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.4, t + 0.04);
-    g.gain.setValueAtTime(0.4, t + 0.75);
+    g.gain.exponentialRampToValueAtTime(0.22, t + 0.04);
+    g.gain.setValueAtTime(0.22, t + 0.75);
     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
     lp.connect(g); g.connect(v.input);
     for (const f of [60, 63, 90, 181]) {
