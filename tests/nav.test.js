@@ -312,6 +312,41 @@ test('a creature that starts inside furniture, or pressed into a gap, is led out
   assert.ok(legMargin(path.points, 0.45, solids, 1) > -1e-6);
 });
 
+test('a grid without rooms, on another cell size, finds a doorway that sits off the lattice', () => {
+  // one 10 x 8 m room cut in two by a wall at x = 5 with a 1.5 m gap centered on z = 3.37
+  const wall = [
+    { minX: 4.85, maxX: 5.15, minZ: 0, maxZ: 2.62 },
+    { minX: 4.85, maxX: 5.15, minZ: 4.12, maxZ: 8 },
+  ];
+  for (const cell of [0.25, 0.2]) {
+    const nav = new NavGrid(wall, { bounds: { minX: 0, maxX: 10, minZ: 0, maxZ: 8 }, cell });
+    assert.ok(Math.abs(nav.clearance(2, 6) - 2) < 1e-9, 'the edge of the bounds is solid');
+    for (const radius of RADII) {
+      const path = nav.findPath(2, 6.5, 8, 6.5, { radius });
+      const label = `cell ${cell}, radius ${radius}`;
+      assert.equal(path.partial, false, label);
+      assert.deepEqual(last(path.points), { x: 8, z: 6.5 }, label);
+      assert.ok(legMargin(path.points, radius, wall) > -1e-6, `${label}: a leg cuts into the wall`);
+      assert.ok(path.length > 8 && path.length < 10, `${label}: ${path.length} m`);
+    }
+    assert.equal(nav.findPath(2, 6.5, 8, 6.5, { radius: 0.8 }).partial, true, 'too wide for the gap');
+  }
+});
+
+test('with rooms given, the ground between them is solid; either rect shape works', () => {
+  const opts = { bounds: { minX: 0, maxX: 12, minZ: 0, maxZ: 6 } };
+  const apart = new NavGrid([], { ...opts, rooms: [{ minX: 1, maxX: 5, minZ: 1, maxZ: 5 }, { x0: 7, x1: 11, z0: 1, z1: 5 }] });
+  assert.equal(apart.clearance(6, 3), 0, 'between the rooms');
+  assert.equal(apart.clearance(3, 3), 2, 'in a room');
+  assert.equal(apart.clearance(9, 3), 2);
+  assert.ok(Math.abs(apart.clearance(4.5, 3) - 0.5) < 1e-9, 'half a meter from the edge of the room');
+  assert.equal(apart.findPath(3, 3, 9, 3).partial, true);
+  // rooms that share an edge are one floor, and an object of rooms works like a list
+  const joined = new NavGrid([], { ...opts, rooms: { a: { x0: 1, x1: 6, z0: 1, z1: 5 }, b: { x0: 6, x1: 11, z0: 2, z1: 4 } } });
+  assert.equal(joined.clearance(6, 3), 1, 'on the shared edge, a meter from the corners of the opening');
+  assert.deepEqual(joined.findPath(3, 3, 9, 3).points, [{ x: 3, z: 3 }, { x: 9, z: 3 }]);
+});
+
 // ---------------------------------------------------------------- free spots
 
 test('isFree and nearestFree know furniture, walls and the outdoors', () => {

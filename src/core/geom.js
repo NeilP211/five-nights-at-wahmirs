@@ -43,7 +43,8 @@ export function segmentHit(ax, az, bx, bz, box, pad = 0) {
 }
 
 // Can a see b? Exact against every collider.
-//   opts.eyeHeight   a collider with h below this never blocks (default 1.2)
+//   opts.eyeHeight   a collider with h below this never blocks (default 1.2);
+//                    pass the lower of the two eyes when one of them crouches
 //   opts.doorsBlock  closed doors block (default true); an open door never does
 //   opts.ignore(c)   return true to skip a collider
 export function losClear(ax, az, bx, bz, colliders, opts = {}) {

@@ -13,6 +13,13 @@
 // taken when both keep sqrt(radius^2 + (step / 2)^2) of clearance, which is
 // enough for the whole step to keep `radius`; every other leg of a returned
 // path is checked as a swept circle against the exact boxes.
+//
+// What the lattice can miss: a gap is always found when it is at least
+// 2 * sqrt(radius^2 + (cell / 2)^2) + cell wide (1.48 m for radius 0.6 at the
+// default cell, so every 1.5 m doorway), and a gap centered on the lattice
+// when it is `cell` narrower than that. A walker can stand in a tighter gap
+// than the grid can route through; a start or goal in one is tied to the grid
+// by a straight leg along the gap (see _tieTo).
 
 import { segBoxDist2, pointBoxDist2 } from './geom.js';
 
