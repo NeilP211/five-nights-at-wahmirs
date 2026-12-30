@@ -787,3 +787,25 @@ scenario('haunts', (t) => {
   t.info('burstToReachSecs', secs && +secs.toFixed(2));
   t.expect(secs !== null, 'it reaches the player').toBe(true);
 });
+
+scenario('hunter-light', (t) => {
+  const g = emptyHouse(t, 308), out = {};
+  // 14 m up the hall, farther than it can see, with its back to the player
+  const watch = (label, on, shut) => {
+    t.clearEnemies();
+    t.place(0, -4, 0);
+    g.state.flashlightOn = on; g.state.battery = 100;
+    const e = hunter(t, { x: 0, z: -18 });
+    e.wander = () => {};
+    e.facing = Math.PI;
+    if (shut) g.world.colliders.push({ minX: -2, maxX: 2, minZ: -11, maxZ: -10.8, door: null });
+    t.step(1);
+    if (shut) g.world.colliders.pop();
+    out[label] = mode(e);
+  };
+  watch('inTheBeam', true); watch('lightOff', false); watch('wallBetween', true, true);
+  t.info('after1s', out);
+  t.expect(out.inTheBeam, 'the hunter standing in the beam').toBe('investigate');
+  t.expect(out.lightOff, 'the hunter with the light off').toBe('patrol');
+  t.expect(out.wallBetween, 'the hunter with a wall in the beam').toBe('patrol');
+});
