@@ -1092,3 +1092,54 @@ export function disposeAll() {
   _disposables.length = 0;
   _texCache.clear();
 }
+
+// ---------------------------------------------------------------------------
+// Scanned sets for the house shell (world/finishes.js names them). Each file is
+// loaded once however many finishes use it: a finish gets clones that share the
+// image and carry their own repeat, so a tile size in meters costs no memory.
+// ---------------------------------------------------------------------------
+const _scans = new Map();
+
+function scanTexture(dir, slug, kind, repeat) {
+  const key = `${dir}/${slug}/${kind}`;
+  let entry = _scans.get(key);
+  if (!entry) {
+    entry = { clones: [] };
+    entry.base = _texLoader.load(`./textures/${dir}/${slug}/${slug}_${kind}_1k.jpg`, () => {
+      for (const c of entry.clones) c.needsUpdate = true;
+    });
+    entry.base.wrapS = entry.base.wrapT = THREE.RepeatWrapping;
+    entry.base.anisotropy = 8;
+    if (kind === 'diff') entry.base.colorSpace = THREE.SRGBColorSpace;
+    _scans.set(key, entry);
+    _disposables.push(entry.base);
+  }
+  const t = entry.base.clone();
+  t.repeat.set(repeat[0], repeat[1]);
+  if (entry.base.image) t.needsUpdate = true;
+  entry.clones.push(t);
+  _disposables.push(t);
+  return t;
+}
+
+// A scanned PBR material whose UVs are in meters. opts: tile (meters per repeat,
+// a number or [u, v]), color, normalScale, roughness, metalness, envMapIntensity,
+// noMap (relief and roughness only, for surfaces coloured some other way).
+// Metalness is a plain number, never a map, so that every shell material has
+// the same set of maps and the renderer compiles one shader for all of them.
+export function makeScanMaterial(dir, slug, opts = {}) {
+  const tile = Array.isArray(opts.tile) ? opts.tile : [opts.tile || 1, opts.tile || 1];
+  const repeat = [1 / tile[0], 1 / tile[1]];
+  const arm = scanTexture(dir, slug, 'arm', repeat);
+  const n = opts.normalScale != null ? opts.normalScale : 1;
+  return new THREE.MeshStandardMaterial({
+    map: opts.noMap ? null : scanTexture(dir, slug, 'diff', repeat),
+    normalMap: scanTexture(dir, slug, 'nor_gl', repeat),
+    roughnessMap: arm,
+    roughness: opts.roughness != null ? opts.roughness : 1.0,
+    metalness: opts.metalness != null ? opts.metalness : 0.0,
+    color: opts.color != null ? opts.color : 0xffffff,
+    normalScale: new THREE.Vector2(n, n),
+    envMapIntensity: opts.envMapIntensity != null ? opts.envMapIntensity : 0.25,
+  });
+}

@@ -100,7 +100,7 @@ export class Player {
       if (it.object && it.object.visible === false) continue;
       if (it.locked) continue; // not yet available (e.g. axe before clear)
       if (it.type === 'pickup' && !canTake(it.item, this.state.night)) continue; // a key is inert before its night
-      if ((it.type === 'door' || it.type === 'gate') && it.door && !it.door.closed) continue; // already open, no prompt
+      if (it.type === 'gate' && it.door && !it.door.closed) continue; // already open, no prompt
       const dx = it.pos.x - camPos.x, dz = it.pos.z - camPos.z;
       const dist = Math.hypot(dx, dz);
       if (dist > it.range) continue;
@@ -141,13 +141,15 @@ export class Player {
           this.hud && this.hud.message(it.id === 'study' ? 'The study key turns. The door gives.' : 'Unlocked.');
           if (it.id === 'study') this.world.enterStudy();
         } else {
+          this.world.toggleDoor(d);   // a locked door only rattles in its frame
           this.audio && this.audio.click();
-          this.hud && this.hud.message(d.lockedBy ? 'Locked. You need a key.' : 'It will not open.');
+          this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? 'Locked. You need a key.' : 'It will not open.'));
         }
-      } else if (d.closed) {
-        this.world.openDoor(d);
+      } else {
+        const opening = d.closed;   // E shuts an open door again
+        this.world.toggleDoor(d);
         this.onNoise && this.onNoise(this.camera.position.x, this.camera.position.z, 8, 'door');   // creatures within earshot hear a door
-        this.audio && this.audio.door(true);
+        this.audio && this.audio.door(opening);
       }
     } else if (it.type === 'gate') {
       const d = it.door;
@@ -282,7 +284,8 @@ export class Player {
       this.bob += dt * (this.sprinting ? 13 : 9);
     }
     const bobAmt = Math.sin(this.bob) * (this.sprinting ? 0.07 : 0.04) * Math.min(1, sp / WALK);
-    this.eyeY += (baseEye - this.eyeY) * Math.min(1, dt * 8);
+    const floor = this.world.floorY ? this.world.floorY(this.camera.position.x, this.camera.position.z) : 0;   // the cellar stair goes down
+    this.eyeY += (floor + baseEye - this.eyeY) * Math.min(1, dt * 8);
     this.camera.position.y = this.eyeY + bobAmt;
 
     // footsteps + noise
@@ -302,6 +305,7 @@ export class Player {
         const labels = { note: 'Read', pickup: 'Take', door: 'Open', gate: 'Open gate', hide: 'Hide' };
         let lbl = labels[this.nearInteract.type] || 'Use';
         if (this.nearInteract.type === 'pickup') lbl = 'Take ' + this._itemLabel(this.nearInteract.item);
+        if (this.nearInteract.type === 'door' && !this.nearInteract.door.closed) lbl = 'Close';
         this.hud.setPrompt(lbl, true);
       } else {
         this.hud.setPrompt('', false);

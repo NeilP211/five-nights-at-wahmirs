@@ -357,11 +357,13 @@ function streaks(windows,wallHeight,count,rand,uniforms) {
   const g = new THREE.InstancedBufferGeometry().copy(new THREE.PlaneGeometry(1,1));
   const bands = [], drops = [], spans = [];
   for (let i=0; i<count; i++) {
-    const {x,z,facing:[nx,nz],width=1.1,height=1.7,sill=.85} = windows[i%windows.length];
+    // rainHalf: how far to either side of the window the rain may fall, where
+    // another wing of the house stands close by (rain must stay outdoors).
+    const {x,z,facing:[nx,nz],width=1.1,height=1.7,sill=.85,rainHalf=Infinity} = windows[i%windows.length];
     const depth = .2+rand()*5.8;
     bands.push(x+nx*depth,z+nz*depth,-nz,nx);
     drops.push(rand(),rand(),6.5+rand()*3.9,.085+rand()*.21);
-    spans.push(width+1.1+depth*.95,Math.max(wallHeight,sill+height)+depth*.62);
+    spans.push(Math.min(width+1.1+depth*.95,2*rainHalf),Math.max(wallHeight,sill+height)+depth*.62);
   }
   g.instanceCount = count;
   g.setAttribute('band',new THREE.InstancedBufferAttribute(new Float32Array(bands),4));
