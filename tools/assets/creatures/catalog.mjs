@@ -45,7 +45,8 @@ for (const [name, v] of Object.entries(verify.files['cumshas.glb'].clips)) {
   const note = CUMSHAS_CLIP_NOTES[name] || {};
   let root = 'hips.position only bobs and sways; the clip stays over the origin';
   if (name === 'lunge') root = `in place: the source leapt ${r2(rep.strippedTravel[1])} m forward in the first 0.17 s and that travel was removed, so move the creature in code. The hips were also lifted key by key so nothing dips under the floor (the source began below it).`;
-  else if (name === 'walk' || name === 'run') root = `in place (the source had no travel). Natural ground speed ${r2(v.groundSpeed)} m/s at timeScale 1: set timeScale = moveSpeed / ${r2(v.groundSpeed)} to stop the feet sliding, capped near 2.5.`;
+  else if (name === 'walk') root = `in place (the source had no travel). The planted feet slide back at ${r2(v.groundSpeed)} m/s at timeScale 1: timeScale = moveSpeed / ${r2(v.groundSpeed)} keeps them planted.`;
+  else if (name === 'run') root = `in place (the source had no travel). It is a slow bounding lope: the planted feet slide back at only ${r2(v.groundSpeed)} m/s at timeScale 1. For a 3 m/s hunt use a timeScale near 2 and accept some slide; past 2.5 it looks frantic.`;
   else if (name === 'attack') root = `hips.position carries a ${r2(v.front - verify.files['cumshas.glb'].clips.idle.front)} m forward lean and return; it ends where it began`;
   cumClips[name] = {
     duration: v.duration, loops: !!note.loops, loopErrorDeg: r2(rep.loopErrorDeg), use: note.use, source: note.source,
@@ -69,21 +70,33 @@ const HUMANOID_USE = {
   talk: 'both hands gesturing, loops', talk_phone: 'a hand at the ear, the other gesturing, loops', beckon: 'leaning forward, waving someone over', lantern_idle: 'one arm held out as if carrying a lantern, loops',
 };
 const humanoidClips = {};
+const MALE_HIP_SCALE = 1.035;   // root scale of humanoid.glb: its hip height over the library mannequin's
 for (const [name, v] of Object.entries(verify.files['humanoid.glb'].clips)) {
   const from = animSources[name].from;
   const parts = from.map((n) => libByName.get(n));
   const first = parts[0], last = parts[parts.length - 1];
-  const loops = from.length === 1 ? first.loops : (Math.abs(first.pelvis.startForward - last.pelvis.endForward) < 0.03);
+  const isLoop = (from.length === 1 && /_Loop$/.test(from[0])) || ['idle_alert', 'beckon'].includes(name);   // two held poses the library does not label as loops
+  const endsWhereItStarts = Math.abs(last.pelvis.endForward - first.pelvis.startForward) < 0.03 && Math.abs(parts.reduce((s, p) => s + p.pelvis.endDrop, 0)) < 0.03 && (from.length > 1 || first.loopErrorDeg < 2);
   const travel = r3(last.pelvis.endForward - first.pelvis.startForward);
+  const drop = parts.reduce((s, p) => s + p.pelvis.endDrop, 0);
   const range = [Math.min(...parts.map((p) => p.pelvis.forwardRange[0])), Math.max(...parts.map((p) => p.pelvis.forwardRange[1]))];
-  let root = 'in place';
-  if (Math.abs(travel) > 0.05 || Math.abs(last.pelvis.endDrop) > 0.3) root = `in place but it does not end where it began: the pelvis finishes ${travel} m ${travel < 0 ? 'behind' : 'ahead of'} its start${Math.abs(last.pelvis.endDrop) > 0.3 ? ' and on the floor' : ''}`;
-  else if (range[1] - range[0] > 0.15) root = `in place; the pelvis reaches ${r2(range[1] - first.pelvis.startForward)} m ahead and ${r2(first.pelvis.startForward - range[0])} m behind its start during the clip and returns`;
-  if (v.groundSpeed != null) root += `. Natural ground speed ${r2(v.groundSpeed)} m/s on the unscaled body at timeScale 1 (multiply by the creature's scale)`;
+  const authored = parts.reduce((s, p) => s + (p.authoredTravel ? p.authoredTravel.forward : 0), 0);
+  const notes = ['in place'];
+  if (drop < -0.3) notes.push('ends lying on the floor');
+  if (drop > 0.3) notes.push('starts low and ends standing');
+  if (Math.abs(travel) > 0.05) notes.push(`the pelvis finishes ${Math.abs(travel)} m ${travel < 0 ? 'behind' : 'ahead of'} where it began`);
+  else if (range[1] - range[0] > 0.15) notes.push(`the pelvis reaches ${r2(range[1] - first.pelvis.startForward)} m ahead of and ${r2(first.pelvis.startForward - range[0])} m behind its start, then returns`);
+  let groundSpeed = null;
+  if (isLoop && authored > 0.05) {
+    groundSpeed = r2(authored / v.duration * MALE_HIP_SCALE);
+    notes.push(`made to travel ${r2(authored)} m per cycle: ${groundSpeed} m/s on the unscaled male body at timeScale 1 (times the creature's scale). timeScale = moveSpeed / (groundSpeed * scale) keeps the feet planted`);
+  } else if (Math.abs(authored) > 0.05) {
+    notes.push(`the library's root motion version carries the body ${Math.abs(r2(authored))} m ${authored < 0 ? 'backward' : 'forward'} over the clip; that travel is not in this file, so add it in code if wanted`);
+  }
   const f = verify.files['humanoid_f.glb'].clips[name];
   humanoidClips[name] = {
-    from: from.join(' + '), library: parts[0].library, duration: v.duration, loops, loopErrorDeg: from.length === 1 ? first.loopErrorDeg : null, use: HUMANOID_USE[name],
-    rootMotion: root, groundSpeed: v.groundSpeed,
+    from: from.join(' + '), library: parts[0].library, duration: v.duration, loops: isLoop, endsWhereItStarts, loopErrorDeg: from.length === 1 ? first.loopErrorDeg : null, use: HUMANOID_USE[name],
+    rootMotion: notes.join('; '), groundSpeed, footSlideEstimate: v.groundSpeed != null ? v.groundSpeed : undefined, authoredTravel: Math.abs(authored) > 0.01 ? r3(authored) : 0,
     onMale: { lowest: v.lowest, highest: v.highest, halfWidth: v.halfWidth, front: v.front, back: v.back },
     onFemale: { lowest: f.lowest, highest: f.highest, halfWidth: f.halfWidth, front: f.front, back: f.back },
   };
@@ -95,7 +108,7 @@ for (const [name, v] of Object.entries(verify.files['humanoid.glb'].clips)) {
 const fileInfo = (name) => {
   const v = verify.files[name];
   return {
-    bytes: size(join(stage, name)), triangles: v.triangles, vertices: v.vertices, bones: v.bones.length, height: v.bind.height,
+    bytes: size(join(stage, name)), triangles: v.triangles, vertices: v.vertices, boneCount: v.bones.length, height: v.bind.height,
     bindBox: { min: v.bind.min, max: v.bind.max }, meshes: v.meshes, textures: v.textures,
   };
 };
@@ -181,12 +194,13 @@ const catalog = {
     'mixer = new THREE.AnimationMixer(root); actions from humanoid_anims.glb clips (or cumshas.glb own clips); crossFadeTo over 0.15 to 0.25 s between states.',
     'Call dressCreature before the first mixer.update: reshapeBody needs the bind pose.',
     'Skinned bounds do not follow the animation: dressCreature sets mesh.frustumCulled = false.',
-    'Feet: gait clips are in place. timeScale = moveSpeed / (groundSpeed * scale) keeps the feet from sliding.',
+    'Feet: gait clips are in place. timeScale = moveSpeed / (groundSpeed * scale) keeps the feet from sliding. The cast entries list groundSpeed per state with the scale and reshape already applied (a foot slide estimate, within about 15% of the authored speed).',
+    'One-shot clips (attack, stagger, knockback, death, get_up) do not loop: play them with LoopOnce and clampWhenFinished.',
     'Eye glow: the glint eyes emit above 1.0 so the bloom pass picks them up; change material.userData.skin.uEyeGlow.value on the eyes material.',
   ],
   library: library.map((c) => ({
-    name: c.name, library: c.library, duration: c.duration, loops: c.loops, loopErrorDeg: c.loopErrorDeg,
-    pelvisForwardRange: c.pelvis.forwardRange, endsDisplaced: c.pelvis.endOffset > 0.05, endsOnFloor: c.pelvis.endDrop < -0.3,
+    name: c.name, library: c.library, duration: c.duration, loops: /_Loop$/.test(c.name), endsWhereItStarts: c.loops, loopErrorDeg: c.loopErrorDeg,
+    pelvisForwardRange: c.pelvis.forwardRange, endsDisplaced: c.pelvis.endOffset > 0.05, endsOnFloor: c.pelvis.endDrop < -0.3, authoredTravel: c.authoredTravel || null,
     usedAs: Object.entries(animSources).filter(([, v]) => v.from.includes(c.name)).map(([k]) => k),
   })),
   libraryNote: 'Every clip in Universal Animation Library 1 and 2 (Standard). To add one, put it in CLIPS in tools/assets/creatures/build-anims.mjs and rebuild; no retargeting step is involved.',

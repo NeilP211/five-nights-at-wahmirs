@@ -4,6 +4,7 @@
 //
 //   NODE_PATH=<deps>/node_modules node tools/assets/creatures/build-anims.mjs \
 //     --ual1 <UAL1_Standard.glb> --ual2 <UAL2_Standard.glb> --out <folder> [--work <folder>] [--all 1]
+//     [--ual1rm <UAL1_Standard_RM.glb> --ual2rm <UAL2_Standard_RM.glb>]   (to record each clip's authored travel)
 //
 // Tracks kept: rotation for every joint but root, and the pelvis position. The
 // bodies in humanoid.glb share the mannequin's rest rotations, so the clips
@@ -110,6 +111,21 @@ libs.forEach((doc, li) => {
     library.push(info);
   }
 });
+// The library's root motion twins say how far each clip was meant to travel.
+// The in-place files used here have that travel removed; record it.
+for (const key of ['ual1rm', 'ual2rm']) {
+  if (!args(key)) continue;
+  const rm = await io.read(resolve(args(key)));
+  for (const anim of rm.getRoot().listAnimations()) {
+    const info = library.find((c) => c.name === anim.getName());
+    const ch = anim.listChannels().find((c) => c.getTargetNode().getName() === 'root' && c.getTargetPath() === 'translation');
+    if (!info || !ch) continue;
+    const t = ch.getSampler().getInput().getArray(), v = ch.getSampler().getOutput().getArray(), n = t.length;
+    // the root bone's own axes: z is forward here, y is up
+    const forward = v[(n - 1) * 3 + 2] - v[2], up = v[(n - 1) * 3 + 1] - v[1];
+    if (Math.abs(forward) > 0.01 || Math.abs(up) > 0.01) info.authoredTravel = { forward: Math.round(forward * 1000) / 1000, up: Math.round(up * 1000) / 1000, speed: Math.round(forward / t[n - 1] * 100) / 100 };
+  }
+}
 writeFileSync(join(work, 'ual-library.json'), JSON.stringify(library, null, 1));
 const odd = library.filter((c) => c.scaleVaries || c.offsetVaries || c.rootMoves);
 console.log(library.length, 'library clips;', odd.length ? 'clips with animated scale, bone offsets or root: ' + odd.map((c) => `${c.name}(${c.scaleVaries ? 's' : ''}${c.offsetVaries ? 't' : ''}${c.rootMoves ? 'r' : ''})`).join(' ') : 'no clip animates scale, bone offsets or the root bone');

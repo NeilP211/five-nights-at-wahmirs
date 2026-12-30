@@ -68,7 +68,10 @@ const result = await withPage({ stage }, async (page, base, errors) => {
         let sum = 0, count = 0;
         for (const tr of track) {
           const minY = Math.min(...tr.map((p) => p[0]));
-          for (let i = 1; i <= N; i++) if (tr[i][0] < minY + 0.025 && tr[i - 1][0] < minY + 0.025) { sum += -(tr[i][1] - tr[i - 1][1]) / (clip.duration / N); count++; }
+          for (let i = 1; i <= N; i++) {
+            const back = -(tr[i][1] - tr[i - 1][1]);   // a dragged foot also stays low while it swings forward: skip those frames
+            if (tr[i][0] < minY + 0.025 && tr[i - 1][0] < minY + 0.025 && back > 0) { sum += back / (clip.duration / N); count++; }
+          }
         }
         info.groundSpeed = r3(count ? sum / count : 0);
       }
