@@ -1,15 +1,16 @@
-// player.js - first person controls, flashlight + battery, stamina, audible
-// breathing, crouch, collision, interaction, hiding, and damage response.
+// player.js - first person controls, stamina, audible breathing, crouch,
+// collision, interaction, hiding, and damage response. Owns the Flashlight
+// (flashlight.js).
 
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { canTake, gateOpens } from './core/nights.js';
+import { Flashlight } from './flashlight.js';
 
 const EYE_STAND = 1.7;
 const EYE_CROUCH = 1.05;
 const RADIUS = 0.34;
 const WALK = 2.7, SPRINT = 4.7, CROUCH_SPD = 1.45;
-const BATTERY_DRAIN = 1.05;    // percent per second with flashlight on (~95s per cell)
 
 export class Player {
   constructor(camera, world, domElement, deps = {}) {
@@ -52,20 +53,11 @@ export class Player {
     this._right = new THREE.Vector3();
     this._ray = new THREE.Raycaster();
 
-    // flashlight (owned here, parented to camera)
-    this.flashlight = new THREE.SpotLight(0xf3ead2, 62, 26, Math.PI * 0.20, 0.62, 1.4);
-    this.flashlight.position.set(0.18, -0.12, 0.1);
-    this.flashlight.castShadow = true;
-    this.flashlight.shadow.mapSize.set(512, 512);   // small map: in heavy fog the quality loss is invisible, quarters shadow fill cost
-    this.flashlight.shadow.camera.near = 0.2;
-    this.flashlight.shadow.camera.far = 20;
-    this.flashlight.shadow.bias = -0.0004;
-    this.flashTarget = new THREE.Object3D();
-    this.flashTarget.position.set(0.05, -0.05, -1);
-    camera.add(this.flashlight);
-    camera.add(this.flashTarget);
-    this.flashlight.target = this.flashTarget;
-    this.flashBaseIntensity = 62;
+    // flashlight (owned here, parented to camera). player.flashlight stays the
+    // THREE.SpotLight for existing callers
+    this.flash = new Flashlight(camera, { state: this.state, audio: this.audio });
+    this.flashlight = this.flash.light;
+    this.flashTarget = this.flash.target;
 
     this._bindInput();
   }
@@ -85,19 +77,7 @@ export class Player {
   lock() { this.controls.lock(); }
   unlock() { this.controls.unlock(); }
 
-  toggleFlashlight() {
-    const st = this.state;
-    if (!st.flashlightOn) {
-      if (st.battery <= 0) {
-        if (st.spareBatteries > 0) { st.spareBatteries--; st.battery = st.maxBattery; this.audio && this.audio.click(); }
-        else { this.audio && this.audio.dryFire(); return; }
-      }
-      st.flashlightOn = true;
-    } else {
-      st.flashlightOn = false;
-    }
-    this.audio && this.audio.click();
-  }
+  toggleFlashlight() { this.flash.toggle(); }
 
   takeDamage(amount, fromPos) {
     const st = this.state;
@@ -371,23 +351,5 @@ export class Player {
     this.audio && this.audio.setHeartbeat(Math.min(1, st.fear * 0.9 + (1 - st.healthFrac()) * 0.5));
   }
 
-  _updateFlashlight(dt) {
-    const st = this.state;
-    if (st.flashlightOn && st.battery > 0) {
-      st.battery = Math.max(0, st.battery - dt * BATTERY_DRAIN);
-      if (st.battery <= 0) {
-        st.flashlightOn = false;
-        if (st.spareBatteries > 0) { /* needs manual swap via F */ }
-      }
-    }
-    const t = performance.now() * 0.001;
-    if (st.flashlightOn) {
-      const low = st.battery < 20 ? (0.4 + Math.random() * 0.6) : 1;
-      const flick = 0.93 + Math.sin(t * 30) * 0.02 + (Math.random() - 0.5) * 0.05;
-      this.flashlight.visible = true;
-      this.flashlight.intensity = this.flashBaseIntensity * flick * low;
-    } else {
-      this.flashlight.visible = false;
-    }
-  }
+  _updateFlashlight(dt) { this.flash.update(dt); }
 }

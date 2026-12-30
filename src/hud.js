@@ -70,6 +70,12 @@ export class HUD {
 
   nightCardUp() { return !!this.nightCard && !this.nightCard.classList.contains('hidden'); }
 
+  // hide the card now and zero its timer
+  hideNightCard() {
+    if (this.nightCard) this.nightCard.classList.add('hidden');
+    this._nightTimer = 0;
+  }
+
   showEscape(title, line) {
     if (title && this.escapeTitle) this.escapeTitle.textContent = title;
     if (line && this.escapeLine) this.escapeLine.textContent = line;

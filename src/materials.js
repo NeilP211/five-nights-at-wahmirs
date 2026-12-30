@@ -3,7 +3,7 @@
 // asset dependencies. Surfaces read as damp, rotten, diseased, grimy and
 // barely lit under the flashlight cone in heavy fog. Nothing is clean or flat.
 //
-// Public interface (consumed by world.js, weapons.js, enemies/*):
+// Public interface (consumed by world/, weapons.js, enemies/*):
 //   PALETTE                                  - shared color table
 //   rng(seed)                                - deterministic PRNG factory
 //   makeNoiseTexture(opts)                   - low level fbm CanvasTexture

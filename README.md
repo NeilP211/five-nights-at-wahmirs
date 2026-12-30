@@ -77,10 +77,15 @@ The game is structured as five nights. Each night Cumbert gives an objective tha
 ```
 index.html        entry, import map, overlays, screens
 serve.py          no-cache dev server
-src/main.js       bootstrap, loop, flow, fullscreen
+src/main.js       composition, the tick and draw loop, dev hooks
+src/gfx.js        renderer, scene, fog, camera, image-based light
+src/flow.js       start, pause, death, the descent, fullscreen, mouse and keys
 src/state.js      health, batteries, ammo, phone, night, lives, flags
-src/world.js      the mansion: rooms, collision, doors, lights, props, nav, gore
-src/player.js     controls, flashlight, stamina, hiding, interaction, damage
+src/world/        the mansion: layout.js (the floor plan as plain data), index.js
+                  (the World), shell, doors, lights, props, pickups, stairwell,
+                  collide (collision and the nav graph)
+src/player.js     controls, stamina, hiding, interaction, damage
+src/flashlight.js the flashlight: beam, battery, flicker
 src/phone.js      the phone: radar, battery, ward, reboot, sabotage glitch
 src/night.js      the 5-night structure, objectives, escalation, lives, win/lose
 src/core/         game rules with no three.js import (nights.js: the night table)
@@ -90,10 +95,13 @@ src/audio.js      Web Audio engine + every character's audio signature
 src/story.js      the wahmirian lore (notes)   src/hud.js  HUD + screens
 src/weapons.js    pistol, axe, shotgun, muzzle flash
 src/dev.js        dev panel and test keys (?dev=1)   src/smoke.js  the scripted smoke run
-src/enemies/      base.js, cumshas (entity.js), jeyan, peal, sickle, stalker,
-                  shambler, screamer, index.js (the night/spawn director)
-tests/            node:test suites for src/core (npm test)
+src/dev/scenarios/ scripted fixed-timestep repros (?dev=1&scenario=<name>)
+src/enemies/      base.js (behavior), body.js (looks), cumshas (entity.js), jeyan,
+                  peal, sickle, stalker, shambler, screamer, index.js (the
+                  night/spawn director)
+tests/            node:test suites for src/core and the floor plan (npm test)
 tools/smoke.mjs   headless, muted five-night smoke run (npm run smoke)
+tools/scenarios.mjs  headless, muted scenario runner (npm run scenarios)
 ```
 
 ## Status
