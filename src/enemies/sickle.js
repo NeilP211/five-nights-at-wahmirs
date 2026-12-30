@@ -7,7 +7,6 @@
 // static bed under them follows the corruption and is played by phone.js).
 
 import { Enemy } from './base.js';
-import * as THREE from 'three';
 
 export class Sickle extends Enemy {
   constructor(world, audio, opts = {}) {
@@ -20,15 +19,6 @@ export class Sickle extends Enemy {
     this.interfering = false;
     this.level = 0;          // the corruption this burst has built up
     this._crackleT = 0;
-  }
-
-  // a barely-there in-wall shimmer; you almost never see it directly
-  buildMesh() {
-    this.mat = new THREE.MeshBasicMaterial({ color: 0x74b0c0, transparent: true, opacity: 0, depthWrite: false });
-    const m = new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), this.mat);
-    m.position.y = 1.4;
-    this.group.add(m);
-    this.parts = { core: m };
   }
 
   takeDamage() { /* cannot be shot */ }

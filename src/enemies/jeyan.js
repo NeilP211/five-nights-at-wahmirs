@@ -34,8 +34,9 @@ export class Jeyan extends Enemy {
     this.shakeT = 0; this.shakeAmt = 0;
   }
 
-  buildMesh() {
-    super.buildMesh();
+  // worn only until its model is loaded
+  buildStandIn() {
+    super.buildStandIn();
     // huge, broad, hunched
     this.parts.torso.scale.set(1.5, 1.3, 1.35); this.parts.torso.position.y = 1.1;
     this.parts.headPivot.scale.setScalar(1.05);

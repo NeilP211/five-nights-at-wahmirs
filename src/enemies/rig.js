@@ -1,0 +1,372 @@
+// enemies/rig.js - the creature models: loads each .glb once, shapes one template
+// per cast member (creature-cast.js) and hands out Actors, animated clones that
+// share its geometry, textures and shader programs. A released Actor goes back
+// on a shelf for the next creature of its kind, so night after night the GPU
+// holds the same textures and geometries and a spawn builds nothing.
+//
+//   rig.ready                  resolves when loading is over, with the kinds that work
+//   rig.has(kind)              false while it loads, or when its file failed
+//   rig.acquire(kind, opts)    an Actor, or null; put actor.root in a group
+//   rig.release(actor)
+//   rig.prewarm(renderer, scene, camera)   compile and upload behind the loading screen
+
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { CAST, shapeCreature, skinCreature } from './creature-cast.js';
+
+const FOLDER = new URL('../../assets/creatures/', import.meta.url).href;
+const SAMPLES = 16;          // poses measured per clip
+const FADE = 0.22;           // seconds one clip takes to give way to the next
+const STRIKE_LEAD = 0.14;    // a blow starts this long before it lands
+const LOOK_YAW = 0.9, LOOK_PITCH = 0.6;   // how far a head turns, radians
+
+const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const fetchGlb = (file) => loader.loadAsync(FOLDER + file);
+
+const templates = new Map();   // kind -> template
+const shelves = new Map();     // kind -> Actors nobody uses
+
+const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4();
+const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+const breathe = () => new Promise((r) => setTimeout(r));   // let a frame through
+
+// ---------------------------------------------------------------- templates
+
+// A model without bones, as plain meshes in meters: its nodes' scales and packed
+// vertex data are baked away, because the ghost skin reads heights from position.
+function flatten(scene) {
+  const root = new THREE.Group();
+  scene.updateMatrixWorld(true);
+  scene.traverse((o) => {
+    if (!o.isMesh) return;
+    const { position, normal, uv } = o.geometry.attributes, geo = new THREE.BufferGeometry().setIndex(o.geometry.index);
+    const p = new Float32Array(position.count * 3), n = new Float32Array(position.count * 3), t = new Float32Array(position.count * 2);
+    for (let i = 0; i < position.count; i++) {
+      _v.fromBufferAttribute(position, i).applyMatrix4(o.matrixWorld).toArray(p, i * 3);
+      _v.fromBufferAttribute(normal, i).transformDirection(o.matrixWorld).toArray(n, i * 3);
+      t[i * 2] = uv.getX(i); t[i * 2 + 1] = uv.getY(i);
+    }
+    geo.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    geo.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+    geo.setAttribute('uv', new THREE.BufferAttribute(t, 2));
+    root.add(new THREE.Mesh(geo, o.material));
+  });
+  return root;
+}
+
+// The vertices that stick out farthest from each bone: wherever the body
+// touches the floor or a lintel, it is one of these. { bone, at } in bone space.
+function feelers(root) {
+  const dirs = [];
+  for (const x of [-1, 0, 1]) for (const y of [-1, 0, 1]) for (const z of [-1, 0, 1]) if (x || y || z) dirs.push(new THREE.Vector3(x, y, z).normalize());
+  const out = [];
+  root.traverse((mesh) => {
+    if (!mesh.isSkinnedMesh) return;
+    const { position, skinIndex, skinWeight } = mesh.geometry.attributes, { bones, boneInverses } = mesh.skeleton;
+    const best = new Map();   // bone index -> the farthest vertex in each direction
+    for (let i = 0; i < position.count; i++) {
+      let bone = 0, top = -1;
+      for (const [index, weight] of [['getX', 'getX'], ['getY', 'getY'], ['getZ', 'getZ'], ['getW', 'getW']]) {
+        const w = skinWeight[weight](i);
+        if (w > top) { top = w; bone = skinIndex[index](i); }
+      }
+      _v.fromBufferAttribute(position, i);
+      if (!best.has(bone)) best.set(bone, dirs.map(() => ({ d: -Infinity, i: 0 })));
+      best.get(bone).forEach((b, k) => { const d = _v.dot(dirs[k]); if (d > b.d) { b.d = d; b.i = i; } });
+    }
+    for (const [bone, picks] of best) {
+      for (const i of new Set(picks.map((b) => b.i))) {
+        out.push({ bone: bones[bone], at: _v.fromBufferAttribute(position, i).applyMatrix4(mesh.bindMatrix).applyMatrix4(boneInverses[bone]).clone() });
+      }
+    }
+  });
+  return out;
+}
+
+// Play a clip through once: how low and high the body gets at each moment, and
+// when it reaches farthest forward (the moment a blow lands).
+function measure(root, mixer, clip, points) {
+  const lows = [], highs = [];
+  let reach = -Infinity, strikeAt = 0;
+  mixer.stopAllAction();
+  mixer.clipAction(clip).play();
+  for (let k = 0; k < SAMPLES; k++) {
+    const t = clip.duration * 0.9999 * k / (SAMPLES - 1);
+    mixer.setTime(t);
+    root.updateMatrixWorld(true);
+    let low = Infinity, high = -Infinity;
+    for (const { bone, at } of points) {
+      _v.copy(at).applyMatrix4(bone.matrixWorld);
+      low = Math.min(low, _v.y); high = Math.max(high, _v.y);
+      if (_v.z > reach) { reach = _v.z; strikeAt = t; }
+    }
+    lows.push(low); highs.push(high);
+  }
+  return { lows, floor: Math.max(0, Math.min(...lows)), top: Math.max(...highs), strikeAt };
+}
+
+function buildTemplate(kind, files) {
+  const recipe = CAST[kind], model = files.get(recipe.file);
+  const anims = recipe.anims ? files.get(recipe.anims) : model;
+  if (!model || !anims) return null;
+  let skinned = false;
+  model.scene.traverse((o) => { skinned = skinned || o.isSkinnedMesh; });
+  const root = skinned ? SkeletonUtils.clone(model.scene) : flatten(model.scene);
+  shapeCreature(root, kind);
+  // the bounds of the bind pose do not follow the animation: one ball around
+  // everything it does, in model space
+  root.traverse((o) => { if (o.isSkinnedMesh) o.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 2); });
+
+  const clips = new Map();   // state -> { clip, lows, floor, top, strikeAt }
+  if (skinned) {
+    const probe = SkeletonUtils.clone(root), mixer = new THREE.AnimationMixer(probe), points = feelers(probe), done = new Map();
+    for (const [state, name] of Object.entries(recipe.clips)) {
+      const clip = THREE.AnimationClip.findByName(anims.animations, name);
+      if (!clip) throw new Error(`${kind}: no clip ${name}`);
+      if (!done.has(name)) done.set(name, { clip, ...measure(probe, mixer, clip, points) });
+      clips.set(state, done.get(name));
+    }
+    mixer.stopAllAction();
+  }
+  return { kind, recipe, root, clips };
+}
+
+// ---------------------------------------------------------------- actors
+
+class Actor {
+  constructor(template) {
+    const { kind, recipe, root, clips } = template;
+    this.template = template; this.kind = kind; this.recipe = recipe; this.clips = clips;
+    this.model = SkeletonUtils.clone(root);
+    this.mats = skinCreature(this.model, kind);
+    this.root = new THREE.Group();
+    this.root.add(this.model);
+    this.solid = recipe.skin.kind !== 'ghost';
+    this.mixer = clips.size ? new THREE.AnimationMixer(this.model) : null;
+    this.actions = new Map();       // clip -> { action, info, weight }
+    this.bones = {};
+    this.model.traverse((o) => { if (o.isBone) this.bones[o.name.toLowerCase()] = o; });
+    // which way the face points in the head bone's own axes
+    if (this.bones.head) {
+      this.model.updateMatrixWorld(true);
+      this._face = new THREE.Vector3(0, 0, 1).applyQuaternion(this.bones.head.getWorldQuaternion(_q).invert());
+    }
+    this._bent = new Map();         // bones turned by hand after the clips -> how the clips left them
+    for (const n of ['head', 'jaw', 'upper_jaw']) if (this.bones[n]) this._bent.set(this.bones[n], this.bones[n].quaternion.clone());
+    this._look = new THREE.Quaternion();
+    this.reset({});
+  }
+
+  // as good as new, for the next creature
+  reset({ seed, at = 0 }) {
+    this.state = null; this.shot = null; this._phase = at % 1;
+    for (const e of this.actions.values()) { e.action.stop(); e.weight = 0; }
+    this._look.identity(); this._jaw = 0; this._time = at * 10;
+    this.lift = 0; this.model.position.set(0, 0, 0);
+    this.root.visible = true;
+    this.root.position.set(0, 0, 0);
+    for (const m of this.mats) {
+      const u = m.userData.skin;
+      if (u.uSeed) u.uSeed.value = seed != null ? seed : (this.recipe.skin.seed || 1);
+      if (u.uBloodAmt) u.uBloodAmt.value = this.recipe.skin.blood;
+      m.emissive.setHex(0);
+    }
+    this.fade(1); this.eyes(1);
+  }
+
+  _entry(state) {
+    const info = this.clips.get(state) || this.clips.get('idle');
+    let e = this.actions.get(info.clip);
+    if (!e) this.actions.set(info.clip, e = { action: this.mixer.clipAction(info.clip), info, weight: 0 });
+    return e;
+  }
+
+  // Loop the clip of a state from now on. speed is the ground speed in m/s: a
+  // gait steps to it, any other clip plays at its own rate.
+  play(state, speed = 0) {
+    if (!this.mixer) return;
+    const e = this._entry(state), r = this.recipe, gait = r.gait && r.gait[e.info.clip.name];
+    if (state !== this.state) {
+      this.state = state;
+      if (e.weight === 0 || e.action.loop === THREE.LoopOnce) {
+        e.action.reset().setLoop(THREE.LoopRepeat).play();
+        e.action.time = this._phase * e.info.clip.duration;
+      }
+      this._base = e;
+    }
+    e.action.timeScale = gait ? THREE.MathUtils.clamp(speed / gait, 0.5, r.fast) : (r.rate && r.rate[state]) || 1;
+  }
+
+  // Play the clip of a state once over whatever loops, in at most `secs`, from
+  // just before its blow when strike is set. hold keeps the last frame.
+  once(state, { secs = Infinity, strike = false, hold = false } = {}) {
+    if (!this.mixer || !this.clips.has(state)) return false;
+    const e = this._entry(state), { duration } = e.info.clip;
+    if (e === this._base) return false;
+    const rate = (this.recipe.rate && this.recipe.rate[state]) || 1;
+    const from = strike ? Math.max(0, e.info.strikeAt - STRIKE_LEAD * rate) : 0;
+    e.action.reset().setLoop(THREE.LoopOnce).play();
+    e.action.clampWhenFinished = true;
+    e.action.time = from;
+    e.action.timeScale = Math.max(rate, (duration - from) / secs);
+    this.shot = { e, state, left: hold ? Infinity : (duration - from) / e.action.timeScale - FADE };
+    return true;
+  }
+
+  // dt seconds of animation. lookAt: a world point the head turns to, or null;
+  // roll: how far it tips to one side.
+  update(dt, lookAt = null, roll = 0) {
+    this._time += dt;
+    for (const m of this.mats) if (m.userData.skin.uTime) m.userData.skin.uTime.value = this._time;
+    if (!this.mixer || !this._base) return;
+    if (this.shot && (this.shot.left -= dt) <= 0) this.shot = null;
+
+    // the wanted clip fades in as the others fade out; the very first one is just there
+    const want = this.shot ? this.shot.e : this._base;
+    const step = dt / (this.shot ? FADE * 0.4 : FADE);
+    let sum = 0;
+    for (const e of this.actions.values()) {
+      e.weight = THREE.MathUtils.clamp(e.weight + (e === want ? step : -step), 0, 1);
+      sum += e.weight;
+    }
+    if (sum === 0) sum = want.weight = 1;
+    let lift = 0;
+    for (const e of this.actions.values()) {
+      const w = e.weight / sum;
+      e.weight = w;
+      if (w === 0 && e !== this._base) { e.action.stop(); continue; }
+      e.action.setEffectiveWeight(w);
+      lift += w * this._lift(e);
+    }
+    // the mixer only writes what its clips changed: take last frame's turns back first
+    for (const [bone, q] of this._bent) bone.quaternion.copy(q);
+    this.mixer.update(dt);
+    for (const [bone, q] of this._bent) q.copy(bone.quaternion);
+    this.lift = this.model.position.y = lift;
+    if (this.bones.jaw) this._openJaw(dt);
+    if (this._face) this._turnHead(dt, lookAt, roll);
+  }
+
+  // What to add to the body's height so nothing dips under the floor and
+  // nothing that should stand on it hovers.
+  _lift({ action, info: { clip, lows, floor } }) {
+    const f = Math.min(1, action.time / clip.duration) * (SAMPLES - 1), i = Math.min(SAMPLES - 2, Math.floor(f));
+    const low = lows[i] + (lows[i + 1] - lows[i]) * (f - i);
+    return low < 0 ? -low : -floor;
+  }
+
+  // Cumshas has a jaw above and one below; the clips leave both nearly shut
+  _openJaw(dt) {
+    const want = (this.recipe.jaw && this.recipe.jaw[this.shot ? this.shot.state : this.state]) || 0;
+    this._jaw += (want - this._jaw) * Math.min(1, dt * 9);
+    const open = this._jaw * (1 + 0.12 * Math.sin(this._time * 23));
+    this.bones.jaw.rotateX(0.5 * open);
+    this.bones.upper_jaw.rotateZ(0.4 * open);
+  }
+
+  // turn the head from wherever the clip left it toward a point, within reason
+  _turnHead(dt, point, roll) {
+    const head = this.bones.head;
+    let yaw = 0, pitch = 0;
+    if (point) {
+      head.updateWorldMatrix(true, false);
+      const inv = _m.copy(this.root.matrixWorld).invert();
+      const to = _v.copy(point).applyMatrix4(inv).sub(_w.setFromMatrixPosition(head.matrixWorld).applyMatrix4(inv));
+      yaw = Math.atan2(to.x, to.z);
+      if (Math.abs(yaw) > 2) yaw = 0;               // behind it
+      else {
+        pitch = Math.atan2(to.y, Math.hypot(to.x, to.z));
+        // where the face points now, in the same space
+        const now = _w.copy(this._face).transformDirection(head.matrixWorld).transformDirection(inv);
+        yaw = THREE.MathUtils.clamp(yaw - Math.atan2(now.x, now.z), -LOOK_YAW, LOOK_YAW);
+        pitch = THREE.MathUtils.clamp(pitch - Math.asin(THREE.MathUtils.clamp(now.y, -1, 1)), -LOOK_PITCH, LOOK_PITCH);
+      }
+    }
+    // the turn is kept in body space (yaw about up, pitch about the side) and eased
+    _q.setFromEuler(_e.set(-pitch, yaw, roll, 'YXZ'));
+    this._look.slerp(_q, Math.min(1, dt * 7));
+    if (Math.abs(this._look.w) > 0.99999) return;
+    // body-space turn -> the head's parent space
+    head.parent.getWorldQuaternion(_q).premultiply(this.root.getWorldQuaternion(_q2).invert());
+    _q2.copy(_q).invert().multiply(this._look).multiply(_q);
+    head.quaternion.premultiply(_q2);
+  }
+
+  // 1 solid, 0 gone
+  fade(k) {
+    for (const m of this.mats) { const u = m.userData.skin; (u.uFade || u.uStrength).value = k; }
+    if (this.solid) for (const o of this.model.children) o.traverse((c) => { if (c.isMesh) c.castShadow = k > 0.5; });
+  }
+  // the light in the eyes, 1 as authored
+  eyes(k) {
+    for (const m of this.mats) { const u = m.userData.skin; if (u.uEyeGlow) u.uEyeGlow.value = (this.recipe.skin.eyeGlow || 0) * k; }
+  }
+  // how bloody it is, from 0 to 1 more than it was made
+  bleed(k) {
+    for (const m of this.mats) { const u = m.userData.skin; if (u.uBloodAmt) u.uBloodAmt.value = Math.min(1.2, this.recipe.skin.blood + k); }
+  }
+  dispose() {
+    for (const m of this.mats) m.dispose();
+    this.model.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); });
+  }
+  // a red wince as it is hit
+  flash(k) { for (const m of this.mats) m.emissive.setRGB(0.09 * k, 0.004 * k, 0.002 * k); }
+}
+
+// ---------------------------------------------------------------- the rig
+
+export const rig = {
+  ready: null,
+
+  // (Re)load everything. The scenarios pass their own fetch to see a file fail.
+  load(fetch = fetchGlb) {
+    templates.clear(); shelves.clear();
+    const files = new Map();
+    const names = new Set(Object.values(CAST).flatMap((r) => [r.file, r.anims]).filter(Boolean));
+    const loading = Promise.all([...names].map((n) => fetch(n).then((g) => files.set(n, g), () => {}))).then(async () => {
+      for (const kind in CAST) {
+        if (this.ready !== loading) return [];     // a newer load took over
+        const t = buildTemplate(kind, files);
+        if (t) templates.set(kind, t);
+        await breathe();
+      }
+      return [...templates.keys()];
+    });
+    return this.ready = loading;
+  },
+
+  has(kind) { return templates.has(kind); },
+  template(kind) { return templates.get(kind); },
+
+  acquire(kind, opts = {}) {
+    const t = templates.get(kind);
+    if (!t) return null;
+    const shelf = shelves.get(kind), actor = (shelf && shelf.pop()) || new Actor(t);
+    actor.reset(opts);
+    return actor;
+  },
+
+  release(actor) {
+    actor.root.removeFromParent();
+    if (templates.get(actor.kind) !== actor.template) { actor.dispose(); return; }   // from before a reload
+    if (!shelves.has(actor.kind)) shelves.set(actor.kind, []);
+    shelves.get(actor.kind).push(actor);
+  },
+
+  // Put one of each on stage for the compiler, so the first one met in the
+  // house costs nothing. Call it once the scene and its lights are up.
+  async prewarm(renderer, scene, camera) {
+    await this.ready;
+    const stage = new THREE.Group(), cast = [...templates.keys()].map((kind) => this.acquire(kind));
+    for (const actor of cast) {
+      stage.add(actor.root);
+      for (const m of actor.mats) for (const t of new Set([m.map, m.normalMap, m.roughnessMap, m.aoMap])) if (t) renderer.initTexture(t);
+    }
+    await renderer.compileAsync(stage, camera, scene);
+    for (const actor of cast) this.release(actor);
+  },
+};
+
+rig.load();

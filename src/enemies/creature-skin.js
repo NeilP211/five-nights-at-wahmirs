@@ -320,12 +320,13 @@ const GHOST_DEFAULTS = {
   opacity: 1,              // overall strength, fade this in and out
   feetFade: 0.35,          // meters over which the legs fade into the floor
   flicker: 0.0,            // set uTime from the game to make it waver
+  tear: 0,                 // 1 breaks it into torn scan lines, like a bad signal
 };
 
 const GHOST_FRAG_PARS = /* glsl */`
 varying vec3 vRest;
 uniform vec3 uGhost;
-uniform float uCore, uRim, uRimPower, uStrength, uFeet, uTime, uFlicker;
+uniform float uCore, uRim, uRimPower, uStrength, uFeet, uTime, uFlicker, uTear;
 ` + NOISE;
 
 /**
@@ -336,7 +337,7 @@ export function applyGhostSkin(material, opts = {}) {
   const o = { ...GHOST_DEFAULTS, ...opts };
   const u = {
     uGhost: { value: color(o.color) }, uCore: { value: o.core }, uRim: { value: o.rim }, uRimPower: { value: o.rimPower },
-    uStrength: { value: o.opacity }, uFeet: { value: o.feetFade }, uTime: { value: 0 }, uFlicker: { value: o.flicker },
+    uStrength: { value: o.opacity }, uFeet: { value: o.feetFade }, uTime: { value: 0 }, uFlicker: { value: o.flicker }, uTear: { value: o.tear },
   };
   material.transparent = true;
   material.blending = THREE.AdditiveBlending;
@@ -357,8 +358,16 @@ export function applyGhostSkin(material, opts = {}) {
   float waver = 1.0 + uFlicker * (csNoise(vec3(vRest.y * 6.0 - uTime * 1.7, uTime * 0.9, 3.0)) - 0.5);
   float feet = smoothstep(0.0, max(uFeet, 0.001), vRest.y);
   float glow = (uCore * (0.5 + lum * 2.0) + uRim * rim) * waver * feet * uStrength;
+  if (uTear > 0.0) {
+    float tick = floor(uTime * 18.0), band = floor(gl_FragCoord.y / 5.0);
+    glow *= step(0.45, csNoise(vec3(band * 0.37, tick * 3.1, 1.0))) * (0.4 + 1.2 * csHash(vec3(band, floor(gl_FragCoord.x / 9.0), tick)));
+  }
+  #ifdef USE_FOG
+    glow *= exp(-fogDensity * fogDensity * vFogDepth * vFogDepth);
+  #endif
   gl_FragColor = vec4(uGhost * glow, 1.0);
 }`);
+    f = f.replace('#include <fog_fragment>', '');   // it adds light, so the fog only dims it (above)
     shader.fragmentShader = f;
   });
 }

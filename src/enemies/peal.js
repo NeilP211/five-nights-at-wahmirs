@@ -5,7 +5,6 @@
 // without the phone and louder as it nears.
 
 import { Enemy } from './base.js';
-import * as THREE from 'three';
 
 export const WARD_RANGE = 6;   // meters the phone's ward reaches
 const PATIENCE = 8;            // seconds it listens at a hiding spot before it drifts off
@@ -24,15 +23,6 @@ export class Peal extends Enemy {
     this.chimeT = 0.6;
     this.hiddenT = 0;     // how long the player has been hidden
     this.graceT = 0;
-  }
-
-  // near-invisible shimmer instead of a humanoid body
-  buildMesh() {
-    this.mat = new THREE.MeshBasicMaterial({ color: 0xaad6ff, transparent: true, opacity: 0.04, depthWrite: false });
-    const core = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), this.mat);
-    core.position.y = 1.45;
-    this.group.add(core);
-    this.parts = { core };
   }
 
   takeDamage() { /* cannot be shot; only warded */ }

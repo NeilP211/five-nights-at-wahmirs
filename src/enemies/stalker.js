@@ -23,8 +23,9 @@ export class Stalker extends Enemy {
     this.appearances = 0;
   }
 
-  buildMesh() {
-    super.buildMesh();
+  // worn only until its model is loaded
+  buildStandIn() {
+    super.buildStandIn();
     // slender-man proportions: long thin torso, very long limbs, small head,
     // long hair draping over the face. The whole thing fades in and out.
     this.parts.torso.scale.set(0.6, 1.4, 0.6); this.parts.torso.position.y = 1.28;
