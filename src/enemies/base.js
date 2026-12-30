@@ -15,6 +15,7 @@ const STUCK_SECS = 1.5;     // this long without moving STUCK_MOVED meters is st
 const STUCK_MOVED = 0.3;
 const STUCK_LEFT = 2;       // unless it has less than this left to walk
 const ARRIVED = 0.3;        // this near the end of a lead it stops and looks around
+const CROWDED_SECS = 0.5;   // or when something in the way has held it up this long near the end
 
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
 // an error not worth stopping the game for: reported in dev mode only
@@ -67,6 +68,7 @@ export class Enemy {
     this.brain = null;      // a Hunter (core/perception.js) in the creatures that use sense() and pursue()
     this.sleepT = 0;        // seconds before it stirs, set at a night start
     this._lookT = 0; this._look = 0;
+    this._heldT = 0; this._was = { x: 0, z: 0 };
     this._los = (ax, az, bx, bz) => world.los(ax, az, bx, bz);
   }
 
@@ -121,7 +123,13 @@ export class Enemy {
     this._patrol = null; this._restT = 0;
     if (b.mode === 'search') this._lookAround(dt);
     else if (b.sees) this.navMoveToPlayer(speed, dt, ctx);
-    else if (this.navMoveTo(b.goal.x, b.goal.z, speed, dt) < ARRIVED) b.arrive();
+    else {
+      const { x, z } = this.pos, held = Math.hypot(x - this._was.x, z - this._was.z) < speed * dt * 0.3;
+      this._was.x = x; this._was.z = z;
+      const left = this.navMoveTo(b.goal.x, b.goal.z, speed, dt);
+      this._heldT = held && left < STUCK_LEFT ? this._heldT + dt : 0;
+      if (left < ARRIVED || this._heldT > CROWDED_SECS) { this._heldT = 0; b.arrive(); }
+    }
     return true;
   }
 

@@ -307,11 +307,15 @@ function hunter(t, p) {
   return e;
 }
 
+// Hand e a confirmed sighting of the player, as if it saw them this instant: the
+// chases below are about getting there, not about noticing.
+function tipOff(g, e) { if (e.brain) e.brain.sighted(g.camera.position.x, g.camera.position.z); }
+
 // Seconds until e has the player in reach with nothing between them, or null
 // when it takes longer than `most`.
 function secondsToReach(t, g, e, most, dt = 1 / 60) {
   for (let s = 0; s < most; s += dt) {
-    g.state.battery = 100; g.state.flashlightOn = true;
+    tipOff(g, e);
     t.step(dt, dt);
     if (gap(g, e) <= e.attackRange + 0.01 && g.world.los(e.pos.x, e.pos.z, g.camera.position.x, g.camera.position.z)) return s + dt;
   }
@@ -345,7 +349,7 @@ scenario('chase-doorways', (t) => {
     for (const side of [1, -1]) {
       const { e, from, to } = cross(id, side, 'cumshas');
       let through = false;
-      for (let i = 0; i < 10 * 60; i++) { t.step(1 / 60); through = through || g.world.roomAt(e.pos.x, e.pos.z) === to.room; }
+      for (let i = 0; i < 10 * 60; i++) { tipOff(g, e); t.step(1 / 60); through = through || g.world.roomAt(e.pos.x, e.pos.z) === to.room; }
       t.expect(through, `walked through the locked ${id} door from ${from.room}`).toBe(false);
     }
   }
@@ -450,7 +454,7 @@ scenario('crowd-spacing', (t) => {
   };
   const run = (secs, walk) => {
     for (let i = 0; i < secs * 60; i++) {
-      g.state.noise = 1; g.state.battery = 100; g.state.flashlightOn = true;
+      pack.forEach((e) => tipOff(g, e));
       if (walk) walk(i / 60);
       t.step(1 / 60); look();
     }
@@ -495,7 +499,7 @@ scenario('patrol-rooms', (t) => {
 // ---------------------------------------------------------------- what they see and hear
 
 // what a hunting creature is doing: patrol, investigate, hunt or search
-const mode = (e) => (e.brain ? e.brain.mode : e.hunting || e.aggro ? 'hunt' : 'patrol');
+const mode = (e) => e.brain.mode;
 
 // record every call of the lock-on cue, whichever name it goes by, with whether
 // the creature had a clear line to a player in the open at that moment
@@ -526,7 +530,6 @@ scenario('hunter-senses', (t) => {
 
   // two rooms and a closed door away, light on. It stays where it is: this is
   // about what it can sense from there, not about where its patrol takes it.
-  const wander = e.wander;
   e.wander = () => {};
   t.place(0, 4, 0);
   g.state.flashlightOn = true;
@@ -534,7 +537,6 @@ scenario('hunter-senses', (t) => {
   t.info('distanceM', +gap(g, e).toFixed(1)); t.info('after60s', trail.slice());
   t.expect(trail.join(' '), 'what it did in 60 s with the player standing still, light on').toBe('patrol');
   delete e.wander;
-  t.expect(e.wander === wander, 'the patrol is back').toBe(true);
 
   // the player sprints up the hall past the dining room, then hides
   const sprint = () => {
@@ -584,18 +586,16 @@ scenario('hunter-walls', (t) => {
       const { a, b } = acrossWall(g, 0.7, 3.5);
       if (!g.world.nav.isFree(a.x, a.z, 0.6) || !g.world.nav.isFree(b.x, b.z, 0.4) || g.world.los(a.x, a.z, b.x, b.z)) continue;
       n++;
-      if (e.brain) e.brain.reset();
-      e.hunting = e.aggro = false;
+      e.brain.reset();
       e.pos.set(a.x, 0, a.z);
       e.facing = Math.atan2(b.x - a.x, b.z - a.z);
       g.camera.position.set(b.x, 1.7, b.z);
       g.camera.lookAt(a.x, 1.7, a.z);
       g.state.flashlightOn = true;
       const loud = n % 2 === 0;                      // half of them stamp their feet as well
-      g.state.noise = loud ? 0.95 : 0.18;
       let hunting = false;
       for (let i = 0; i < 30; i++) {
-        if (loud && g.enemies.noise) g.enemies.noise(b.x, b.z, 12, 'sprint');
+        if (loud) g.enemies.noise(b.x, b.z, 12, 'sprint');
         g.enemies.update(DT30, ctx);
         hunting = hunting || mode(e) === 'hunt';
       }
@@ -698,8 +698,7 @@ scenario('hunter-patience', (t) => {
   const spawn = () => { t.clearEnemies(); const e = hunter(t, { x: 0, z: -16 }); e.facing = 0; return e; };
   for (const secs of [4, 8, 16]) {
     const e = spawn();
-    e.searchPatience = secs;
-    if (e.brain) e.brain.searchPatience = secs;
+    e.brain.searchPatience = secs;
     took[secs] = measure(e);
     t.expect(took[secs], `seconds it searched with a patience of ${secs} s`).toBeCloseTo(secs, 1);
   }
