@@ -95,7 +95,7 @@ export const PIECES = [
   { name: 'rocking_horse', uid: 'ce01eb59154c488f851bd16d84d76651', size: ['y', 1.05], tris: 20000, tex: 1024,
     room: 'nursery', desc: 'Scan of a real painted rocking horse, cream with faded floral tack and an open red mouth.' },
   { name: 'toy_chest', uid: '44290c25cd034114b9a01b0783feca5a', size: ['x', 0.95], keep: /Painted_Flowers/, license: 'CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)',
-    licenseNote: 'The mirrored file from the 2022 snapshot has COPYRIGHT TO Mad_Lobster_Workshop in its embedded license field, but the live Sketchfab page and API said CC Attribution on 2026-12-30.',
+    licenseNote: 'The mirrored file from the 2022 snapshot has COPYRIGHT TO Mad_Lobster_Workshop in its embedded license field, but the live Sketchfab API said CC Attribution on 2026-12-30.',
     tris: 9000, tex: 768, tint: [0.8, 0.74, 0.66],
     room: 'nursery', desc: 'Open dome-top wooden trunk with flowers painted on the front: a child\'s toy chest.' },
   { name: 'porcelain_doll', uid: '5be2b6019f804566a8a390c6e0725e25', size: ['y', 0.42], rot: 180, tris: 12000, tex: 1024, smooth: true, rough: 0.8, tint: [0.8, 0.76, 0.7],
