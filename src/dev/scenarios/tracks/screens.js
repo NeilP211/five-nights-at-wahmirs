@@ -4,6 +4,7 @@
 // See ../index.js for how to register one and ../harness.js for the helpers.
 
 import { scenario } from '../index.js';
+import { image } from '../../../gfx.js';
 
 const $ = (id) => document.getElementById(id);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -242,7 +243,7 @@ scenario('settings-persist', async (t) => {
   const now = () => ({
     sensitivity: g.player.controls.pointerSpeed,
     volume: g.audio.masterVolume,
-    exposure: +g.renderer.toneMappingExposure.toFixed(3),
+    brightness: +image.brightness.toFixed(3),
     crouchKey: g.flow.save.data.settings.crouchKey,
     sliders: [$('sensRange').value, $('volRange').value, $('brightRange').value].join(),
     shown: [$('sensOut').textContent, $('volOut').textContent, $('brightOut').textContent].join(),
@@ -250,7 +251,6 @@ scenario('settings-persist', async (t) => {
   });
   const before = carried(t);
   if (!before) {
-    const base = g.renderer.toneMappingExposure;
     t.expect(now().sensitivity, 'sensitivity at first boot').toBe(1);
     t.expect(now().warning, 'the Ctrl warning with C chosen').toBe(false);
     set('sensRange', 2.2); set('volRange', 0.4); set('brightRange', 1.3);
@@ -258,7 +258,7 @@ scenario('settings-persist', async (t) => {
     const s = now();
     t.expect(s.sensitivity, 'sensitivity after the slider').toBe(2.2);
     t.expect(s.volume, 'volume after the slider').toBe(0.4);
-    t.expect(s.exposure, 'exposure after the brightness slider').toBeCloseTo(base * 1.3, 0.002);
+    t.expect(s.brightness, 'picture brightness after the slider').toBeCloseTo(1.3, 0.002);
     t.expect(s.crouchKey, 'the crouch key').toBe('ctrl');
     t.expect(s.warning, 'the Ctrl warning with Ctrl chosen').toBe(true);
     t.expect(s.shown, 'the values printed by the sliders').toBe('2.20,40%,130%');

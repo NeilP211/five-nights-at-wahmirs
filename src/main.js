@@ -19,6 +19,7 @@ import { NightManager } from './night.js';
 import { canDescend } from './core/nights.js';
 import { DevMode } from './dev.js';
 import { audio } from './audio.js';
+import { rig } from './enemies/rig.js';
 import { state } from './state.js';
 
 const canvas = document.getElementById('game');
@@ -124,7 +125,7 @@ function draw(dt) {
   const vignette = 0.85 + (1 - hp) * 0.3 + state.entityNear * 0.2;
   const grain = 0;
   const damage = Math.min(1, player.damageFlash + state.entityNear * 0.12);
-  postfx.update(dt, { ca, vignette, grain, damage, grade: 0.55 });
+  postfx.update(dt, { ca, vignette, grain, damage });
 
   // behind the title the camera drifts a little, so the house is not a still
   if (!state.started) camera.rotation.y = titleYaw + Math.sin(performance.now() * 0.00017) * 0.07;
@@ -176,7 +177,11 @@ async function loadGate() {
     ready = watchLoads();
   }
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
-  await Promise.race([Promise.all([ready, fonts, audio.whenLoaded()]), sleep(LOAD_CAP_MS)]);
+  // the creatures too: one of each is compiled and uploaded behind the loading
+  // screen, so the first one met in the house costs no hitch
+  const cast = rig.prewarm(renderer, scene, camera).catch((e) => { if (DEV_MODE) console.warn('[wahmirs] creature warm-up failed', e); });
+  await Promise.race([Promise.all([ready, fonts, audio.whenLoaded(), cast]), sleep(LOAD_CAP_MS)]);
+  if (postfx.warm) postfx.warm();
   // a few frames with everything in, so shaders compile behind the loading screen
   const f = frame;
   while (frame < f + 4) await sleep(30);

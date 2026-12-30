@@ -8,6 +8,7 @@ import { actionFor, actionIn } from './core/input.js';
 import { SaveStore, browserStorage, defaultSave } from './core/save.js';
 import { makeSnapshot, applySnapshot } from './core/nights2.js';
 import { indexWorld, restoreWorld } from './worldstate.js';
+import { image } from './gfx.js';
 
 const TIME_KEY = 'wahmirs.playtime.v1';   // seconds played this run; the save itself has no room for it
 const HELD = new Set(['forward', 'back', 'left', 'right', 'sprint', 'crouch']);
@@ -25,12 +26,11 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   const freshStart = makeSnapshot(state);   // what a new game carries, for PLAY AGAIN
   let playSeconds = 0;
 
-  const baseExposure = renderer.toneMappingExposure;
   function applySettings(s) {
     player.controls.pointerSpeed = s.sensitivity;
     state.masterVolume = s.volume;
     audio.setMasterVolume(s.volume);
-    renderer.toneMappingExposure = baseExposure * s.brightness;
+    image.brightness = s.brightness;   // a gamma lift in the final pass (postfx.js)
     hud.setSettings(s);
   }
   applySettings(save.data.settings);
