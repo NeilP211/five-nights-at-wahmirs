@@ -361,7 +361,7 @@ scenario('cumbert-first-apparition', (t) => {
   const c = g.cumbert, cam = g.camera.position;
   const reset = () => {
     c.group.visible = false; c.opacity = c.targetOpacity = c.holdT = 0;
-    c._started = false; c._queue.length = 0; c._cooldown = 0;
+    c._started = c._appear = false; c._queue.length = 0; c._cooldown = 0;
     c.startTutorial();
   };
   // seconds until he shows, and where he stands from the player's point of view
@@ -371,7 +371,7 @@ scenario('cumbert-first-apparition', (t) => {
       if (c.targetOpacity === 0) continue;
       const x = c.group.position.x, z = c.group.position.z, dx = x - cam.x, dz = z - cam.z, d = Math.hypot(dx, dz);
       const f = g.camera.getWorldDirection(new g.THREE.Vector3());
-      const angle = Math.acos((dx * f.x + dz * f.z) / (d * Math.hypot(f.x, f.z))) * 180 / Math.PI;
+      const angle = Math.acos(Math.min(1, (dx * f.x + dz * f.z) / (d * Math.hypot(f.x, f.z)))) * 180 / Math.PI;
       const ok = !!g.world.roomAt(x, z) && losClear(cam.x, cam.z, x, z, g.world.colliders) && d > 3.95 && d < 6.05 && angle < 30;
       return { secs: +(i * DT).toFixed(1), d: +d.toFixed(1), angle: Math.round(angle), ok };
     }

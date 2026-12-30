@@ -45,6 +45,7 @@ export class NightManager {
     this.hud.showNightCard('NIGHT ' + n, def.sub);
     this.state.objective = def.objective;
     this.hud.showObjective(def.objective);
+    this.cumbert.flush();
     if (def.intro) this.cumbert.say(def.intro);
     if (opts.first) this.cumbert.startTutorial();
 
@@ -126,6 +127,7 @@ export class NightManager {
       this.enemies.clearAll();
       this.state.phoneSabotage = 0;
       this.hud.showNightCard('DAWN', 'You hid until the light came. One night closer to out.', 4.6);
+      this.cumbert.flush();
       this.cumbert.say('Morning. You made it. Rest while the light holds - it never holds long here.');
       this.audio && this.audio.cumbertChime && this.audio.cumbertChime();
     }
