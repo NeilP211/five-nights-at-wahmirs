@@ -191,7 +191,7 @@ export class Jeyan extends Enemy {
     const dist = this.distToPlayerXZ(ctx);
     const sees = this.canSeePlayer(ctx);
     if (sees || (dist < 6 && !ctx.state.hidden)) {
-      if (!this.voice) this.voice = this.audio.loopAt && this.audio.loopAt('shamblerGroan', this.pos.x, 1.7, this.pos.z, { volume: 0.55 });
+      if (!this.voice) this.voice = this.audio.loopAt && this.audio.loopAt('jeyanGrowl', this.pos.x, 1.7, this.pos.z);
       if (sees && dist > this.attackRange + 2.5 && dist < 13) {
         this._startWindup(ctx);
         this._windup(0, ctx);      // rears back this very frame
