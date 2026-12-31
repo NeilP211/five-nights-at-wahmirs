@@ -3,6 +3,8 @@
 // retry, a continue and a new game all go through restoreWorld(), after
 // applySnapshot() (core/nights2.js) has put the inventory back.
 
+import { canTake } from './core/nights2.js';
+
 // The id a pickup is remembered by. Keys use their item names (the snapshot
 // rules in core/nights2.js rely on that); everything else is its item plus
 // where it lies, unless the world gave it an id of its own.
@@ -31,8 +33,9 @@ export function restoreWorld(world, state) {
   for (const it of world._all) {
     if (it.type !== 'pickup') continue;
     it.taken = taken.has(it.id);
-    if (it.object) it.object.visible = !it.taken;
-    if (it.glow) it.glow.intensity = it.taken ? 0 : it._glowBase;
+    const there = !it.taken && canTake(it.item, state.night);   // a key is not in the room before its night
+    if (it.object) it.object.visible = there;
+    if (it.glow) it.glow.intensity = there ? it._glowBase : 0;
   }
   world.interactables = world._all.filter((it) => !(it.type === 'pickup' && it.taken));
 

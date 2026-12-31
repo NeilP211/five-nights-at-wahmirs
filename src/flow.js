@@ -4,6 +4,7 @@
 // what each one may do in the current mode, so nothing acts while the game is
 // paused, a note is open, a card is up or the player is dead).
 
+import { Group, MathUtils } from 'three';
 import { actionFor, actionIn } from './core/input.js';
 import { SaveStore, browserStorage, defaultSave } from './core/save.js';
 import { makeSnapshot, applySnapshot } from './core/nights2.js';
@@ -27,11 +28,30 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   const freshStart = makeSnapshot(state);   // what a new game carries, for PLAY AGAIN
   let playSeconds = 0;
 
+  // What is held hangs on the camera through this: it keeps its size and place
+  // on the screen at any field of view.
+  const hands = new Group(), drawnAt = camera.fov;
+  camera.add(hands);
+  hands.add(phone.group, ...Object.values(weapons.models), weapons.burst, weapons.brass);
+  const tan = (deg) => Math.tan(MathUtils.degToRad(deg / 2));
+
+  function setFov(deg) {
+    camera.fov = deg;
+    camera.updateProjectionMatrix();
+    hands.scale.x = hands.scale.y = tan(deg) / tan(drawnAt);
+  }
+
+  // before the controls (three's own, on the document) read how far the mouse moved
+  window.addEventListener('mousemove', (e) => {
+    if (save.data.settings.invertY) Object.defineProperty(e, 'movementY', { value: -e.movementY });
+  }, true);
+
   function applySettings(s) {
     player.controls.pointerSpeed = s.sensitivity;
     state.masterVolume = s.volume;
     audio.setMasterVolume(s.volume);
     image.brightness = s.brightness;   // a gamma lift in the final pass (postfx.js)
+    setFov(s.fov);
     hud.setSettings(s);
   }
   applySettings(save.data.settings);
@@ -120,7 +140,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   // --------------------------------------------------------- start a run
   // CONTINUE and NEW GAME: sound and the mouse are taken inside the click
   function begin(kind) {
-    if (state.started) return;
+    if (state.started || hud.startScreen.inert) return;   // inert: still loading
     audio.init();
     audio.resume();
     requestLock(() => startGame(kind));
@@ -173,7 +193,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
 
   function refreshTitle() {
     const snap = save.continueNight();
-    hud.setTitle({ continueNight: snap ? snap.n : 0 });
+    hud.setTitle({ continueNight: snap ? snap.n : 0, escaped: save.data.escaped });
   }
   hud.onNewGame = () => begin('new');
   hud.onContinue = () => begin('continue');
@@ -200,7 +220,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     pausedAt = Date.now();
     player.releaseAll();
     phone.lower();
-    hud.showPause();
+    hud.showPause({ nextNight: night.ending === 'dawn' ? state.night + 1 : 0 });   // tonight is won: nothing to restart
     audio.duckAmbient(0.12, 0.3, Infinity);
     persistTime();
     if (document.pointerLockElement) document.exitPointerLock();
@@ -278,6 +298,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   function retry() {
     deathShown = false;
     catches.end();
+    setFov(save.data.settings.fov);   // the scene had a lens of its own
     hud.hideCard();
     night.retryNight();
     audio.startAmbient();
@@ -296,6 +317,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     if (enemies.entity) enemies.entity.silence();
     audio.endScreen();
     audio.stinger('reveal');
+    save.recordEscape();
     persistTime();
     hud.showEscapeCard({ stats: { Nights: state.night, Deaths: save.data.stats.deaths, Time: clockTime(playSeconds) } });
   }
@@ -305,6 +327,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     winShown = false; deathShown = false;
     state.won = false; state.dead = false;
     catches.end();
+    setFov(save.data.settings.fov);
     hud.hideCard();
     newRun();
     restore(freshStart);
@@ -321,6 +344,11 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     audio.pickup();
   }
 
+  // a phone at zero does nothing at all: say why, and what to do about it
+  function phoneDead() {
+    if (state.phoneBattery <= 0) hud.toast('No power. Put the phone away to charge it.');
+  }
+
   function act(action) {
     switch (action) {
       case 'interact': player.tryInteract(); break;
@@ -328,10 +356,10 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
       case 'pills': usePills(); break;
       case 'phone': phone.toggle(); break;
       case 'reload': weapons.reload(); break;
-      case 'reboot': phone.startReboot(); break;
+      case 'reboot': phoneDead(); phone.startReboot(); break;
       case 'pistol': case 'melee': case 'shotgun': weapons.select(action); break;
       case 'fire': if (!player.hidden && !player.hiding.phase) weapons.fire(); break;   // no shot while hidden or climbing in or out
-      case 'ward': phone.ward(); break;
+      case 'ward': phoneDead(); phone.ward(); break;
       case 'close': story.hide(); break;
       case 'pause': pause(); break;
       case 'resume': if (Date.now() - pausedAt > ESC_ECHO_MS) resume(); break;

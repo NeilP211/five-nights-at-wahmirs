@@ -14,7 +14,7 @@ import {
   NIGHTS, FINAL_NIGHT, newNightFacts, errandProgress, objectiveFor, outcomeAt,
   makeSnapshot, applySnapshot, restock, studyOpens, STUDY_NOT_YET, canDescend,
 } from './core/nights2.js';
-import { NightClock, hourLabel } from './core/clock.js';
+import { NightClock, timeLabel } from './core/clock.js';
 import { holdGate } from './core/nights.js';
 import { restoreWorld } from './worldstate.js';
 import { resolveTarget, roomName } from './targets.js';
@@ -105,8 +105,10 @@ export class NightManager {
 
   // RETRY NIGHT, RESTART NIGHT and a night the house keeps: the inventory and
   // the house go back to how this night began, and it starts again.
+  // Under the dawn card tonight is won and saved already: that begins the next one.
   retryNight() {
     if (!this.active || !this.nightStart) return false;
+    if (this.ending === 'dawn') { this.startNight(this.state.night + 1); return true; }
     applySnapshot(this.state, this.nightStart);
     this.state.dead = false; this.state.caught = false;
     if (this.onRestore) this.onRestore();
@@ -221,7 +223,7 @@ export class NightManager {
       this.hud.showCard({
         kind: 'dawn', duration: DAWN_SECS,
         lines: [{ label: 'Cumbert', text: NIGHTS[n].dawn }],
-        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done at ${hourLabel(Math.min(5, Math.floor(this.errandHour)))}` },
+        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done at ${timeLabel(Math.min(this.errandHour, 5.99))}` },
       });
     } else {
       this._transT = REPLAY_SECS;

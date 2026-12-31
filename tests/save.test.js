@@ -36,7 +36,7 @@ test('everything survives a reload', () => {
   b.load();
   assert.deepEqual(b.data, a.data);
   assert.deepEqual(b.data, {
-    v: 1, furthestNight: 3, nightStart: snap,
+    v: 1, furthestNight: 3, nightStart: snap, escaped: false,
     settings: { brightness: 1, sensitivity: 1, volume: 0.3, fov: 74, invertY: true, crouchKey: 'ctrl' },
     stats: { deaths: 2, replays: 1, bestErrandTimes: { 2: 2.25 } },
   });
@@ -70,6 +70,25 @@ test('a new game keeps the settings and the furthest night but continues from it
 test('a lost snapshot still continues the furthest night, with what it needs', () => {
   const store = loaded({ v: 1, furthestNight: 4, nightStart: { n: 'x' } });
   assert.deepEqual(store.continueNight(), freshSnapshot(4));
+});
+
+test('a won run is remembered and offers nothing to continue, until the next night starts', () => {
+  const disk = fakeStorage(), a = new SaveStore(disk);
+  a.startNight(freshSnapshot(5));
+  a.recordEscape();
+  const b = new SaveStore(disk);
+  b.load();
+  assert.equal(b.data.escaped, true);
+  assert.equal(b.continueNight(), null);
+  b.startNight(freshSnapshot(2));
+  assert.equal(b.data.escaped, false);
+  assert.equal(b.continueNight().n, 2);
+});
+
+test('a save from before the win was stored still loads and continues', () => {
+  const old = loaded({ v: 1, furthestNight: 4, nightStart: freshSnapshot(4), stats: { deaths: 2 } });
+  assert.equal(old.data.escaped, false);
+  assert.equal(old.continueNight().n, 4);
 });
 
 test('corrupt data loads as the defaults', () => {

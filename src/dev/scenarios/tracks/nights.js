@@ -990,7 +990,7 @@ scenario('nights-odd-moments', (t) => {
   t.pressKey('KeyE'); t.step(DT, DT);
   t.expect(g.hud.cardKind(), 'the key taken on the stroke of six').toBe('dawn');
   t.expect(g.flow.save.continueNight().n, 'the night CONTINUE starts for somebody who quits under that card').toBe(3);
-  t.expect($('cardStats').textContent.includes('5 AM'), `and the card says when ("${$('cardStats').textContent}")`).toBe(true);
+  t.expect($('cardStats').textContent.includes('5:59 AM'), `and the card says when ("${$('cardStats').textContent}")`).toBe(true);
 });
 
 // ------------------------------------------------------------ two runs in a row
@@ -1058,7 +1058,7 @@ for (const seed of [1, 2]) scenario(`nights-anything-${seed}`, (t) => {
     wait() { t.step(Math.random() * 6, DT); },
     later() { if (!st.dead && !st.won) g.night.clock.skipTo(Math.min(5.999, g.night.clock.hour + Math.random())); },
     static() { const s = g.enemies.enemies.find((e) => e.type === 'sickle'); if (s) s.interfereT = 0; },
-    hide() { if (st.hidden) return; const s = some(w.hidingSpots); t.place(s.enter.x, s.enter.z, Math.atan2(s.enter.x - s.pos.x, s.enter.z - s.pos.z)); t.step(DT * 2, DT); t.pressKey('KeyE'); },
+    hide() { if (st.hidden) return; const s = some(w.hidingSpots); if (door('study').locked && w.roomAt(s.enter.x, s.enter.z) === 'study') return 'not behind a lock'; t.place(s.enter.x, s.enter.z, Math.atan2(s.enter.x - s.pos.x, s.enter.z - s.pos.z)); t.step(DT * 2, DT); t.pressKey('KeyE'); },
     die() { if (chance(0.4) && !st.paused && !g.hud.cardUp() && !g.story.isOpen()) { g.player.invuln = 0; g.player.takeDamage(1000, null); } },
     pause() { g.flow.pause(); t.step(DT, DT); if (!st.paused) return; if (chance(0.4)) { restart(); return 'and restart'; } g.flow.resume(); },
     reload() {           // what a page load does to the game: the save is read again and CONTINUE pressed

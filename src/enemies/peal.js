@@ -1,5 +1,5 @@
-// peal.js - PEAL, the phone-watch threat. Near-invisible to the eye and the
-// flashlight; it lives "on the line". You can only track it on the phone radar
+// peal.js - PEAL, the phone-watch threat. The eye finds nothing of it until it is
+// almost in reach, and only a glimmer then, flashlight or not; it lives "on the line". You can only track it on the phone radar
 // (a distinct cyan blip advancing toward you) and ward it off with the phone's
 // ward pulse before it reaches you. Its bell chime is the early warning, audible
 // without the phone and louder as it nears.
@@ -7,6 +7,8 @@
 import { Enemy } from './base.js';
 
 export const WARD_RANGE = 6;   // meters the phone's ward reaches
+const SEEN_AT = 6;             // meters: from here on there is nothing for the eye to see
+const GLIMMER = 0.3;           // how much of its light shows in arm's reach
 const PATIENCE = 8;            // seconds it listens at a hiding spot before it drifts off
 const DRIFT_TO = 16;           // how far off it drifts
 const GRACE = 2;               // seconds without a strike after the player comes out
@@ -31,6 +33,7 @@ export class Peal extends Enemy {
     const ang = Math.random() * Math.PI * 2;
     const r = 16 + Math.random() * 5;
     this.pos.set(px + Math.cos(ang) * r, 0, pz + Math.sin(ang) * r);
+    this.parts.core.material.opacity = 0;   // it may rest there a while before it moves again
     this.audio && this.audio.pealChime(this.pos.x, 1.4, this.pos.z, 0.1);
   }
 
@@ -50,8 +53,9 @@ export class Peal extends Enemy {
       this.pos.x += (dx / d) * step;
       this.pos.z += (dz / d) * step;
     }
-    // a faint shimmer, only really visible point-blank
-    this.parts.core.material.opacity = 0.03 + Math.max(0, 0.14 * (1 - d / 7));
+    // a faint glimpse close by, and nothing at all further off (body.js shows five times this)
+    const near = Math.max(0, Math.min(1, (SEEN_AT - d) / (SEEN_AT - this.attackRange)));
+    this.parts.core.material.opacity = GLIMMER / 5 * near ** 3;
     this.parts.core.position.set(0, 1.45 + Math.sin(ctx.time * 3) * 0.05, 0);
     this.group.position.set(this.pos.x, 0, this.pos.z);
 

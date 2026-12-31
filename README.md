@@ -63,7 +63,7 @@ Cumbert teaches all of this as you need it on Night 1.
 
 ## Who is in the house
 
-- **Peal** comes through the walls, and only the phone can see it. When its bell is close, raise the phone and ward it off.
+- **Peal** comes through the walls, and the eye finds it only when it is almost on you. When its bell is close, raise the phone and ward it off.
 - **Sickle** lives in the signal. When the screen fills with static the map is lying to you: reboot it.
 - **Jeyan** is big and charges in a straight line. When it stomps it has picked that line. Step to the side, not back.
 - **Cumshas** cannot be killed. It follows light and sound. Turn the flashlight off and hide.

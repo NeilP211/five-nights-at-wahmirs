@@ -315,9 +315,15 @@ body[data-mode="phone"] #interactPrompt { top: auto; bottom: 3%; left: calc(50% 
 body[data-mode="phone"] #weaponBar,
 body[data-mode="phone"] #subtitle,
 body[data-mode="phone"] #phonePip { opacity: 0; transition: none; }
+/* the raised phone fills the middle: the notices go down the left of it */
+body[data-mode="phone"] #toasts { top: 4.3rem; left: 1.4rem; transform: none; align-items: flex-start; max-width: max(9rem, 50vw - 32vh - 2.6rem); }
+body[data-mode="phone"] .toast { white-space: normal; }
 body[data-mode="paused"] #hud, body[data-mode="dead"] #hud, body[data-mode="won"] #hud, body[data-mode="title"] #hud,
 body[data-mode="card"] #hud, body[data-mode="caught"] #hud { visibility: hidden; }
 body[data-mode="reading"] #hud { opacity: 0.25; }
+/* nothing of the HUD behind the pause menu or the "Click to resume" screen */
+body:has(#pauseScreen:not(.hidden)) :is(#hud, #interactPrompt, #reticle),
+body:has(#lockGate:not(.hidden)) :is(#hud, #interactPrompt, #reticle) { visibility: hidden; }
 body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibility: hidden; }
 
 /* damage and low health, over the picture */

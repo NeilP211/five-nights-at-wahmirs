@@ -1,7 +1,7 @@
 // Tests for the night clock in src/core/clock.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { NightClock, hourLabel } from '../src/core/clock.js';
+import { NightClock, hourLabel, timeLabel } from '../src/core/clock.js';
 
 const FRAME = 1 / 60;
 const HOUR_SECS = { 1: 40, 2: 50, 3: 55, 4: 60, 5: 60 };
@@ -31,6 +31,10 @@ test('labels read 12 AM to 6 AM', () => {
   assert.equal(clock.label, '3 AM');
   assert.equal(clock.elapsed, 130);
   assert.equal(clock.hour, 3.25);
+});
+
+test('a time with its minutes', () => {
+  assert.deepEqual([0, 0.9, 1, 2.5, 5.999].map(timeLabel), ['12:00 AM', '12:54 AM', '1:00 AM', '2:30 AM', '5:59 AM']);
 });
 
 test('at 60 frames a second each hour is announced once, on the frame the label changes', () => {

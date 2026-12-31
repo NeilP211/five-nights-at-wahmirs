@@ -54,6 +54,12 @@ export class NightClock {
   get done() { return this.hour >= LAST_HOUR; }
 }
 
+// the same with its minutes: 0.9 is 12:54 AM
+export function timeLabel(hour) {
+  const m = Math.floor(hour * 60 + 1e-6);
+  return `${Math.floor(m / 60) || 12}:${String(m % 60).padStart(2, '0')} AM`;
+}
+
 export function hourLabel(hour) {
   return (Math.floor(hour) || 12) + ' AM';
 }

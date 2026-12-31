@@ -57,7 +57,7 @@ export const LESSONS = [
   {
     id: 'peal', nights: [1], once: true,
     when: (f) => f.phoneRaised && f.peal < ON_MAP,
-    text: 'The pale ringed dot on your map is Peal. It walks through walls, and only the phone sees it. That bell is Peal too.',
+    text: 'The pale ringed dot on your map is Peal. It walks through walls. Your eyes find it only when it is almost on you, so listen for its bell.',
   },
   {
     id: 'ward', nights: [1], again: 12,

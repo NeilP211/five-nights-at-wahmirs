@@ -38,7 +38,7 @@ const CAUGHT_BY = {
   },
   peal: {
     title: 'Peal reached you',
-    tip: 'Only the phone can see it. When the bell is close, raise the phone and ward it with the left mouse.',
+    tip: 'Your eyes find it only when it is almost on you. The phone shows it long before that: when the bell is close, raise it and ward with the left mouse.',
   },
   shambler: {
     title: 'A shambler caught you',
@@ -168,8 +168,10 @@ export class HUD {
     $('btnNewNo').addEventListener('click', () => { this.newConfirm.hidden = true; this.titleButtons.hidden = false; });
   }
 
-  // the title's buttons: CONTINUE NIGHT n when there is a save to continue
-  setTitle({ continueNight = 0 } = {}) {
+  // the title's buttons: CONTINUE NIGHT n when there is a save to continue;
+  // escaped: the last run was won, and the line under the name says so
+  setTitle({ continueNight = 0, escaped = false } = {}) {
+    if (escaped) this.startScreen.querySelector('.tagline').textContent = 'you got out, once';
     this._continueNight = continueNight;
     this.btnContinue.hidden = !continueNight;
     this.btnContinue.textContent = 'Continue Night ' + continueNight;
@@ -199,6 +201,7 @@ export class HUD {
 
   hideLoading() {
     this.setLoading(1);
+    this.startScreen.inert = false;   // until now neither Tab nor a click could reach its buttons
     this.loading.classList.add('done');
     setTimeout(() => this.loading.classList.add('hidden'), 750);
   }
@@ -330,15 +333,20 @@ export class HUD {
       sensitivity: range('sensRange', 'sensitivity', 'sensOut', (v) => v.toFixed(2)),
       volume: range('volRange', 'volume', 'volOut', pct),
       brightness: range('brightRange', 'brightness', 'brightOut', pct),
+      fov: range('fovRange', 'fov', 'fovOut', (v) => String(Math.round(v))),
     };
     this._crouchButtons = Array.from(document.querySelectorAll('#crouchSeg [data-crouch]'));
     for (const b of this._crouchButtons) {
       b.addEventListener('click', () => { this._paintCrouch(b.dataset.crouch); if (this.onSetting) this.onSetting('crouchKey', b.dataset.crouch); });
     }
+    this._invertButtons = Array.from(document.querySelectorAll('#invertSeg [data-invert]'));
+    for (const b of this._invertButtons) {
+      b.addEventListener('click', () => { const on = b.dataset.invert === 'true'; this._paintInvert(on); if (this.onSetting) this.onSetting('invertY', on); });
+    }
     // only the buttons act: the backdrop and the labels do nothing
     $('btnResume').addEventListener('click', () => this.onResume && this.onResume());
-    this._confirming($('btnRestart'), 'Restart Night', 'Click again to restart', () => this.onRestart && this.onRestart());
-    this._confirming($('btnQuit'), 'Quit to Title', 'Click again to quit', () => this.onQuit && this.onQuit());
+    this._confirming($('btnRestart'), () => (this._nextNight ? 'Start Night ' + this._nextNight : 'Restart Night'), () => 'Click again to ' + (this._nextNight ? 'start' : 'restart'), () => this.onRestart && this.onRestart());
+    this._confirming($('btnQuit'), () => 'Quit to Title', () => 'Click again to quit', () => this.onQuit && this.onQuit());
     this.btnFullscreen = $('btnFullscreen');
     this.btnFullscreen.addEventListener('click', () => this.onFullscreen && this.onFullscreen());
     document.addEventListener('fullscreenchange', () => {
@@ -349,10 +357,10 @@ export class HUD {
   // a button that asks for a second click before it throws the night away
   _confirming(btn, label, ask, action) {
     let timer = 0;
-    const reset = () => { clearTimeout(timer); btn.textContent = label; btn.classList.remove('armed'); };
+    const reset = () => { clearTimeout(timer); btn.textContent = label(); btn.classList.remove('armed'); };
     btn.addEventListener('click', () => {
       if (btn.classList.contains('armed')) { reset(); action(); return; }
-      btn.textContent = ask; btn.classList.add('armed');
+      btn.textContent = ask(); btn.classList.add('armed');
       timer = setTimeout(reset, 3500);
     });
     (this._resets = this._resets || []).push(reset);
@@ -363,6 +371,10 @@ export class HUD {
     document.getElementById('ctrlWarn').hidden = key !== 'ctrl';
   }
 
+  _paintInvert(on) {
+    for (const b of this._invertButtons) b.setAttribute('aria-pressed', String((b.dataset.invert === 'true') === on));
+  }
+
   // show the saved settings on the pause menu's controls
   setSettings(s) {
     for (const key in this._ranges) {
@@ -371,9 +383,12 @@ export class HUD {
       this._ranges[key].paint();
     }
     this._paintCrouch(s.crouchKey || 'c');
+    this._paintInvert(!!s.invertY);
   }
 
-  showPause() {
+  // nextNight: the restart button starts that night instead (the dawn card is up)
+  showPause({ nextNight = 0 } = {}) {
+    this._nextNight = nextNight;
     for (const reset of this._resets || []) reset();
     document.getElementById('pauseObjective').textContent = this._objText || 'Survive the night';
     this.pauseScreen.classList.remove('hidden');
