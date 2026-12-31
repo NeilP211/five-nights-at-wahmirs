@@ -69,9 +69,9 @@ export default {
     // back, and the marks of something dragged to the gate
     { kit: 'sheetedSettee', wall: 'e', at: 6.45, opts: { width: 1.7, seed: 37 }, collide: [1.7, 0.8] },
     { kit: 'portrait', on: 'wall', wall: 'e', at: 6.45, y: 2.05, width: 0.62, figure: 'woman', gouged: true, seed: 19, style: 'oval', askew: -0.05 },
-    { model: 'dining_chair_02', at: [4.45, 2.6], rot: 140, tilt: [-90, 0], y: 0.24, collide: [0.5, 1.0] },
+    { model: 'dining_chair_02', at: [4.45, 2.6], rot: 140, tilt: [-90, 0], y: 0.335, collide: [0.5, 1.0] },
     { kit: 'stain', kind: 'drag', at: [5.3, 3.3], rot: 76, size: [1.1, 3.0], seed: 8, opacity: 0.6 },
-    { kit: 'sheetedSettee', at: [5.0, 7.0], face: 'n', rot: -28, opts: { width: 0.92, seed: 12 }, collide: [0.9, 0.8] },
+    { kit: 'sheetedSettee', at: [4.95, 6.05], face: 'n', rot: -38, opts: { width: 0.92, seed: 12 }, collide: [0.9, 0.8] },
     { model: 'brass_vase_01', at: [6.2, 1.1], collide: false },
 
     // ---- cobwebs in every corner

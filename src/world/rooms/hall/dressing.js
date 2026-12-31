@@ -21,7 +21,7 @@ export default {
     { kit: 'portrait', on: 'wall', wall: 'e', at: -12.5, y: 1.9, width: 0.72, figure: 'woman', gouged: true, seed: 9, style: 'oval', askew: -0.05 },
     { kit: 'portrait', on: 'wall', wall: 'e', at: -14.9, y: 1.86, width: 0.7, figure: 'man', gouged: true, seed: 41, style: 'dark', askew: 0.04 },
     // one has come off its nail and leans where it fell
-    { kit: 'portrait', at: [1.74, -22.3], face: 'w', y: 0.47, tilt: [-11, 0], width: 0.66, figure: 'child', gouged: true, seed: 27, style: 'gilt' },
+    { kit: 'portrait', at: [1.75, -22.3], face: 'w', y: 0.425, tilt: [-11, 0], width: 0.66, figure: 'child', gouged: true, seed: 27, style: 'gilt' },
 
     // ---- furniture, in three groups down the walls. Nothing deep stands in
     // the middle of the hall or opposite another piece, and both walls are bare
@@ -37,7 +37,7 @@ export default {
     { model: 'wooden_candlestick', on: 'commode', at: [-0.2, 0.12] },
     { id: 'stand', model: 'side_table_tall_01', wall: 'e', at: -7.6 },
     { model: 'ceramic_vase_01', on: 'stand' },
-    { kit: 'mirror', wall: 'w', at: -10.45, opts: { width: 0.8, height: 1.9, cracked: true, seed: 4 }, tilt: [-4, 0] },
+    { kit: 'mirror', wall: 'w', at: -10.45, gap: 0.13, opts: { width: 0.8, height: 1.9, cracked: true, seed: 4 }, tilt: [-4, 0] },
     // halfway: the console with the lamp still burning on it
     { id: 'console', model: 'classicconsole_01', wall: 'w', at: -13.7 },
     { kit: 'photo', on: 'console', at: [-0.1, -0.02], rot: -14, figure: 'group5', seed: 8, gouged: true },

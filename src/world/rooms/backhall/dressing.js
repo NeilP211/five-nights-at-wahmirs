@@ -31,15 +31,15 @@ export default {
 
     // ---- north wall, east of the door: the shelves, the stand, and the
     // furniture that was carried out of the nursery and left under a sheet
-    { id: 'shelves', model: 'painted_wooden_shelves', wall: 'n', at: 3.05 },
-    { kit: 'portrait', on: 'wall', wall: 'n', at: 3.05, y: 2.0, width: 0.6, figure: 'child', gouged: true, seed: 33, style: 'dark', askew: 0.06 },
-    { id: 'stand', model: 'side_table_tall_01', wall: 'n', at: 4.05 },
+    { id: 'shelves', model: 'painted_wooden_shelves', wall: 'n', at: 2.9 },
+    { kit: 'portrait', on: 'wall', wall: 'n', at: 2.9, y: 2.0, width: 0.6, figure: 'child', gouged: true, seed: 33, style: 'dark', askew: 0.06 },
+    { id: 'stand', model: 'side_table_tall_01', wall: 'n', at: 3.7 },
     { note: 'backhall', on: 'stand', at: [0, 0], rot: 20 },
-    { kit: 'sheetedStack', wall: 'n', at: 5.75, opts: { width: 1.9, depth: 0.8, seed: 9 }, collide: [1.9, 0.8] },
+    { kit: 'sheetedStack', wall: 'n', at: 5.1, opts: { width: 1.5, depth: 0.75, seed: 9 }, collide: [1.5, 0.75] },
 
     // ---- south wall: the pictures taken down and stood against it
-    { kit: 'portrait', at: [-2.75, -26.4], face: 'n', y: 0.5, tilt: [-12, 0], width: 0.7, figure: 'woman', gouged: true, seed: 52, style: 'gilt' },
-    { kit: 'portrait', at: [-2.05, -26.37], face: 'n', y: 0.42, tilt: [-10, 0], rot: 4, width: 0.58, figure: 'man', gouged: true, seed: 53, style: 'dark' },
+    { kit: 'portrait', at: [-2.75, -26.26], face: 'n', y: 0.45, tilt: [-12, 0], width: 0.7, figure: 'woman', gouged: true, seed: 52, style: 'gilt' },
+    { kit: 'portrait', at: [-2.05, -26.23], face: 'n', y: 0.375, tilt: [-10, 0], rot: 3, width: 0.58, figure: 'man', gouged: true, seed: 53, style: 'dark' },
 
     // ---- west end: the chair somebody sat in at the window
     { model: 'rockingchair_01', at: [-5.5, -27.65], face: 'w', rot: 14 },
@@ -47,8 +47,8 @@ export default {
     { kit: 'books', at: [-4.95, -28.55], rot: 60, opts: { count: 4, seed: 21 } },
 
     // ---- east end: the boards went up from inside
-    { model: 'wooden_ladder_02', at: [6.15, -28.55], rot: 100 },
-    { model: 'wooden_bucket_01', at: [6.3, -26.7], collide: false },
+    { model: 'wooden_ladder_02', at: [6.2, -26.7], rot: 82 },
+    { model: 'wooden_bucket_01', at: [5.6, -26.5], collide: false },
 
     // ---- decay
     { kit: 'papers', at: [-2.9, -27.2], opts: { count: 6, radius: 0.6, seed: 17 } },
