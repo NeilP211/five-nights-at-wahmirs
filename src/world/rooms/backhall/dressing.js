@@ -11,7 +11,7 @@ export default {
     { kit: 'rug', at: [0, -27.75], rot: 90, opts: { width: 1.2, length: 9.6, rumple: 0.4, seed: 7 }, rug: { runner: true, palette: 'green', seed: 9, decay: 0.75, repeat: 4 } },
 
     // ---- the sealed nursery door
-    { id: 'chair', model: 'dining_chair_02', at: [0.15, -28.8], rot: 6, tilt: [-12, 0] },
+    { id: 'chair', model: 'dining_chair_02', at: [0.15, -28.8], y: 0.07, rot: 6, tilt: [-12, 0] },
     { model: 'hero_porcelain_doll', on: 'chair', at: [0, 0.06] },
     { kit: 'vigil', at: [0.15, -28.72], opts: { count: 8, radius: 0.5, arc: 200, seed: 11 } },
     { kit: 'matchbox', at: [-0.55, -28.5], rot: 35 },

@@ -10,7 +10,7 @@ export default {
     // ---- the crib and the vigil round it
     { kit: 'rug', at: [0, -33.9], opts: { width: 2.8, length: 3.4, rumple: 0.7, seed: 12 }, rug: { palette: 'blue', seed: 14, decay: 0.75 } },
     { id: 'crib', model: 'hero_crib', at: [0, -34.3] },
-    { model: 'hero_nail_doll', on: 'crib', at: [0.2, 0], y: 0.45, rot: 20 },
+    { model: 'hero_nail_doll', on: 'crib', at: [0.2, 0], y: 0.325, rot: 20 },
     { kit: 'mobile', on: 'ceiling', at: [0.1, -34.3], opts: { drop: 1.1, seed: 2 } },
     { model: 'rockingchair_01', at: [1.6, -33.35], face: 'w', rot: -24 },
     { kit: 'candleHuddle', at: [-1.02, -34.3], opts: { count: 4, seed: 2 } },
