@@ -22,6 +22,7 @@ import { loadTexture } from '../assets.js';
 import extraA from './kits/extra-a.js';
 import extraB from './kits/extra-b.js';
 import extraC from './kits/extra-c.js';
+import { candle as waxCandle, waxMaterial } from './kits/wax.js';
 
 const PI = Math.PI;
 
@@ -204,7 +205,8 @@ export const KITS = {
     use: { canvas: 'portrait:' + JSON.stringify({ figure: item.figure || 'group5', seed: item.seed || 1, scratchedEyes: !!item.gouged, tilt: 0 }) },
   }),
   mirror: softPiece(soft.mirror, true),
-  candle: softPiece(soft.candleStub),
+  // a stub that burned down where it was stuck: opts { height, radius, seed, pool } (kits/wax.js)
+  candle: (item) => ({ slots: { wax: waxCandle({ height: 0.081, pool: 0.042, ...(item.opts || {}) }) } }),
   matchbox: softPiece(soft.matchbox),
   keyHook: softPiece(soft.keyOnHook),
 
@@ -273,6 +275,7 @@ const MAKERS = {
   copper: () => std({ color: 0xb5693e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.6 }),
   rust: () => std({ ...scan('metal', 'rusty_metal_02', 0.8), color: 0x9a5a3a, roughness: 0.95 }),
   ceramic: () => std({ color: 0xcfc9b6, roughness: 0.34 }),
+  wax: () => waxMaterial(),
   enamel: () => std({ color: 0xd6d1c0, roughness: 0.3, metalness: 0.04 }),
   water: () => std({ color: 0x14241d, roughness: 0.08, metalness: 0.3, envMapIntensity: 1 }),
   glass: () => std({ color: 0x1a2227, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide }),

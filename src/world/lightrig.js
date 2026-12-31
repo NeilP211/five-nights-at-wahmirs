@@ -2,6 +2,7 @@
 // renderer.shadowMap. Light counts and the number of spot maps stay fixed.
 import * as THREE from 'three';
 import { place, mergeSlots } from './archkit.js';
+import { candle } from './kits/wax.js';
 
 const { clamp, smoothstep } = THREE.MathUtils;
 const tau = Math.PI * 2;
@@ -307,7 +308,9 @@ function fitting() {
 }
 
 function taper(m,x,y,z,h,n=7) {
-  m.turn('wax',[[.018,0],[.017,h-.006],[.012,h],[0,h-.004]],n,x,y,z);
+  // The same wax as the stubs about the house (kits/wax.js): a hollow top, a wick up into the flame, a run
+  // or two. It is one of the glowing parts, since the wax under a flame glows and stops when the flame does.
+  m.add('taper',candle({ height:h, radius:.0175, seed:Math.round(1e3*(x+y+z+h)), lit:true, tint:0xc9bb98 }),x,y,z,true);
   m.turn('flame',[[0,0],[.013,.013],[.01,.031],[0,.066]],n,x,y+h,z,true);
 }
 

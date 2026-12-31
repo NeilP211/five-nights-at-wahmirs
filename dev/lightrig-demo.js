@@ -217,7 +217,7 @@ function build(mat,rig) {
     shader.fragmentShader = shader.fragmentShader.replace('#include <lights_pars_begin>',lights);
   };
   const glow = {
-    flame:[0xffb657,5], opal:[0xffb56a,2.6], fabric:[0xff9e54,1.95], ember:[0xff4308,2],
+    flame:[0xffb657,5], opal:[0xffb56a,2.6], fabric:[0xff9e54,1.95], ember:[0xff4308,2], taper:[0xff9a4a,.5],
   };
 
   function fixture(room,kind,model,x,y,z,yaw,options) {

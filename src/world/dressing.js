@@ -262,8 +262,8 @@ function fetchModel(name) {
 // one-off fixes to a model's shared materials
 function tweak(name, template) {
   if (name === 'brass_candleholders') {
-    template.traverse((o) => {            // the candles in this house are not lit
-      if (o.isMesh && /flame/i.test(o.material.name)) { o.material.emissiveIntensity = 0; o.material.color.set(0x1a1410); }
+    template.traverse((o) => {            // the candles in this house are not lit: unlit, the model's flames are black slabs
+      if (o.isMesh && /flame/i.test(o.material.name)) o.visible = false;
     });
   }
   if (name === 'dining_table') {

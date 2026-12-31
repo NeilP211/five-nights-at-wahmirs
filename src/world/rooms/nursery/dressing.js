@@ -7,23 +7,23 @@
 export default {
   room: 'nursery',
   items: [
-    // ---- the crib and the vigil round it
+    // ---- the crib and the vigil round it (the candles stand on the rug: y is its thickness)
     { kit: 'rug', at: [0, -33.9], opts: { width: 2.8, length: 3.4, rumple: 0.7, seed: 12 }, rug: { palette: 'blue', seed: 14, decay: 0.75 } },
     { id: 'crib', model: 'hero_crib', at: [0, -34.3] },
     { model: 'hero_nail_doll', on: 'crib', at: [0.2, 0], y: 0.325, rot: 20 },
     { kit: 'mobile', on: 'ceiling', at: [0.1, -34.3], opts: { drop: 1.1, seed: 2 } },
     { model: 'rockingchair_01', at: [1.6, -33.35], face: 'w', rot: -24 },
-    { kit: 'candleHuddle', at: [-1.02, -34.3], opts: { count: 4, seed: 2 } },
+    { kit: 'candleHuddle', at: [-1.02, -34.3], y: 0.014, opts: { count: 4, seed: 2 } },
     { model: 'wooden_candlestick', at: [-1.0, -33.8] },
-    { kit: 'candleHuddle', at: [-0.72, -33.4], opts: { count: 5, seed: 5 } },
-    { kit: 'candleHuddle', at: [-0.2, -33.2], opts: { count: 3, seed: 9 } },
+    { kit: 'candleHuddle', at: [-0.72, -33.4], y: 0.014, opts: { count: 5, seed: 5 } },
+    { kit: 'candleHuddle', at: [-0.2, -33.2], y: 0.014, opts: { count: 3, seed: 9 } },
     { model: 'wooden_candlestick', at: [0.1, -33.16] },
-    { kit: 'candleHuddle', at: [0.42, -33.28], opts: { count: 5, seed: 14 } },
-    { kit: 'candleHuddle', at: [0.95, -33.95], opts: { count: 3, seed: 21 } },
-    { kit: 'candleHuddle', at: [0.98, -34.55], opts: { count: 4, seed: 27 } },
+    { kit: 'candleHuddle', at: [0.42, -33.28], y: 0.014, opts: { count: 5, seed: 14 } },
+    { kit: 'candleHuddle', at: [0.95, -33.95], y: 0.014, opts: { count: 3, seed: 21 } },
+    { kit: 'candleHuddle', at: [0.98, -34.55], y: 0.014, opts: { count: 4, seed: 27 } },
     { model: 'wooden_candlestick', at: [0.8, -35.0] },
-    { kit: 'candleHuddle', at: [-0.1, -35.2], opts: { count: 4, seed: 33 } },
-    { kit: 'candleHuddle', at: [-0.85, -34.98], opts: { count: 4, seed: 40 } },
+    { kit: 'candleHuddle', at: [-0.1, -35.2], y: 0.014, opts: { count: 4, seed: 33 } },
+    { kit: 'candleHuddle', at: [-0.85, -34.98], y: 0.014, opts: { count: 4, seed: 40 } },
 
     // ---- the toys, where they were left
     { model: 'hero_rocking_horse', at: [2.6, -31.5], rot: -40 },

@@ -27,18 +27,12 @@
 import * as THREE from 'three';
 import * as soft from '../softkit.js';
 import * as cellar from '../cellarkit.js';
-import { place, mergeSlots } from '../archkit.js';
+import { mergeSlots } from '../archkit.js';
+import { candle } from './wax.js';
 
 function randomSource(seed) {
   let n = seed >>> 0;
   return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
-}
-
-function tinted(g, hex) {
-  const c = new THREE.Color(hex), a = new Float32Array(g.attributes.position.count * 3);
-  for (let i = 0; i < a.length; i += 3) c.toArray(a, i);
-  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
-  return g;
 }
 
 // decades of dust and damp on a sheet: yellowed, and dirtier in the folds near the floor
@@ -89,14 +83,11 @@ function vigil(item) {
     const a = -arc / 2 + arc * (n > 1 ? i / (n - 1) : 0.5) + (rand() - 0.5) * 0.12;
     const x = Math.sin(a) * r * (0.92 + rand() * 0.16), z = Math.cos(a) * r * (0.92 + rand() * 0.16);
     const h = 0.025 + rand() * 0.1;
-    const m = new THREE.Matrix4().makeRotationY(rand() * 6.28).setPosition(x, 0.004, z);
-    parts.push(place(soft.candleStub({ height: h, seed: 1 + Math.floor(rand() * 90) }), m));
-    // the wax that ran off it
-    const pool = new THREE.CylinderGeometry(0.04 + rand() * 0.025, 0.05 + rand() * 0.03, 0.006, 11);
-    pool.scale(1, 1, 0.75 + rand() * 0.4).rotateY(rand() * 3).translate(x + (rand() - 0.5) * 0.03, 0.003, z + (rand() - 0.5) * 0.03);
-    parts.push({ fabric: tinted(pool, 0xd8bd8a) });
+    const m = new THREE.Matrix4().makeRotationY(rand() * 6.28).setPosition(x, 0, z);
+    // each in the wax that ran off it
+    parts.push({ wax: candle({ height: h, radius: 0.021 + rand() * 0.008, seed: 1 + Math.floor(rand() * 90), pool: 0.04 + rand() * 0.025 }).applyMatrix4(m) });
   }
-  return { slots: mergeSlots(parts), use: { fabric: 'plaster' } };   // wax, not cloth
+  return { slots: mergeSlots(parts) };
 }
 
 function rubble(item) {

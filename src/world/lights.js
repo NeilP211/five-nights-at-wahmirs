@@ -31,6 +31,7 @@ import {
   candleFixture, bulbFixture, fluorescentFixture, fireGlow,
 } from './lightrig.js';
 import { place, mergeSlots } from './archkit.js';
+import { waxMaterial, taperMaterial } from './kits/wax.js';
 import { H, WT, ROOMS, LINKS, DOOR_H, doorSpecs, doorHang } from './layout.js';
 import { image } from '../gfx.js';
 import { clip, WAYS, MOON_DECAY, patched, patchLightShaders } from './lightshader.js';
@@ -167,7 +168,7 @@ function bodyMaterials() {
   });
   return {
     metal, glass,
-    wax: std(0xd9c9a2, 0.62),
+    wax: waxMaterial(),            // the candles of a fitting that never lights (kits/wax.js)
     socket: std(0x1c1614, 0.6),
     paintWood: std(0xb9b19c, 0.82),
     binding: std(0x4a2a1c, 0.8),
@@ -180,6 +181,7 @@ function bodyMaterials() {
 const GLOW = { flame: [0xffb657, 5], opal: [0xffb56a, 2.6], fabric: [0xff9e54, 1.95], ember: [0xff4308, 2.2] };
 
 function glowMaterial(slot, kind, color) {
+  if (slot === 'taper') return taperMaterial();   // a burning candle: wax that takes the room's light and glows under its own flame
   let [hex, power] = GLOW[slot] || GLOW.opal;
   if (color != null && slot !== 'ember') hex = color;
   if (slot === 'opal' && kind === 'bulb') power = 4.5;
@@ -229,7 +231,7 @@ function addFixture(world, L, room, d, bodies) {
 
   bodies.push(place(model.slots, matrix));
   if (d.dead) {
-    for (const g of Object.values(place(model.glowSlots, matrix))) bodies.push({ dead: g });
+    for (const [slot, g] of Object.entries(place(model.glowSlots, matrix))) bodies.push({ [slot === 'taper' ? 'wax' : 'dead']: g });   // its candles are still wax
     return null;
   }
   const glow = [];
