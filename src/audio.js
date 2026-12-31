@@ -1721,23 +1721,24 @@ export class AudioEngine {
     if (!this.ready) return;
     if (this._shot('jeyanRoar', { pos: [x, 1.6, z], volume, rate })) return;
     const ctx = this.ctx, t = this.now();
-    const v = this._voice(x, 1.6, z, 'creatures', dB(5), 0.4);
+    const v = this._voice(x, 1.6, z, 'creatures', volume * dB(5), 0.4);
+    const after = (secs) => t + secs / rate;      // faster and higher together, as the recording is
     // every saw goes through the filter and then ONE envelope with a release
     // (they used to bypass it at full scale and stop dead with a click)
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(1400, t); lp.frequency.exponentialRampToValueAtTime(500, t + 0.9);
+    lp.frequency.setValueAtTime(1400 * rate, t); lp.frequency.exponentialRampToValueAtTime(500 * rate, after(0.9));
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.exponentialRampToValueAtTime(0.22, t + 0.04);
-    g.gain.setValueAtTime(0.22, t + 0.75);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+    g.gain.setValueAtTime(0.22, after(0.75));
+    g.gain.exponentialRampToValueAtTime(0.0001, after(1.2));
     lp.connect(g); g.connect(v.input);
     for (const f of [60, 63, 90, 181]) {
       const o = ctx.createOscillator(); o.type = 'sawtooth';
-      o.frequency.setValueAtTime(f * 1.4, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.5);
-      o.connect(lp); o.start(t); o.stop(t + 1.25);
+      o.frequency.setValueAtTime(f * rate * 1.4, t); o.frequency.exponentialRampToValueAtTime(f * rate, after(0.5));
+      o.connect(lp); o.start(t); o.stop(after(1.25));
     }
-    setTimeout(() => this._dropVoice(v), 1600);
+    setTimeout(() => this._dropVoice(v), 1600 / rate);
   }
 
   // Legacy entry point. One shriek used to mean three things; the callers'
