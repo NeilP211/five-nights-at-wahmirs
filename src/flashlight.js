@@ -1,6 +1,6 @@
 // flashlight.js - the player's flashlight: the kit's spot on the camera with
-// its own beam cookie and near field, the battery drain, the dying flicker,
-// the dim while the phone is up, and the toggle. Owned by the Player.
+// its own beam cookie and near field, the dust in it, the battery drain, the
+// dying flicker, the dim while the phone is up, and the toggle. Owned by the Player.
 //
 // The light is never hidden: off is intensity zero, so the number of lights the
 // shaders are built for never changes and toggling it never recompiles one.
@@ -8,6 +8,8 @@
 import * as THREE from 'three';
 import { Flashlight as Torch } from './world/lightrig.js';
 import { patched } from './world/lightshader.js';
+import { createDust } from './world/atmosphere.js';
+import { image } from './gfx.js';
 
 const BATTERY_DRAIN = 100 / 180;   // percent per second with the light on (3 minutes a cell)
 const LOW = 20;                    // percent below which the beam dims and flickers
@@ -70,6 +72,11 @@ export class Flashlight {
     this.target = this.light.target;
     this.baseIntensity = this.torch.strength;
 
+    if (!image.software) {
+      this.dust = createDust(this.light);   // the motes that hang in the beam
+      camera.add(this.dust.points);
+    }
+
     this.time = 0;
     this._last = new THREE.Vector3().copy(camera.position);
   }
@@ -118,5 +125,6 @@ export class Flashlight {
     this.torch.update(dt, t, { moving });
     // no shadow map is drawn for a light that is out
     this.light.shadow.autoUpdate = this.light.intensity > 0;
+    if (this.dust) this.dust.update(t, this.light.intensity / this.baseIntensity);
   }
 }

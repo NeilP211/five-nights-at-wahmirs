@@ -97,7 +97,7 @@ const POINT_INFO = `vec3 lVector = pointLight.position - geometryPosition;
 const NEAR_FLOOR = 0.32, NEAR_REACH = 2.7;
 // The shoulder: up to KNEE a surface's light is untouched, past it the rest is
 // squeezed into SPAN. Diffuse and highlight each have their own.
-const KNEE = 0.32, SPAN = 0.4, GLOSS_KNEE = 0.1, GLOSS_SPAN = 0.3;
+const KNEE = 0.28, SPAN = 0.32, GLOSS_KNEE = 0.1, GLOSS_SPAN = 0.3;
 const SHOULDER_GLSL = `
 	vec3 beamShoulder( const in vec3 c, const in float knee, const in float span ) {
 		float peak = max( c.r, max( c.g, c.b ) ), over = max( peak - knee, 0.0 );
