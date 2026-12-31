@@ -7,6 +7,8 @@
     "test": "node --test",
     "smoke": "node tools/smoke.mjs",
     "scenarios": "node tools/scenarios.mjs",
-    "contrast": "node tools/contrast.mjs"
+    "contrast": "node tools/contrast.mjs",
+    "readme-shots": "node tools/readme-shots.mjs",
+    "fresh-clone": "bash tools/fresh-clone.sh"
   }
 }

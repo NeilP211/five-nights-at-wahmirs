@@ -29,7 +29,7 @@ if [ -n "$(git -C "$root" status --porcelain)" ]; then echo 'note: uncommitted c
 git clone --quiet --no-local "$root" "$tmp/game"
 cd "$tmp/game"
 git -c advice.detachedHead=false checkout --quiet "$head"
-echo "clone of ${head:0:7}: $(git ls-files | wc -l | tr -d ' ') files, $(du -sh --exclude=.git . 2>/dev/null | cut -f1 || du -sh -I .git . | cut -f1) of files, $(du -sh .git | cut -f1) of history"
+echo "clone of ${head:0:7}: $(git ls-files | wc -l | tr -d " ") files, $(du -sk -I .git . 2>/dev/null || du -sk --exclude=.git .) $(du -sk .git)" | awk '{ printf "%s %s %s %s %s %.0f MB of files, %.0f MB of history\n", $1, $2, $3, $4, $5, $6 / 1024, $8 / 1024 }'
 
 failed=0
 if npm test >"$tmp/test.log" 2>&1; then echo "PASS  unit tests ($(grep -E '^(#|ℹ) pass' "$tmp/test.log" | grep -oE '[0-9]+') passed)"
@@ -74,14 +74,14 @@ const check = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); i
     });
 
     const t0 = Date.now();
-    await page.goto(home + '/');
-    await page.waitForFunction(() => document.getElementById('loading').classList.contains('hidden'), null, { timeout: 90000 });
+    await page.goto(home + '/', { waitUntil: 'commit', timeout: 60000 });
+    await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('hidden'), null, { timeout: 180000 });
     check(true, `the loading screen finishes (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
     const failed = await page.evaluate(() => import('/src/loading.js').then((m) => m.loading.failed));
     check(!failed.length, 'every model, texture and sound arrived' + (failed.length ? ': not ' + failed.join(', ') : ''));
 
     await page.click('#btnNew');
-    const playing = await page.waitForFunction(() => window.__wahmirs.flow.mode() === 'playing', null, { timeout: 30000 }).then(() => true, () => false);
+    const playing = await page.waitForFunction(() => window.__wahmirs.flow.mode() === 'playing', null, { timeout: 60000 }).then(() => true, () => false);
     check(playing, 'NEW GAME starts Night 1 with the mouse captured');
     const at = () => page.evaluate(() => { const g = window.__wahmirs; return { x: g.camera.position.x, z: g.camera.position.z, frame: g.frame, night: g.state.night, lock: !!document.pointerLockElement }; });
     const a = await at();

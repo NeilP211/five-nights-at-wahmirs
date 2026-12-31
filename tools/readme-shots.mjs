@@ -68,15 +68,29 @@ let browser = null;
 let code = 1;
 const errors = [];
 
+// Google Fonts answers the same request with one of two builds of the fonts, at
+// random, and their letters differ by a shade. Ask until it is the plain one.
+let fontCss = null;
+async function plainFonts(route) {
+  for (let i = 0; i < 30 && !fontCss; i++) {
+    const css = await (await route.fetch()).text();
+    if (!css.includes('/l/font?')) fontCss = css;
+  }
+  if (!fontCss) throw new Error('Google Fonts never sent the plain build of the fonts');
+  await route.fulfill({ contentType: 'text/css; charset=utf-8', body: fontCss, headers: { 'access-control-allow-origin': '*' } });
+}
+
 // One fresh page per picture, so none depends on the ones before it.
 async function take(name) {
   const s = SHOTS[name];
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
+  page.setDefaultTimeout(180000);   // a busy machine is slow, not broken
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message || e}`));
   page.on('console', (m) => {
     const url = m.location().url || '';
     if (m.type() === 'error' && !url.endsWith('/favicon.ico')) errors.push(`${name}: ${m.text()} ${url}`);   // a tab icon is not in the picture
   });
+  await page.route('https://fonts.googleapis.com/**', plainFonts);
   await page.addInitScript((seed) => {
     let a = seed >>> 0;
     Math.random = () => {   // mulberry32
@@ -93,11 +107,11 @@ async function take(name) {
       hold(ms) { held = ms; },
     };
   }, seed);
-  await page.goto(`http://127.0.0.1:${port}/?dev=1`);
-  await page.waitForFunction(() => window.__wahmirs, null, { timeout: 60000 });
+  await page.goto(`http://127.0.0.1:${port}/?dev=1`, { waitUntil: 'commit' });
+  await page.waitForFunction(() => window.__wahmirs, null);
   await page.evaluate(() => window.__wahmirs.loaded);
   await page.waitForLoadState('networkidle');
-  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });   // these run on the wall clock, and text is drawn differently mid-fade
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; }' });   // these run on the wall clock
   await page.evaluate(() => {
     const g = window.__wahmirs;
     g.sim.paused = true; g.sim.time = 0;
@@ -105,6 +119,11 @@ async function take(name) {
     window.__shots.reseed();
     g.dev.enabled = false; g.dev.panel.style.display = 'none';   // not part of what a player sees
     document.getElementById('loading').style.display = 'none';   // it fades on the wall clock
+    // Of two surfaces that touch, the one drawn last shows. three.js draws in the
+    // order the models arrived over the network, so sort by what they are instead.
+    const same = (a, b) => a.geometry.attributes.position.count - b.geometry.attributes.position.count || a.object.matrixWorld.elements[12] - b.object.matrixWorld.elements[12];
+    g.renderer.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z || same(a, b));
+    g.renderer.setTransparentSort((a, b) => a.renderOrder - b.renderOrder || b.z - a.z || same(a, b));
   });
 
   const run = async (secs) => {   // the game moves on, then is drawn
@@ -117,7 +136,7 @@ async function take(name) {
       }
       return g.frame + 3;
     }, Math.round(secs * 60));
-    await page.waitForFunction((f) => window.__wahmirs.frame >= f, target, { timeout: 30000 });
+    await page.waitForFunction((f) => window.__wahmirs.frame >= f, target);
   };
 
   if (!s.title) {
