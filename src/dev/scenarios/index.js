@@ -38,6 +38,7 @@ const TRACKS = [
   ['hide', () => import('./tracks/hide.js')],
   ['hands', () => import('./tracks/hands.js')],
   ['sound', () => import('./tracks/sound.js')],
+  ['tune', () => import('./tracks/tune.js')],
   ['bash-careful', () => import('./tracks/bash-careful.js')],
   ['bash-reckless', () => import('./tracks/bash-reckless.js')],
   ['bash-hider', () => import('./tracks/bash-hider.js')],
