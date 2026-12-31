@@ -74,6 +74,9 @@ const STRIDES = {
   cumshas: { length: 1.15, sound: 'cumshasStep', volume: 0.8 },
   shambler: { length: 0.62, sound: 'shamblerStep', volume: 1 },
 };
+// a clap would cover these through a wall, so thunder drops to HUSHED while one is this near
+const WARNS = ['cumshas', 'jeyan', 'shambler', 'peal'];
+const HUSH_WITHIN = 12, HUSHED = 0.3;
 const ASLEEP = {};              // what _shot() returns for a sound it dropped
 
 const dB = (v) => Math.pow(10, v / 20);
@@ -121,6 +124,7 @@ export class AudioEngine {
     this._paneAt = null;          // the window the near rain comes from
     this._houseNoise = null;      // the last kind of house noise
     this._strides = new WeakMap();
+    this._warnedAt = -Infinity;   // when a creature with a warning was last near
     this._wokeAt = -Infinity;
     this._offline = false;
     this.ended = false;           // an end screen is up: nothing new starts by itself
@@ -213,6 +217,9 @@ export class AudioEngine {
     this.ambientGain = ctx.createGain();
     this.ambientGain.gain.value = 0.0;
     this.ambientGain.connect(this.bus.ambience.dry);
+
+    this._thunder = ctx.createGain();
+    this._thunder.connect(this.ambientGain);
 
     this.bioGain = ctx.createGain();
     this.bioGain.gain.value = 0.9;
@@ -423,6 +430,7 @@ export class AudioEngine {
     if (this._occT <= 0) {
       this._occT = 0.1;
       for (const h of this._loops) this._place(h.voice, false);
+      this._hushThunder(t);
     }
     if (this.house) this.house.update(dt);
   }
@@ -705,6 +713,8 @@ export class AudioEngine {
     pane.gain.gain.setTargetAtTime(win && this._paneAt === win ? pane.base * Math.sqrt(near) : 0, t, moved ? 0.12 : 0.3);
   }
 
+  _hushThunder(t) { this._thunder.gain.setTargetAtTime(t - this._warnedAt < 0.5 ? HUSHED : 1, t, 0.3); }
+
   // Thunder, `delay` seconds after a flash. A short delay is a near strike: a
   // clap, and it gets more of itself through the walls. A long one is a roll.
   // It is always the other side of a wall or a window, so it is always muffled.
@@ -714,7 +724,7 @@ export class AudioEngine {
     const far = smooth(0.4, 2.7, delay), near = this.weather.near;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5;
     lp.frequency.value = (320 + 900 * near) * (1 - 0.4 * far);
-    lp.connect(this.ambientGain);
+    lp.connect(this._thunder);
     const volume = (0.7 + 0.5 * near) * (1 - 0.45 * far);
     const src = this._shot(delay < 1.3 ? 'thunderClap' : 'thunderRoll', { through: lp, at, volume, rate: 1 - 0.08 * far });
     if (src) { src.addEventListener('ended', () => lp.disconnect()); return; }
@@ -1699,9 +1709,10 @@ export class AudioEngine {
   // Once a frame for each creature: a footfall every stride it has really walked,
   // from where its feet are. Jeyan stomps on his own (jeyanStep).
   stride(creature) {
-    const how = STRIDES[creature.type];
-    if (!this.ready || !how) return;
-    const { x, y, z } = creature.pos;
+    if (!this.ready) return;
+    const how = STRIDES[creature.type], { x, y, z } = creature.pos;
+    if (WARNS.includes(creature.type) && Math.hypot(x - this._lpos.x, z - this._lpos.z) < HUSH_WITHIN) this._warnedAt = this.now();
+    if (!how) return;
     let s = this._strides.get(creature);
     if (!s) this._strides.set(creature, s = { x, z, d: 0 });
     const d = Math.hypot(x - s.x, z - s.z);

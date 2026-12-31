@@ -51,6 +51,26 @@ scenario('sound-thunder', async (t) => {
   t.expect(new Set(heard).size, 'different thunders').toBeGreaterThan(2);
 });
 
+scenario('sound-thunder-gives-way', async (t) => {
+  const g = await begin(t, { seed: 22 });
+  t.freezeNight(); t.clearEnemies();
+  t.place(0, 0, 0);
+  const level = async () => {
+    for (let i = 0; i < 20; i++) { t.step(0.1); await wait(100); }
+    return g.audio._thunder.gain.value;
+  };
+  const alone = await level();
+  const e = t.spawn('jeyan', 0, -7);
+  e.behave = () => {};           // it only has to be there
+  const near = await level();
+  e.pos.z = -24;
+  const far = await level();
+  t.info('thunder', [alone, near, far].map((v) => +v.toFixed(2)));
+  t.expect(alone, 'thunder with nobody about').toBeGreaterThan(0.95);
+  t.expect(near, 'thunder with Jeyan 7 m away').toBeLessThan(0.4);
+  t.expect(far, 'thunder once he is far off').toBeGreaterThan(0.9);
+});
+
 scenario('sound-rain-by-room', async (t) => {
   const g = await begin(t, { seed: 12 });
   t.freezeNight(); t.clearEnemies();
