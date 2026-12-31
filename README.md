@@ -1,109 +1,127 @@
-# FIVE NIGHTS AT WAHMIRS
+# Five Nights at Wahmirs
 
-A first-person survival-horror game that runs entirely in the browser. No engine, no build step: Three.js over a CDN, a single `index.html`, and a few ES modules. Walls, floors, wood, metal and tile use photo-scanned CC0 PBR textures from Poly Haven (in `textures/`, with a night HDRI for lighting); creature flesh and stains are generated in canvas, and every sound is synthesized in the Web Audio API.
+A first-person horror game that runs in the browser. You take shelter in a decaying Victorian house where five Wahmirs used to live; something they ate turned four of them into monsters, and the fifth, Cumbert, texts you on the phone you found and tries to get you through five nights and out.
 
-You stumble into the decaying mansion of the **Wahmirians** - a rare, secretive species. Five of them lived here. One night a batch of strange gummies drove every wahmirian who ate them irreversibly insane, warping mind and body into the things that now stalk these halls. Only one refused: **Cumbert**. He survived sane, could not save the others, and could not leave. Now he tries to help anyone who wanders in get out before the rest catch them. You have five nights.
+![Jeyan walks down the long hall into the flashlight](docs/creature.jpg)
 
-> The dark is the monster. The phone is your second pair of eyes, and looking at it means you are not watching the room. That trade is the whole game.
+## Play it
 
-![The phone on a night](docs/screen-phone.png)
-
-## Run it
-
-It is static. Use the bundled no-cache dev server so the browser always loads fresh code:
+You need Python 3 and a computer with a keyboard and a mouse. There is nothing to build or install, but the page fetches three.js and two fonts from the internet.
 
 ```bash
+git clone https://github.com/NeilP211/five-nights-at-wahmirs.git
 cd five-nights-at-wahmirs
-python3 serve.py            # http://localhost:8137
-# open in desktop Chrome, hard-refresh once (Cmd+Shift+R)
+python3 serve.py
 ```
 
-Headphones on, lights off. Click to enter (it goes fullscreen).
+Open <http://localhost:8137> and press NEW GAME. Headphones on, lights off. F11 is fullscreen.
 
-Developer panel and test keys: open `http://localhost:8137/?dev=1` (backtick hides the panel). Without `?dev=1` players never see it.
+Opening `index.html` as a file does not work: browsers only load the game's modules and models from a server.
 
-Run the rule tests with `npm test` (Node 18 or newer, nothing to install).
+**Browser:** a recent desktop browser with WebGL 2. The game is built and tested in Chromium on a Mac, so Chrome and Edge are the safe choice. Firefox 148 loads it and starts Night 1 correctly, but nobody has played it through there, and Safari has not been tried. It does not run on phones or tablets.
 
-`npm run smoke` plays Nights 1 to 5 in headless, muted Chromium (through `?dev=1&smoke=1`) and fails on any console error, a stalled frame loop, a night that does not hand over or a missing escape screen. It needs Playwright once: `npm i --no-save playwright && npx playwright install chromium`.
+![The title screen, with the controls](docs/title.jpg)
 
 ## Controls
 
+| | Key | What it does |
+|---|---|---|
+| **Move** | `W` `A` `S` `D` | walk |
+| | `Shift` | run |
+| | `C` | crouch |
+| **See** | Mouse | look |
+| | `F` | flashlight |
+| | `Esc` | pause |
+| **Phone** | `Tab` or right mouse | raise it |
+| | Left mouse, phone up | ward |
+| | `R`, phone up | reboot |
+| **Act** | `E` | use, read and hide |
+| | `Q` | take pills |
+| | `1` `2` `3` | weapons |
+| | Left mouse | fire |
+| | `R` | reload |
+
+The pause menu has mouse sensitivity, volume, brightness and fullscreen, and can add `Ctrl` as a second crouch key. That is off by default because `Ctrl` and `W` together close the browser tab on Windows and Linux.
+
+## A night
+
+A night runs from 12 AM to 6 AM on the clock in the corner, which takes a few minutes. It only runs while you can act: not on a card, in a note or in the pause menu.
+
+- **The errand.** Cumbert needs one thing done each night: a note read, a key found, a lock tried. The line at the top of the screen says what, and an arrow says where. Finish it, then stay alive until six. If six comes first, the house keeps you and the night starts over.
+- **Getting caught** puts you back at 12 AM of the same night, with what you were carrying then. There are no lives to run out of.
+- **Saving** is automatic, in your browser. CONTINUE on the title screen takes you to the last night you reached.
+- **Hiding.** Get into a wardrobe or under a bed with `E`, before anything sees you do it. Creatures hunt by sight and sound: a light, a run or a door gives you away, and a shut door blocks their view.
+- **The phone** shows what is moving near you, Cumbert's messages and tonight's errand. While it is up you walk slowly and cannot see much of the room.
+- **Weapons** are lying about for those who look. They buy time. Not everything in the house can be killed.
+
+Cumbert teaches all of this as you need it on Night 1.
+
 | | |
 |---|---|
-| Move | `W` `A` `S` `D` |
-| Look | mouse (click to lock) |
-| Sprint / crouch | `Shift` (loud) / `Ctrl` |
-| Flashlight | `F` (draws Cumshas; drains a battery) |
-| **Phone (raise/lower)** | **`TAB` or right-click** (slows you and blinds you to the room) |
-| **Ward Peal** | **`LMB` while the phone is up** |
-| **Reboot the phone** | **`R` while the phone is up** (clears Sickle's static) |
-| Interact / read / hide | `E` |
-| Fire / strike | `LMB` |  Reload `R`  ·  Weapons `1` `2` `3`  ·  Pills `Q`  ·  Pause `Esc` |
+| ![The foyer, as Night 1 begins](docs/foyer.jpg) | ![The long hall by flashlight](docs/hall.jpg) |
+| ![The dining room, lit by its own candles](docs/dining.jpg) | ![The phone raised, with Peal on the map](docs/phone.jpg) |
 
-## The phone
+## Who is in the house
 
-The phone is to information what the flashlight is to vision. Raising it fills your view with a cracked, sickly-green CRT screen and **slows you to a crawl** - you cannot watch the room while you read it. It shows a **radar** of nearby threats (the only way to track some of them), a draining battery, a **ward** charge, and **Cumbert's messages**.
+- **Peal** comes through the walls, and only the phone can see it. When its bell is close, raise the phone and ward it off.
+- **Sickle** lives in the signal. When the screen fills with static the map is lying to you: reboot it.
+- **Jeyan** is big and charges in a straight line. When it stomps it has picked that line. Step to the side, not back.
+- **Cumshas** cannot be killed. It follows light and sound. Turn the flashlight off and hide.
+- **Shamblers** are slow and groan before they swing. **Screamers** are fast and frail, and like wardrobes. **The tall one** comes closer while you are not looking at it.
+- **Cumbert** is on your side.
 
-## The five (and the one)
-
-Each has a distinct silhouette and a distinct audio signature, so you learn to identify them in the dark by ear alone.
-
-- **Cumshas** - the unkillable hunter. Roams the whole house, drawn by noise and light. Bullets only stagger it. When it is near: your heartbeat, heavy chromatic aberration, the music cuts to dead air. Hide or run. Escalates every night.
-- **Jeyan** - the brute. Huge, slow, telegraphed. It rears back, then commits to a straight charge - freeze and it crushes you; sidestep and it overshoots into the wall, stunned. Ground-shaking footsteps, smashes doors.
-- **Sickle** - the saboteur, in the walls and the signal. It corrupts your phone: static, fake blips, a map that lies and hides the real threat. A rising electrical screech is its tell. Reboot the phone to clear it.
-- **Peal** - the phone-watch threat. Near-invisible to the eye; you can only track it as a blip advancing on the radar and ward it off before it reaches you. A bell chime, louder as it nears, is your early warning.
-- **Cumbert** - the ally. The wahmirian who refused the gummies. He guides you through phone messages and, rarely, as a faint **warm-light** apparition - the only warm color in the sickly palette, a deliberate cue that he is safe. His messages slowly reveal his guilt and the truth.
-
-The tension triangle: **Peal** forces you onto the phone, **Sickle** makes the phone lie, **Cumshas and Jeyan** punish you for staring at it instead of the room, and **Cumbert** is the only thread of help through it.
+They do not all come at once: the first night has Peal and little else, and by the fifth everyone is awake.
 
 | | |
 |---|---|
-| ![Phone corrupted by Sickle](docs/screen-sabotage.png) | ![Cumbert, the warm light](docs/screen-cumbert.png) |
+| ![Under the bed while something crosses the room](docs/hiding.jpg) | ![Caught by Cumshas](docs/catch.jpg) |
 
-## Five nights
+## How the project is laid out
 
-The game is structured as five nights. Each night Cumbert gives an objective that advances the escape - find the study key, take the cellar key, carry it back, open the gate - and the cast escalates: Night 1 is almost a tutorial (Peal and the phone), by Night 5 all five are awake and Cumshas hunts hard. Survive a night and dawn carries you to the next; being caught costs one of three lives and restarts the night. Reach the way out on Night 5 and you escape. Fail, and you become the sixth thing that haunts this place.
-
-## Tech
-
-- **Three.js 0.160** via CDN import map, no bundler.
-- **Real surfaces, procedural creatures**: Poly Haven CC0 PBR scans (diffuse, normal, packed AO/roughness/metalness) and image-based light from a night HDRI, canvas FBM noise for flesh and stains, stylized enemy silhouettes with glowing eyes and toothy grins, a synthesized **Web Audio** soundscape with a unique signature per character (Cumshas' breathing, Jeyan's heavy steps, Peal's bell, Sickle's screech, Cumbert's warm chime).
-- **The phone** is a diegetic device rendered in 3D with a live canvas screen (radar, battery, ward, messages, glitch/datamosh shader when Sickle interferes).
-- **Post stack** (`EffectComposer`): selective bloom, a natural color grade, vignette, subtle chromatic aberration near threats, blood-red damage.
-- **Performance**: merged static geometry, distance-culled lights, one shadow-casting light (the flashlight), fog to hide draw distance. Targets 60fps on integrated graphics.
-
-## Project structure
+Plain ES modules and [three.js](https://threejs.org/) 0.160 from a CDN. No bundler, no framework, no build step.
 
 ```
-index.html        entry, import map, overlays, screens
-serve.py          no-cache dev server
-src/main.js       composition, the tick and draw loop, dev hooks
-src/gfx.js        renderer, scene, fog, camera, image-based light
-src/flow.js       start, pause, death, the descent, fullscreen, mouse and keys
-src/state.js      health, batteries, ammo, phone, night, lives, flags
-src/world/        the mansion: layout.js (the floor plan as plain data), index.js
-                  (the World), shell, doors, lights, props, pickups, stairwell,
-                  collide (collision and the nav graph)
-src/player.js     controls, stamina, hiding, interaction, damage
-src/flashlight.js the flashlight: beam, battery, flicker
-src/phone.js      the phone: radar, battery, ward, reboot, sabotage glitch
-src/night.js      the 5-night structure, objectives, escalation, lives, win/lose
-src/core/         game rules with no three.js import (nights.js: the night table)
-src/cumbert.js    the ally: warm apparition, messages, tutorial
-src/materials.js  PBR scans + procedural flesh/stains   src/postfx.js  the grade
-src/audio.js      Web Audio engine + every character's audio signature
-src/story.js      the wahmirian lore (notes)   src/hud.js  HUD + screens
-src/weapons.js    pistol, axe, shotgun, muzzle flash
-src/dev.js        dev panel and test keys (?dev=1)   src/smoke.js  the scripted smoke run
-src/dev/scenarios/ scripted fixed-timestep repros (?dev=1&scenario=<name>)
-src/enemies/      base.js (behavior), body.js (looks), cumshas (entity.js), jeyan,
-                  peal, sickle, stalker, shambler, screamer, index.js (the
-                  night/spawn director)
-tests/            node:test suites for src/core and the floor plan (npm test)
-tools/smoke.mjs   headless, muted five-night smoke run (npm run smoke)
-tools/scenarios.mjs  headless, muted scenario runner (npm run scenarios)
+index.html, styles.css   the page: title, HUD, cards, pause menu
+serve.py                 small local server that never caches
+src/main.js              puts everything together and runs the frame loop
+src/flow.js              start, continue, pause, death, retry, and every key and mouse button
+src/night.js             runs a night: the clock, the errand, dawn
+src/player.js, hide.js   walking, using things, hiding
+src/phone.js             the phone
+src/catch.js             the scene that plays when something gets you
+src/audio.js, audio/     recorded sounds and the mixer
+src/postfx.js            bloom, tone mapping, color
+src/core/                the rules, with no three.js in them: nights, clock, input, saves,
+                         path finding, what creatures see and hear
+src/enemies/             one file per creature, their models and animation, and the
+                         director that decides who comes when
+src/world/               the house: layout.js is the floor plan, rooms/ has one folder per
+                         room with its finishes, lights and furniture
+src/dev/scenarios/       scripted checks that play parts of the game
+assets/, textures/       models, sounds and surfaces, with a record of where each came from
+tests/                   unit tests for the rules, the floor plan and the asset records
+tools/                   the check runners, and the scripts that prepared the assets
+dev/                     pages that show the building kits on their own
 ```
 
-## Status
+Add `?dev=1` to the address for a developer panel (the backtick key shows it).
 
-**v2: FIVE NIGHTS AT WAHMIRS.** Rebrand, the phone pillar, all five named characters, the 5-night escape structure with chained objectives and a 3-life system, and the wahmirian lore, built on top of the original one-floor horror sandbox (flashlight, fog, post-fx, spatial audio, hiding, weapons - all still in). Ready for a balance playtest.
+## Checks
+
+| Command | What it does | Needs |
+|---|---|---|
+| `npm test` | unit tests of the rules, floor plan and assets | Node (tested with 22) |
+| `npm run smoke` | plays all five nights in a headless browser and fails on any error | Node, Python 3, Playwright |
+| `npm run scenarios` | runs every scripted scenario, which takes a long while; `npm run scenarios -- --only name1,name2` runs some, `-- --list` names them | the same |
+| `npm run fresh-clone` | clones the last commit to a temporary folder, tests it, and starts a game in it | the same, and git |
+| `npm run readme-shots` | takes the pictures on this page again | the same |
+
+Playwright is only for the checks, not for the game. Install it once:
+
+```bash
+npm i --no-save playwright && npx playwright install chromium
+```
+
+## Credits
+
+The furniture, surfaces, creature bodies, animations and recorded sounds come from people who share their work under CC0 and CC BY licenses. [CREDITS.md](CREDITS.md) names every one of them, and [assets/manifest.json](assets/manifest.json) has the source and license of every file.
