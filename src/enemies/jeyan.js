@@ -3,6 +3,7 @@
 // slow, but its telegraphed charge is devastating. It rears back (windup), stomps
 // (from here its line is fixed), then charges straight down that line - freeze and
 // it crushes you, sidestep and it overshoots. A charge into a wall stuns it.
+// Up close it swings an arm instead, drawn back with a grunt half a second before it lands.
 // Ground-shaking footsteps are its audio signature; it batters through closed doors.
 
 import { Enemy } from './base.js';
@@ -11,6 +12,7 @@ import * as THREE from 'three';
 
 const WINDUP = 0.95;        // seconds from rearing back to the charge (tonight's level sets its own: tune, from core/ai.js)
 const LOCK_AT = 0.5;        // seconds into the windup when it stomps and its line is set
+const SWING = 0.5;          // seconds from drawing back the arm to the blow
 const CHARGE_SPEED = 7.6;
 const CHARGE_REACH = 1.2;   // it hits a player this close to the line it runs
 const OVERSHOOT = 3;        // it runs this far past where the player stood
@@ -25,9 +27,10 @@ export class Jeyan extends Enemy {
       attackRange: 2.2, attackDamage: 62, attackInterval: 1.6,
       radius: 0.6, scale: 1.45, color: 0x2c241a, eyeColor: 0xd9701f, headY: 1.66,
     }, opts));
-    this.mode = 'idle';           // idle | windup | charge | stunned | recover
-    this.animState = 'idle';      // what the body shows: idle | walk | windup | charge | stunned | recover
-    this.windupT = 0; this.chargeT = 0; this.recoverT = 0; this.stepT = 0;
+    this.mode = 'idle';           // idle | windup | charge | swing | stunned | recover
+    this.animState = 'idle';      // what the body shows: idle | walk | windup | charge | swing | stunned | recover
+    this.blow = null;             // 'charge' or 'swing': the last it began, for the death card
+    this.windupT = 0; this.swingT = 0; this.chargeT = 0; this.recoverT = 0; this.stepT = 0;
     this.locked = false;
     this.aim = new THREE.Vector3();
     this.chargeDir = new THREE.Vector3();
@@ -105,15 +108,34 @@ export class Jeyan extends Enemy {
     if (this.attackCd > 0) this.attackCd -= dt;
     if (this.mode === 'windup') this._windup(dt, ctx);
     else if (this.mode === 'charge') this._charge(dt, ctx);
+    else if (this.mode === 'swing') this._swing(dt, ctx);
     else if (this.mode === 'stunned' || this.mode === 'recover') this._recover(dt);
     else this._approach(dt, ctx);
     this._updateShake(dt, ctx);
     if (this.voice) this.voice.setPosition(this.pos.x, 1.7, this.pos.z);
   }
 
+  _startSwing(ctx) {
+    this.mode = this.blow = 'swing'; this.swingT = SWING;
+    this.audio && this.audio.jeyanRoar && this.audio.jeyanRoar(this.pos.x, this.pos.z, { volume: 0.7, rate: 1.5 });
+    this._swing(0, ctx);         // winds up this very frame
+  }
+
+  // it stands and turns with the player; whoever is out of its reach when the arm comes round is missed
+  _swing(dt, ctx) {
+    this.animState = 'swing';
+    this.swingT -= dt;
+    this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 4);
+    const k = Math.min(1, 1.4 * (1 - this.swingT / SWING));
+    this._pose(-2.6 * k, -0.25 * k, 0.1, -0.15, 0);
+    if (this.swingT > 0) return;
+    this.mode = 'idle'; this.attackCd = this.attackInterval;
+    if (this.inReach(ctx)) ctx.player.takeDamage(this.attackDamage, this.pos);
+  }
+
   _startWindup(ctx) {
     this.windup = this.tune ? LOCK_AT + this.tune.windupSecs : WINDUP;
-    this.mode = 'windup'; this.windupT = this.windup; this.locked = false;
+    this.mode = 'windup'; this.blow = 'charge'; this.windupT = this.windup; this.locked = false;
     this.aim.set(ctx.playerPos.x, 0, ctx.playerPos.z);
     this.audio && this.audio.jeyanRoar && this.audio.jeyanRoar(this.pos.x, this.pos.z);
   }
@@ -181,7 +203,7 @@ export class Jeyan extends Enemy {
     const t = this.recoverT;
     if (this.mode === 'stunned') this._pose(0.15 + 0.1 * Math.sin(t * 3), 0.85, 0.25, -0.35, 0.45 * Math.sin(t * 4));   // doubled over, head lolling
     else this._pose(0.2, 0.35 + 0.08 * Math.sin(t * 7), 0.15, -0.15, 0.1);   // heaving for breath
-    if (this.recoverT <= 0) this.mode = 'idle';
+    if (this.recoverT <= (this.blow === 'swing' ? SWING : 0)) this.mode = 'idle';   // the rest after a swing includes winding up again
   }
 
   // did it really move from (x, z) this frame? names the walk or the idle pose
@@ -206,7 +228,7 @@ export class Jeyan extends Enemy {
         this.walkAnim(dt, moving ? 1.0 : 0.15, 0.4);
         if (moving) this._step(1.0);
         this._smashDoors();
-        if (dist <= this.attackRange && this.attackCd <= 0) this.tryAttack(dt, ctx);   // behave() counts attackCd down: tryAttack must not as well
+        if (this.attackCd <= SWING && this.inReach(ctx)) this._startSwing(ctx);
       }
     } else {
       const x = this.pos.x, z = this.pos.z;

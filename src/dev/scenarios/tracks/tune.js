@@ -180,6 +180,27 @@ scenario('jeyan-swing-timer', (t) => {
   t.info('gapsSecs', gaps); t.info('restSecs', +rest.toFixed(2));
 });
 
+// Who walks back out of his reach while the arm is up is missed; who stays is hit.
+scenario('jeyan-swing-can-be-left', (t) => {
+  const g = quietHouse(t, 831), { player, state, camera } = g, out = {};
+  player.godMode = false; player.locked = true;
+  for (const backs of [true, false]) {
+    t.clearEnemies(); state.health = 100; player.invuln = 0; player.releaseAll();
+    t.place(0, -12, 0); t.step(0.2);
+    const e = t.spawn('jeyan', 0, -14.6);          // walks up, in front of them
+    let up = 0;
+    for (let s = 0; s < 6 && !(up && e.mode !== 'swing'); s += DT) {
+      if (e.mode === 'swing') { up += DT; player.setHeld('back', backs); }
+      t.step(DT, DT);
+    }
+    out[backs ? 'backs off' : 'stays'] = { armUpSecs: +up.toFixed(2), health: state.health, away: +e.distToPlayerXZ({ playerPos: camera.position }).toFixed(2) };
+    t.expect(up, 'seconds the arm is up before it lands').toBeCloseTo(0.5, 0.05);
+    t.expect(state.health, backs ? 'health of a player who backs off' : 'health of one who stays').toBe(backs ? 100 : 38);
+  }
+  player.releaseAll(); player.locked = false;
+  t.info('runs', out);
+});
+
 // ---------------------------------------------------------------- hiding too long
 
 // Night 3 from inside one wardrobe: the player is told in words, nobody looks inside

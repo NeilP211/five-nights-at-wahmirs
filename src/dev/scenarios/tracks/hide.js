@@ -35,11 +35,18 @@ function cameraState(g) {
   const c = g.camera;
   return { p: c.position.toArray(), q: c.quaternion.toArray(), fov: c.fov, near: c.near, light: g.state.flashlightOn };
 }
+// the way out into the room from a spot, as an angle that is never 0
+const outOf = ({ pos, enter }) => Math.atan2(enter.x - pos.x, enter.z - pos.z) || 2 * Math.PI;
 function expectSame(t, now, was, what) {
   const off = Math.max(...now.p.map((v, i) => Math.abs(v - was.p[i])));
   const dot = Math.abs(now.q.reduce((s, v, i) => s + v * was.q[i], 0));
   t.expect(off, `${what}: how far the camera is from where it stood`).toBeLessThan(1e-6);
-  t.expect(1 - dot, `${what}: how far it is turned from how it looked`).toBeLessThan(1e-9);
+  if (!was.out) t.expect(1 - dot, `${what}: how far it is turned from how it looked`).toBeLessThan(1e-9);
+  else {                                     // out of a hiding place: level, and facing the room
+    const [x, y, z, w] = now.q, fx = -2 * (x * z + w * y), fz = -(1 - 2 * (x * x + y * y));
+    t.expect(Math.abs(2 * (y * z - w * x)), `${what}: how far off level it looks`).toBeLessThan(1e-6);
+    t.expect(fx * Math.sin(was.out) + fz * Math.cos(was.out), `${what}: it faces the room (1 is straight out)`).toBeGreaterThan(0.85);
+  }
   t.expect(now.fov === was.fov && now.near === was.near, `${what}: the lens is as it was`).toBe(true);
   t.expect(now.light, `${what}: the flashlight is as it was`).toBe(was.light);
 }
@@ -145,7 +152,7 @@ scenario('hide-in-and-out', (t) => {
     const name = `${spot.type} ${i + 1}, light ${light ? 'on' : 'off'}`;
     atSpot(t, spot);
     state.flashlightOn = light;
-    const was = cameraState(g);
+    const was = { ...cameraState(g), out: outOf(spot) };
 
     // in and out
     t.pressKey('KeyE');
@@ -251,7 +258,7 @@ scenario('hide-under-not-through', (t) => {
       t.place(p.x, p.z, Math.atan2(p.x - spot.pos.x, p.z - spot.pos.z)); player.eyeY = 1.7; t.step(6 * DT, DT);
       if (!player.nearInteract || player.nearInteract.spot !== spot) continue;
       tried++;
-      const was = cameraState(g);
+      const was = { ...cameraState(g), out: outOf(spot) };
       const watch = () => { for (let n = 0; n < 40; n++) { t.step(DT, DT); if (player.hiding.phase && place.outside(camera.position.x, camera.position.z) < 0.02) highest = Math.max(highest, camera.position.y); } };
       t.pressKey('KeyE'); watch();
       t.pressKey('KeyE'); watch();

@@ -17,6 +17,7 @@ const STUCK_LEFT = 2;       // unless it has less than this left to walk
 const ARRIVED = 0.3;        // this near the end of a lead it stops and looks around
 const FOOT_RATE = 22;       // how fast its height follows the treads of the stairs
 const CLOSE_BY = 7;         // meters: this near a hiding place it is heard in there
+const CROUCHED = { eyeHeight: 1.05 };   // furniture higher than a crouched player's eyes hides them (player.js EYE_CROUCH)
 const CROWDED_SECS = 0.5;   // or when something in the way has held it up this long near the end
 
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
@@ -73,7 +74,7 @@ export class Enemy {
     this.sleepT = 0;        // seconds before it stirs, set at a night start
     this._lookT = 0; this._look = 0;
     this._heldT = 0; this._was = { x: 0, z: 0 };
-    this._los = (ax, az, bx, bz) => world.los(ax, az, bx, bz);
+    this._los = (ax, az, bx, bz, low) => world.los(ax, az, bx, bz, low ? CROUCHED : undefined);
   }
 
   // ---- silhouette ---------------------------------------------------------
@@ -109,8 +110,11 @@ export class Enemy {
     if (this._knowsHide(ctx)) return this.distToPlayerXZ(ctx) <= this.attackRange;
     const p = this._inTheOpen(ctx);
     return !!p && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) <= this.senseRange
-      && this.world.los(this.pos.x, this.pos.z, p.x, p.z);
+      && this._los(this.pos.x, this.pos.z, p.x, p.z, this._crouched(ctx));
   }
+
+  // down behind the furniture, not on the way into a hiding place
+  _crouched(ctx) { return !!ctx.state.crouching && !ctx.state.hidden; }
 
   // where the player can be seen standing, or null when they are hidden
   _inTheOpen(ctx) {
@@ -126,6 +130,7 @@ export class Enemy {
     if (!spot) { this._saw = null; return; }
     const d = this.distToPlayerXZ(ctx);
     player.closeBy = Math.max(player.closeBy, 1 - d / CLOSE_BY);
+    if (this._saw === spot && d <= this.attackRange + 1) player.finder = this;
     if (this._saw === spot || !player.hiding.goingIn) return;
     // Jeyan has no brain to ask: he sees all round him
     if (this.brain ? this.brain.sees : this.type === 'jeyan' && this.canSeePlayer(ctx)) this._saw = spot;
@@ -141,7 +146,7 @@ export class Enemy {
     if (this._knowsHide(ctx)) return this.brain.sighted(ctx.playerPos.x, ctx.playerPos.z);
     const p = this._inTheOpen(ctx) || ctx.playerPos, hidden = !this._inTheOpen(ctx);
     return this.brain.sense(dt, { x: this.pos.x, z: this.pos.z, facing: this.facing }, {
-      player: { x: p.x, z: p.z, hidden, lit: !!ctx.light }, noises: ctx.noises, light: ctx.light, los: this._los,
+      player: { x: p.x, z: p.z, hidden, lit: !!ctx.light, crouched: this._crouched(ctx) }, noises: ctx.noises, light: ctx.light, los: this._los,
     });
   }
 
@@ -265,7 +270,7 @@ export class Enemy {
   navMoveToPlayer(speed, dt, ctx) {
     const p = ctx.playerPos;
     this._patrol = null; this._restT = 0;
-    if (this.distToPlayerXZ(ctx) <= this.attackRange && this.world.los(this.pos.x, this.pos.z, p.x, p.z)) {
+    if (this.distToPlayerXZ(ctx) <= this.attackRange && this._los(this.pos.x, this.pos.z, p.x, p.z, this._crouched(ctx))) {
       this.faceToward(p.x, p.z, dt, 6);
       return 0;
     }

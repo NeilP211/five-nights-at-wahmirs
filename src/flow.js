@@ -237,6 +237,10 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
 
   // ------------------------------------------------------- death and retry
   let deathShown = false;
+  const FOUND = {
+    seen: 'It watched you hide. Break its line of sight before you get in.',
+    looked: 'You hid in one place too long, and it looked inside. When it stops at the doors, get out.',
+  };
 
   const catches = createCatch({ camera, state, hud, audio, world, player, enemies, weapons, phone });
 
@@ -245,8 +249,11 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   function die() {
     if (deathShown || state.caught) return;
     const lied = state.phoneSabotage > 0.5;   // Sickle hid it from the radar: the card says so
-    catches.begin(catches.killer(), (creature) => hud.showDeathCard({
-      creature, also: lied && creature !== 'sickle' ? 'Sickle was in the phone tonight, and the radar was lying. R reboots it.' : '',
+    const killer = catches.killer(), { enemy, type } = killer;
+    const how = type === 'jeyan' && enemy && enemy.blow === 'swing' ? 'jeyanSwing' : '';
+    const found = type !== 'peal' && player.foundT > 0 ? FOUND[player.foundHow] : '';   // hiding failed, and why
+    catches.begin(killer, (creature) => hud.showDeathCard({
+      creature, how, also: found || (lied && creature !== 'sickle' ? 'Sickle was in the phone tonight, and the radar was lying. R reboots it.' : ''),
     }));
   }
 

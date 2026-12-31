@@ -15,7 +15,7 @@ const FOG_DENSITY = 0.06;
 // browser the tests use): shadows are left out and nothing is compiled ahead
 // of need there, because every shader costs seconds to build. A GPU that only
 // speaks WebGL 1 is treated the same: the light shaders need WebGL 2.
-export const image = { brightness: 1, scale: 0.8, software: false };
+export const image = { brightness: 1, scale: 0.8, software: false, eyes: 1 };   // eyes: how far they have opened to the dark (hide.js)
 
 // returns { renderer, scene, camera, ambient, hemi, onResize }. Set onResize to
 // a (width, height) callback to follow window resizes (main.js sizes the post

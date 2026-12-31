@@ -76,6 +76,14 @@ test('glimpses drain away and never add up to a sighting', () => {
   assert.equal(h.mode, 'patrol');
 });
 
+test('a crouched player takes longer to make out, unless their light is on, and is looked for down there', () => {
+  assert.ok(Math.abs(secsToSpot(at(0, 10, { crouched: true })) - 1) < 0.03);
+  assert.ok(Math.abs(secsToSpot(at(0, 10, { crouched: true, lit: true })) - 0.3) < 0.03);
+  const overTheTable = (ax, az, bx, bz, low) => !low;
+  assert.equal(inSight(EYE, at(0, 5), SIGHT, overTheTable), true);
+  assert.equal(inSight(EYE, at(0, 5, { crouched: true }), SIGHT, overTheTable), false);
+});
+
 test('the light leads a creature only inside the beam or in view of the lit patch', () => {
   const light = { x: 0, z: 0, dx: 0, dz: 1, range: 22, cos: 0.82, spot: { x: 0, z: 9 } };
   const away = { x: 0, z: 6, facing: 0 }, beside = { x: 6, z: 6, facing: -1.2 }, turned = { x: 6, z: 6, facing: 1.2 };

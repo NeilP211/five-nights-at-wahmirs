@@ -12,6 +12,8 @@
 // origin, +Z points out into the room, toward the way in, and X runs along it.
 
 import * as THREE from 'three';
+import { image } from './gfx.js';
+import { faceOf } from './enemies/body.js';
 import { mergeSlots } from './world/archkit.js';
 import { bothSides, box, surfaceMaterial, tint } from './world/shell.js';
 
@@ -21,14 +23,17 @@ const LOW = /bed|table|desk|under/;                 // kinds the player lies und
 const SIZE = { low: [1.6, 2.1, 0.6], tall: [1.3, 0.6, 2.2] };   // when no furniture stands at the spot
 const TURN = { low: 0.5, tall: 0.4 };               // radians the head turns either way
 const TILT = { low: [-0.12, 0.16], tall: [-0.26, 0.2] };
-const GAP = 0.09;                 // between the wardrobe's doors
+const GAP = 0.13;                 // between the wardrobe's doors
 const FRAME_Y = 0.47;             // the underside of a bed
 const HEM_Y = 0.2;                // how low its valance hangs
+const DOWN = -0.7, UP = 0.3;      // radians: how far the head tips to the face of whatever drags them out
+const EYES = { low: 1.5, tall: 2.6 };               // how much brighter the picture gets as the eyes open to the dark,
+const EYES_SECS = 2;              // over this long
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const smooth = (t) => t * t * (3 - 2 * t);
-const euler = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3();
+const euler = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), face = new THREE.Vector3();
 
 // ------------------------------------------------------------- where it is
 // the furniture a spot belongs to: a record of world/dressing.js, or null
@@ -167,6 +172,20 @@ function bedInside({ w, d }) {
   return parts;
 }
 
+// The eyes open to the room, not to the boards right in front of them: what the
+// inside gives off, lamplight on the varnish and all, is held down by `shut`
+// (1 / image.eyes) as the picture is raised.
+const shut = new THREE.Color(1, 1, 1), insides = new Map();
+function insideMaterial(slot) {
+  if (!insides.has(slot)) {
+    const m = surfaceMaterial(slot).clone();
+    Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.ConstantColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, blendColor: shut });
+    insides.set(slot, m);
+  }
+  return insides.get(slot);
+}
+function openEyes(k) { image.eyes = k; shut.setScalar(1 / k); }
+
 // One hiding place: its frame, its inside, and the eyes in it.
 class HidingPlace {
   constructor(world, spot) {
@@ -186,7 +205,7 @@ class HidingPlace {
     this.group.rotation.y = this.out;
     const slots = mergeSlots(low ? bedInside(this) : wardrobeInside(this));
     for (const slot in slots) {
-      const mesh = new THREE.Mesh(slots[slot], surfaceMaterial(slot));
+      const mesh = new THREE.Mesh(slots[slot], insideMaterial(slot));
       mesh.userData.shell = true;
       mesh.castShadow = true;               // it stands in for the shadow of the piece
       mesh.receiveShadow = true;
@@ -227,7 +246,7 @@ export class Hiding {
     this.camera = camera; this.world = world;
     this.phase = ''; this.place = null;
     this.t = 0;                  // 0 to 1 along the way in or out; seconds in there
-    this.from = null;            // where the player stood: { p, q, yaw, pitch }
+    this.from = null;            // where the player stood: { p }
     this._places = new Map();
     this._a = { p: new THREE.Vector3(), yaw: 0, pitch: 0 };   // where this leg of the way began
     this._breath = 0; this._lift = 0;
@@ -247,25 +266,44 @@ export class Hiding {
     if (!this._places.has(spot)) this._places.set(spot, new HidingPlace(this.world, spot));
     this.place = this._places.get(spot);
     this._begin('in');
-    this.from = { p: this.camera.position.clone(), q: this.camera.quaternion.clone(), yaw: this._a.yaw, pitch: this._a.pitch };
+    this.from = { p: this.camera.position.clone() };
     this._lift = 0;
     return true;
   }
 
-  // from wherever the way in had got to
-  leave() { if (this.phase === 'in' || this.phase === 'held') this._begin('out'); }
+  // From wherever the way in had got to, and out facing the room: the way they
+  // looked in there, or at the face of `foe`, a creature, followed as it moves.
+  leave(foe = null) {
+    if (this.phase !== 'in' && this.phase !== 'held') return;
+    const looking = this.phase === 'held';
+    this._begin('out');
+    this._foe = foe; this._out = looking ? this._a.yaw : this.place.yaw;
+  }
+
+  // the way they face once out, { yaw, pitch }; some creatures are hunched, and right in front of them
+  _outLook() {
+    const { p } = this.from, foe = this._foe, f = foe && foe.pos;
+    if (!f || Math.hypot(f.x - p.x, f.z - p.z) < 0.2) return { yaw: this._out, pitch: 0 };
+    const at = faceOf(foe, face);
+    return {
+      yaw: Math.atan2(p.x - f.x, p.z - f.z),
+      pitch: at ? clamp(Math.atan2(at.y - p.y, Math.hypot(at.x - p.x, at.z - p.z)), DOWN, UP) : 0,
+    };
+  }
 
   // back on the feet at once, exactly where they stood
   finish() {
-    if (!this.phase) return;
-    this.camera.position.copy(this.from.p); this.camera.quaternion.copy(this.from.q);
+    if (this.phase !== 'out') return;
+    const { yaw, pitch } = this._outLook();
+    this.camera.position.copy(this.from.p); this._look(yaw, pitch);
     this.drop();
   }
 
   // give up the hiding place and leave the camera to whoever has it now
   drop() {
     if (this.place) this.place.show(false);
-    this.phase = ''; this.place = null; this.from = null;
+    this.phase = ''; this.place = null; this.from = this._foe = null;
+    openEyes(1);
   }
 
   _look(yaw, pitch) { this.camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0)); }
@@ -280,7 +318,7 @@ export class Hiding {
     if (this.phase === 'out' && this.t >= 1) { this.finish(); return true; }
 
     const k = smooth(this.t), going = this.phase === 'in';
-    const yaw = going ? place.yaw : this.from.yaw, pitch = going ? 0 : this.from.pitch;
+    const { yaw, pitch } = going ? { yaw: place.yaw, pitch: 0 } : this._outLook();
     v.copy(going ? place.eye(v, 0) : this.from.p);
     // down before under the bed, and out from under it before up, or the eyes go through the mattress
     const first = smooth(Math.min(1, this.t / 0.6)), then = smooth(Math.max(0, (this.t - 0.4) / 0.6));
@@ -288,6 +326,7 @@ export class Hiding {
     camera.position.set(a.p.x + (v.x - a.p.x) * across, a.p.y + (v.y - a.p.y) * down, a.p.z + (v.z - a.p.z) * across);
     this._look(a.yaw + wrap(yaw - a.yaw) * k, a.pitch + (pitch - a.pitch) * k);
     place.show(place.outside(camera.position.x, camera.position.z) < SWAP);
+    openEyes(Math.max(1, image.eyes - dt * 2 * EYES.tall / HIDE_SECS));
     if (this.t >= 1) { this.phase = 'held'; this.t = 0; }
   }
 
@@ -302,5 +341,6 @@ export class Hiding {
     place.eye(camera.position, dyaw, this._lift + 0.004 * Math.sin(this._breath));
     this._look(place.yaw + dyaw, pitch);
     place.show(true);
+    openEyes(1 + (EYES[place.low ? 'low' : 'tall'] - 1) * smooth(Math.min(1, this.t / EYES_SECS)));
   }
 }

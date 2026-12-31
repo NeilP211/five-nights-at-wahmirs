@@ -45,7 +45,7 @@ const HOMES = {
 
 const d20 = () => 1 + Math.floor(Math.random() * 20);
 const isHunter = (e) => e.type === 'cumshas';
-export const isAfterPlayer = (e) => !!(e.aggro || e.hunting || e.mode === 'rush' || e.mode === 'windup' || e.mode === 'charge');
+export const isAfterPlayer = (e) => !!(e.aggro || e.hunting || e.mode === 'rush' || e.mode === 'windup' || e.mode === 'swing' || e.mode === 'charge');
 
 // up and about, and not after anybody
 const isIdle = (e) => e.alive && !(e.sleepT > 0) && !(e.fleeT > 0) && !isAfterPlayer(e) && (!e.brain || e.brain.mode === 'patrol');
@@ -204,7 +204,7 @@ export class Director {
   }
 
   // Jeyan gets its breath back after a charge before it can rear up again, and
-  // after a swing that landed: the next one would kill before anybody could move
+  // after a swing: the next one would kill before anybody could move
   _jeyan(e) {
     e.speed = this.params.jeyan.walkSpeed * (this._calledAway(e) ? 2 : 1);
     if (e.mode === 'idle' && e.attackCd > (e._lastCd || 0)) { e.mode = 'recover'; e.recoverT = 0; }
@@ -249,7 +249,7 @@ export class Director {
     e._restT = 1;                                       // it stays,
     e.faceToward(spot.pos.x, spot.pos.z, dt, 4);        // and faces the doors
     if (s.t < SNIFF) return;
-    e._saw = spot;
+    e._saw = player.lookedIn = spot;
     if (e.brain) e.brain.sighted(spot.pos.x, spot.pos.z);
     this._looks = this._search = null;
   }

@@ -8,7 +8,7 @@
 //   hud.setObjective({ text, target, room })   target: { x, z } in the world, or null
 //   hud.setClock(label)                        '2 AM'; '' hides it
 //   hud.showCard({ kind, over, title, sub, lines, stats, buttons, duration })
-//   hud.showDeathCard({ creature, title, tip, also, stats })
+//   hud.showDeathCard({ creature, how, title, tip, also, stats })
 //   hud.setCover(alpha, color) / setBlood(k)   what a catch scene draws over the picture
 //   hud.toast(text, seconds)                   a short notice, top centre
 //   hud.message(text, seconds)                 a subtitle, bottom centre
@@ -30,6 +30,10 @@ const CAUGHT_BY = {
   jeyan: {
     title: 'Jeyan ran you down',
     tip: 'When it stomps it has chosen its line. Step sideways and it charges past you.',
+  },
+  jeyanSwing: {
+    title: 'Jeyan beat you down',
+    tip: 'Up close it swings. When it grunts and winds up, get out of its reach before the arm comes round.',
   },
   peal: {
     title: 'Peal reached you',
@@ -265,9 +269,10 @@ export class HUD {
   hideNightCard() { this.hideCard(); }
 
   // The death card names what caught you and how to beat it next time. Anything
-  // left out is filled in from the creature's type; also is a line under the tip.
-  showDeathCard({ creature = 'unknown', title, tip, also, stats } = {}) {
-    const known = CAUGHT_BY[creature] || CAUGHT_BY.unknown;
+  // left out is filled in from the creature's type, or from how it did it (a key of
+  // CAUGHT_BY); also is a line under the tip.
+  showDeathCard({ creature = 'unknown', how = '', title, tip, also, stats } = {}) {
+    const known = CAUGHT_BY[how] || CAUGHT_BY[creature] || CAUGHT_BY.unknown;
     const info = { creature, title: title || known.title, tip: tip || known.tip, stats };
     const counted = this.onDeathCard ? this.onDeathCard(info) : null;
     this._pendingCard = null;

@@ -16,7 +16,9 @@ const EYE_CROUCH = 1.05;
 const RADIUS = 0.34;
 const WALK = 2.7, SPRINT = 4.7, CROUCH_SPD = 1.45;
 const SPAWN_YAW = 0;         // from the front door, looking down the hall
+const FOUND_SECS = 8;        // this long after a blow in a hiding place the death card still blames the hiding
 const HIDE_REACH = 1.6;      // meters from a hiding spot's way in
+const AIMED = 0.3;           // meters off the line of sight within which an item counts as aimed at
 const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
 const LOW_LIGHT = 20;        // percent of a cell left when the HUD warns (the beam starts to sag there)
 
@@ -58,6 +60,9 @@ export class Player {
     this.hiding = new Hiding(camera, world);
     this.hidden = false;
     this.hideSpot = null;
+    this.foundT = 0; this.foundHow = '';   // seconds left of FOUND_SECS, and why they were found: 'seen' going in, or 'looked' for
+    this.lookedIn = null;        // the hiding spot somebody has just looked inside (enemies/director.js)
+    this.finder = null;          // the creature that knows which hiding place they are in (enemies/base.js)
     this.closeBy = 0;            // 0 to 1: how near the nearest creature is to the hiding place (enemies/base.js)
     this._lightWas = null;       // the flashlight, on or off, before it was put out to hide
     this.nearInteract = null;
@@ -115,6 +120,7 @@ export class Player {
     const st = this.state;
     if (st.dead || this.invuln > 0 || this.godMode) return;
     st.damage(amount);
+    if (this.hidden) { this.foundT = FOUND_SECS; this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
     this.lastHurt = fromPos ? { x: fromPos.x, z: fromPos.z } : null;   // the death card names what stood there
     this.damageFlash = Math.min(1, this.damageFlash + amount / 35);
     this.invuln = 0.55;
@@ -123,13 +129,14 @@ export class Player {
     if (st.dead) {
       if (this.hiding.phase === 'out') { this.hiding.finish(); this._uncover(); }   // no longer in there: it ends on the floor in front
       else if (this.hiding.phase) this.audio && this.audio.muffle(0);
-    } else if (this.hidden && this.hiding.phase) this._dragOut();
+    } else if (this.hidden && this.hiding.phase) this._dragOut(this.finder && this.finder.pos === fromPos ? this.finder : null);
   }
 
   // ------------------------------------------------------------- interaction
   // What E would act on: the thing the player is facing. Everything in reach is
   // scored by how squarely it is faced first and how near it is second, so a
-  // wardrobe behind the player never takes a door's prompt. An open door is the
+  // wardrobe behind the player never takes a door's prompt; an item or a note right
+  // under the middle of the view beats its neighbours. An open door is the
   // last choice: E shuts the one in front of the player when nothing else is
   // there, but it only gets a prompt when its leaf is faced (_promptFor).
   _scanInteract() {
@@ -142,10 +149,17 @@ export class Player {
     };
     let best = null, bestScore = -Infinity;
     this._facesLeaf = null;
+    // 0 to 2: how near the middle of the view, up and down as well, passes to a thing in plain sight
+    const aimed = ({ x, y, z }) => {
+      const dx = x - camPos.x, dy = y - camPos.y, dz = z - camPos.z, along = dx * fx + dy * this._fwd.y + dz * fz;
+      const off = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along));
+      return along > 0 && off < AIMED && this.world.los(camPos.x, camPos.z, x, z) ? 2 * (1 - off / AIMED) : 0;
+    };
     const offer = (candidate, dist, range, face) => {
       if (dist > range) return;
       if (face < FACING && dist > 0.9) return;   // must be faced, unless the player stands on it
-      const score = face * 2 - dist / range;
+      const small = candidate.type === 'pickup' || candidate.type === 'note';
+      const score = face * 2 - dist / range + (small ? aimed(candidate.pos) : 0);
       if (score > bestScore) { bestScore = score; best = candidate; }
     };
     // pickups / notes / doors / gate
@@ -284,6 +298,7 @@ export class Player {
 
   // a night (re)start: out of any hiding spot, standing still, facing yaw
   respawn(x, z, yaw) {
+    this.foundT = 0; this.lookedIn = null;
     this.hidden = false;   // also gives up the hiding place
     this.eyeY = EYE_STAND;
     this.camera.position.set(x, EYE_STAND, z);
@@ -292,21 +307,22 @@ export class Player {
   }
 
   // Climb out: in plain view from the first moment. Safe to call at any time.
-  _exitHide() {
+  // foe: the creature that drags them out, to face it.
+  _exitHide(foe = null) {
     if (!this.hidden) return;
     const { place } = this.hiding;
     this._hidden = false; this.state.hidden = false; this.hideSpot = null;
     if (!this.hiding.phase) return;   // marked hidden with no spot to step out of
-    this.hiding.leave();
+    this.hiding.leave(foe);
     if (!this.audio) return;
     this.audio.muffle(0);
     if (place.low) this.audio.footstep('wood', 0.5); else this.audio.door(true);
   }
 
   // whoever saw the player go in has got to them
-  _dragOut() {
+  _dragOut(foe) {
     const { low } = this.hiding.place;
-    this._exitHide();
+    this._exitHide(foe);
     this.audio && this.audio.door(true, 'slam');
     this.hud && this.hud.message(low ? 'It knows you are under there. It drags you out.' : 'It knows you are in there. The doors are torn open.');
   }
@@ -344,6 +360,7 @@ export class Player {
 
     if (this.invuln > 0) this.invuln -= dt;
     if (this.hurtSlow > 0) this.hurtSlow -= dt;
+    if (this.foundT > 0) this.foundT -= dt;
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 1.6);
 
     if (this._updateHiding(dt)) return;

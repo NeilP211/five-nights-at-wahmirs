@@ -101,7 +101,8 @@ export class Flashlight {
     this.time += dt;
     const t = this.time;
 
-    if (st.flashlightOn && st.battery > 0) {
+    const waiting = st.mode === 'card' || st.mode === 'reading';   // a note or a card is up, and the clock waits too
+    if (st.flashlightOn && st.battery > 0 && !waiting) {
       st.battery = Math.max(0, st.battery - dt * BATTERY_DRAIN);
       if (st.battery <= 0) st.flashlightOn = false;   // a spare is swapped in by hand with F
     }

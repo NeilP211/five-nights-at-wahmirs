@@ -151,11 +151,10 @@ scenario('careful-prompt-off-the-phone', (t) => {
   t.pressKey('Tab');
   t.step(1.5);
   t.expect(g.flow.mode(), 'mode').toBe('phone');
-  const box = $('interactPrompt').getBoundingClientRect(), shown = $('interactPrompt').classList.contains('show');
-  const w = window.innerWidth, h = window.innerHeight;
-  const over = shown && box.left < w * 0.6 && box.right > w * 0.4 && box.top < h * 0.8 && box.bottom > h * 0.2;
-  t.info('prompt', { shown, left: box.left / w, right: box.right / w, top: box.top / h });
-  t.expect(over, 'a prompt over the phone screen').toBe(false);
+  const p = t.promptOverPhone();
+  t.info('prompt', p);
+  t.expect(p.shown, 'the prompt is still there').toBe(true);
+  t.expect(p.over, 'the prompt lies over the phone').toBe(false);
 });
 
 // Jeyan walks up and takes 62 of 100 health in the frame it arrives: no roar, no

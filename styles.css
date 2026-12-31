@@ -310,6 +310,8 @@ body:not([data-mode="playing"]):not([data-mode="phone"]) #reticle { opacity: 0; 
 body:not([data-mode="playing"]) #objective,
 body:not([data-mode="playing"]) #objPointer,
 body:not([data-mode="playing"]) #objMarker { opacity: 0; }
+body[data-mode="phone"] #interactPrompt { top: auto; bottom: 3%; left: calc(50% + 35vh); transform: none; }   /* beside the phone, whose size goes by the height */
+@media (max-aspect-ratio: 3/2) { body[data-mode="phone"] #interactPrompt { left: auto; right: 1%; } }
 body[data-mode="phone"] #weaponBar,
 body[data-mode="phone"] #subtitle,
 body[data-mode="phone"] #phonePip { opacity: 0; transition: none; }

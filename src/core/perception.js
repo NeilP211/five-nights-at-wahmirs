@@ -3,8 +3,8 @@
 // state machine a hunter runs on. No three.js, no DOM.
 //
 // Everything a creature learns goes through here, so nothing in it may hand over
-// a position that was not seen or heard. Points are { x, z }. los(ax, az, bx, bz)
-// says whether nothing stands between two points. A creature faces
+// a position that was not seen or heard. Points are { x, z }. los(ax, az, bx, bz, low)
+// says whether nothing stands between two points, low when the second is crouched. A creature faces
 // (sin facing, cos facing).
 
 // how far each noise carries in the open, in meters; half as far through a wall
@@ -14,6 +14,7 @@ const CLOSE = 5;            // a noise this near, with nothing between, is as go
 const FEEL = 2;             // it notices anyone this near in the open, even behind it
 const NEAR = 6;             // from here in it makes the player out faster, up to 3 times at arm's length
 const LIT = 2;              // and this many times faster when they hold a lit flashlight
+const CROUCHED = 0.6;       // and slower when they crouch with it off
 const LOST = 3;             // seconds out of sight before seeing the player again is a new sighting
 const STALE = 30;           // seconds it follows one lead without a new one
 const SAME_SPOT = 1.5;      // a lead this near the spot it is already searching is no news
@@ -35,11 +36,11 @@ export function inCone(eye, point, range, coneDeg) {
   return (dx * Math.sin(eye.facing) + dz * Math.cos(eye.facing)) / d >= Math.cos(coneDeg * Math.PI / 360);
 }
 
-// Can the eye see the player { x, z, hidden } this instant?
+// Can the eye see the player { x, z, hidden, crouched } this instant?
 export function inSight(eye, player, { range, coneDeg }, los) {
   if (player.hidden) return false;
   if (distance(eye, player) > FEEL && !inCone(eye, player, range, coneDeg)) return false;
-  return los(eye.x, eye.z, player.x, player.z);
+  return los(eye.x, eye.z, player.x, player.z, !!player.crouched);
 }
 
 // Is the point in the flashlight's beam? A light is { x, z, dx, dz, range, cos }:
@@ -81,7 +82,7 @@ export class Hunter {
     this._unseenT = Infinity;   // since it last saw the player
   }
 
-  // One frame. eye is { x, z, facing }, player { x, z, hidden, lit }. Returns
+  // One frame. eye is { x, z, facing }, player { x, z, hidden, lit, crouched }. Returns
   // 'spotted' on a new sighting of the player, 'gaveUp' when it loses interest,
   // else null.
   sense(dt, eye, { player, noises = [], light = null, los }) {
@@ -89,7 +90,7 @@ export class Hunter {
     this.sees = false;
     if (inSight(eye, player, this, los)) {
       const near = 1 + 2 * Math.max(0, 1 - distance(eye, player) / NEAR);
-      this.meter = Math.min(1, this.meter + dt / this.confirmSecs * near * (player.lit ? LIT : 1));
+      this.meter = Math.min(1, this.meter + dt / this.confirmSecs * near * (player.lit ? LIT : player.crouched ? CROUCHED : 1));
       if (this.meter >= 1 || this.mode === 'hunt') return this.sighted(player.x, player.z);
     } else this.meter = Math.max(0, this.meter - dt / this.confirmSecs);
 
