@@ -4,9 +4,11 @@
 //
 //   node tools/readme-shots.mjs [--out docs] [--only title,hall] [--seed 7]
 //
-// Two runs of the same build on the same machine give the same pictures:
-// Math.random is seeded, performance.now is held, and from the title on the
-// game only moves in fixed steps. Every view is the game as a player sees it,
+// Two runs of the same build on the same machine give the same pictures, nearly
+// always to the byte: Math.random is seeded, performance.now is held, and from
+// the title on the game only moves in fixed steps. What is left is a few pixels
+// a shade apart (5 of 255 at most) where touching pieces of furniture were put
+// together in the order their models arrived. Every view is the game as a player sees it,
 // HUD included; only who is standing where is arranged.
 //
 // Fails if a picture is over 250 KB, if the set is over 1.5 MB, or if the page
@@ -121,7 +123,8 @@ async function take(name) {
     document.getElementById('loading').style.display = 'none';   // it fades on the wall clock
     // Of two surfaces that touch, the one drawn last shows. three.js draws in the
     // order the models arrived over the network, so sort by what they are instead.
-    const same = (a, b) => a.geometry.attributes.position.count - b.geometry.attributes.position.count || a.object.matrixWorld.elements[12] - b.object.matrixWorld.elements[12];
+    const facts = ({ geometry, object }) => [geometry.attributes.position.count, geometry.index ? geometry.index.count : 0, object.matrixWorld.elements[12], object.matrixWorld.elements[14]];
+    const same = (a, b) => { const p = facts(a), q = facts(b), i = p.findIndex((v, k) => v !== q[k]); return i < 0 ? a.object.name.localeCompare(b.object.name) : p[i] - q[i]; };
     g.renderer.setOpaqueSort((a, b) => a.renderOrder - b.renderOrder || a.z - b.z || same(a, b));
     g.renderer.setTransparentSort((a, b) => a.renderOrder - b.renderOrder || b.z - a.z || same(a, b));
   });
@@ -139,7 +142,9 @@ async function take(name) {
     await page.waitForFunction((f) => window.__wahmirs.frame >= f, target);
   };
 
-  if (!s.title) {
+  if (s.title) {
+    await run(0.5);                // the drift of the camera is held too: draw it where it stopped
+  } else {
     await page.evaluate((s) => {
       const g = window.__wahmirs;
       g.startDev();
