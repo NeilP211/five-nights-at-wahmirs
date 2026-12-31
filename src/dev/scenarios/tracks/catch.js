@@ -313,10 +313,11 @@ scenario('catch-lights-flat', async (t) => {
   };
   t.place(0, -12, 0);
   t.step(1);
-  // somebody has been seen in the light before: the first shadow of a body is a shader too
+  // the player has looked round with the light on, and seen somebody in it: the first
+  // shadow of a thing is a small shader too, whenever that is
   const first = t.spawn('shambler', 0, -14);
   g.postfx.warm();
-  await drawn(3);
+  for (let k = 0; k < 12; k++) { g.tp(0, -12, k * Math.PI / 6, (k % 3 - 1) * 0.7); t.step(0.1); await drawn(1); }
   first.removeMe = true;
   const base = census();
   t.info('before', base);
