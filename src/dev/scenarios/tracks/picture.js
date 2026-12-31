@@ -160,6 +160,19 @@ scenario('picture-lamps-stay-in-their-rooms', async (t) => {
   const open = lampOn(g, t, lamp, dining);
   t.info('dining, kitchen door open', open);
   t.expect(open.mean, 'kitchen lamp on the dining room floor through the open door').toBeGreaterThan(15);
+  // a door on the swing lets light past its free edge only: the leaf still hides the rest
+  const leaf = door('kitchen'), across = [-9.5, -6.5, -9.2, -8.7], half = [];
+  leaf.angle = 0.3;
+  const hold = world.update;
+  world.update = function (dt, ctx) { leaf.angle = 0.3; hold.call(this, dt, ctx); leaf.angle = 0.3; };
+  for (const [x0, x1] of [[across[0], -8], [-8, across[1]]]) half.push(lampOn(g, t, lamp, [x0, x1, across[2], across[3]]).mean);
+  world.update = hold;
+  t.info('dining, door a third open: west and east half of the doorway', half);
+  const { doorHang } = await import('../../../world/layout.js');
+  const [shut, free] = doorHang('kitchen').hinge === 'lo' ? half : [half[1], half[0]];
+  t.expect(free, 'light past the free edge of a door on the swing').toBeGreaterThan(2);
+  t.expect(shut, 'light through its leaf').toBeLessThan(free * 0.25);
+  t.step(2);
   // beside the doorway the wall still stops it
   const beside = lampOn(g, t, lamp, [-13, -11, -9.5, -8.6]);
   t.info('dining, beside the open door', beside);
@@ -233,19 +246,44 @@ scenario('picture-creature-shadow', async (t) => {
   const walked = redraws();
   t.info('shadow maps drawn in 30 frames', { alone, walked });
   t.expect(walked, 'redraws with a creature under the lamp').toBe(30);
+  t.clearEnemies();
+  // one in the kitchen, behind the wall and outside the beam, does not cost a redraw
+  const far = t.spawn('shambler', -12.5, -15);
+  far.behave = function () { this.group.visible = true; };
+  t.step(0.5);
+  const away = redraws();
+  t.info('with a creature outside the beam', away);
+  t.expect(away, 'redraws with a creature outside the beam').toBeLessThan(16);
   t.expect(alone, 'redraws with nobody there').toBeLessThan(16);
 });
 
+// what each creature's own code would do to be seen: the hunters that fade in
+// and the two ghosts start out invisible
+function show(e) {
+  e.behave = function () {
+    this.group.visible = true;
+    if (this.mat) this.mat.opacity = 1;
+    if (this.type === 'peal' || this.type === 'sickle') this.parts.core.material.opacity = 0.17;
+  };
+}
+// the draws one frame takes, shadow maps and all
+function draws(g) {
+  const { info } = g.renderer;
+  info.autoReset = false; info.reset();
+  g.postfx.render(0);
+  info.autoReset = true;
+  return info.render.calls;
+}
+
 // B109: nothing is built or uploaded the first time it is seen. Raising the
 // phone, looking all round every room, drawing each weapon and meeting each
-// creature must find every shader, texture and mesh already on the GPU. Counts,
+// creature must find every shader, texture and mesh already on the GPU, from the
+// loading screen alone (main.js hands rig.prewarm the postfx.stage). Counts,
 // not milliseconds: a shared GPU cannot fail it. The times are in the info.
 scenario('picture-nothing-built-late', async (t) => {
   const g = await litHouse(t, 26);
   if (!g) return;
   const { world, postfx, renderer, weapons } = g, { memory } = renderer.info;
-  const { rig } = await import('../../../enemies/rig.js');
-  if (g.postfx.stage) await rig.prewarm(postfx.stage, g.scene, g.camera);   // main.js should pass the stage: see postfx.js
   g.state.flashlightOn = true;
   world._light.storm.wait = 1e9;
   t.step(1);
@@ -276,11 +314,17 @@ scenario('picture-nothing-built-late', async (t) => {
     for (let k = 0; k < 4; k++) { t.place(p.x, p.z, k * Math.PI / 2); look(`the ${name}, turned ${k * 90} degrees`); }
   }
   t.place(0, -4, 0);
-  for (const w of ['pistol', 'shotgun', 'melee']) { weapons.select(w); look('the ' + w); }
+  for (const w of ['pistol', 'shotgun', 'melee']) {
+    g.state.giveWeapon(w);
+    weapons.select(w);
+    t.expect(weapons.models[weapons._modelKey()].visible, `the ${w} is in hand`).toBe(true);
+    look('the ' + w);
+  }
   for (const type of ['shambler', 'screamer', 'stalker', 'jeyan', 'cumshas', 'peal', 'sickle']) {
-    const e = t.spawn(type, 0, -7);
-    e.behave = function () { this.group.visible = true; };
+    const without = draws(g);
+    show(t.spawn(type, 0, -7));
     look('the first ' + type, 6);
+    t.expect(draws(g), `draws with the ${type} in view`).toBeGreaterThan(without);
     t.clearEnemies();
   }
   t.info('longest frame', worst);
