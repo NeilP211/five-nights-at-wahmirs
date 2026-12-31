@@ -5,6 +5,8 @@
 //   rooms-a-clear-of-doors-and-drapes   nothing stands in a door's swing, in a window's drapes or in front of its glass
 //   rooms-a-lamps-on-bare-wall          every light fitting is on bare wall, on a table top, or over open floor
 //   rooms-a-nothing-floats              every model rests on the floor or on its base, inside its room
+//   rooms-a-colliders-fit               what blocks the way is what is drawn: its height, its place, and clear of the walls
+//   rooms-a-pickups-keep-their-ids      a saved game still knows which pickups were taken
 //   rooms-a-first-frame                 the first thing the player sees: the arch, the clock, the table and the note
 //   rooms-a-hall-rhythm                 pools of light down the hall with dark between, and room to run and to step aside
 //   rooms-a-pieces-read                 the sheeted settee has a back and arms, no mirror glares beside a lamp (B113)
@@ -12,8 +14,8 @@
 
 import { scenario } from '../index.js';
 import { loading } from '../../../loading.js';
-import { ROOMS, STAIR, WT, H, DOOR_HANG, PLAYER_START, doorHang, windowSpecs, roomFaces, floorY } from '../../../world/layout.js';
-import { footprint } from '../../../world/placement.js';
+import { ROOMS, STAIR, WT, H, DOOR_HANG, PLAYER_START, doorHang, windowSpecs, roomFaces, floorY, wallColliders } from '../../../world/layout.js';
+import { footprint, overlap } from '../../../world/placement.js';
 import { KITS } from '../../../world/dresskit.js';
 import foyerLights from '../../../world/rooms/foyer/lights.js';
 import hallLights from '../../../world/rooms/hall/lights.js';
@@ -23,6 +25,8 @@ import stairLights from '../../../world/rooms/stair/lights.js';
 const MINE = ['foyer', 'hall', 'backhall', 'stair'];
 const LIGHTS = { foyer: foyerLights, hall: hallLights, backhall: backhallLights, stair: stairLights };
 const FLAT = new Set(['rug', 'stain', 'papers', 'cobweb', 'cobwebStrands']);   // lie on a surface, fill no space
+// loose stuff the player steps over or brushes past
+const OPEN_FLOOR = new Set(['debris', 'rubble', 'fallenPlaster', 'vigil', 'wooden_bucket_01', 'wooden_lantern_01', 'wooden_broom']);
 const DT = 1 / 60;
 const DEG = Math.PI / 180;
 
@@ -194,8 +198,16 @@ scenario('rooms-a-lamps-on-bare-wall', async (t) => {
       } else {
         standing++;
         const [x, z] = d.at;
+        // nothing else stands in the lamp's foot (0.11 m across its middle)
+        const foot = { minX: x - 0.09, maxX: x + 0.09, minZ: z - 0.09, maxZ: z + 0.09 };
+        for (const r of records) {
+          if ((r.kind !== 'model' && r.kind !== 'kit') || r.item.corner || (r.kit && FLAT.has(r.kit))) continue;
+          const s = spaceOf(g, r);
+          if (s.maxY > d.y + 0.01 && s.minY < d.y + 0.3 && into(s, foot) > 0.01) t.fail(`${name}: stands in ${label(r)}`);
+        }
         const top = w.colliders.find((c) => c.dress === room && x > c.minX + 0.05 && x < c.maxX - 0.05 && z > c.minZ + 0.05 && z < c.maxZ - 0.05);
-        if (!top) t.fail(`${name}: stands on nothing`);
+        if (d.y === 0) t.expect(!top, `${name}: on open floor`).toBe(true);
+        else if (!top) t.fail(`${name}: stands on nothing`);
         else t.expect(d.y, `${name}: its foot against the top of ${top.what} at ${top.h.toFixed(3)}`).toBeCloseTo(top.h, 0.02);
       }
     }
@@ -240,6 +252,49 @@ scenario('rooms-a-nothing-floats', async (t) => {
   t.info('models checked', checked);
   t.info('worst gap under a model (m)', +worstGap.toFixed(3));
   t.info('deepest into a wall (m)', +Math.max(0, worstOut).toFixed(3));
+});
+
+// ---------------------------------------------------------------------------
+// Creatures see over, and shots pass over, whatever is lower than 1.2 m, and
+// that height comes from the collider: so a thing's collider is no taller than
+// the thing as it lies there. Furniture a player could stand inside has one,
+// and no collider reaches into a wall.
+scenario('rooms-a-colliders-fit', async (t) => {
+  const g = await dressedHouse(t, 48), w = g.world, walls = wallColliders();
+  let checked = 0;
+  for (const { r, s } of solids(g)) {
+    const c = r.collider, big = Math.min(s.maxX - s.minX, s.maxZ - s.minZ) > 0.3 && s.maxY - s.minY > 0.3 && s.minY < 0.1;
+    if (!c) {
+      if (big && onFloor(r)) {
+        const f = { minX: s.minX, maxX: s.maxX, minZ: s.minZ, maxZ: s.maxZ };
+        const covered = w.colliders.some((o) => o.dress === r.room && overlap(o, f) > 0.25);
+        if (!covered && !OPEN_FLOOR.has(r.model || r.kit)) t.fail(`${label(r)} can be walked into`);
+      }
+      continue;
+    }
+    checked++;
+    if (r.kind === 'model' && overlap(c, s) < 0.3 * Math.min(s.maxX - s.minX, s.maxZ - s.minZ)) t.fail(`${label(r)}: its collider is not where it is`);
+    if (c.h - s.maxY > 0.12) t.fail(`${label(r)}: its collider is ${c.h.toFixed(2)} m tall, the thing itself ${s.maxY.toFixed(2)}`);
+    for (const wall of walls) if (overlap(c, wall) > 0.005) t.fail(`${label(r)}: its collider is ${(overlap(c, wall) * 1000).toFixed(0)} mm into a wall`);
+  }
+  t.expect(checked, 'colliders checked').toBeGreaterThan(20);
+  // the chair on its back in the foyer is blocked by the rubble it lies in, all of it
+  const fallen = solids(g).find(({ r }) => r.room === 'foyer' && r.item.tilt && r.model === 'dining_chair_02').s;
+  const under = w.colliders.find((c) => c.what === 'rubble');
+  t.expect(Math.max(under.minX - fallen.minX, fallen.maxX - under.maxX, under.minZ - fallen.minZ, fallen.maxZ - under.maxZ), 'the fallen chair reaches past what blocks it by (m)').toBeLessThan(0.15);
+  // over the chair on its back: a line across the foyer above it is clear
+  t.expect(w.los(3, 2.2, 5.7, 2.2), 'a clear line over the fallen chair in the foyer').toBe(true);
+  for (const [x, z, what] of [[7.9, 1.5, 'wine rack'], [7.9, 5.5, 'preserves shelf']]) t.expect(w.nav.isFree(x, z, 0.34), `a player can stand in the ${what} on the landing`).toBe(false);
+  t.info('colliders checked', checked);
+});
+
+// ---------------------------------------------------------------------------
+// A saved game remembers a taken pickup by its item and where it lay, so the
+// ones in these rooms stay where they have always been.
+scenario('rooms-a-pickups-keep-their-ids', async (t) => {
+  const g = await dressedHouse(t, 49), all = g.world.interactables.filter((i) => i.type === 'pickup');
+  for (const id of ['battery@4.7,1.1', 'ammo@-3.9,-29.0']) t.expect(all.some((i) => i.id === id), `the pickup saved games call ${id}`).toBe(true);
+  t.info('pickups', all.map((i) => i.id));
 });
 
 // ---------------------------------------------------------------------------
@@ -403,6 +458,15 @@ scenario('rooms-a-cellar-mouth', async (t) => {
   t.expect(lightAt(0, 4), 'the red light with the player in the foyer').toBeGreaterThan(5);
   t.expect(lightAt(topX + 1, zc), 'the red light with the player on the stairs').toBeGreaterThan(5);
   t.expect(w.cellarGlow.doorLight.intensity, 'the light at the last door with the player on the stairs').toBeGreaterThan(3);
+
+  // and it reaches the picture: a light of the pool stands where each red light is and burns
+  const pooled = (light) => w.rig.points.filter((p) => p.owner && p.gain > 0.9 && p.light.intensity > 1 && p.light.position.distanceTo(light.position) < 0.01).length;
+  t.step(1, DT);
+  t.expect(pooled(w.cellarGlow.light), 'pool lights at the foot of the stairs, seen from the stairs').toBe(1);
+  t.expect(pooled(w.cellarGlow.doorLight), 'pool lights at the last door, seen from the stairs').toBe(1);
+  t.place(5.6, zc, -Math.PI / 2);
+  t.step(1, DT);
+  t.expect(pooled(w.cellarGlow.light), 'pool lights at the foot of the stairs, seen from the foyer').toBe(1);
 
   // last night, gate open: from the foyer the eye reaches the glow down the stairs
   g.state.night = 5; g.state.items.cellarKey = true;
