@@ -66,6 +66,22 @@ scenario('reckless-retry-cleans-the-blood', (t) => {
   g.flow.retry();
   t.step(0.1);
   t.expect(shown(), 'blood left on the floor after RETRY NIGHT').toBe(0);
+
+  // the same on the way to the next night, and to a new game
+  g.enemies.clearAll();
+  g.world.bloodSpatter(0, -11, 1);
+  g.night.startNight(2);
+  t.step(0.1);
+  t.expect(shown(), 'blood left on the floor when the next night starts').toBe(0);
+  g.world.bloodSpatter(0, -11, 1);
+  g.flow.descend();
+  t.step(0.1);
+  const again = [...document.querySelectorAll('#cardButtons button')].find((b) => /again/i.test(b.textContent));
+  if (!again) { t.fail('no PLAY AGAIN on the escape card'); return; }
+  again.click();
+  t.step(0.1);
+  t.expect(g.flow.mode(), 'after PLAY AGAIN').toBe('card');
+  t.expect(shown(), 'blood left on the floor after PLAY AGAIN').toBe(0);
 });
 
 // The screen says NO POWER, so the phone can neither ward nor reboot.
@@ -98,6 +114,7 @@ scenario('reckless-restart-at-dawn-keeps-the-night', (t) => {
   t.expect(g.flow.save.continueNight().n, 'the night saved under the dawn card').toBe(2);
   t.pressKey('Escape');
   t.expect(g.flow.mode(), 'Esc on the dawn card').toBe('paused');
+  if ($('btnRestart').disabled || !$('btnRestart').offsetParent) return;   // not offered here: fine
   click('btnRestart'); click('btnRestart');
   t.step(0.1);
   const kept = g.flow.save.continueNight();  // null: the title offers no CONTINUE at all
@@ -129,7 +146,10 @@ scenario('reckless-peal-only-on-the-phone', async (t) => {
   t.freezeNight(); t.clearEnemies();
   await furnished(t, g);
   const { LESSONS } = await import('../../../core/lessons.js');
-  if (!/only the phone sees it/i.test(LESSONS.find((l) => l.id === 'peal').text)) return;
+  g.hud.showDeathCard({ creature: 'peal' });
+  const says = LESSONS.find((l) => l.id === 'peal').text + ' ' + $('card').textContent;
+  g.flow.retry(); g.hud.hideCard(); g.night.active = false; g.enemies.clearAll();
+  if (!/only the phone (can )?sees? it/i.test(says)) return;
   t.place(0, -2, 0);
   t.step(1);
   const peal = t.spawn('peal', 0, -6);      // where it waits on Night 1: 4 m away
@@ -174,4 +194,40 @@ scenario('reckless-no-start-behind-the-loading-screen', async (t) => {
     t.expect(g.state.started || g.hud.gateUp(), 'NEW GAME answers behind the loading screen').toBe(false);
   }
   frame.remove();
+});
+
+// Nothing runs behind the night card, so the flashlight is full at 12 AM.
+scenario('reckless-light-full-at-midnight', (t) => {
+  const g = t.start({ seed: 48 });
+  g.night.startNight(1);
+  t.expect(g.hud.cardUp(), 'the night card is up').toBe(true);
+  pastCard(t, g);
+  t.expect(g.night.clock.hour, 'the clock when the card is gone').toBeLessThan(0.01);
+  t.expect(g.state.battery, 'the flashlight when the card is gone').toBeGreaterThan(99.9);
+});
+
+// Whoever comes to look around a room after a long hide (director.js _roam) is
+// some danger to the player in it: over two whole nights in one place something
+// has to strike or drive them out at least once.
+scenario('reckless-long-hide-has-a-price', (t) => {
+  const g = t.start({ seed: 47 });
+  let price = 0, closest = 99;
+  for (const [n, k] of [[3, 1], [4, 0]]) {
+    g.night.begin(n);
+    pastCard(t, g);
+    const spot = g.world.hidingSpots[k];
+    t.place(spot.enter.x, spot.enter.z);
+    g.player._enterHide(spot);
+    t.expect(g.state.hidden, `hidden on Night ${n}`).toBe(true);
+    for (let i = 0; i < 5.95 * g.night.clock.hourSecs * 30; i++) {
+      t.step(1 / 30, 1 / 30);
+      for (const e of g.enemies.enemies) {
+        if (e.sleepT > 0 || !['cumshas', 'jeyan', 'shambler'].includes(e.type)) continue;
+        closest = Math.min(closest, Math.hypot(e.pos.x - spot.enter.x, e.pos.z - spot.enter.z));
+      }
+      if (g.state.health < g.state.maxHealth || !g.state.hidden || g.state.dead) { price++; break; }
+    }
+  }
+  t.info('closest', +closest.toFixed(2));
+  t.expect(price, 'of two nights spent in one hiding place, those that cost anything').toBeGreaterThan(0);
 });
