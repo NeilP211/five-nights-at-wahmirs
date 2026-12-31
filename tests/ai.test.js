@@ -13,7 +13,7 @@ const TABLE = {
   1: { peal: [2, 2, 3, 4, 5, 5], sickle: [0, 0, 0, 0, 0, 0], jeyan: [0, 0, 0, 0, 0, 0], cumshas: [0, 0, 0, 0, 0, 0] },
   2: { peal: [5, 5, 6, 7, 8, 8], sickle: [3, 3, 4, 5, 6, 6], jeyan: [0, 0, 0, 0, 0, 0], cumshas: [0, 0, 0, 0, 0, 0] },
   3: { peal: [6, 6, 7, 8, 9, 9], sickle: [5, 5, 6, 7, 8, 8], jeyan: [4, 4, 5, 6, 7, 7], cumshas: [0, 0, 0, 0, 0, 0] },
-  4: { peal: [8, 8, 9, 10, 11, 11], sickle: [7, 7, 8, 9, 10, 10], jeyan: [7, 7, 8, 9, 10, 10], cumshas: [0, 2, 3, 4, 5, 5] },
+  4: { peal: [8, 8, 9, 10, 11, 11], sickle: [7, 7, 8, 9, 10, 10], jeyan: [7, 7, 8, 9, 10, 10], cumshas: [0, 3, 4, 5, 6, 6] },
   5: { peal: [10, 10, 11, 12, 13, 20], sickle: [9, 9, 10, 11, 12, 20], jeyan: [10, 10, 11, 12, 13, 20], cumshas: [10, 10, 11, 12, 13, 20] },
 };
 
@@ -27,7 +27,7 @@ test('levels change on the hour, not before', () => {
   assert.equal(levelAt(1, 'peal'), 2);
   assert.equal(levelAt(1, 'peal', 1.999), 2);
   assert.equal(levelAt(4, 'cumshas', 0.999), 0);
-  assert.equal(levelAt(4, 'cumshas', 1), 2);
+  assert.equal(levelAt(4, 'cumshas', 1), 3);
   assert.equal(levelAt(5, 'cumshas', 4.999), 13);
   assert.equal(levelAt(5, 'cumshas', 6), 20);
 });
