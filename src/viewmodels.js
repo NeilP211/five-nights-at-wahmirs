@@ -449,14 +449,16 @@ const pulse = (t,a,b,c,d) => ramp(t,a,b)-ramp(t,c,d);
 
 // Position and XYZ Euler deltas add to this camera-relative pose. Angles are
 // radians, offsets are local [x,y,z] translations. Bounds are at rest.
+// No hand is modelled: the guns and the torch sit low enough that the grip is
+// below the bottom of the picture and the missing hand with it.
 export function restPose(name) {
   switch (name) {
-    case 'pistol': return pose([.148,-.168,-.295],[.045,.2,-.07]);
-    case 'shotgun': return pose([.172,-.186,-.33],[.05,.13,-.07]);
+    case 'pistol': return pose([.148,-.2,-.295],[.045,.2,-.07]);
+    case 'shotgun': return pose([.172,-.21,-.33],[.05,.13,-.07]);
     case 'axe':
     case 'fireAxe': return pose([.29,-.47,-.36],[-.56,.8,-.16]);
     case 'phone': return pose([.315,-.325,-.49],[-.37,-.32,-.14]);
-    case 'flashlight': return pose([-.2,-.19,-.3],[.06,-.3,.18]);
+    case 'flashlight': return pose([-.2,-.225,-.3],[.06,-.3,.18]);
     default: throw new RangeError('Unknown viewmodel ' + name);
   }
 }
