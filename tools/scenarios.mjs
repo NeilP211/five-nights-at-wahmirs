@@ -45,7 +45,7 @@ async function load(name) {
   page.on('pageerror', (e) => pageErrors.push(String(e.message || e)));
   let s;
   try {
-    await page.goto(`http://127.0.0.1:${port}/?dev=1&scenario=${encodeURIComponent(name)}`);
+    await page.goto(`http://127.0.0.1:${port}/?dev=1&scenario=${encodeURIComponent(name)}`, { timeout: TIMEOUT });   // a busy machine can take longer than the default 30 s to load the page
     await page.waitForFunction(() => window.__scenario && window.__scenario.done, null, { timeout: TIMEOUT, polling: 100 });
     s = await page.evaluate(() => window.__scenario);
   } catch (e) {

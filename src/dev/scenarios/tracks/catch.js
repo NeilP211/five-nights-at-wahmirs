@@ -11,8 +11,7 @@ const $ = (id) => document.getElementById(id);
 const DT = 1 / 60;
 const TYPES = ['shambler', 'screamer', 'stalker', 'jeyan', 'cumshas', 'peal', 'sickle'];
 const TITLES = {
-  shambler: 'A shambler caught you', screamer: 'A screamer caught you', stalker: 'The tall one took you',
-  jeyan: 'Jeyan beat you down',   // put down at arm's length here, it swings (a charge reads 'Jeyan ran you down')
+  shambler: 'A shambler caught you', screamer: 'A screamer caught you', stalker: 'The tall one took you', jeyan: 'Jeyan ran you down',
   cumshas: 'Cumshas found you', peal: 'Peal reached you', sickle: 'Sickle got through',
 };
 const cardButton = (label) => [...document.querySelectorAll('#cardButtons button')].find((b) => b.textContent.trim().toLowerCase() === label);
@@ -126,7 +125,8 @@ for (const type of TYPES) {
     const seen = watch(t, type, e);
     t.expect(others.pos.distanceTo(stood), 'meters another creature moved meanwhile').toBe(0);
     t.expect(st.battery, 'the battery meanwhile').toBe(battery);
-    t.expect($('cardTitle').textContent, 'the card names it').toBe(TITLES[type]);
+    // put down at arm's length, Jeyan swings: the card names the swing, not the charge
+    t.expect($('cardTitle').textContent, 'the card names it').toBe(type === 'jeyan' ? 'Jeyan beat you down' : TITLES[type]);
     const tip = $('cardLines').textContent;
     t.expect(tip.length, 'the tip, in characters').toBeGreaterThan(40);
     t.expect(g.flow.save.data.stats.deaths, 'deaths counted').toBe(1);
