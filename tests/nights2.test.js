@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   NIGHTS, newNightFacts, errandProgress, objectiveFor, outcomeAt, canTake, studyOpens, gateOpens, canDescend,
-  freshSnapshot, makeSnapshot, applySnapshot, cleanSnapshot,
+  freshSnapshot, makeSnapshot, applySnapshot, cleanSnapshot, restock,
 } from '../src/core/nights2.js';
 import { NightClock } from '../src/core/clock.js';
 import { GameState } from '../src/state.js';
@@ -27,9 +27,9 @@ const start = (n, extra) => factsOf(freshSnapshot(n), extra);
 // tonight's changes once the errand is done
 const ERRAND = {
   1: { phoneRaised: true, pealWards: 1, notesRead: ['dining'] },
-  2: { items: { studyKey: true } },
+  2: { items: { studyKey: true }, rebooted: true },
   3: { items: { studyKey: true, cellarKey: true }, doorsUnlocked: ['study'] },
-  4: { gateTried: true },
+  4: { letterRead: true, gateTried: true },
   5: { doorsUnlocked: ['study', 'gate'], descended: true },
 };
 
@@ -38,7 +38,7 @@ test('five nights, each with its hour length, spawn, card and intro', () => {
   assert.deepEqual(ALL.map((n) => NIGHTS[n].hourSecs), [40, 50, 55, 60, 60]);
   for (const n of ALL) {
     assert.ok(ROOMS.includes(NIGHTS[n].spawn.room) && Number.isFinite(NIGHTS[n].spawn.yaw), `night ${n} spawn`);
-    assert.ok(NIGHTS[n].sub && NIGHTS[n].intro, `night ${n} copy`);
+    assert.ok(NIGHTS[n].sub && NIGHTS[n].intro && (NIGHTS[n].dawn || n === 5), `night ${n} copy`);
   }
   assert.equal(NIGHTS[4].spawn.room, 'master');
 });
@@ -76,16 +76,25 @@ test('reading the note first does not skip the phone lesson', () => {
   assert.equal(p.done, false);
 });
 
+test('every errand has more than one step', () => {
+  for (const n of ALL) assert.ok(NIGHTS[n].errand.length > 1, `night ${n}`);
+});
+
 test('nights 2, 3 and 4 step through their errands', () => {
   assert.equal(objectiveFor(2, start(2), clockAt(2, 0)).target, 'pickup:studyKey');
+  assert.equal(errandProgress(2, start(2, { items: { studyKey: true } })).step.id, 'reboot', 'the key alone is not enough');
+  assert.equal(errandProgress(2, start(2, { rebooted: true })).step.id, 'studyKey', 'nor is the reboot');
   assert.equal(errandProgress(2, start(2, ERRAND[2])).done, true);
 
   assert.equal(objectiveFor(3, start(3), clockAt(3, 0)).target, 'door:study');
   assert.equal(objectiveFor(3, start(3, { doorsUnlocked: ['study'] }), clockAt(3, 0)).target, 'pickup:cellarKey');
   assert.equal(errandProgress(3, start(3, ERRAND[3])).done, true);
 
-  assert.equal(objectiveFor(4, start(4), clockAt(4, 0)).target, 'gate');
-  assert.equal(errandProgress(4, start(4, { gateTried: true, items: {} })).done, false, 'rattling the gate without the key');
+  assert.equal(objectiveFor(4, start(4), clockAt(4, 0)).target, 'note:study');
+  assert.equal(objectiveFor(4, start(4, { notesRead: ['dining', 'study'] }), clockAt(4, 0)).target, 'note:study', 'read on another night');
+  assert.equal(objectiveFor(4, start(4, { letterRead: true }), clockAt(4, 0)).target, 'gate');
+  assert.equal(errandProgress(4, start(4, { gateTried: true })).step.id, 'letter', 'the gate first: the letter is still to do');
+  assert.equal(errandProgress(4, start(4, { ...ERRAND[4], items: {} })).done, false, 'rattling the gate without the key');
   assert.equal(errandProgress(4, start(4, ERRAND[4])).done, true);
 });
 
@@ -136,6 +145,16 @@ test('keys and the study door are inert before their night', () => {
   assert.equal(canTake('battery', 1), true);
   assert.deepEqual(ALL.map((n) => studyOpens(n, { studyKey: true })), [false, false, true, true, true]);
   assert.equal(studyOpens(3, {}), false);
+});
+
+test('every night starts with a full light, a spare cell and pills, and keeps what was saved up', () => {
+  const s = new GameState();
+  s.battery = 3; s.spareBatteries = 0; s.pills = 0;
+  restock(s);
+  assert.deepEqual([s.battery, s.spareBatteries, s.pills], [100, 1, 1]);
+  s.spareBatteries = 4; s.pills = 2;
+  restock(s);
+  assert.deepEqual([s.spareBatteries, s.pills], [4, 2]);
 });
 
 // Plays every night the way the greediest player could: reads every note, takes

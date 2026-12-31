@@ -49,7 +49,7 @@ export const PARAMS = {
   // Hunts by sight and sound.
   cumshas: {
     patrolSpeed: [1.5, 2.3],
-    huntSpeed: [3.2, 4.2],      // faster than a walk, slower than a sprint
+    huntSpeed: [2.5, 4.2],      // about a walk on the night it wakes, never quite a sprint
     sightRange: [11, 18],       // meters
     sightConeDeg: [80, 120],    // the full cone, not the half angle
     confirmSecs: [1.2, 0.6],    // in the cone before it commits to a hunt
@@ -74,17 +74,23 @@ export function roamsToPlayer(level, d20) {
   return d20 <= level;
 }
 
-// The lesser haunts of a night. `after: 'ward'` waits for the first ward, `hour`
-// waits for the clock, `harmless` never attacks, `room` fixes where it stands.
+// The lesser haunts of a night. `after` waits for a moment of the night: 'ward'
+// is the first ward that reached Peal, 'key' the key of tonight's errand, a number
+// that hour. `room` fixes where they stand; without it they get any room out of
+// the player's way. `power` scales their blows: Night 1 is for learning.
 const HAUNTS = {
   1: [
-    { type: 'shambler', count: 2, after: 'ward' },
-    { type: 'stalker', count: 1, hour: 1, harmless: true },
+    { type: 'shambler', count: 1, after: 'ward', power: 0.6 },
+    { type: 'shambler', count: 1, after: 3, power: 0.6 },
   ],
-  2: [{ type: 'shambler', count: 2 }],
+  2: [
+    { type: 'stalker', count: 1 },
+    { type: 'shambler', count: 2, after: 'key', room: 'kitchen' },
+  ],
   3: [
     { type: 'shambler', count: 1 },
     { type: 'screamer', count: 1, room: 'parlor' },   // in the wardrobe
+    { type: 'shambler', count: 1, after: 'key' },
   ],
 };
 

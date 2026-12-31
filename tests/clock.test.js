@@ -96,3 +96,13 @@ test('starting the next night from inside an hour event drops the old hours', ()
   assert.equal(clock.hour, 0);
   assert.equal(clock.done, false);
 });
+
+test('skipping ahead announces the hours in between and keeps the time scale', () => {
+  const { clock, hours } = record({ night: 5, timeScale: 8 });
+  clock.held = true;
+  clock.skipTo(3);
+  assert.deepEqual([clock.hour, clock.held, clock.timeScale], [3, true, 8]);
+  assert.deepEqual(hours, [1, 2, 3]);
+  clock.skipTo(1);
+  assert.equal(clock.hour, 3, 'never backwards');
+});

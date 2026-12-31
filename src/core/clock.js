@@ -38,6 +38,14 @@ export class NightClock {
     }
   }
 
+  // jump ahead to an hour (tools and scripted runs); the hours between are announced
+  skipTo(hour) {
+    const { held, timeScale } = this;
+    this.held = false; this.timeScale = 1;
+    this.update(hour * this.hourSecs - this.elapsed);
+    this.held = held; this.timeScale = timeScale;
+  }
+
   // 0 at 12 AM to 6 at 6 AM, with the fraction (the grandfather clock's hands)
   get hour() { return this.elapsed / this.hourSecs; }
 

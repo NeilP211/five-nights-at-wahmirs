@@ -13,15 +13,15 @@ This was a Wahmir house. Five of them. You will not have heard of us. We keep to
 The chain on the door is fastened from the inside. Not to keep you out. To keep them in. - C`,
   },
   dining: {
-    title: 'Torn page, under the table',
-    body: `Five of us at this table, every night, for longer than your kind has had names for the months.
+    title: 'Cumbert\'s note, dining table',
+    body: `Five of us at this table, every night, for longer than your kind has had names for the months. Then someone brought the gummies home. Sweet. Bright as wet candy. We should have asked where they came from.
 
-Then someone brought the gummies home. Sweet. Bright as wet candy. We did not ask where they came from.
+They forget what they cannot see or hear. So when one of them comes: light off, crouch, shut the door, and be inside something before it looks. The pistol by my plate is loaded.
 
-We should have asked.`,
+Last until six. They are only ever this bad at night. - C`,
   },
   kitchen: {
-    title: 'Note pinned above the basin',
+    title: 'Note on the worktable',
     body: `One each, they said. A treat. A little brightness in a long dark house.
 
 I would not take mine. Something in the smell. The others laughed at me, Cumbert the careful, Cumbert the dull.
@@ -29,7 +29,7 @@ I would not take mine. Something in the smell. The others laughed at me, Cumbert
 By the time the laughing changed I had hidden the rest of the jar. It was already too late.`,
   },
   parlor: {
-    title: 'Scrawl across the wallpaper',
+    title: 'Scrawl on a torn strip of wallpaper',
     body: `Jeyan was the one who kept us safe. Biggest of us, gentlest of us. Would stand in a doorway all night so the little ones could sleep.
 
 Now it still stands in doorways. Now it comes through them.
