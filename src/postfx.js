@@ -169,6 +169,13 @@ export function createPostFX(renderer, scene, camera) {
   // the scene target: HDR, 4x MSAA, resolved by three when the scene is drawn
   // (a software renderer gets neither MSAA nor bloom: both are pure cost there)
   const sceneTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: image.software ? 0 : MSAA_SAMPLES });
+  if (!image.software) {
+    // 32 bits a sample in place of 64: nothing reads the target's alpha, and
+    // four samples a pixel make this the widest thing the GPU writes. (three
+    // passes a string format straight to WebGL.)
+    sceneTarget.texture.format = 'RGB';
+    sceneTarget.texture.internalFormat = 'R11F_G11F_B10F';
+  }
 
   // bloom: high threshold so only emissive sources (which exceed 1 in HDR)
   // glow, not lit surfaces. Only its mip chain is used here; the final pass
@@ -177,6 +184,15 @@ export function createPostFX(renderer, scene, camera) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.62, 0.5, 1.05);
 
   bloom.enabled = !image.software;
+  // its blur loops over the kernel in the shader; written out instead, the Metal
+  // compiler can optimise it (ANGLE stops it from unrolling a loop)
+  for (const blur of bloom.separableBlurMaterials) {
+    blur.fragmentShader = blur.fragmentShader.replace(/for\s*\( int i = 1; i < KERNEL_RADIUS; i \+\+ \) {([\s\S]+?)}/, (loop, body) => {
+      let out = '';
+      for (let i = 1; i < blur.defines.KERNEL_RADIUS; i++) out += `{${body.replace('float(i)', i.toFixed(1)).replace('[i]', `[${i}]`)}}\n`;
+      return out;
+    });
+  }
 
   const finalMat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.clone(FinalShader.uniforms),
@@ -296,6 +312,8 @@ export function createPostFX(renderer, scene, camera) {
       else if (++frames % 60 === 0) compileNew();
     }
     renderer.setRenderTarget(sceneTarget);
+    // nothing reads the scene's depth afterwards: drop it instead of resolving it
+    renderer.properties.get(sceneTarget).__ignoreDepthValues = true;
     renderer.render(scene, opts.camera || camera);
 
     renderer.getClearColor(clear);

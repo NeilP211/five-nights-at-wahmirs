@@ -2,6 +2,7 @@
 // Window positions are at wall center, and facing points OUT into the garden.
 import * as THREE from 'three';
 import { mergeSlots, place } from './archkit.js';
+import { strikeLevel } from './lightrig.js';
 
 const tau = Math.PI * 2;
 const groundY = -.14;
@@ -497,10 +498,14 @@ export function createExterior({bounds=house,wallHeight=3.3,seed=1,windows=[]} =
     uniforms.time.value = time ?? uniforms.time.value+dt;
     if (!strength) return;
     elapsed += dt;
-    const t = elapsed < .19 ? elapsed : elapsed-.19;
-    const fall = elapsed < .19 ? 48 : 14;
-    uniforms.flash.value = strength*Math.exp(-fall*Math.max(0,t-.094));
-    if (elapsed>.96) strength = uniforms.flash.value = 0;
+    uniforms.flash.value = strength*strikeLevel(elapsed);
+    if (elapsed>1.1) strength = uniforms.flash.value = 0;
+  }
+  // The house's light rig times its own strikes: it writes the level here each
+  // frame, so the sky and the rooms flash as one.
+  function setFlash(level) {
+    strength = 0;
+    uniforms.flash.value = level;
   }
   function setRain(amount) {
     uniforms.rain.value = THREE.MathUtils.clamp(amount,0,1);
@@ -509,5 +514,5 @@ export function createExterior({bounds=house,wallHeight=3.3,seed=1,windows=[]} =
   function setFogColor(color) {
     uniforms.mist.value.set(color);
   }
-  return {group,update,flash,setRain,setFogColor,materials};
+  return {group,update,flash,setFlash,setRain,setFogColor,materials};
 }

@@ -10,9 +10,8 @@
 //    pixel past the room is lit when the straight line to it from the lamp goes
 //    through an open doorway, and then only as far as the walls of the room on
 //    the other side. The slot number rides in the light's decay (2 + 8 * slot)
-//    and the rectangles and doorways live in the vec4 arrays of `clip`, which
-//    every lit material shares. A light with the plain decay 2 is not clipped.
-//    lightPass() below is the same sum in plain JS, for the tests.
+//    and the rectangles and doorways live in `clip`, which every lit material
+//    shares. A light with the plain decay 2 is not clipped.
 // 2. Lamp-sized sources. A pooled point light is not a point: within arm's
 //    reach the inverse square law is eased, so a sconce does not burn a white
 //    hole in its own wall.
@@ -32,66 +31,51 @@
 import * as THREE from 'three';
 
 export const CLIP_SLOTS = 9;               // one per pooled point light, plus slot 0 for "not clipped"
-export const WAYS = 3;                     // open doorways a light can shine through
+export const WAYS = 3;                     // open doorways a light can shine through (the shader counts on 3)
+const ROW = 1 + 2 * WAYS;
 export const patched = { clip: false, beam: false, skip: false, taps: false };
 export const clip = {
-  room: new Float32Array(4 * CLIP_SLOTS),         // x0, x1, z0, z1
-  lamp: new Float32Array(4 * CLIP_SLOTS),         // where the light is: x, y, z
-  way: new Float32Array(4 * CLIP_SLOTS * WAYS),   // wall line, centre along it, half width (+ in a wall along x, - along z, 0 none), head height
-  next: new Float32Array(4 * CLIP_SLOTS * WAYS),  // the room past it: x0, x1, z0, z1
+  room: new Float32Array(4 * CLIP_SLOTS),   // per slot: the room's x0, x1, z0, z1
+  // The doorways are only read for the pixels past the room, so they sit in a
+  // small texture: as uniforms, sent with every draw, they cost over a
+  // millisecond a frame. One row a slot: the lamp's x, y, z, then for each way
+  // out its wall line, centre along it, half width (+ in a wall along x, -
+  // along z) and head height, then the room past it as x0, x1, z0, z1 (an empty
+  // rectangle for none).
+  ways: new THREE.DataTexture(new Float32Array(4 * ROW * CLIP_SLOTS), ROW, CLIP_SLOTS, THREE.RGBAFormat, THREE.FloatType),
 };
+clip.ways.needsUpdate = true;
+clip.ways.clone = () => clip.ways;          // every material shares the one texture (three clones uniform values)
 
 const SOURCE_SIZE = '0.2';        // square meters added to a pooled light's squared distance
 const LAMP_R = 0.12;              // half the width of a lamp, which softens the edge of what a doorway lets through
 const SOFT_MIN = 0.015, SOFT_MAX = 0.4;
 
-// The share of a light at lamp [x, y, z] that reaches p [x, y, z] when it hangs
-// in room [x0, x1, z0, z1] with ways [{ fixed, c, half, isH, head, next }].
-export function lightPass(room, lamp, ways, p) {
-  const inside = (r) => p[0] >= r[0] && p[0] <= r[1] && p[2] >= r[2] && p[2] <= r[3];
-  if (inside(room)) return 1;
-  let pass = 0;
-  for (const w of ways) {
-    if (!w || w.half <= 0) continue;
-    const across = w.isH ? 2 : 0, along = w.isH ? 0 : 2;
-    const from = lamp[across] - w.fixed, to = p[across] - w.fixed;
-    if (from * to >= 0 || !inside(w.next)) continue;
-    const t = from / (from - to);
-    const soft = Math.min(SOFT_MAX, Math.max(SOFT_MIN, LAMP_R * (1 - t) / Math.max(t, 0.001)));
-    const off = Math.abs(lamp[along] + (p[along] - lamp[along]) * t - w.c);
-    const y = lamp[1] + (p[1] - lamp[1]) * t;
-    const fall = (edge, v) => 1 - THREE.MathUtils.smoothstep(v, edge - soft, edge + soft);
-    pass = Math.max(pass, fall(w.half, off) * fall(w.head, y));
-  }
-  return pass;
-}
-
+// No loops in here: ANGLE keeps the Metal compiler from unrolling them, and a
+// three step loop in every light of every pixel cost 7 ms a frame.
 const CLIP_GLSL = `
 	uniform vec4 clipRoom[ ${CLIP_SLOTS} ];
-	uniform vec4 clipLamp[ ${CLIP_SLOTS} ];
-	uniform vec4 clipWay[ ${CLIP_SLOTS * WAYS} ];
-	uniform vec4 clipNext[ ${CLIP_SLOTS * WAYS} ];
+	uniform highp sampler2D clipWays;
 	bool inRect( const in vec4 r, const in vec2 p ) {
-		return p.x >= r.x && p.x <= r.y && p.y >= r.z && p.y <= r.w;
+		return all( greaterThanEqual( p, r.xz ) ) && all( lessThanEqual( p, r.yw ) );
 	}
 	float lightPass( const in int slot, const in vec3 p ) {
 		if ( inRect( clipRoom[ slot ], p.xz ) ) return 1.0;
-		vec3 lamp = clipLamp[ slot ].xyz;
-		float pass = 0.0;
-		for ( int k = 0; k < ${WAYS}; k ++ ) {
-			vec4 way = clipWay[ slot * ${WAYS} + k ];
-			if ( way.z == 0.0 ) break;
-			vec2 a = way.z > 0.0 ? lamp.zx : lamp.xz;
-			vec2 b = way.z > 0.0 ? p.zx : p.xz;
-			float from = a.x - way.x, to = b.x - way.x;
-			if ( from * to >= 0.0 || ! inRect( clipNext[ slot * ${WAYS} + k ], p.xz ) ) continue;
-			float t = from / ( from - to );
-			float soft = clamp( ${LAMP_R} * ( 1.0 - t ) / max( t, 0.001 ), ${SOFT_MIN}, ${SOFT_MAX} );
-			vec2 off = vec2( abs( mix( a.y, b.y, t ) - way.y ) - abs( way.z ), mix( lamp.y, p.y, t ) - way.w );
-			vec2 fall = 1.0 - smoothstep( vec2( - soft ), vec2( soft ), off );
-			pass = max( pass, fall.x * fall.y );
+		// rooms do not overlap, so at most one of the doorways leads to where p is
+		int at = 2;
+		if ( ! inRect( texelFetch( clipWays, ivec2( 2, slot ), 0 ), p.xz ) ) {
+			at = inRect( texelFetch( clipWays, ivec2( 4, slot ), 0 ), p.xz ) ? 4 : 6;
+			if ( at == 6 && ! inRect( texelFetch( clipWays, ivec2( 6, slot ), 0 ), p.xz ) ) return 0.0;
 		}
-		return pass;
+		vec4 way = texelFetch( clipWays, ivec2( at - 1, slot ), 0 );
+		vec3 lamp = texelFetch( clipWays, ivec2( 0, slot ), 0 ).xyz;
+		vec2 a = way.z > 0.0 ? lamp.zx : lamp.xz;
+		vec2 b = way.z > 0.0 ? p.zx : p.xz;
+		float t = clamp( ( a.x - way.x ) / ( a.x - b.x ), 0.001, 1.0 );   // how far along the ray the wall stands
+		float soft = clamp( ${LAMP_R} * ( 1.0 - t ) / t, ${SOFT_MIN}, ${SOFT_MAX} );
+		vec2 off = vec2( abs( mix( a.y, b.y, t ) - way.y ) - abs( way.z ), mix( lamp.y, p.y, t ) - way.w );
+		vec2 fall = 1.0 - smoothstep( vec2( - soft ), vec2( soft ), off );
+		return fall.x * fall.y;
 	}`;
 
 const POINT_INFO = `vec3 lVector = pointLight.position - geometryPosition;
@@ -148,9 +132,7 @@ export function patchLightShaders() {
       const lib = THREE.ShaderLib[name];
       if (!lib) continue;
       lib.uniforms.clipRoom = { value: clip.room };
-      lib.uniforms.clipLamp = { value: clip.lamp };
-      lib.uniforms.clipWay = { value: clip.way };
-      lib.uniforms.clipNext = { value: clip.next };
+      lib.uniforms.clipWays = { value: clip.ways };
     }
     patched.clip = true;
   }
