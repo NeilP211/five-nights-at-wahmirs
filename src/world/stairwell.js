@@ -98,7 +98,7 @@ export function buildStairwell(world) {
   const merged = (list, keepColour) => mergeSlots(list.map((g) => { if (!keepColour) g.deleteAttribute('color'); return { g }; })).g;
   mark(new THREE.Mesh(merged(own.emissive), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 0.05, 0.012) }))).name = 'cellar:glow';
   const water = mark(new THREE.Mesh(merged(own.water), new THREE.MeshStandardMaterial({
-    color: 0x0b0e0f, roughness: 0.06, metalness: 0.35, envMapIntensity: 1, transparent: true, opacity: 0.82, depthWrite: false,
+    color: 0x0b0e0f, roughness: 0.24, metalness: 0.35, envMapIntensity: 1, transparent: true, opacity: 0.82, depthWrite: false,
   })));
   water.name = 'cellar:water';
   water.renderOrder = 1;

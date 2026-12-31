@@ -14,13 +14,13 @@ export default {
   room: 'stair',
   items: [
     // ---- north end of the landing: the wine that came up and never got further
-    { kit: 'wineRack', at: [7.9, 1.36], opts: { width: 1.14, height: 1.45, seed: 12 } },
+    { kit: 'wineRack', at: [7.9, 1.36], opts: { width: 1.14, height: 1.45, seed: 12 }, collide: true },
     { model: 'wine_bottles_01', pick: 'wine_bottles_01_bordeaux', at: [7.5, 1.74], tilt: [0, 90], y: 0.04, rot: 8 },
     { model: 'wooden_bucket_01', at: [8.44, 1.75], rot: 30, collide: false },
 
     // ---- south end: the preserves shelf, a crate, the lantern that lit the way down
-    { kit: 'cellarShelf', at: [7.86, 5.64], face: 'n', opts: { width: 1.31, height: 1.52, seed: 27 } },
-    { id: 'crate', model: 'wooden_crate_01', at: [8.18, 5.24], face: 'n', rot: 3, collide: false },
+    { kit: 'cellarShelf', at: [7.86, 5.625], face: 'n', opts: { width: 1.31, height: 1.52, seed: 27 }, collide: true },
+    { id: 'crate', model: 'wooden_crate_01', at: [8.18, 5.24], face: 'n', rot: 3 },
     { model: 'wooden_lantern_01', on: 'crate', at: [-0.15, 0], rot: 20 },
     { model: 'wooden_broom', at: [7.5, 5.22], face: 'n', tilt: [-9, 0], rot: -6, collide: false },
     { kit: 'stain', kind: 'water', at: [7.9, 5.0], size: [1.3, 1.2], seed: 3, tint: 0x5a2a1a, opacity: 0.7 },
