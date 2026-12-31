@@ -97,6 +97,7 @@ scenario('reckless-dead-phone-does-nothing', (t) => {
   $('game').dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }));
   t.step(0.1);
   t.expect(g.enemies.wards - wards, 'wards from a phone with no power').toBe(0);
+  t.expect(/put the phone away/i.test($('toasts').textContent), 'a notice that says how to charge it').toBe(true);
   st.phoneBattery = 0; st.phoneSabotage = 0.9;
   t.pressKey('KeyR');
   t.step(0.1);
@@ -139,31 +140,49 @@ scenario('reckless-key-in-sight-answers', async (t) => {
   t.expect($('interactPrompt').classList.contains('show'), 'a prompt at the study key that lies on the dresser on Night 1').toBe(true);
 });
 
-// Cumbert and the death card both say that only the phone can see Peal. Either
-// it cannot be made out with the bare eye, or they should not say so.
+// The bare eye finds nothing of Peal from 4 m on, with the flashlight on or off,
+// and only a glimpse of it close by: the phone is what tracks it. Cumbert and
+// the death card say so.
 scenario('reckless-peal-only-on-the-phone', async (t) => {
   const g = t.start({ seed: 46, god: true });
   t.freezeNight(); t.clearEnemies();
   await furnished(t, g);
   const { LESSONS } = await import('../../../core/lessons.js');
   g.hud.showDeathCard({ creature: 'peal' });
-  const says = LESSONS.find((l) => l.id === 'peal').text + ' ' + $('card').textContent;
+  for (const [who, says] of [['Cumbert', LESSONS.find((l) => l.id === 'peal').text], ['the death card', $('card').textContent]]) {
+    t.expect(/only the phone (can )?sees? it/i.test(says), `${who} says that only the phone sees it`).toBe(false);
+    t.expect(/your eyes .*until it is almost on you|your eyes .*only when it is almost on you/i.test(says), `${who} says when the eye can find it`).toBe(true);
+  }
   g.flow.retry(); g.hud.hideCard(); g.night.active = false; g.enemies.clearAll();
-  if (!/only the phone (can )?sees? it/i.test(says)) return;
   t.place(0, -2, 0);
   t.step(1);
-  const peal = t.spawn('peal', 0, -6);      // where it waits on Night 1: 4 m away
+  const peal = t.spawn('peal', 0, -6);
   peal.speed = 0;
-  t.step(1);
-  const there = pixels(g);
-  peal.group.visible = false;
-  const gone = pixels(g);
-  let seen = 0;
-  for (let i = 0; i < there.length; i += 4) {
-    if (Math.abs(there[i] - gone[i]) + Math.abs(there[i + 1] - gone[i + 1]) + Math.abs(there[i + 2] - gone[i + 2]) > 60) seen++;
+  // pixels of a 320x180 picture in which it stands out by more than `by`
+  const seen = (dist, light, by) => {
+    g.state.flashlightOn = light;
+    peal.pos.z = -2 - dist; peal.attackCd = 99;
+    t.step(0.5);
+    const there = pixels(g);
+    peal.group.visible = false;
+    const gone = pixels(g);
+    peal.group.visible = true;
+    let n = 0;
+    for (let i = 0; i < there.length; i += 4) {
+      if (Math.abs(there[i] - gone[i]) + Math.abs(there[i + 1] - gone[i + 1]) + Math.abs(there[i + 2] - gone[i + 2]) > by) n++;
+    }
+    return n;
+  };
+  const counts = {};
+  for (const light of [true, false]) {
+    for (const dist of [10, 6.5, 4]) {
+      const n = counts[`${dist} m, light ${light ? 'on' : 'off'}`] = seen(dist, light, 60);
+      t.expect(n, `pixels in which Peal stands out at ${dist} m, light ${light ? 'on' : 'off'}`).toBeLessThan(30);
+    }
+    const n = counts[`2.5 m, light ${light ? 'on' : 'off'}`] = seen(2.5, light, 20);
+    t.expect(n, `pixels in which Peal glimmers at 2.5 m, light ${light ? 'on' : 'off'}`).toBeGreaterThan(100);
   }
-  t.info('seen', { pixels: seen, model: !!peal.cast || !!peal.actor, drawn: peal.group.visible });
-  t.expect(seen, 'pixels of a 320x180 picture in which Peal stands out, phone down').toBeLessThan(30);
+  t.info('seen', counts);
 });
 
 // Tab and Enter during the loading screen press NEW GAME behind it: the night

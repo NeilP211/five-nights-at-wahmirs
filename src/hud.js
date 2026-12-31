@@ -33,7 +33,7 @@ const CAUGHT_BY = {
   },
   peal: {
     title: 'Peal reached you',
-    tip: 'Only the phone can see it. When the bell is close, raise the phone and ward it with the left mouse.',
+    tip: 'Your eyes find it only when it is almost on you. The phone shows it long before that: when the bell is close, raise it and ward with the left mouse.',
   },
   shambler: {
     title: 'A shambler caught you',
