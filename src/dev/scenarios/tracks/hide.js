@@ -174,7 +174,6 @@ scenario('hide-in-and-out', (t) => {
       t.pressKey('KeyE'); t.step(k * DT / 2, DT);
       t.pressKey('KeyE');                     // while leaving: must not start anything over
       t.step(1.2);
-      if (player.hidden) { t.pressKey('KeyE'); t.step(1); }
       expectSame(t, cameraState(g), was, `${name}, E again after ${k} frames`);
       expectOut(t, g, `${name}, E again after ${k} frames`);
     }
@@ -208,13 +207,14 @@ scenario('hide-retry-and-death', (t) => {
     t.expect(player.vel.length(), `${what}: it can walk`).toBeGreaterThan(0.3);
     t.keyUp('KeyW'); player.locked = false;
   };
-  for (const [i, spot] of world.hidingSpots.entries()) for (const [when, secs] of [['on the way in', 0.15], ['inside', 1], ['on the way out', 1.15]]) {
+  for (const [i, spot] of world.hidingSpots.entries()) for (const [when, secs, phase] of [['on the way in', 0.15, 'in'], ['inside', 1, 'held'], ['on the way out', 1.15, 'out']]) {
     const name = `${spot.type} ${i + 1} ${when}`;
     const hide = () => {
       t.clearEnemies(); g.hud.hideNightCard(); player.invuln = 0;
       atSpot(t, spot);
       t.pressKey('KeyE'); t.step(Math.min(secs, 1));
       if (secs > 1) { t.pressKey('KeyE'); t.step(secs - 1); }
+      t.expect(player.hiding.phase, `${name}: where it is cut short`).toBe(phase);
     };
     hide();
     g.flow.pause();
@@ -233,28 +233,82 @@ scenario('hide-retry-and-death', (t) => {
   }
 });
 
+// From as close as the player can stand, on every side they can get in from:
+// the eyes go down before they go under, and never through the mattress.
+scenario('hide-under-not-through', (t) => {
+  const g = quietHouse(t, 909), { world, player, camera } = g, out = [];
+  g.world.dressing.show(); t.step(0.2);
+  for (const [i, spot] of world.hidingSpots.entries()) {
+    atSpot(t, spot); t.pressKey('KeyE'); t.step(1);
+    const { place } = player.hiding, { low, x: cx, z: cz } = place;
+    t.pressKey('KeyE'); t.step(1);
+    if (!low) continue;
+    let tried = 0, highest = 0;
+    for (let k = 0; k < 32; k++) {
+      const a = k / 32 * Math.PI * 2;
+      const p = world.collide(cx + Math.sin(a) * 0.1 + (spot.enter.x - cx) * 0.6 + Math.sin(a), cz + (spot.enter.z - cz) * 0.6 + Math.cos(a), 0.34);
+      if (Math.hypot(p.x - spot.enter.x, p.z - spot.enter.z) > 1.5 || place.outside(p.x, p.z) > 0.5 || place.outside(p.x, p.z) < 0.05) continue;
+      t.place(p.x, p.z, Math.atan2(p.x - spot.pos.x, p.z - spot.pos.z)); player.eyeY = 1.7; t.step(6 * DT, DT);
+      if (!player.nearInteract || player.nearInteract.spot !== spot) continue;
+      tried++;
+      const was = cameraState(g);
+      const watch = () => { for (let n = 0; n < 40; n++) { t.step(DT, DT); if (player.hiding.phase && place.outside(camera.position.x, camera.position.z) < 0.02) highest = Math.max(highest, camera.position.y); } };
+      t.pressKey('KeyE'); watch();
+      t.pressKey('KeyE'); watch();
+      expectSame(t, cameraState(g), was, `${spot.type} ${i + 1} from ${p.x.toFixed(2)}, ${p.z.toFixed(2)}`);
+    }
+    out.push({ spot: `${spot.type} ${i + 1}`, tried, highest: +highest.toFixed(2) });
+    t.expect(tried, `${spot.type} ${i + 1}: places to go in from, right beside it`).toBeGreaterThan(1);
+    t.expect(highest, `${spot.type} ${i + 1}: the highest the eyes are inside its outline`).toBeLessThan(0.42);
+  }
+  t.info('beds', out);
+});
+
+// A catch scene or a tool takes the camera: it only sets player.hidden to false.
+scenario('hide-given-up-from-outside', (t) => {
+  const g = quietHouse(t, 910), { world, player, state, camera } = g;
+  const muffled = spy(g.audio, 'muffle');
+  for (const [i, spot] of world.hidingSpots.entries()) for (const [phase, secs] of [['in', 0.15], ['held', 1]]) {
+    const name = `${spot.type} ${i + 1}, taken over while '${phase}'`;
+    atSpot(t, spot); state.flashlightOn = true;
+    t.pressKey('KeyE'); t.step(secs);
+    t.expect(player.hiding.phase, `${name}: the phase`).toBe(phase);
+    const was = cameraState(g);
+    player.hidden = false;
+    expectSame(t, { ...cameraState(g), light: was.light }, was, `${name}: the camera is left alone`);
+    expectOut(t, g, name);
+    t.expect(player.nearInteract, `${name}: what E acts on before the next look round`).toBe(null);
+    t.expect(state.flashlightOn, `${name}: the light is back`).toBe(true);
+    t.expect(+muffled[muffled.length - 1][0], `${name}: muffled`).toBe(0);
+    t.pressKey('KeyE');                       // before the next frame: nothing to act on, and no throw
+    t.expect(player.hidden, `${name}: hidden after E`).toBe(false);
+    t.place(spot.enter.x, spot.enter.z, 0); t.step(0.3);
+  }
+});
+
 // ---------------------------------------------------------------- what they know
 
 scenario('hide-seen-going-in', (t) => {
   const g = quietHouse(t, 904), { world, player, state } = g, out = [];
   player.godMode = false;
-  // `ahead` meters out from the way in, on free floor with a clear line to it
-  const post = (spot, r) => {
+  // a few meters out from the way in, on free floor with a clear line to it; far: as far as the room lets it
+  const post = (spot, far = false) => {
     const dx = spot.enter.x - spot.pos.x, dz = spot.enter.z - spot.pos.z, a0 = Math.atan2(dx, dz);
-    for (const d of [4, 3.5, 3, 2.5]) for (const a of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
+    for (const d of far ? [9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5] : [4, 3.5, 3, 2.5]) for (const a of [0, 0.3, -0.3, 0.6, -0.6, 0.9, -0.9]) {
       const x = spot.enter.x + Math.sin(a0 + a) * d, z = spot.enter.z + Math.cos(a0 + a) * d;
       if (world.nav.isFree(x, z, 0.6) && world.los(x, z, spot.enter.x, spot.enter.z) && world.roomAt(x, z) === world.roomAt(spot.enter.x, spot.enter.z)) return { x, z };
     }
     return null;
   };
-  for (const [i, spot] of world.hidingSpots.entries()) for (const type of ['cumshas', 'shambler', 'jeyan']) for (const seen of [true, false]) {
-    const name = `${type}, ${spot.type} ${i + 1}, ${seen ? 'watching' : 'behind a wall'}`;
+  for (const [i, spot] of world.hidingSpots.entries()) for (const type of ['cumshas', 'shambler', 'jeyan', 'jeyan from afar']) for (const seen of [true, false]) {
+    const name = `${type}, ${spot.type} ${i + 1}, ${seen ? 'watching' : 'behind a wall'}`, far = type === 'jeyan from afar';
+    if (far && !seen) continue;
     t.clearEnemies();
     state.health = state.maxHealth; state.dead = false; player.invuln = 0;
     atSpot(t, spot);
-    const p = seen ? post(spot) : world.spawnPoint('parlor', 0.6);
+    const p = seen ? post(spot, far) : world.spawnPoint('parlor', 0.6);
     if (!p) { t.fail(`${name}: nowhere to stand it`); continue; }
-    const e = t.spawn(type, p.x, p.z);
+    const e = t.spawn(type.split(' ')[0], p.x, p.z);
     if (e.activate) e.activate();
     if (seen) {
       e.facing = Math.atan2(spot.enter.x - p.x, spot.enter.z - p.z);
@@ -264,12 +318,16 @@ scenario('hide-seen-going-in', (t) => {
     const hits = [], hurt = player.takeDamage;
     player.takeDamage = function (n, from) { hits.push({ hidden: state.hidden }); return hurt.call(this, Math.min(n, 5), from); };
     t.pressKey('KeyE');
-    let secs = 0;
-    while (secs < 15 && !(hits.length && !state.hidden)) { t.step(DT, DT); secs += DT; }
+    let secs = 0, charges = +(e.mode === 'windup'), mode = e.mode;
+    while (secs < (far ? 25 : 15) && !(hits.length && !state.hidden)) {
+      t.step(DT, DT); secs += DT;
+      if (e.mode !== mode) { mode = e.mode; if (mode === 'windup') charges++; }
+    }
     player.takeDamage = hurt;
-    out.push({ name, hits: hits.length, secs: +secs.toFixed(1) });
+    out.push({ name, hits: hits.length, secs: +secs.toFixed(1), from: +Math.hypot(p.x - spot.enter.x, p.z - spot.enter.z).toFixed(1), charges });
     if (seen) {
-      t.expect(hits.length, `${name}: it comes and gets the player out`).toBeGreaterThan(0);
+      t.expect(hits.some((h) => h.hidden), `${name}: it gets the player while they are in there`).toBe(true);
+      t.expect(charges, `${name}: charges at the furniture`).toBeLessThan(2);
       t.expect(state.hidden, `${name}: still hidden after that`).toBe(false);
       t.clearEnemies(); t.step(1);
       expectOut(t, g, name);
@@ -349,6 +407,25 @@ scenario('locked-gate-rattles', (t) => {
     t.expect(gate.closed && gate.locked, `${label}: still shut`).toBe(true);
     t.expect(sounds.some((a) => a[1] === 'locked'), `${label}: it is heard to rattle`).toBe(true);
   }
+});
+
+// A retry shuts the doors at once: what is drawn must be shut too.
+scenario('retry-shuts-the-doors', (t) => {
+  const g = quietHouse(t, 911), { world, state } = g, gate = world.doors.find((d) => d.isGate), door = world.doors.find((d) => !d.locked && !d.sealed);
+  const leaves = (d) => d.leaves.map((l) => l.meshes[0].rotation.y), shut = [leaves(gate), leaves(door)];
+  t.expect(gate.chain.every((m) => m.visible), 'the gate starts chained').toBe(true);
+  world.unlock('gate'); world.openDoor(door); t.step(2);
+  t.expect(gate.chain.some((m) => m.visible), 'chained once unlocked').toBe(false);
+  t.expect(Math.abs(leaves(gate)[0] - shut[0][0]), 'how far the gate swung').toBeGreaterThan(1);
+  const heard = spy(g.audio, 'doorAt');
+  state.doorsUnlocked.delete('gate');
+  door.closed = true; t.step(1); world.openDoor(door);    // opened on the very frame of the retry: that is not news after it
+  g.night.active = true; g.flow.retry(); t.freezeNight(); t.clearEnemies(); t.step(2 * DT, DT);
+  t.expect(gate.closed && gate.locked, 'the gate is shut and locked').toBe(true);
+  t.expect(gate.chain.every((m) => m.visible), 'and chained').toBe(true);
+  leaves(gate).forEach((v, i) => t.expect(v, `gate leaf ${i + 1} stands shut`).toBeCloseTo(shut[0][i], 1e-6));
+  leaves(door).forEach((v) => t.expect(v, `the ${door.id} door stands shut`).toBeCloseTo(shut[1][0], 1e-6));
+  t.expect(heard.length, 'doors heard to open after the retry').toBe(0);
 });
 
 scenario('close-door-prompt', (t) => {

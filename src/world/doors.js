@@ -4,11 +4,11 @@
 // of a locked door, and doors that open when a creature is close.
 //
 // A door is { id, isH, fixed, c, w, closed, locked, lockedBy, sealed, isGate,
-// collider, angle } and `closed` is the truth: the leaves swing after it
-// (angle runs from 0 shut to 1 open) and the collider only blocks while it is
-// true. How a door hangs comes from layout.doorHang(): each one swings into its
-// own room. A leaf that moves is a mesh per material, sharing its geometry with
-// the other leaves of its kind.
+// collider, angle, posed } and `closed` is the truth: the leaves swing after it
+// (angle runs from 0 shut to 1 open, posed is the angle they were last drawn at)
+// and the collider only blocks while it is true. How a door hangs comes from
+// layout.doorHang(): each one swings into its own room. A leaf that moves is a
+// mesh per material, sharing its geometry with the other leaves of its kind.
 
 import * as THREE from 'three';
 import * as kit from './archkit.js';
@@ -45,6 +45,7 @@ function leafMeshes(world, slots) {
 
 // put every leaf of a door where its angle says; a wobble shakes the chain too
 function pose(door, wobble = 0) {
+  door.posed = door.angle;
   if (door.chain) for (const mesh of door.chain) mesh.position.y = Math.abs(wobble) * 0.8;
   for (const leaf of door.leaves) {
     for (const mesh of leaf.meshes) {
@@ -193,7 +194,6 @@ export function unlock(world, id) {
   const door = it.door;
   door.locked = false; door.sealed = false;
   door.closed = false;
-  if (door.chain) for (const mesh of door.chain) mesh.visible = false;
 }
 
 // Is (x, z) in the opening of a door, on or just off its sill?
@@ -222,13 +222,14 @@ export function leafFaced(door, eye, dir, reach) {
 // the door part of World.update
 export function updateDoors(world, dt, ctx) {
   for (const d of world.doors) {
+    if (d.chain) for (const mesh of d.chain) mesh.visible = d.locked;
     if (d.opened) {
       d.opened = false;
-      if (world.onDoorOpened) world.onDoorOpened(d, d.isH ? d.c : d.fixed, d.isH ? d.fixed : d.c);
+      if (!d.closed && world.onDoorOpened) world.onDoorOpened(d, d.isH ? d.c : d.fixed, d.isH ? d.fixed : d.c);
     }
     const want = d.closed ? 0 : 1;
     d.target = want;
-    if (d.angle === want && d.rattle <= 0) continue;
+    if (d.angle === want && d.posed === want && d.rattle <= 0) continue;   // a retry sets the angle and leaves the leaves to this
     d.angle += (want - d.angle) * Math.min(1, dt * SWING_RATE);
     if (Math.abs(want - d.angle) < 0.002) d.angle = want;
     d.rattle = Math.max(0, d.rattle - dt);

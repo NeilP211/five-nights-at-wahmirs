@@ -81,11 +81,13 @@ export class Player {
   }
 
   // Out of sight in a hiding place. Setting it to false from outside (a catch
-  // scene, a tool) gives the place up at once and leaves the camera alone.
+  // scene, a tool) gives the place up at once, with every mark of it, and
+  // leaves the camera alone.
   get hidden() { return this._hidden; }
   set hidden(on) {
     this._hidden = !!on;
     if (on) return;
+    this.state.hidden = false; this.hideSpot = null; this.nearInteract = null;
     this.hiding.drop();
     this._uncover();
     this.closeBy = 0;
@@ -282,7 +284,7 @@ export class Player {
 
   // a night (re)start: out of any hiding spot, standing still, facing yaw
   respawn(x, z, yaw) {
-    this.hidden = false; this.hideSpot = null; this.state.hidden = false;   // hidden = false also gives up the hiding place
+    this.hidden = false;   // also gives up the hiding place
     this.eyeY = EYE_STAND;
     this.camera.position.set(x, EYE_STAND, z);
     this.camera.rotation.set(0, yaw, 0, 'YXZ');

@@ -103,9 +103,10 @@ export class Enemy {
   // ---- perception ---------------------------------------------------------
   // A clear line to a player who is not hiding, whichever way it faces. Seen
   // going in is not hidden: on the way in the player still stands in the open,
-  // and whoever watched that knows where they are until they come out.
+  // and whoever watched that knows where they are until they come out: it walks
+  // up to the hiding place (wander), and at arm's length it has them.
   canSeePlayer(ctx) {
-    if (this._knowsHide(ctx)) return this.distToPlayerXZ(ctx) <= this.senseRange;
+    if (this._knowsHide(ctx)) return this.distToPlayerXZ(ctx) <= this.attackRange;
     const p = this._inTheOpen(ctx);
     return !!p && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) <= this.senseRange
       && this.world.los(this.pos.x, this.pos.z, p.x, p.z);
@@ -273,6 +274,7 @@ export class Enemy {
 
   // patrol: walk to a spot in another room, stand a little, pick the next
   wander(speed, dt, ctx) {
+    if (this._knowsHide(ctx)) { this.navMoveToPlayer(speed, dt, ctx); return; }
     if (this._restT > 0) { this._restT -= dt; this._resting = true; return; }
     if (!this._patrol) this._patrol = this._pickPatrol();
     if (this._patrol && this.navMoveTo(this._patrol.x, this._patrol.z, speed, dt) > 0) return;

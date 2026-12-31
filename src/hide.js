@@ -240,7 +240,7 @@ export class Hiding {
   }
 
   enter(spot) {
-    if (this.phase) return false;
+    if (this.phase || !spot) return false;
     if (!this._places.has(spot)) this._places.set(spot, new HidingPlace(this.world, spot));
     this.place = this._places.get(spot);
     this._begin('in');
@@ -279,9 +279,10 @@ export class Hiding {
     const k = smooth(this.t), going = this.phase === 'in';
     const yaw = going ? place.yaw : this.from.yaw, pitch = going ? 0 : this.from.pitch;
     v.copy(going ? place.eye(v, 0) : this.from.p);
-    // down before under the bed, and out from under it before up
-    const ky = !place.low ? k : going ? Math.min(1, k * 1.5) : Math.max(0, k * 1.5 - 0.5);
-    camera.position.set(a.p.x + (v.x - a.p.x) * k, a.p.y + (v.y - a.p.y) * ky, a.p.z + (v.z - a.p.z) * k);
+    // down before under the bed, and out from under it before up, or the eyes go through the mattress
+    const first = smooth(Math.min(1, this.t / 0.6)), then = smooth(Math.max(0, (this.t - 0.4) / 0.6));
+    const across = !place.low ? k : going ? then : first, down = !place.low ? k : going ? first : then;
+    camera.position.set(a.p.x + (v.x - a.p.x) * across, a.p.y + (v.y - a.p.y) * down, a.p.z + (v.z - a.p.z) * across);
     this._look(a.yaw + wrap(yaw - a.yaw) * k, a.pitch + (pitch - a.pitch) * k);
     place.show(place.outside(camera.position.x, camera.position.z) < SWAP);
     if (this.t >= 1) { this.phase = 'held'; this.t = 0; }
