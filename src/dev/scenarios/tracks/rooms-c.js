@@ -6,10 +6,13 @@
 //                                window, in a door's swing, in a built-in or in
 //                                another thing
 //   rooms-c-things-sit           nothing floats or sinks: floor pieces stand on the
-//                                floor, laid things lie on the piece they name
+//                                floor, laid things lie on the piece they name, no
+//                                wall rail cuts through a picture
 //   rooms-c-lamps-on-surfaces    every sconce is on bare wall, every lamp on a table
 //   rooms-c-story-things         the landmarks, keys, notes and hiding spots are
-//                                where the game expects them, and can be reached
+//                                where the game expects them, the ways in and through
+//                                are open floor, and saved games know the pickups
+//                                (that each can be taken: dress-pickups-reachable)
 //   rooms-c-dressed              each room is full, in groups, and within budget
 
 import { scenario } from '../index.js';
@@ -17,6 +20,7 @@ import { loading } from '../../../loading.js';
 import { WT, H, WINDOWS, LINKS, DOORS, doorHang, doorSpecs, roomFaces, builtIns } from '../../../world/layout.js';
 import { turned } from '../../../world/placement.js';
 import { KITS } from '../../../world/dresskit.js';
+import { FINISH } from '../../../world/finishes.js';
 import masterLights from '../../../world/rooms/master/lights.js';
 import parlorLights from '../../../world/rooms/parlor/lights.js';
 import studyLights from '../../../world/rooms/study/lights.js';
@@ -47,6 +51,10 @@ const where = (r) => `${r.room} ${name(r)} at ${r.x.toFixed(2)}, ${r.z.toFixed(2
 function boxOf(r) {
   const i = r.item, on = i.on || 'floor';
   if (i.corner || i.from || i.kit === 'stain' || on === 'wall' || on === 'ceiling') return null;
+  return measured(r);
+}
+function measured(r) {
+  const i = r.item;
   let b = r.box;
   if (r.kit && !r.model) {
     const piece = r.piece || KITS[r.kit](i);
@@ -168,16 +176,48 @@ scenario('rooms-c-nothing-in-the-way', async (t) => {
   t.info('things checked', checked);
 });
 
+// the rails that run along the walls of a room: [bottom, top, how far they stand out]
+function rails(room) {
+  const { chairRail, pictureRail, upper } = FINISH[room].trim, out = [];
+  if (chairRail) out.push([chairRail.y - 0.035, chairRail.y + 0.035, 0.035]);
+  if (upper) out.push([upper.top - 0.035, upper.top + 0.035, 0.035]);
+  if (pictureRail) out.push([pictureRail.y, pictureRail.y + 0.046, 0.031]);
+  return out;
+}
+
 // ---------------------------------------------------------------- things sit
+// no two blocks of a pile share a place (a block standing on another does)
+function blocksApart(t, r) {
+  const pos = KITS.toyBlocks(r.item).slots.paintWood.attributes.position, mids = [];
+  for (let k = 0; k < pos.count; k += 24) {              // 24 corners to a block
+    const m = [0, 0, 0];
+    for (let v = k; v < k + 24; v++) { m[0] += pos.getX(v) / 24; m[1] += pos.getY(v) / 24; m[2] += pos.getZ(v) / 24; }
+    mids.push(m);
+  }
+  t.expect(mids.length, `${where(r)}: blocks`).toBeGreaterThan(12);
+  for (let a = 0; a < mids.length; a++) for (let b = a + 1; b < mids.length; b++) {
+    const d = Math.hypot(...mids[a].map((v, k) => v - mids[b][k]));
+    if (d < 0.074) t.fail(`${where(r)}: blocks ${a} and ${b} are in each other (${d.toFixed(3)} m apart)`);
+  }
+}
+
 scenario('rooms-c-things-sit', async (t) => {
   const g = await dressedHouse(t, 32);
   const w = g.world;
-  let laid = 0, standing = 0;
+  let laid = 0, standing = 0, hung = 0;
   for (const room of MINE) {
     const fixtures = builtIns().filter((f) => f.room === room);
     for (const r of records(g, room)) {
       const i = r.item, on = i.on || 'floor';
+      if (on === 'wall' && !['stain', 'fallenPlaster'].includes(i.kit)) {
+        hung++;
+        const b = measured(r);
+        for (const [lo, hi, out] of rails(room)) {
+          if (b.y1 > lo && b.y0 < hi && 0.012 + (i.gap || 0) < out) t.fail(`${where(r)}: the rail at ${lo.toFixed(2)} m cuts through it`);
+        }
+      }
       if (i.corner || i.from || on === 'wall' || on === 'ceiling') continue;
+      if (i.kit === 'toyBlocks') blocksApart(t, r);
       if (r.base) {
         laid++;
         // over the piece it names, inside its edge
@@ -199,6 +239,7 @@ scenario('rooms-c-things-sit', async (t) => {
   }
   t.info('laid on furniture', laid);
   t.info('standing models', standing);
+  t.info('hung on walls', hung);
 });
 
 // ---------------------------------------------------------------- lamps
@@ -208,7 +249,6 @@ const SIDE_OF = { n: 'N', s: 'S', e: 'E', w: 'W' };
 scenario('rooms-c-lamps-on-surfaces', async (t) => {
   const g = await dressedHouse(t, 33);
   const w = g.world;
-  t.step(0.2);                                   // fixtures that stand on furniture are placed on the first update
   let wall = 0, stood = 0;
   for (const room of MINE) {
     const R = w.rooms[room], recs = records(g, room), faces = roomFaces(room);
@@ -219,6 +259,7 @@ scenario('rooms-c-lamps-on-surfaces', async (t) => {
     t.expect(LIGHTS[room].some((d) => !d.dead && d.on !== false), `${room}: has a light that burns from the start`).toBeTruthy();
     for (const d of LIGHTS[room]) {
       const what = `${room} ${d.kind}${d.id ? ' ' + d.id : ''}`;
+      if (d.rest) t.fail(`${what}: would only be built once play has started; give it the height of its table`);
       if (d.wall) {
         wall++;
         const side = WALLS[d.wall], face = faces.find((f) => f.side === side), m = face.dist(d.along), y = d.y != null ? d.y : 1.8;
@@ -247,8 +288,7 @@ scenario('rooms-c-lamps-on-surfaces', async (t) => {
         const [x, z] = d.at;
         const under = w.colliders.filter((c) => c.dress === room && x > c.minX + 0.08 && x < c.maxX - 0.08 && z > c.minZ + 0.08 && z < c.maxZ - 0.08);
         const mantel = fixtures.find((f) => f.kind === 'fireplace' && x > f.collider.minX && x < f.collider.maxX && z > f.collider.minZ && z < f.collider.maxZ);
-        if (d.rest) t.expect(under.some((c) => c.h >= 0.6 && c.h <= 1.0), `${what}: a table under it`).toBeTruthy();
-        else t.expect(under.some((c) => Math.abs(c.h - (d.y || 0)) < 0.03) || (mantel && Math.abs(mantel.h - d.y) < 0.03), `${what}: stands on a surface at ${d.y} m`).toBeTruthy();
+        t.expect(under.some((c) => Math.abs(c.h - (d.y || 0)) < 0.03) || (mantel && Math.abs(mantel.h - d.y) < 0.03), `${what}: stands on a surface at ${d.y} m`).toBeTruthy();
         // and not in something else that lies there
         for (const r of recs) {
           if (!r.base) continue;
@@ -304,6 +344,13 @@ scenario('rooms-c-story-things', async (t) => {
   t.expect(lies('study', 'cellarKey') && lies('study', 'cellarKey').base === rec('study', 'desk'), 'the cellar key lies on the study desk').toBeTruthy();
   t.expect(lies('study', 'shotgun') && !!w.shotgunPickup, 'the shotgun lies in the study').toBeTruthy();
   for (const room of ['master', 'parlor', 'study']) t.expect(D.rooms[room].records.some((r) => r.item.note === room), `${room}: its page is there`).toBeTruthy();
+
+  // the pickups that moved keep the names saved games know them by
+  const KNOWN = { master: ['pills@-9.3,-25.6'], parlor: ['pills@11.9,-5.6'], study: ['shotgun@10.1,-21.9', 'shells@10.4,-22.6'], nursery: [] };
+  for (const room of MINE) {
+    const ids = D.rooms[room].records.filter((r) => r.kind === 'pickup' && !/Key$/.test(r.item.pickup)).map((r) => r.item.saveId);
+    t.expect(ids.join(' '), `${room}: the names of its pickups in saved games`).toBe(KNOWN[room].join(' '));
+  }
 
   // the wardrobe the screamer waits in: a step in front of it, in sight of the room
   const wd = w.parlorWardrobe;
