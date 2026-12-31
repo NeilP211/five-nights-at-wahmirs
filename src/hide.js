@@ -126,9 +126,12 @@ function cloth(parts, a, b, top, hem, shade, { folds = 9, deep = 0.02, torn = 0.
 // meet, the carcass round them, and the clothes left hanging on either side
 function wardrobeInside({ w, d, h }) {
   const parts = [], a = w / 2 - 0.035, front = d / 2 - 0.05, back = -(d / 2 - 0.03), top = Math.min(h - 0.2, 2.05), t = 0.022;
-  const put = (slot, shade, ...at) => board(parts, slot, shade, ...at, { bleed: true });
+  let leaf = parts;         // the boards of each door are kept apart (parts.doors), so that a door can stir: see listenerSigns
+  const put = (slot, shade, ...at) => board(slot === 'doorWood' ? leaf : parts, slot, shade, ...at, { bleed: true });
   const wood = (x) => 0.09 + 0.65 * Math.exp(-Math.abs(x) / 0.12), dim = () => 0.08;
+  parts.doors = [[], []];
   for (const s of [-1, 1]) {
+    leaf = parts.doors[s > 0 ? 1 : 0];
     const n = 5, from = GAP / 2, pw = (a - from) / n;
     for (let i = 0; i < n; i++) {
       const crack = i === 2 ? 0.004 : 0.0008;       // one joint has shrunk open
@@ -186,6 +189,75 @@ function insideMaterial(slot) {
 }
 function openEyes(k) { image.eyes = k; shut.setScalar(1 / k); }
 
+// ------------------------------------------------- somebody at the doors
+// Whatever comes to look inside a hiding place stands at it and listens first
+// (director.js, which counts the seconds on the spot as spot.listened). From
+// inside that shows. In a wardrobe the doors stir: one is leant on and its edge
+// moves into the gap, then the other, and at the last both are drawn a little
+// apart. Under a bed a shadow comes across the strip of light, stands, and
+// spreads as whatever throws it stoops. Nothing here is lit or shaded anew: the
+// doors are the boards they were, hung so they can move, and the shadow is a
+// patch on the floor that darkens what is drawn under it.
+const LEAN = 0.022, PART = 0.016, PUSH_IN = 0.03, DRAW_OUT = 0.05;   // meters a door's edge shifts, radians it swings
+const SHADE = 0.9;                // how much of the light the shadow takes at its darkest
+const SHADOW = [1.7, 3.6, 0.3];   // the patch it is drawn on (meters across and out from the bed) and half the shadow's width
+const pulse = (t, on, rise, off, fall) => smooth(clamp((t - on) / rise, 0, 1)) * (1 - smooth(clamp((t - off) / fall, 0, 1)));
+
+// returns (dt, settle) to call every frame in there; settle: nobody is there, whatever the count says
+function listenerSigns(place, parts) {
+  const { low, w, d, group, spot } = place, signs = place.signs = {};
+  let move;
+  if (low) {
+    const [across, out, half] = SHADOW;
+    const g = new THREE.PlaneGeometry(across, out, 14, 6).rotateX(-Math.PI / 2), p = g.attributes.position, dark = [];
+    for (let i = 0; i < p.count; i++) {
+      const k = Math.exp(-((p.getX(i) / half) ** 2)) * Math.max(0, 1 - (2 * p.getZ(i) / out) ** 4);
+      dark.push(k, k, k);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(dark, 3));
+    // what is under it keeps (1 - its colour) of its light; the same kind of material as the red haze of the cellar
+    const shadow = signs.shadow = new THREE.Mesh(g, new THREE.MeshBasicMaterial({
+      vertexColors: true, fog: false, transparent: true, depthWrite: false, blending: THREE.CustomBlending,
+      blendSrc: THREE.ZeroFactor, blendDst: THREE.OneMinusSrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor,
+    }));
+    shadow.userData.shell = true; shadow.renderOrder = 4; shadow.visible = false;
+    shadow.position.set(0, 0.035, d / 2 + out / 2 - 0.05);   // on the floor beside the bed, clear of a rug
+    group.add(shadow);
+    move = (t, k) => {
+      const stoop = smooth(clamp((t - 3.4) / 1.6, 0, 1));
+      shadow.position.x = w * 0.45 * (1 - smooth(clamp(t / 1.6, 0, 1))) + 0.22 - 0.6 * stoop + 0.04 * Math.sin(t * 3.1);
+      shadow.scale.x = 1 + 0.9 * stoop;
+      shadow.material.color.setScalar(SHADE * k * (0.8 + 0.2 * stoop));
+      shadow.visible = k > 0.01;
+    };
+  } else {
+    const a = w / 2 - 0.035, front = d / 2 - 0.05;
+    const leaves = signs.leaves = parts.doors.map((boards, i) => {
+      const side = i ? 1 : -1, mesh = new THREE.Mesh(mergeSlots(boards).doorWood.translate(-side * a, 0, -front), insideMaterial('doorWood'));
+      mesh.userData.shell = true; mesh.castShadow = mesh.receiveShadow = true;
+      mesh.position.set(side * a, 0, front);                // it turns on its hinge, at its outer edge
+      group.add(mesh);
+      return mesh;
+    });
+    move = (t, k) => {
+      const lean = [pulse(t, 2.2, 0.3, 3.6, 0.4), pulse(t, 0.05, 0.3, 1.8, 0.4)], part = pulse(t, 4.1, 0.7, 99, 1);
+      leaves.forEach((mesh, i) => {
+        const side = i ? 1 : -1, shiver = 0.0007 * Math.sin(t * 44 + i) * (lean[i] + part);
+        mesh.position.x = side * (a - k * (LEAN * lean[i] - PART * part + shiver));
+        mesh.rotation.y = side * k * (DRAW_OUT * part - PUSH_IN * lean[i]);
+      });
+    };
+  }
+  let seen = spot.listened || 0, t = 0, k = 0;   // the count as last read, the seconds shown, and how much of it shows
+  return (dt, settle = false) => {
+    const now = spot.listened || 0, there = !settle && now > 0 && now !== seen;   // the count moved on: it stands there now
+    seen = now;
+    if (there) t = now;
+    k = settle ? 0 : k + ((there ? 1 : 0) - k) * Math.min(1, dt * (there ? 14 : 3));
+    move(t, k);
+  };
+}
+
 // One hiding place: its frame, its inside, and the eyes in it.
 class HidingPlace {
   constructor(world, spot) {
@@ -203,7 +275,8 @@ class HidingPlace {
     this.group.name = 'hide:inside';
     this.group.position.set(this.x, this.floor, this.z);
     this.group.rotation.y = this.out;
-    const slots = mergeSlots(low ? bedInside(this) : wardrobeInside(this));
+    const parts = low ? bedInside(this) : wardrobeInside(this), slots = mergeSlots(parts);
+    this.stir = listenerSigns(this, parts);
     for (const slot in slots) {
       const mesh = new THREE.Mesh(slots[slot], insideMaterial(slot));
       mesh.userData.shell = true;
@@ -265,6 +338,7 @@ export class Hiding {
     if (this.phase || !spot) return false;
     if (!this._places.has(spot)) this._places.set(spot, new HidingPlace(this.world, spot));
     this.place = this._places.get(spot);
+    this.place.stir(0, true);
     this._begin('in');
     this.from = { p: this.camera.position.clone() };
     this._lift = 0;
@@ -341,6 +415,7 @@ export class Hiding {
     place.eye(camera.position, dyaw, this._lift + 0.004 * Math.sin(this._breath));
     this._look(place.yaw + dyaw, pitch);
     place.show(true);
+    place.stir(dt);
     openEyes(1 + (EYES[place.low ? 'low' : 'tall'] - 1) * smooth(Math.min(1, this.t / EYES_SECS)));
   }
 }

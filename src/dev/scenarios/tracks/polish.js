@@ -12,6 +12,10 @@
 //   polish-stair-stone          the arches, piers and flags of the cellar stair are
 //                               stone: a grain, a tone to every block and dark
 //                               joints, by the flashlight and by the red from below
+//   polish-listener-is-seen     whatever stands at a hiding place and listens shows
+//                               from inside: a wardrobe's doors stir and its gap
+//                               changes, a shadow crosses the strip under a bed,
+//                               and both are still again when it has gone
 
 import { scenario } from '../index.js';
 import { loading } from '../../../loading.js';
@@ -263,4 +267,83 @@ scenario('polish-stair-stone', async (t) => {
   t.info('by the red from below, on the flight', red);
   t.expect(red.pixels, 'points of stone in the picture from the flight').toBeGreaterThan(40);
   t.expect(red.grain, 'the grain of the stone in the red light (one flat grey scored 0.156)').toBeGreaterThan(GRAIN_RED);
+});
+
+scenario('polish-listener-is-seen', async (t) => {
+  const g = await dressedHouse(t, 54), w = g.world, d = g.enemies.director, T = g.THREE;
+  const DT = 1 / 60, gpu = !g.postfx.image.software;
+  // one tick of the game, and of the visit: the night is frozen here, so the director is run by hand
+  const tick = () => { t.step(DT, DT); if (d._search) d._lookInside(DT, { state: g.state, player: g.player }); };
+  const lights = () => { let n = 0; g.scene.traverse((o) => { if (o.isLight) n++; }); return n; };
+  const count = () => ({ lights: lights(), programs: g.renderer.info.programs.length });
+  const spots = {
+    wardrobe: w.hidingSpots.find((s) => s.type !== 'bed' && w.roomAt(s.enter.x, s.enter.z) === 'hall'),
+    bed: w.hidingSpots.find((s) => s.type === 'bed'),
+  };
+  for (const [kind, spot] of Object.entries(spots)) {
+    if (!t.expect(!!spot, `the house has a ${kind} to hide in`).toBe(true)) continue;
+    t.place(spot.enter.x, spot.enter.z, Math.atan2(spot.enter.x - spot.pos.x, spot.enter.z - spot.pos.z));
+    g.player._enterHide(spot);
+    t.step(3);
+    const place = g.player.hiding.place, signs = place && place.signs;
+    if (!t.expect(!!(signs && (signs.leaves || signs.shadow)), `the ${kind} can show somebody at it`).toBe(true)) continue;
+    g.postfx.render(0);
+    const before = count();
+    // what shows, as one number: the width of the gap against its width at rest, or the shadow's strength
+    const rest = signs.leaves ? signs.leaves[1].position.x - signs.leaves[0].position.x : 0;
+    const shown = () => (signs.leaves ? signs.leaves[1].position.x - signs.leaves[0].position.x - rest : (signs.shadow.visible ? signs.shadow.material.color.r : 0));
+    t.expect(shown(), `the ${kind} is still with nobody there`).toBe(0);
+
+    // somebody comes to it and listens
+    const out = new T.Vector3(spot.enter.x - spot.pos.x, 0, spot.enter.z - spot.pos.z).normalize();
+    const from = w.nav.nearestFree(spot.enter.x + out.x * 0.9, spot.enter.z + out.z * 0.9, 0.5) || spot.enter;
+    const e = t.spawn('shambler', from.x, from.z);
+    e.sleepT = 0; e.attackCd = 99;
+    d._search = { e, spot, t: 0, at: w.nav.nearestFree(spot.enter.x, spot.enter.z, e.radius) || spot.enter };
+    e._patrol = d._search.at; e._restT = 0;
+    let least = 0, most = 0, across = [Infinity, -Infinity], secs = 0, changed = null;
+    for (let i = 0; i < 60 * 30 && d._search && d._search.t < 4.8; i++) {
+      tick();
+      if (!(d._search && d._search.t > 0)) continue;
+      secs = d._search.t;
+      least = Math.min(least, shown()); most = Math.max(most, shown());
+      if (signs.shadow && signs.shadow.visible) { across[0] = Math.min(across[0], signs.shadow.position.x); across[1] = Math.max(across[1], signs.shadow.position.x); }
+      // once, mid way: is it in the picture? The same instant drawn with the sign and without it.
+      if (gpu && changed === null && secs > 1.2) {
+        const withIt = picture(g), was = signs.leaves ? signs.leaves.map((m) => [m.position.x, m.rotation.y]) : null;
+        if (signs.leaves) signs.leaves.forEach((m, k) => { m.position.x = (k ? 1 : -1) * rest / 2; m.rotation.y = 0; }); else signs.shadow.visible = false;
+        const without = picture(g);
+        if (signs.leaves) signs.leaves.forEach((m, k) => { m.position.x = was[k][0]; m.rotation.y = was[k][1]; }); else signs.shadow.visible = true;
+        changed = 0;
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (Math.abs(withIt(x, y) - without(x, y)) > 6) changed++;
+      }
+    }
+    t.expect(secs, `seconds something stood and listened at the ${kind}`).toBeGreaterThan(4.5);
+    if (signs.leaves) {
+      t.info('wardrobe: the gap, narrowest and widest against its rest (m)', [+least.toFixed(4), +most.toFixed(4)]);
+      t.expect(least, 'the gap narrows as a door is leant on (meters)').toBeLessThan(-0.012);
+      t.expect(most, 'and widens as the doors are drawn apart (meters)').toBeGreaterThan(0.012);
+      t.expect(most - least, 'the gap changes a little, not a lot (meters)').toBeLessThan(0.09);
+    } else {
+      t.info('bed: the shadow, its strength and how far it went across (m)', [+most.toFixed(2), +(across[1] - across[0]).toFixed(2)]);
+      t.expect(most, 'a shadow lies on the strip of light (0 none, 1 black)').toBeGreaterThan(0.5);
+      t.expect(across[1] - across[0], 'and crosses it (meters)').toBeGreaterThan(0.5);
+    }
+    if (gpu) {
+      t.info(`${kind}: points of the picture it changes`, changed);
+      t.expect(changed, `points of the picture from inside the ${kind} that show it (of ${W * H})`).toBeGreaterThan(120);
+    }
+    g.postfx.render(0);
+    const during = count();
+    t.expect(during.lights, `lights in the scene while the ${kind} shows it (no new light)`).toBe(before.lights);
+    t.expect(during.programs, `shaders compiled while the ${kind} shows it (no new shader)`).toBe(before.programs);
+
+    // it goes away again: everything settles
+    d._search = null;
+    t.clearEnemies();
+    t.step(2.5);
+    t.expect(Math.abs(shown()), `the ${kind} is still again once it has gone`).toBeLessThan(0.002);
+    g.player.hidden = false;
+    t.step(1);
+  }
 });
