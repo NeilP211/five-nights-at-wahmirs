@@ -63,7 +63,8 @@ const check = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); i
     const errors = [], missing = [], hosts = {}, unlisted = [];
     page.on('pageerror', (e) => errors.push(String(e.message || e)));
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`${m.text()} ${m.location().url || ''}`); });
-    page.on('requestfailed', (r) => missing.push(`${r.url()} (${r.failure() && r.failure().errorText})`));
+    // Chromium calls some fetches aborted that had already handed over the whole file; the game's own count, below, decides those
+    page.on('requestfailed', (r) => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') missing.push(`${r.url()} (${r.failure()?.errorText})`); });
     page.on('response', (r) => { if (r.status() >= 400) missing.push(`${r.url()} (${r.status()})`); });
     page.on('request', (r) => {
       const u = new URL(r.url());
@@ -77,8 +78,11 @@ const check = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); i
     await page.goto(home + '/', { waitUntil: 'commit', timeout: 60000 });
     await page.waitForFunction(() => document.getElementById('loading')?.classList.contains('hidden'), null, { timeout: 180000 });
     check(true, `the loading screen finishes (${((Date.now() - t0) / 1000).toFixed(1)} s)`);
-    const failed = await page.evaluate(() => import('/src/loading.js').then((m) => m.loading.failed));
-    check(!failed.length, 'every model, texture and sound arrived' + (failed.length ? ': not ' + failed.join(', ') : ''));
+    const count = () => page.evaluate(() => import('/src/loading.js').then((m) => ({ pending: m.loading.pending, failed: m.loading.failed })));
+    let files = await count();
+    if (files.pending) console.log(`note: the title came up with ${files.pending} files still to come (it waits 25 s at most)`);
+    for (let i = 0; i < 180 && files.pending; i++) { await page.waitForTimeout(1000); files = await count(); }
+    check(!files.failed.length && !files.pending, 'every model, texture and sound arrived' + (files.failed.length ? ': not ' + files.failed.join(', ') : ''));
 
     await page.click('#btnNew');
     const playing = await page.waitForFunction(() => window.__wahmirs.flow.mode() === 'playing', null, { timeout: 60000 }).then(() => true, () => false);
