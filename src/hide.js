@@ -110,7 +110,10 @@ function cloth(parts, a, b, top, hem, shade, { folds = 9, deep = 0.02, torn = 0.
   g.setIndex(index);
   g.computeVertexNormals();
   const both = bothSides(g), normal = both.attributes.normal;
-  if (bleed) for (let i = 0; i < normal.count; i++) normal.setXYZ(i, 0, 0, 1);
+  if (bleed) for (let i = 0; i < normal.count; i++) {      // half its own way: turned square to the cloth, the weave's normal map breaks up into specks
+    v.fromBufferAttribute(normal, i); v.z += 1; v.normalize();
+    normal.setXYZ(i, v.x, v.y, v.z);
+  }
   parts.push({ fabric: both });
 }
 
