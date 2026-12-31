@@ -62,8 +62,9 @@ export class Player {
     this.hidden = false;
     this.hideSpot = null;
     this.foundT = 0; this.foundHow = '';   // seconds left of FOUND_SECS, and why they were found: 'seen' going in, or 'looked' for
+    this.foundIn = null;         // the hiding spot that was: no way back into it for as long as foundT runs
     this.lookedIn = null;        // the hiding spot somebody has just looked inside (enemies/director.js)
-    this.finder = null;          // the creature that knows which hiding place they are in (enemies/base.js)
+    this.finder = null;          // the creature whose turn it is while they hide: whoever strikes them in there (enemies/base.js)
     this.closeBy = 0;            // 0 to 1: how near the nearest creature is to the hiding place (enemies/base.js)
     this._lightWas = null;       // the flashlight, on or off, before it was put out to hide
     this.nearInteract = null;
@@ -121,7 +122,7 @@ export class Player {
     const st = this.state;
     if (st.dead || this.invuln > 0 || this.godMode) return;
     st.damage(amount);
-    if (this.hidden) { this.foundT = FOUND_SECS; this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
+    if (this.hidden) { this.foundT = FOUND_SECS; this.foundIn = this.hideSpot; this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
     this.lastHurt = fromPos ? { x: fromPos.x, z: fromPos.z } : null;   // the death card names what stood there
     this.damageFlash = Math.min(1, this.damageFlash + amount / 35);
     this.invuln = 0.55;
@@ -183,6 +184,7 @@ export class Player {
     }
     // hiding spots: reached from their way in, faced where they are
     for (const hs of this.world.hidingSpots) {
+      if (this.foundT > 0 && hs === this.foundIn) continue;   // just dragged out of it
       const dist = Math.hypot(hs.enter.x - camPos.x, hs.enter.z - camPos.z);
       offer({ type: 'hide', spot: hs, pos: hs.enter }, dist, HIDE_REACH, facing(hs.pos.x, hs.pos.z));
     }
