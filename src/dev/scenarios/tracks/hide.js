@@ -353,6 +353,36 @@ scenario('hide-seen-going-in', (t) => {
   t.expect(state.fear, 'fear with one close by').toBeGreaterThan(calm + 0.15);
 });
 
+// A chest he can see over but not run through stands between Jeyan and the
+// wardrobe. He may charge into it once; after that he walks round it.
+scenario('jeyan-walks-to-a-hiding-place', (t) => {
+  const g = quietHouse(t, 912), { world, player, state } = g, spot = world.hidingSpots.find((s) => s.type === 'wardrobe');
+  player.godMode = false;
+  const dx = spot.enter.x - spot.pos.x, dz = spot.enter.z - spot.pos.z, l = Math.hypot(dx, dz), room = world.roomAt(spot.enter.x, spot.enter.z);
+  let p = null;
+  for (let d = 10; d > 7 && !p; d -= 0.5) {
+    const at = world.nav.nearestFree(spot.enter.x + dx / l * d, spot.enter.z + dz / l * d, 0.6, 1);
+    if (at && world.roomAt(at.x, at.z) === room && world.los(at.x, at.z, spot.enter.x, spot.enter.z)) p = at;
+  }
+  if (!p) { t.fail('nowhere to stand him'); return; }
+  const mx = spot.enter.x + (p.x - spot.enter.x) * 0.6, mz = spot.enter.z + (p.z - spot.enter.z) * 0.6;
+  world.colliders.push({ minX: mx - 0.4, maxX: mx + 0.4, minZ: mz - 0.7, maxZ: mz + 0.7, h: 0.6 });
+  world.rebuildNav();
+  atSpot(t, spot);
+  const e = t.spawn('jeyan', p.x, p.z);
+  e.facing = Math.atan2(-dx, -dz);
+  t.step(2 * DT, DT);
+  let charges = 0, mode = 'idle', secs = 0, got = false;
+  const hurt = player.takeDamage;
+  player.takeDamage = function (n, from) { got = got || state.hidden; return hurt.call(this, 1, from); };
+  t.pressKey('KeyE');
+  for (; secs < 40 && !got; secs += DT) { t.step(DT, DT); if (e.mode !== mode) { mode = e.mode; if (mode === 'windup') charges++; } }
+  player.takeDamage = hurt;
+  t.info('run', { from: +Math.hypot(p.x - spot.enter.x, p.z - spot.enter.z).toFixed(1), charges, secs: +secs.toFixed(1), got });
+  t.expect(got, 'he gets the player out of the wardrobe').toBe(true);
+  t.expect(charges, 'charges at the chest').toBeLessThan(2);
+});
+
 // ---------------------------------------------------------------- stairs and doors
 
 scenario('creature-on-the-stairs', (t) => {
