@@ -11,7 +11,7 @@
 //   hud.showDeathCard({ creature, how, title, tip, also, stats })
 //   hud.setCover(alpha, color) / setBlood(k)   what a catch scene draws over the picture
 //   hud.toast(text, seconds)                   a short notice, top centre
-//   hud.message(text, seconds, { voice, urgent })  a subtitle, bottom centre; one at a time, the rest wait
+//   hud.message(text, seconds, { voice, urgent, answer })  a subtitle, bottom centre; one at a time, the rest wait
 //   hud.speaking()                             a subtitle is up
 //   hud.phonePip(on)                           Cumbert has sent a line not yet seen
 //   hud.cardUp() / hud.nightCardUp()           a card is on screen: the night waits
@@ -113,7 +113,7 @@ export class HUD {
     this.blood = $('bloodVignette');
 
     this._shown = {};            // last value written to each readout, so the DOM is only touched on a change
-    this._line = null;           // the subtitle on screen: { text, dur, voice, urgent }
+    this._line = null;           // the subtitle on screen: { text, dur, voice, urgent, answer }
     this._lines = [];            // the ones waiting for it to be read
     this._msgTimer = 0;
     this._toasts = [];           // { el, text, t }
@@ -432,20 +432,39 @@ export class HUD {
 
   // a subtitle low on the screen (pickup lines, Cumbert with the phone down).
   // With the phone up it becomes a toast, clear of the phone. Lines wait for one
-  // another, but two kinds go up at once: an urgent one, and an answer to
-  // something the player did while Cumbert (voice) is talking. The line they push
-  // aside comes back after them.
-  message(text, dur = 4.2, { voice = false, urgent = false } = {}) {
+  // another, but an urgent one goes up at once, and so does something that happened
+  // while Cumbert (voice) is talking. The line they push aside comes back after them.
+  // An answer to a key (answer) is true only at that moment, so it never waits, never
+  // comes back and never holds a line back: it is a subtitle when there is room and
+  // a toast when there is not, and it goes as soon as anything newer happens.
+  message(text, dur = 4.2, { voice = false, urgent = false, answer = false } = {}) {
     if (!text) return;
-    if (this._mode === 'phone') { this.toast(text, dur); return; }
-    const line = { text, dur, voice, urgent }, on = this._msgTimer > 0 ? this._line : null;
-    if (on && on.text === text) { this._msgTimer = dur; return; }
-    if (on && !urgent && (voice || !on.voice || on.urgent)) {
-      if (!this._lines.some((l) => l.text === text)) this._lines.push(line);
+    if (!voice) this._dropAnswers(text);
+    const line = { text, dur, voice, urgent, answer }, on = this._msgTimer > 0 ? this._line : null;
+    const wait = (at = this._lines.length) => { if (!this._lines.some((l) => l.text === text)) this._lines.splice(at, 0, line); };
+    if (this._mode === 'phone') {
+      if (voice || answer) this.toast(text, dur, voice ? 'line' : 'answer');   // Cumbert only asks when the phone cannot show it
+      else { wait(); this._nextLine(); }
       return;
     }
-    if (on && this._msgTimer > 1) this._lines.unshift({ ...on, dur: Math.max(2.5, this._msgTimer) });
+    if (on && on.text === text) { if (!this._lines.length) this._msgTimer = dur; return; }
+    if (on && answer) {
+      const room = on.answer ? !this._lines.length : on.voice && !on.urgent && !on.back;
+      if (!room) { this.toast(text, dur, 'answer'); return; }
+    } else if (on && on.answer && !voice) {
+      const his = this._lines.findIndex((l) => l.voice);
+      wait(his < 0 ? undefined : his);
+      this._msgTimer = 0;
+      this._nextLine();
+      return;
+    } else if (on && !urgent && (voice || !on.voice || on.urgent)) { wait(); return; }
+    if (on && !on.answer && this._msgTimer > 1) this._lines.unshift({ ...on, dur: Math.max(2.5, this._msgTimer), back: true });
     this._showLine(line);
+  }
+
+  // the toasts that answered an earlier key
+  _dropAnswers(but) {
+    this._toasts = this._toasts.filter((t) => t.kind !== 'answer' || t.text === but || t.el.remove());
   }
 
   _showLine(line) {
@@ -455,27 +474,42 @@ export class HUD {
     this.subtitle.classList.add('show');
   }
 
-  // the line on screen has been up long enough
+  // Once a frame: the next line, when the one on screen has been up long enough.
+  // With the phone up the lines go beside it as there is room, but not Cumbert's:
+  // those are on the phone already, if it has power.
   _nextLine() {
-    this.subtitle.classList.remove('show');
-    while (this._lines.length && !(this._msgTimer > 0)) {
-      const line = this._lines.shift();
-      if (this._mode !== 'phone') this._showLine(line);
-      else if (!line.voice) this.toast(line.text, line.dur);   // what Cumbert says is on the phone already
-    }
+    if (this._mode === 'phone') {
+      const beside = (l) => !l.voice || this._phoneDead;
+      if (this._msgTimer > 0 && beside(this._line)) {
+        this.toast(this._line.text, Math.max(2.5, this._msgTimer), this._line.answer ? 'answer' : 'line');
+        this._msgTimer = 0;
+      }
+      this._lines = this._lines.filter(beside);
+      while (this._lines.length && this._toasts.length < 3 && this._toasts.filter((t) => t.kind === 'line').length < 2) {
+        const line = this._lines.shift();
+        this.toast(line.text, line.dur, 'line');
+      }
+    } else if (!(this._msgTimer > 0) && this._lines.length) this._showLine(this._lines.shift());
+    if (!(this._msgTimer > 0)) this.subtitle.classList.remove('show');
   }
 
-  speaking() { return this._msgTimer > 0; }
+  // a line somebody should be left to read is up (an answer to a key is not one)
+  speaking() { return this._msgTimer > 0 && !this._line.answer; }
 
-  // a short notice under the objective
-  toast(text, dur = TOAST_SECS) {
+  // a short notice under the objective. kind: 'line' (a subtitle beside the phone,
+  // never pushed out by a newer notice) or 'answer' (see message)
+  toast(text, dur = TOAST_SECS, kind = '') {
     if (!text) return;
     const same = this._toasts.find((t) => t.text === text);
-    if (same) { same.t = dur; return; }
+    if (same) { same.t = dur; same.el.classList.remove('out'); return; }
     const node = el('div', 'toast plate', text);
     this.toasts.append(node);
-    this._toasts.push({ el: node, text, t: dur });
-    while (this._toasts.length > 3) this._toasts.shift().el.remove();
+    this._toasts.push({ el: node, text, t: dur, kind });
+    while (this._toasts.length > 3) {
+      const old = this._toasts.findIndex((t) => t.kind !== 'line');
+      if (old < 0 || old === this._toasts.length - 1) break;
+      this._toasts.splice(old, 1)[0].el.remove();
+    }
   }
 
   // take down every toast and the subtitle (a night is starting over)
@@ -534,9 +568,11 @@ export class HUD {
     // timers: nothing runs out behind the pause menu or a note
     if (mode === 'paused' || mode === 'reading') return;
     if (state.dead || state.caught) this._lines.length = 0;
-    if (this._msgTimer > 0) { this._msgTimer -= dt; if (this._msgTimer <= 0) this._nextLine(); }
+    if (this._msgTimer > 0) this._msgTimer -= dt;
     for (const t of this._toasts) { t.t -= dt; if (t.t <= 0.4) t.el.classList.add('out'); }
-    while (this._toasts.length && this._toasts[0].t <= 0) this._toasts.shift().el.remove();
+    this._toasts = this._toasts.filter((t) => t.t > 0 || t.el.remove());
+    this._phoneDead = state.phoneBattery <= 0;
+    this._nextLine();
     if (this._cardKind && !this._cardButtons) {
       if (this._cardT > 0) {
         this._cardT -= dt;
