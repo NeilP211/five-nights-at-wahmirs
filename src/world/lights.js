@@ -352,6 +352,7 @@ function addMoon(world, L, win, index) {
     angle, shadow: true, spill: 0, priority: 1.5, penumbra: 0.12, near,
   };
   const handle = L.rig.addFixture(def);
+  handle.group.userData.warmTexture = cookie;   // uploaded with the rest (postfx.warm), not on the first look at the window
 
   // the pool on the floor while this window holds no shadow slot
   const geo = new THREE.BufferGeometry();

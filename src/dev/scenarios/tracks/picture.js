@@ -235,3 +235,53 @@ scenario('picture-creature-shadow', async (t) => {
   t.expect(walked, 'redraws with a creature under the lamp').toBe(30);
   t.expect(alone, 'redraws with nobody there').toBeLessThan(16);
 });
+
+// B109: nothing is built or uploaded the first time it is seen. Raising the
+// phone, looking all round every room, drawing each weapon and meeting each
+// creature must find every shader, texture and mesh already on the GPU. Counts,
+// not milliseconds: a shared GPU cannot fail it. The times are in the info.
+scenario('picture-nothing-built-late', async (t) => {
+  const g = await litHouse(t, 26);
+  if (!g) return;
+  const { world, postfx, renderer, weapons } = g, { memory } = renderer.info;
+  const { rig } = await import('../../../enemies/rig.js');
+  if (g.postfx.stage) await rig.prewarm(postfx.stage, g.scene, g.camera);   // main.js should pass the stage: see postfx.js
+  g.state.flashlightOn = true;
+  world._light.storm.wait = 1e9;
+  t.step(1);
+  postfx.render(0);
+  const count = () => ({ programs: renderer.info.programs.length, textures: memory.textures, meshes: memory.geometries });
+  const gl = renderer.getContext(), px = new Uint8Array(4);
+  gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);   // the warm up itself is over
+  let was = count(), worst = { ms: 0 };
+  const look = (what, frames = 3) => {
+    for (let i = 0; i < frames; i++) {
+      const t0 = performance.now();
+      t.step(1 / 60);
+      postfx.render(1 / 60);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      const ms = performance.now() - t0;
+      if (ms > worst.ms) worst = { what, ms: +ms.toFixed(1) };
+    }
+    const now = count();
+    for (const k in now) t.expect(now[k] - was[k], `${k} made late: ${what}`).toBe(0);
+    was = now;
+  };
+  g.phone.raise();
+  look('the first phone raise', 10);
+  g.phone.lower();
+  t.step(1);
+  for (const name of ['stair', ...Object.keys(world.rooms).filter((n) => n !== 'stair')]) {
+    const p = name === 'stair' ? { x: 7.9, z: 3.5 } : t.freeSpotIn(name);
+    for (let k = 0; k < 4; k++) { t.place(p.x, p.z, k * Math.PI / 2); look(`the ${name}, turned ${k * 90} degrees`); }
+  }
+  t.place(0, -4, 0);
+  for (const w of ['pistol', 'shotgun', 'melee']) { weapons.select(w); look('the ' + w); }
+  for (const type of ['shambler', 'screamer', 'stalker', 'jeyan', 'cumshas', 'peal', 'sickle']) {
+    const e = t.spawn(type, 0, -7);
+    e.behave = function () { this.group.visible = true; };
+    look('the first ' + type, 6);
+    t.clearEnemies();
+  }
+  t.info('longest frame', worst);
+});
