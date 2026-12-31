@@ -98,6 +98,7 @@ export class Weapons {
     this.cd = 0;
     this.reloadT = 0;
     this.reloadDur = 1;
+    this.audio && this.audio.stopReload();
     this._owed = false;        // a reload the phone cut short
     this.fireT = Infinity;     // seconds since the last shot or swing
     this.pairT = 0;            // seconds left of swapping two shells
@@ -136,6 +137,7 @@ export class Weapons {
     if (this.drawT === 0) this.held = key;
     // whatever the last one was in the middle of is dropped
     this.reloadT = this.pairT = 0;
+    this.audio && this.audio.stopReload();
     this._owed = false;
     this._pendingMeleeHit = null;
     this.cd = Math.max(STOW + 0.2, (this._readyAt[key] || 0) - this.time);   // changing hands and back does not skip the gap after a shot
@@ -246,6 +248,7 @@ export class Weapons {
 
     // both hands are on the phone: a reload is cut short, and starts over after
     if (st.phoneUp) {
+      if (this.audio && (this.reloadT > 0 || this.pairT > 0)) this.audio.stopReload();
       if (this.reloadT > 0) { this.reloadT = 0; this._owed = true; }
       this.pairT = 0;
     } else if (this._owed && this.away < 0.3) { this._owed = false; this.reload(); }

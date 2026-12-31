@@ -412,3 +412,24 @@ scenario('sound-reload-cancelled', async (t) => {
   t.expect(count.now().sources, 'live sources').toBe(base.sources);
   t.expect(count.now().nodes, 'connected nodes').toBe(nodes);
 });
+
+
+// The game drops a reload when the phone comes up or another weapon is drawn.
+scenario('sound-reload-dropped', async (t) => {
+  const g = await begin(t, { seed: 27 });
+  t.freezeNight(); t.clearEnemies(); t.place(0, 6, 0);
+  g.state.weapons.pistol = g.state.weapons.melee = true;
+  g.weapons.select('pistol'); t.step(1);
+  const level = meter(g, g.audio._reloadOut);
+  const drop = { 'another weapon': () => g.weapons.select('melee'), phone: () => g.phone.toggle() };
+  for (const how in drop) {
+    if (g.state.phoneUp) g.phone.lower();
+    g.weapons.select('pistol'); t.step(1.5); await wait(1500);
+    g.state.ammo.pistol = 1; g.state.reserve.pistol = 20;
+    g.weapons.reload();
+    t.expect(g.audio._reloadParts.length, 'reload sounds under way').toBe(3);
+    t.step(0.2); await wait(200);
+    drop[how](); t.step(0.1); await wait(150);
+    t.expect(await level(1300), `the reload after ${how}`).toBeLessThan(0.0001);
+  }
+});

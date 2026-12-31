@@ -58,7 +58,7 @@ scenario('picture-close-wall', async (t) => {
   const north = 0, east = -Math.PI / 2;
   const walls = {
     'bath tile, north wall': [8.6, -14.8, north, 0],
-    'bath tile, high gloss': [9.8, -11.2, east, -0.3],
+    'bath tile, high gloss': [9.8, -11.9, east, -0.3],
     'nursery wall': [0, -35.8, north, 0],
     'nursery wall, a step back': [3.3, -33, east, 0],
   };
