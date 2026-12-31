@@ -335,7 +335,7 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
 
     // the cover: black at the end, the hit just before it, else the failing light
     const hit = now >= s.hit.t && now < s.hit.t + s.hit.secs;
-    const gutter = 1 - s.flick * (noise(Math.floor(now * 19)) > 0.62 ? noise(Math.floor(now * 19) + 40) : 0);
+    const beat = Math.floor(now * 12), gutter = 1 - s.flick * (noise(beat) > 0.6 ? noise(beat + 40) : 0);
     const dark = p.blink && now < 0.12 ? 0.97 : at(s.dark, t) + (1 - gutter) * 0.35;
     if (now >= s.black) { hud.setCover(1); torch.intensity = 0; return; }
     hud.setBlood(s.cold ? 0 : 0.45);

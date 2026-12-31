@@ -245,7 +245,10 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   // (catch.js), and the death card, which names it, comes at the end of that
   function die() {
     if (deathShown || state.caught) return;
-    catches.begin(catches.killer(), (creature) => hud.showDeathCard({ creature }));
+    const lied = state.phoneSabotage > 0.5;   // Sickle hid it from the radar: the card says so
+    catches.begin(catches.killer(), (creature) => hud.showDeathCard({
+      creature, also: lied && creature !== 'sickle' ? 'Sickle was in the phone tonight, and the radar was lying. R reboots it.' : '',
+    }));
   }
 
   // the card is going up, whoever asked for it: stop the world and count the death

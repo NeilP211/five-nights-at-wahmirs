@@ -223,7 +223,18 @@ scenario('catch-two-at-once', (t) => {
   t.step(DT);
   watch(t, 'Peal, already gone', p);
   t.expect($('cardTitle').textContent, 'Peal is named with a shambler nearer').toBe(TITLES.peal);
+  t.expect($('cardLines').textContent.includes('Sickle'), 'Sickle is blamed with a clean phone').toBe(false);
   retry(t, 'Peal, already gone', before);
+});
+
+scenario('catch-behind-a-lying-radar', (t) => {
+  const g = quiet(t, 717);
+  t.place(0, -12, 0);
+  const e = t.spawn('cumshas', 0, -13.5);
+  g.state.phoneSabotage = 0.9;
+  strike(g, e); t.step(3);
+  t.expect($('cardTitle').textContent, 'the one that struck is named').toBe(TITLES.cumshas);
+  t.expect($('cardLines').textContent.includes('Sickle was in the phone'), 'the card says the radar was lying').toBe(true);
 });
 
 scenario('catch-always-ends', (t) => {
