@@ -89,7 +89,7 @@ function tick(dt) {
   if (active) {
     player.update(dt);
     const enemyPositions = enemies.positions();
-    world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
+    world.update(dt, { time: t, cameraPos: camera.position, enemyPositions, awake: enemies.awake() });
     // one frame context for every system (Cumbert used to get one without
     // playerPos and threw every frame once Cumshas walked: the Night 4 freeze)
     const ctx = { dt, time: t, camera, playerPos: camera.position, player, world, state, audio, hud, phone, enemies, night };

@@ -11,7 +11,8 @@ const $ = (id) => document.getElementById(id);
 const DT = 1 / 60;
 const TYPES = ['shambler', 'screamer', 'stalker', 'jeyan', 'cumshas', 'peal', 'sickle'];
 const TITLES = {
-  shambler: 'A shambler caught you', screamer: 'A screamer caught you', stalker: 'The tall one took you', jeyan: 'Jeyan ran you down',
+  shambler: 'A shambler caught you', screamer: 'A screamer caught you', stalker: 'The tall one took you',
+  jeyan: 'Jeyan beat you down',   // put down at arm's length here, it swings (a charge reads 'Jeyan ran you down')
   cumshas: 'Cumshas found you', peal: 'Peal reached you', sickle: 'Sickle got through',
 };
 const cardButton = (label) => [...document.querySelectorAll('#cardButtons button')].find((b) => b.textContent.trim().toLowerCase() === label);

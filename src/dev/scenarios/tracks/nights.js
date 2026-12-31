@@ -40,6 +40,11 @@ class Bot {
     }
   }
   face(x, z) { this.g.camera.rotation.set(0, Math.atan2(this.pos.x - x, this.pos.z - z), 0, 'YXZ'); }
+  // down the sights at its chest, as somebody with a gun does: a level shot goes over a stooped head
+  aim(e) {
+    const face = e.actor ? e.actor.face(this._v ??= this.pos.clone()) : null, y = face ? face.y - 0.25 : e.aimY;
+    this.g.camera.rotation.set(Math.atan2(y - this.pos.y, this.dist(e) || 1e-3), Math.atan2(this.pos.x - e.pos.x, this.pos.z - e.pos.z), 0, 'YXZ');
+  }
   // the night is over for this player: caught, a card, or another night
   over(n) { return this.st.dead || this.st.caught || this.st.won || this.st.night !== n || this.g.night.transitioning; }
 
@@ -93,7 +98,7 @@ class Bot {
       const foe = list.filter((e) => ['shambler', 'screamer'].includes(e.type) && this.dist(e) < 9 && this.sees(e)).sort((a, b) => this.dist(a) - this.dist(b))[0];
       if (foe && st.ammo.pistol + st.reserve.pistol > 0) {
         if (st.currentWeapon !== 'pistol') this.t.pressKey('Digit1');
-        this.face(foe.pos.x, foe.pos.z);
+        this.aim(foe);
         this.hold();
         if (st.ammo.pistol > 0) { if (!(this.fireT > 0)) { g.weapons.fire(); this.shots++; this.fireT = 0.4; } } else this.t.pressKey('KeyR');
         this.fireT -= DT;
@@ -554,7 +559,7 @@ scenario('nights-no-dead-ends', (t) => {
   t.expect(st.night, 'the night after it').toBe(2);
   t.expect(st.items.studyKey, 'the key after it').toBe(false);
 
-  // RESTART NIGHT under the dawn card plays the same night again, whole
+  // Under the dawn card tonight is won and saved: the pause menu's button begins the next night (B162)
   g.player.godMode = true;
   t.expect(g.night.errandDone() || g.night.tonight.rebooted, 'the reboot of the last try still counts').toBe(false);
   at('pickup:studyKey'); static_(); reboot();
@@ -563,9 +568,9 @@ scenario('nights-no-dead-ends', (t) => {
   g.flow.pause(); t.step(1, DT);
   $('btnRestart').click(); $('btnRestart').click();
   card(); t.step(8, DT);
-  t.expect(st.night, 'the night after RESTART NIGHT under the dawn card').toBe(2);
-  t.expect(w.interactables.some((i) => i.item === 'studyKey'), 'its key is back').toBe(true);
-  t.expect(g.flow.save.continueNight().n, 'and the save agrees').toBe(2);
+  t.expect(st.night, 'the night after the button under the dawn card').toBe(3);
+  t.expect(st.items.studyKey, 'the key goes with them').toBe(true);
+  t.expect(g.flow.save.continueNight().n, 'and the save agrees').toBe(3);
 
   // Night 3: a retry after the study was opened locks it again, with the key in hand
   startAt(g, 3); card();

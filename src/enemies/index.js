@@ -36,6 +36,7 @@ export class EnemyManager {
     this.entity = null;
     this.wards = 0;                // wards that reached a Peal, ever
     this._posCache = [];
+    this._awake = [];
     this._noises = [];             // heard by every creature on the next update
     this._fwd = new THREE.Vector3();
     this._ray = new THREE.Ray();
@@ -90,6 +91,13 @@ export class EnemyManager {
     this._posCache.length = 0;
     for (const e of this.enemies) if (e.alive && e.group.visible) this._posCache.push(e.pos);
     return this._posCache;
+  }
+
+  // those that are up and about: one still asleep beside a door does not open it
+  awake() {
+    this._awake.length = 0;
+    for (const e of this.enemies) if (e.alive && e.group.visible && !(e.sleepT > 0)) this._awake.push(e.pos);
+    return this._awake;
   }
 
   // something made a noise at (x, z) that carries `radius` meters
