@@ -5,7 +5,8 @@
 // open on the floor.
 // Format: see the top of world/dressing.js. Plain data, no imports.
 // (with: '<id>' marks a piece that belongs to another, byWindow one that is
-// meant to stand at a window; the room checks read both.)
+// meant to stand at a window; the room checks read both. saveId is the name
+// saved games already know a pickup by, from where it used to lie.)
 
 export default {
   room: 'master',
@@ -58,7 +59,7 @@ export default {
     { id: 'tea', model: 'round_wooden_table_02', at: [-4.25, -18.1] },
     { model: 'binder_notebook', on: 'tea', at: [-0.12, 0.08], rot: 35 },
     { model: 'brass_goblets', pick: 'brass_goblet_01', on: 'tea', at: [0.14, -0.1] },
-    { pickup: 'pills', on: 'tea', at: [-0.05, -0.2] },
+    { pickup: 'pills', on: 'tea', at: [-0.05, -0.2], saveId: 'pills@-9.3,-25.6' },
     { id: 'stand', model: 'side_table_tall_01', wall: 'e', at: -19.45 },
     { model: 'ceramic_vase_01', on: 'stand' },
     { model: 'fancy_picture_frame_01', on: 'wall', wall: 'e', at: -19.45, y: 1.9, scale: 1.5, tilt: [0, 3] },

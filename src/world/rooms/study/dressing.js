@@ -3,7 +3,9 @@
 // of the door the father's portrait over the settee he slept on at the end,
 // bottles round it. (The built-in bookcases are architecture: the east wall is
 // left for them.)
-// Format: see the top of world/dressing.js. Plain data, no imports.
+// Format: see the top of world/dressing.js. Plain data, no imports. (saveId is
+// the name saved games already know a pickup by, from where it used to lie. The
+// gaps hold the pictures clear of the rail over the panelling.)
 
 export default {
   room: 'study',
@@ -12,8 +14,8 @@ export default {
     { kit: 'rug', at: [8.6, -22.0], opts: { width: 4.2, length: 3.4, rumple: 0.3, seed: 5 }, rug: { palette: 'green', seed: 21, decay: 0.75 } },
     { id: 'desk', model: 'classicconsole_01', at: [8.9, -22.0], face: 'w', stretch: [1.1, 0.8, 1.3] },
     { model: 'greenchair_01', at: [9.9, -22.0], face: 'w', rot: 8 },
-    { pickup: 'shotgun', on: 'desk', at: [0.05, 0.2], rot: 6, expose: 'shotgunPickup' },
-    { pickup: 'shells', amount: 6, on: 'desk', at: [-0.3, -0.16], rot: 20 },
+    { pickup: 'shotgun', on: 'desk', at: [0.05, 0.2], rot: 6, expose: 'shotgunPickup', saveId: 'shotgun@10.1,-21.9' },
+    { pickup: 'shells', amount: 6, on: 'desk', at: [-0.3, -0.16], rot: 20, saveId: 'shells@10.4,-22.6' },
     { pickup: 'cellarKey', on: 'desk', at: [0.42, -0.16], rot: -30 },
     { note: 'study', on: 'desk', at: [0.02, -0.14], rot: 8 },
     { model: 'hero_skull', on: 'desk', at: [0.62, 0.02], rot: -35 },
@@ -23,7 +25,7 @@ export default {
     { model: 'wooden_bucket_01', at: [10.35, -23.2] },
 
     // ---- dead ahead of the door: his portrait, the settee he slept on, the bottles
-    { kit: 'portrait', on: 'wall', wall: 's', at: 4.5, y: 2.0, width: 0.95, height: 1.2, figure: 'man', gouged: true, seed: 5, style: 'gilt', askew: -0.03 },
+    { kit: 'portrait', on: 'wall', wall: 's', at: 4.5, y: 2.0, gap: 0.028, width: 0.95, height: 1.2, figure: 'man', gouged: true, seed: 5, style: 'gilt', askew: -0.03 },
     { id: 'cot', model: 'sofa_01', wall: 's', at: 4.5 },
     { kit: 'throwOver', with: 'cot', at: [4.5, -18.53], face: 'n', cloth: 'velvet', tint: 0x6f6a5c, points: [[-0.6, 0.8, -0.24], [0.05, 0.8, -0.24], [-0.6, 0.45, 0.0], [0.05, 0.45, 0.0], [-0.6, 0.43, 0.22], [0.05, 0.43, 0.22]], size: [0.85, 0.74], center: [-0.3, 0.02], low: 0.2, opts: { seed: 4 } },
     { id: 'rtable', model: 'round_wooden_table_02', at: [5.95, -18.8] },
@@ -37,7 +39,7 @@ export default {
     { id: 'files', model: 'vintage_wooden_drawer_01', wall: 'w', at: -20.6 },
     { model: 'hero_stuffed_bird', on: 'files', at: [-0.28, 0], rot: 20 },
     { model: 'standing_picture_frame_02', on: 'files', at: [0.25, 0.05], rot: -15 },
-    { model: 'fancy_picture_frame_01', on: 'wall', wall: 'w', at: -20.6, y: 1.9, scale: 1.6 },
+    { model: 'fancy_picture_frame_01', on: 'wall', wall: 'w', at: -20.6, y: 1.9, gap: 0.028, scale: 1.6 },
     { id: 'trunk', model: 'treasure_chest', wall: 'w', at: -23.0 },
     { kit: 'books', on: 'trunk', at: [-0.1, 0.0], rot: 12, opts: { count: 4, seed: 6 } },
     { id: 'stand', model: 'side_table_tall_01', wall: 'w', at: -24.5 },
@@ -49,7 +51,7 @@ export default {
     { model: 'vintage_microscope', on: 'bench', at: [-0.38, 0.02], rot: 30 },
     { model: 'binder_notebook', on: 'bench', at: [-0.05, 0.1], rot: 15 },
     { kit: 'bookRow', on: 'bench', at: [0.36, -0.12], opts: { count: 7, seed: 4 } },
-    { model: 'hero_deer_head', on: 'wall', wall: 'n', at: 10.4, y: 2.25 },
+    { model: 'hero_deer_head', on: 'wall', wall: 'n', at: 10.4, y: 2.25, gap: 0.028 },
     { model: 'wooden_stool_01', at: [10.1, -24.5], rot: 15 },
 
     // ---- south wall: the stove and the chair drawn up to it, the steps for the top shelves

@@ -4,7 +4,8 @@
 // round table under a lamp, and the grand piano stands in the corner. (The
 // fireplace is architecture: world.fireplace. Things on its mantel are lifted
 // to y 1.3 and the portrait hangs on the chimney breast with gap.)
-// Format: see the top of world/dressing.js. Plain data, no imports.
+// Format: see the top of world/dressing.js. Plain data, no imports. (saveId is
+// the name saved games already know a pickup by, from where it used to lie.)
 
 export default {
   room: 'parlor',
@@ -14,7 +15,7 @@ export default {
     { id: 'sofa', model: 'sofa_03', at: [10.15, -6.0], face: 'e', scale: 0.85 },
     { id: 'coffee', model: 'gothic_coffee_table', at: [11.8, -6.0], scale: 0.8 },
     { model: 'chess_set', on: 'coffee', at: [0.05, -0.05], rot: 15 },
-    { pickup: 'pills', on: 'coffee', at: [0.38, 0.38] },
+    { pickup: 'pills', on: 'coffee', at: [0.38, 0.38], saveId: 'pills@11.9,-5.6' },
     { note: 'parlor', on: 'coffee', at: [-0.35, 0.3], rot: 30 },
     { model: 'armchair_01', at: [11.95, -7.95], face: 's', rot: 22 },
     { kit: 'dustSheetOver', at: [11.95, -4.05], rot: 170, points: [[-0.34, 1.05, -0.34], [0.34, 1.05, -0.34], [-0.38, 0.62, 0.3], [0.38, 0.62, 0.3], [0, 0.46, 0.36]], opts: { seed: 14 }, collide: [0.9, 0.9] },
