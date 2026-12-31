@@ -99,7 +99,11 @@ const APPROACH = { shambler: [0, -2.2], screamer: [0, -4], jeyan: [0, -2.6], cum
 
 for (const type of TYPES) {
   scenario('catch-' + type, (t) => {
-    const g = quiet(t, 701), st = g.state, before = look(g);
+    const g = quiet(t, 701), st = g.state;
+    // On Night 1 Peal only waits close by until the player has warded once (the
+    // lesson), so it is left to strike on Night 2.
+    if (type === 'peal') { g.night.startNight(2, { reposition: true }); g.hud.hideNightCard(); t.clearEnemies(); t.step(0.2); }
+    const before = look(g);
     t.place(0, -12, 0);
     const [dx, dz] = APPROACH[type] || [0, -2], e = t.spawn(type, dx, -12 + dz);
     st.health = 5;

@@ -140,7 +140,7 @@ export function buildStairwell(world) {
     l.position.setFromMatrixPosition(foot(x, y, z));
     l.visible = false;
     world.group.add(l);
-    world.glowLights.push({ light: l, pos: l.position });
+    world.glowLights.push({ light: l, pos: l.position, priority: 6 });   // the red at the foot of the stairs must win a pool light from the foyer, where it is the way out
     return l;
   };
   const glow = light(0, 1.05, 0.9, 10), doorGlow = light(0.1, 1.3, 3.9, 7);

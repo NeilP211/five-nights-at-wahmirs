@@ -270,6 +270,9 @@ scenario('axe-walls', (t) => {
   while (n < SWINGS) {
     const { a, b } = acrossWall(g, 0.5, 1.2);
     if (Math.hypot(a.x - b.x, a.z - b.z) > 2) continue;
+    // both must be able to stand where they are put: a body dropped into furniture that backs
+    // onto the wall is pushed out through the wall, which is no fault of the axe
+    if (!g.world.nav.isFree(a.x, a.z, 0.3) || !g.world.nav.isFree(b.x, b.z, 0.3)) continue;
     n++;
     if (swing(a, b) > 0) through++;
   }

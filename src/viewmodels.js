@@ -4,6 +4,7 @@
 // Apply T(pivot + offset) R(axis, angle) T(-pivot) to each part's slots.
 import * as THREE from 'three';
 import { mergeSlots, place } from './world/archkit.js';
+import { loadTexture } from './assets.js';
 
 const pi = Math.PI, sides = [-1, 1];
 const origin = () => [0,0,0];
@@ -596,8 +597,7 @@ function materials() {
     for (let i=0; i<data.length; i+=4) data[i]=data[i+1]=data[i+2]=160+.6*data[i];
     c.putImageData(pixels,0,0);
   });
-  const relief=new THREE.TextureLoader().load('./textures/metal/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg');
-  relief.wrapS=relief.wrapT=THREE.RepeatWrapping;
+  const relief=loadTexture('./textures/metal/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg');   // shared with the house: one image, one upload
   relief.repeat.setScalar(REPEAT);
   // the photographed grain lifted to a pale grey: the vertex colors tint it
   const grain=painted(1024,GRAIN,'./textures/wood/dark_wood/dark_wood_diff_1k.jpg',(c,n)=>{

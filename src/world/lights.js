@@ -423,7 +423,7 @@ function findStrays(world, L) {
   for (const g of world.glowLights) {
     if (L.adopted.has(g.light)) continue;
     const small = (g.light.distance || 6) < 4;
-    adopt(L, g.light, { priority: small ? 0.3 : 1, glow: small });
+    adopt(L, g.light, { priority: g.priority != null ? g.priority : small ? 0.3 : 1, glow: small });   // a glow may ask for more weight in the pool
   }
   world.scene.traverse((o) => {
     if (!o.isPointLight || L.adopted.has(o) || L.pool.has(o)) return;
