@@ -107,7 +107,8 @@ scenario('review-blast-stops-in-the-first-body', (t) => {
     front.health = 45;                        // five pellets of the eight
     const was = back.health;
     g.state.ammo.shotgun = 5; g.weapons.cd = g.weapons.reloadT = g.weapons.pairT = 0;
-    g.camera.lookAt(front.pos.x, 1.2, front.pos.z); g.camera.updateMatrixWorld(true);
+    g.camera.lookAt(front.pos.x, 0.9, front.pos.z);   // the torso: it stoops, and a high pellet goes over its head
+    g.camera.updateMatrixWorld(true);
     g.weapons.fire();
     if (!front.alive) killed++;
     through += (was - back.health) / 9;
@@ -187,7 +188,8 @@ scenario('review-synth-grunt-is-not-the-roar', async (t) => {
   const render = async (opts) => {
     const rate = 44100, ctx = new OfflineAudioContext(1, rate * 2, rate), a = new AudioEngine();
     a.init(ctx);
-    a.jeyanRoar(0, -2, opts);
+    a.reverbGain.disconnect();
+    a.jeyanRoar(0, -12, opts);              // far enough off that the limiter does not even them out
     t.expect(a.stats.synth.jeyanRoar, 'roars from the synthesizer').toBe(1);
     const d = (await ctx.startRendering()).getChannelData(0);
     let peak = 0, end = 0, turns = 0;
@@ -196,8 +198,12 @@ scenario('review-synth-grunt-is-not-the-roar', async (t) => {
     for (let i = rate * 0.1 + 1; i < rate * 0.4; i++) if (d[i] > 0 !== d[i - 1] > 0) turns++;
     return { peak: +peak.toFixed(3), secs: +(end / rate).toFixed(2), turns };
   };
-  const roar = await render(), grunt = await render({ volume: 0.7, rate: 1.5 });   // as jeyan.js asks for them
+  // Chrome now and then gives an empty render on a busy machine: ask again
+  const heard = async (opts) => { let r; for (let i = 0; i < 6; i++) { r = await render(opts); if (r.peak) break; } return r; };
+  const roar = await heard(), grunt = await heard({ volume: 0.7, rate: 1.5 });   // as jeyan.js asks for them
   t.info('charge', roar); t.info('swing', grunt);
+  t.expect(roar.peak, 'how loud the roar is').toBeGreaterThan(0.1);
+  t.expect(grunt.peak, 'how loud the grunt is').toBeGreaterThan(0.05);
   t.expect(grunt.secs, 'seconds the grunt lasts').toBeLessThan(roar.secs * 0.8);
   t.expect(grunt.peak, 'how loud the grunt is').toBeLessThan(roar.peak * 0.85);
 });
