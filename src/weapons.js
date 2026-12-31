@@ -105,6 +105,7 @@ export class Weapons {
     this.brassT = 0;
     this.kick = this._kickTo = 0;
     this._pendingMeleeHit = null;
+    this._readyAt = {};        // when a gun that was put away right after a shot may fire again
     this._clicked = false;     // the trigger was pulled before the gun was back up
     this.muzzle.intensity = 0;
     this._show();
@@ -129,6 +130,7 @@ export class Weapons {
     this.state.currentWeapon = w;
     const key = modelKey(w);
     if (key === this.want) return;
+    this._readyAt[this.want] = this.time + this.cd;
     this.want = key;
     this.drawT = this.models[this.held] ? -STOW : 0;
     if (this.drawT === 0) this.held = key;
@@ -136,7 +138,7 @@ export class Weapons {
     this.reloadT = this.pairT = 0;
     this._owed = false;
     this._pendingMeleeHit = null;
-    this.cd = Math.max(this.cd, STOW + 0.2);   // the gap after a shot is not skipped by changing hands
+    this.cd = Math.max(STOW + 0.2, (this._readyAt[key] || 0) - this.time);   // changing hands and back does not skip the gap after a shot
     this.audio && this.audio.click();
   }
 

@@ -166,7 +166,7 @@ export class EnemyManager {
     for (const e of this.enemies) {
       if (!this._solid(e)) continue;
       const r = e.radius + SKIN, floor = e.pos.y;
-      if (e.actor) e.actor.face(end); else end.set(e.pos.x, floor + 1.5, e.pos.z);
+      if (e.actor) e.actor.face(end); else end.set(e.pos.x, floor + 1.35 * e.scale, e.pos.z);   // the stand-in worn until its model is loaded
       end.y = Math.max(end.y + CROWN - r, floor + r);
       start.set(e.pos.x, floor + r, e.pos.z);
       ray.distanceSqToSegment(start, end, near, on);
