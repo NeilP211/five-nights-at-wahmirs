@@ -6,10 +6,10 @@
 //
 // Two runs of the same build on the same machine give the same pictures, nearly
 // always to the byte: Math.random is seeded, performance.now is held, and from
-// the title on the game only moves in fixed steps. What is left is a few pixels
-// a shade apart (5 of 255 at most) where touching pieces of furniture were put
-// together in the order their models arrived. Every view is the game as a player sees it,
-// HUD included; only who is standing where is arranged.
+// the title on the game only moves in fixed steps. What can still differ is a
+// small patch or two by a shade (5 of 255 at most), most likely from the order
+// the furniture arrives in. Every view is the game as a player sees it, HUD
+// included; only who is standing where is arranged.
 //
 // Fails if a picture is over 250 KB, if the set is over 1.5 MB, or if the page
 // logs an error.
