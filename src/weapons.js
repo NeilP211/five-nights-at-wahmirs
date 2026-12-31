@@ -22,8 +22,12 @@ const GEAR = {
 };
 const KICK = { pistol: 0.02, shotgun: 0.06 };        // radians the view jumps with a shot
 const FLASH = { pistol: 26, shotgun: 38 };           // candela of the light at the muzzle
+const PELLETS = 8;
+const SPREAD = 0.085;                                // how far off the aim a pellet can go, in meters per meter
+const RANGE = 45;                                    // meters a bullet or a pellet flies
 const STOW = 0.13;                                   // seconds to drop what is in the hand
 const DRAWN = 0.22;                                 // where in its draw the next one starts: just out of the picture
+const UP = 0.4;                                      // less far out of the picture than this, it can fire
 const AWAY = pose([0.05, -0.42, 0.06], [-0.55, 0.1, -0.25]);
 const RUN = pose([0.01, -0.045, 0.03], [-0.2, 0.3, 0.06]);
 const TORCH_AWAY = pose([-0.04, -0.3, 0.06], [-0.5, 0, 0.2]);
@@ -101,6 +105,7 @@ export class Weapons {
     this.brassT = 0;
     this.kick = this._kickTo = 0;
     this._pendingMeleeHit = null;
+    this._clicked = false;     // the trigger was pulled before the gun was back up
     this.muzzle.intensity = 0;
     this._show();
   }
@@ -131,7 +136,7 @@ export class Weapons {
     this.reloadT = this.pairT = 0;
     this._owed = false;
     this._pendingMeleeHit = null;
-    this.cd = STOW + 0.2;
+    this.cd = Math.max(this.cd, STOW + 0.2);   // the gap after a shot is not skipped by changing hands
     this.audio && this.audio.click();
   }
 
@@ -151,7 +156,9 @@ export class Weapons {
   }
 
   fire() {
-    if (this.cd > 0 || this.reloadT > 0) return;
+    if (this.reloadT > 0) return;
+    if (this.away > UP) { this._clicked = !this.state.phoneUp; return; }   // not up yet: update() fires it when it is
+    if (this.cd > 0) return;
     const w = this.state.currentWeapon;
     if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6); this.cd = 0.3; return; }
     this.camera.getWorldDirection(this._dir);
@@ -172,16 +179,13 @@ export class Weapons {
     const ctx = this._ctx();
     if (w === 'shotgun') {
       this.audio && this.audio.shotgunBlast();
-      for (let i = 0; i < 8; i++) {
-        const d = this._spread(this._dir, 0.09);
-        this.enemies.shoot(this.camera.position, d, 9, 16, ctx);
-      }
+      this.enemies.volley(this.camera.position, this._pattern(this._dir), 9, RANGE, ctx, 0.065);
       this.cd = 0.8;
       // two barrels: after each pair it breaks open for the next two shells
       if (this.state.ammo.shotgun > 0 && this.state.ammo.shotgun % 2 === 0) { this.cd = 0.3 + PAIR; this.pairT = this.cd; }
     } else {
       this.audio && this.audio.gunshot();
-      this.enemies.shoot(this.camera.position, this._dir.clone(), 26, 45, ctx);
+      this.enemies.shoot(this.camera.position, this._dir.clone(), 26, RANGE, ctx);
       this.cd = 0.3;
     }
     // auto-reload feel when empty
@@ -196,10 +200,14 @@ export class Weapons {
     this._pendingMeleeHit = SWING_HIT;
   }
 
-  _spread(dir, amt) {
-    const d = dir.clone();
-    d.x += (Math.random() - 0.5) * amt; d.y += (Math.random() - 0.5) * amt; d.z += (Math.random() - 0.5) * amt;
-    return d.normalize();
+  // where the pellets of a blast go: one dead straight, the rest in a disc around it
+  _pattern(dir) {
+    const right = new THREE.Vector3().setFromMatrixColumn(this.camera.matrixWorld, 0);
+    const up = new THREE.Vector3().crossVectors(right, dir);
+    return Array.from({ length: PELLETS }, (_, i) => {
+      const a = Math.random() * Math.PI * 2, r = i ? SPREAD * Math.sqrt(Math.random()) : 0;
+      return dir.clone().addScaledVector(right, r * Math.cos(a)).addScaledVector(up, r * Math.sin(a)).normalize();
+    });
   }
 
   _flash(w) {
@@ -268,6 +276,8 @@ export class Weapons {
     }
 
     this._move(dt);
+    if (st.phoneUp || st.hidden) this._clicked = false;
+    else if (this._clicked && this.away <= UP) { this._clicked = false; this.fire(); }
     this._show();
     const torch = this.player && this.player.flash;
     if (torch) VM.spill(torch.light.intensity / torch.baseIntensity);

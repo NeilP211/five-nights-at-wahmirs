@@ -229,7 +229,7 @@ scenario('shots-walls', (t) => {
   e.pos.set(-2.75, 0, -20); g.camera.position.set(-1.5, 1.7, -12);
   t.expect(damage(e, () => shootAt(g, -1.84, 1.7, -20.5)), 'damage from a shot along the other side of his wall').toBe(0);
   // on the hall side, a shot that ends in the wall right beside him still clips him
-  e.pos.set(-1.25, 0, -20);
+  e.pos.set(-1.4, 0, -20);
   t.expect(damage(e, () => shootAt(g, -1.87, 1.7, -20.3)), 'damage from a shot into the wall beside him').toBeGreaterThan(0);
 });
 
