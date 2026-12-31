@@ -498,12 +498,12 @@ function bathPhone() {
 // enough to catch a lamp. Stain decals are dark on dark here; this is solid.
 // opts: rx, rz (half sizes), color, seed
 function floorPool(item) {
-  const o = item.opts || {}, rand = rng(o.seed || 2), rx = o.rx || 0.8, rz = o.rz || 0.6, n = 40;
-  const inner = new THREE.Color(o.color != null ? o.color : 0x300505), edge = inner.clone().multiplyScalar(0.55);
+  const o = item.opts || {}, rand = rng(o.seed || 2), rx = o.rx || 0.8, rz = o.rz || 0.6, n = 72;
+  const inner = new THREE.Color(o.color != null ? o.color : 0x280404), edge = inner.clone().multiplyScalar(0.55);
   const pos = [0, 0.005, 0], uv = [0.5, 0.5], col = [inner.r, inner.g, inner.b], idx = [];
   const p1 = rand() * TAU, p2 = rand() * TAU, p3 = rand() * TAU;
   for (let ring = 1; ring <= 2; ring++) for (let i = 0; i < n; i++) {
-    const a = (i / n) * TAU, wob = 1 + 0.16 * Math.sin(a * 3 + p1) + 0.1 * Math.sin(a * 5 + p2) + 0.07 * Math.sin(a * 11 + p3), k = ring === 1 ? 0.82 : 1;
+    const a = (i / n) * TAU, wob = 1 + 0.14 * Math.sin(a * 3 + p1) + 0.09 * Math.sin(a * 5 + p2) + 0.04 * Math.sin(a * 9 + p3), k = ring === 1 ? 0.86 : 1;
     pos.push(Math.cos(a) * rx * wob * k, ring === 1 ? 0.005 : 0.0015, Math.sin(a) * rz * wob * k);
     uv.push(0.5 + Math.cos(a) * 0.5 * k, 0.5 + Math.sin(a) * 0.5 * k);
     const c = ring === 1 ? inner : edge;
