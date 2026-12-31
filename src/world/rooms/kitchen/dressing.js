@@ -8,7 +8,7 @@ export default {
   room: 'kitchen',
   items: [
     // ---- east wall: the range in its chimney breast, and the cook's corner south of it
-    { id: 'hearth', kit: 'kitchenHearth', wall: 'e', at: -13.4, collide: [2.6, 0.47] },
+    { id: 'hearth', kit: 'kitchenHearth', wall: 'e', at: -13.4, collide: true },
     { id: 'range', kit: 'castIronRange', wall: 'e', at: -13.4 },
     { model: 'brass_pot_01', on: 'hearth', y: 2.1, at: [-0.85, 0.42] },
     { model: 'ceramic_pot', on: 'hearth', y: 2.1, at: [0.8, 0.42], rot: 15 },
@@ -24,7 +24,8 @@ export default {
 
     // ---- north wall, east of the door: the larder and the flour
     { id: 'larder', kit: 'larderShelves', wall: 'n', at: -4.0, collide: true },
-    { kit: 'kitchenSacks', wall: 'n', at: -5.75, collide: [1.0, 0.6] },
+    { kit: 'kitchenSacks', wall: 'n', at: -5.75 },
+    { kit: 'blockBox', wall: 'n', at: -5.75, opts: { width: 1.05, depth: 0.64, height: 0.8 }, collide: true },   // the sacks themselves, not the flour spilt before them
     { kit: 'meatHooks', on: 'ceiling', at: [-5.3, -14.3], rot: 20 },
 
     // ---- what is under the sheet (gone on the last run, leaving a smear to the door)

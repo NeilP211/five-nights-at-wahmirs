@@ -141,18 +141,21 @@ scenario('rooms-b-nothing-in-the-way', async (t) => {
 
   // A body shoved into a piece of furniture leaves it by its nearest side. If
   // that is the back of a piece standing against a wall, the body can come out
-  // in the next room. A bare wall gives way when a body is shoved half the wall
-  // past touching it, so no piece of furniture here may give way any sooner,
-  // for any creature's radius.
+  // in the next room. The player walking at a creature shoves it at most its
+  // own radius plus the player's space: no piece here may let a creature of any
+  // size through its back at that. (Boxes flush with the wall, and either under
+  // 0.68 m deep or over 0.9 m, never do; nor do ones 0.45 m clear of the wall.)
+  const PLAYER_GAP = 0.45;                      // as in enemies/index.js
   for (const c of g.world.colliders) {
     if (!MINE.includes(c.dress)) continue;
     const rect = ROOMS[c.dress];
     const sides = [[1, 0, c.maxX, c.minX - rect.x0], [-1, 0, c.minX, rect.x1 - c.maxX], [0, 1, c.maxZ, c.minZ - rect.z0], [0, -1, c.minZ, rect.z1 - c.maxZ]]
       .filter((s) => s[3] < 1);                  // the fronts of pieces whose back is near a wall
     for (const r of [0.34, 0.36, 0.42, 0.5, 0.6]) for (const [nx, nz, front] of sides) {
-      for (const along of [0.1, 0.3, 0.5, 0.7, 0.9]) for (let push = 0; push < r + WT / 2; push += 0.02) {
+      for (const along of [0.1, 0.3, 0.5, 0.7, 0.9]) for (let push = 0; push <= r + PLAYER_GAP; push += 0.02) {
         let x = nx ? front + nx * (r - push) : c.minX + (c.maxX - c.minX) * along;
         let z = nz ? front + nz * (r - push) : c.minZ + (c.maxZ - c.minZ) * along;
+        if (x < rect.x0 + WT / 2 || x > rect.x1 - WT / 2 || z < rect.z0 + WT / 2 || z > rect.z1 - WT / 2) continue;   // past the piece and into the wall itself
         for (let k = 0; k < 4; k++) ({ x, z } = g.world.collide(x, z, r, { forEnemy: true }));
         if (x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1) continue;
         t.fail(`${c.dress}: a ${r} m body shoved ${push.toFixed(2)} m into ${c.what} comes out behind the wall, at ${x.toFixed(2)}, ${z.toFixed(2)}`);

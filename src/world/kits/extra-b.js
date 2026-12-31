@@ -45,7 +45,7 @@
 //                   its cord (origin: middle of its back, on the wall)
 //   floorPool       something spilt on the floor (blood by default), solid and a
 //                   little wet. opts: rx, rz (half sizes), color, seed
-//   sightBlock      nothing to see: the box a hanging cloth blocks sight with.
+//   blockBox        nothing to see: a collider for a piece whose own box will not do.
 //                   opts: width, depth, height
 
 import * as THREE from 'three';
@@ -185,7 +185,11 @@ function diningPlatter(item) {
   return { slots: b.slots(), use: PLATE };
 }
 
-const diningPierGlass = (item) => ({ slots: mirror(item.opts || {}), use: { mirror: 'glass' } });
+function diningPierGlass(item) {
+  const slots = mirror(item.opts || {});
+  tint(slots.mirror, 0x1c2220);
+  return { slots, use: { mirror: 'prop' } };
+}
 
 // ---------------------------------------------------------------- kitchen
 function kitchenHearth(item) {
@@ -280,7 +284,7 @@ function kitchenSacks(item) {
   sack(b, 0.29, -0.02, 0.5, 0.74, 0xe6d2a4, -0.06, rand);
   // one has gone over on its face and split: flour on the floor
   b.group(at(0.03, 0.17, 0.3, 0.25, PI / 2 - 0.06, 0), () => sack(b, 0, 0, 0.5, 0.76, 0xecd8aa, 0, rand));
-  b.ball('fabric', 0.36, 0.012, 0.24, 0.12, 0.006, 1.12, 0xfff6e0, 10);
+  b.parts.push({ fabric: floorPool({ opts: { rx: 0.42, rz: 0.27, color: 0xfff6e0, seed: 6 } }).slots.ceramic.translate(0.12, 0, 1.12) });
   return { slots: b.slots(), cast: true };
 }
 
@@ -510,7 +514,7 @@ function bathPhone() {
 // opts: rx, rz (half sizes), color, seed
 function floorPool(item) {
   const o = item.opts || {}, rand = rng(o.seed || 2), rx = o.rx || 0.8, rz = o.rz || 0.6, n = 72;
-  const inner = new THREE.Color(o.color != null ? o.color : 0x280404), edge = inner.clone().multiplyScalar(0.55);
+  const inner = new THREE.Color(o.color != null ? o.color : 0x3a0606), edge = inner.clone().multiplyScalar(0.55);
   const pos = [0, 0.005, 0], uv = [0.5, 0.5], col = [inner.r, inner.g, inner.b], idx = [];
   const p1 = rand() * TAU, p2 = rand() * TAU, p3 = rand() * TAU;
   for (let ring = 1; ring <= 2; ring++) for (let i = 0; i < n; i++) {
@@ -530,13 +534,13 @@ function floorPool(item) {
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   g.setIndex(idx);
   g.computeVertexNormals();
-  return { slots: { prop: g } };
+  return { slots: { [o.slot || 'ceramic']: g } };
 }
 
-// Draws nothing: a box that only counts as a collider, for a thing that hangs
-// (the curtain) and so has none of its own but should stop a line of sight.
+// Draws nothing: a box that only counts as a collider, for a piece whose own box
+// is not what it blocks (the hanging curtain, the sacks behind their spilt flour).
 // opts: width, depth, height
-function sightBlock(item) {
+function blockBox(item) {
   const o = item.opts, g = new THREE.BoxGeometry(o.width, o.height, o.depth).translate(0, o.height / 2, 0);
   g.setIndex([0, 0, 0]);
   return { slots: { prop: g } };
@@ -546,5 +550,5 @@ export default {
   diningSetting, diningPlatter, diningPierGlass,
   kitchenHearth, kitchenSacks, kitchenShelf, kitchenStrings,
   bathCable, bathPipe, bathFuseBox, bathRadiator, bathCurtain, bathCells, bathPhone,
-  floorPool, sightBlock,
+  floorPool, blockBox,
 };

@@ -36,12 +36,12 @@ export default {
     { pickup: 'pistol', on: 'table', at: [-0.1, 0.54], rot: 200 },          // saves know a pickup by where it lies, to 10 cm: move one and it comes back
 
     // ---- south wall: the fireplace, cold, and who hangs either side of it
-    { id: 'fireplace', model: 'hero_fireplace', wall: 's', at: -8.0, collide: [2.47, 0.47] },   // its box stops short of the wall behind and the hearth stone in front
+    { id: 'fireplace', model: 'hero_fireplace', wall: 's', at: -8.0 },
     { kit: 'fireIrons', at: [-9.55, -1.55], rot: 20 },
     { kit: 'coalScuttle', at: [-6.45, -1.6], rot: -30 },
     { kit: 'portrait', on: 'wall', wall: 's', at: -10.75, y: 1.98, width: 0.9, figure: 'man', gouged: true, seed: 14, style: 'gilt', askew: -0.03 },
     { kit: 'portrait', on: 'wall', wall: 's', at: -5.25, y: 1.98, width: 0.9, figure: 'woman', gouged: true, seed: 22, style: 'gilt', askew: 0.05 },
-    { kit: 'dustSheetOver', at: [-12.1, -2.2], rot: 205, points: [[-0.36, 1.08, -0.34], [0.36, 1.08, -0.34], [-0.4, 0.64, 0.3], [0.4, 0.64, 0.3], [0, 0.46, 0.38]], opts: { seed: 9, drape: 0.12 }, collide: [0.95, 0.95] },
+    { kit: 'dustSheetOver', at: [-12.1, -2.23], rot: 205, points: [[-0.36, 1.08, -0.34], [0.36, 1.08, -0.34], [-0.4, 0.64, 0.3], [0.4, 0.64, 0.3], [0, 0.46, 0.38]], opts: { seed: 9, drape: 0.12 }, collide: [0.95, 0.95] },
 
     // ---- west wall: the pier table and its glass between the windows
     { id: 'pier', model: 'classicconsole_01', wall: 'w', at: -5.35 },
@@ -60,12 +60,12 @@ export default {
 
     // ---- east wall, north of the door: the stag over a chest of linen
     { model: 'hero_deer_head', on: 'wall', wall: 'e', at: -7.9, y: 2.15 },
-    { id: 'chest', model: 'vintage_wooden_drawer_01', wall: 'e', at: -7.9 },
+    { id: 'chest', model: 'vintage_wooden_drawer_01', wall: 'e', at: -7.9, gap: -0.01 },
     { model: 'carved_wooden_plate', on: 'chest', at: [-0.28, 0.02] },
     { kit: 'gummyJar', on: 'chest', at: [0.22, 0.02], rot: 30, opts: { fill: 0.15, seed: 12 } },
 
     // ---- north wall: the china cabinet, a spare chair, the vase on its stand
-    { id: 'hutch', model: 'vintage_cabinet_01', wall: 'n', at: -11.6, gap: -0.012 },
+    { id: 'hutch', model: 'vintage_cabinet_01', wall: 'n', at: -11.6, gap: -0.017 },
     { model: 'dining_chair_02', wall: 'n', at: -9.75, rot: -8 },
     { id: 'stand', model: 'side_table_tall_01', wall: 'n', at: -4.6 },
     { model: 'ceramic_vase_01', on: 'stand' },

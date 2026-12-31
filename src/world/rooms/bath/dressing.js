@@ -11,8 +11,8 @@ export default {
     // ---- the tub, out in the room, and what was run into it
     { id: 'tub', kit: 'clawfootTub', at: [6.4, -13.75], opts: { water: 0.72, rust: true }, collide: [2.16, 1.16] },
     { kit: 'bathCurtain', at: [6.4, -13.75], opts: { a: 1.13, b: 0.63, from: 0.36, to: 0.92, seed: 7 } },
-    { kit: 'sightBlock', at: [6.35, -14.38], opts: { width: 2.3, depth: 0.14, height: 1.95 }, collide: true },      // nobody sees through the curtain:
-    { kit: 'sightBlock', at: [5.27, -13.78], opts: { width: 0.14, depth: 1.06, height: 1.95 }, collide: true },    // its long side and its closed end
+    { kit: 'blockBox', at: [6.35, -14.38], opts: { width: 2.3, depth: 0.14, height: 1.95 }, collide: true },      // nobody sees through the curtain:
+    { kit: 'blockBox', at: [5.27, -13.78], opts: { width: 0.14, depth: 1.06, height: 1.95 }, collide: true },    // its long side and its closed end
     { kit: 'bathCable', at: [0, 0], from: [6.55, 3.29, -13.42], to: [6.48, 0.44, -13.7], opts: { sag: 0.05, strands: 2, seed: 3 } },
     { kit: 'bathCable', at: [0, 0], from: [7.85, 1.19, -15.81], via: [[7.86, 0.04, -15.74], [7.6, 0.02, -15.1], [7.3, 0.02, -14.55], [7.02, 0.64, -14.14]], to: [6.85, 0.44, -13.92], opts: { sag: [0, 0, 0, 0.02, 0.02] } },
     { kit: 'bathCable', at: [0, 0], from: [8.21, 1.19, -15.81], via: [[8.22, 0.04, -15.74], [8.45, 0.02, -15.2]], to: [8.443, 0.262, -14.739], opts: { sag: [0, 0, 0.03] } },
@@ -32,8 +32,8 @@ export default {
     { id: 'sink', model: 'hero_pedestal_sink', wall: 'w', at: -11.3 },
     { kit: 'medicineCabinet', on: 'wall', wall: 'w', at: -11.3, y: 1.68 },
     { kit: 'hangingSheet', on: 'wall', wall: 'w', at: -11.31, y: 1.3, gap: 0.4, rot: 16, opts: { width: 0.64, height: 0.78, seed: 3 } },   // somebody covered the glass
-    { model: 'hero_toilet', wall: 'w', at: -14.75, collide: [0.55, 0.45] },
-    { kit: 'bathScreen', at: [3.2, -13.85], rot: 4, collide: true },
+    { model: 'hero_toilet', wall: 'w', at: -14.75 },
+    { kit: 'bathScreen', at: [3.33, -13.85], rot: 4, collide: true },
     { model: 'wooden_bucket_02', at: [2.7, -12.75], collide: false },
     { kit: 'bathPipe', at: [0, 0], from: [2.2, 0.9, -11.62], via: [[2.2, 2.42, -11.62], [2.2, 2.42, -15.8], [4.7, 2.42, -15.8]], to: [4.7, 0, -15.8], opts: { r: 0.02 } },
 
@@ -51,8 +51,8 @@ export default {
     // ---- what the floor remembers: dragged in from the door, walked out wet
     { kit: 'stain', y: 0.006, kind: 'drag', at: [6.15, -11.6], rot: -4, size: [1.2, 3.2], seed: 21, tint: 0x8a1410, opacity: 0.85 },
     { kit: 'stain', y: 0.006, kind: 'water', at: [6.5, -13.7], size: [4.2, 3.2], seed: 16, tint: 0x30362c, opacity: 0.8 },
-    { kit: 'floorPool', at: [6.55, -13.3], rot: 8, opts: { rx: 1.55, rz: 1.0, color: 0x10160f, seed: 5 } },
-    { kit: 'floorPool', at: [7.6, -12.2], rot: 40, opts: { rx: 0.5, rz: 0.3, color: 0x10160f, seed: 9 } },
+    { kit: 'floorPool', at: [6.55, -13.3], rot: 8, opts: { rx: 1.55, rz: 1.0, color: 0x070b08, seed: 5 } },
+    { kit: 'floorPool', at: [7.6, -12.2], rot: 40, opts: { rx: 0.5, rz: 0.3, color: 0x070b08, seed: 9 } },
     { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.75, -12.55], rot: 200, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
     { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.5, -11.65], rot: 188, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
     { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.15, -10.75], rot: 160, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
