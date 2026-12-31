@@ -31,9 +31,9 @@ import {
   candleFixture, bulbFixture, fluorescentFixture, fireGlow,
 } from './lightrig.js';
 import { place, mergeSlots } from './archkit.js';
-import { H, WT, ROOMS } from './layout.js';
+import { H, WT, ROOMS, LINKS, DOOR_H, doorSpecs, doorHang } from './layout.js';
 import { image } from '../gfx.js';
-import { clipA, clipB, patched, patchLightShaders } from './lightshader.js';
+import { clip, WAYS, MOON_DECAY, patched, patchLightShaders } from './lightshader.js';
 import { audio } from '../audio.js';
 import foyer from './rooms/foyer/lights.js';
 import hall from './rooms/hall/lights.js';
@@ -70,20 +70,79 @@ const FIRST_STRIKE = 14;            // seconds into a night before the first lig
 const STRIKE_MIN = 40, STRIKE_MAX = 90;
 const GLOW_NEAR = 7;                // pickup glows only get a pool light this close
 const GLOW_COUNT = 2;               // and only this many of them at once
-const SHADOW_EVERY = 3;            // frames between redraws of a fixture's shadow map
+const SHADOW_EVERY = 3;            // frames between redraws of a fixture's shadow map while nothing moves near it
 
-const _v = new THREE.Vector3();
+const _v = new THREE.Vector3(), _axis = new THREE.Vector3();
 
 // ---------------------------------------------------------------- room clip
-// the clip rectangle of a light at (x, z) in a room: the room out to the middle
-// of its walls, with a fade past each side that is wider the farther the light
-// is from that side (a sconce does not shine through its own wall)
-function clipFor(room, x, z) {
+// Which doorways each room has and what is behind them. A pool light is kept to
+// its room and shines on through those that stand open (lightshader.js).
+const EDGE = 0.03;    // the opening counts a little wider than the wall's, so the jambs stay lit
+const SWING = Math.PI * 0.49;   // how far doors.js turns a leaf
+let WAYS_OUT = null;
+function waysOut(world) {
+  if (WAYS_OUT) return WAYS_OUT;
+  WAYS_OUT = {};
+  for (const name in ROOMS) WAYS_OUT[name] = [];
+  for (const spec of Object.values(doorSpecs())) {
+    const x = spec.isH ? spec.c : spec.fixed, z = spec.isH ? spec.fixed : spec.c;
+    const link = LINKS.find(([, , p]) => Math.abs(p[0] - x) < 0.01 && Math.abs(p[1] - z) < 0.01);
+    if (!link) continue;
+    const door = world.doors.find((d) => d.id === spec.id), hang = doorHang(spec.id);
+    const free = hang && hang.hinge === 'lo' ? 1 : -1;   // which end of the doorway the leaf swings away from
+    for (const [from, to] of [[link[0], link[1]], [link[1], link[0]]]) WAYS_OUT[from].push({ x, z, spec, door, free, next: ROOMS[to] });
+  }
+  return WAYS_OUT;
+}
+
+// The part of a doorway its leaf leaves open: { c, half } along the wall, or null
+// when it is shut. The leaf turns on one jamb, so the gap grows from the other. An
+// arch and the barred gate are always open.
+function opening({ spec, door, free }) {
+  if (!door || door.isGate) return { c: spec.c, half: spec.w / 2 + EDGE };
+  if (door.sealed || door.angle <= 0) return null;
+  const gap = spec.w * (1 - Math.cos(door.angle * SWING));
+  return { c: spec.c + free * (spec.w - gap) / 2, half: gap / 2 + EDGE };
+}
+
+// write the clip of a light at p (a Vector3) in a room into slot i
+const _row = [];
+function setClip(world, i, room, p) {
   const r = ROOMS[room];
-  if (!r) return null;
-  const x0 = r.x0 - WT / 2, x1 = r.x1 + WT / 2, z0 = r.z0 - WT / 2, z1 = r.z1 + WT / 2;
-  const fade = (d) => 1 / THREE.MathUtils.clamp(0.3 * d, 0.05, 1);
-  return [x0, x1, z0, z1, fade(x - x0), fade(x1 - x), fade(z - z0), fade(z1 - z)];
+  clip.room.set([r.x0, r.x1, r.z0, r.z1], 4 * i);
+  const d2 = (w) => (w.x - p.x) ** 2 + (w.z - p.z) ** 2;
+  const open = waysOut(world)[room].map((w) => ({ w, gap: opening(w) })).filter((o) => o.gap).sort((a, b) => d2(a.w) - d2(b.w));
+  _row.length = 0;
+  _row.push(p.x, p.y, p.z, 0);
+  for (let k = 0; k < WAYS; k++) {
+    if (!open[k]) { _row.push(0, 0, 0, 0, 1, 0, 1, 0); continue; }   // a room nothing is in
+    const { w: { spec, next }, gap } = open[k];
+    _row.push(spec.fixed, gap.c, spec.isH ? gap.half : -gap.half, DOOR_H, next.x0, next.x1, next.z0, next.z1);
+  }
+  clip.ways.image.data.set(_row, i * _row.length);
+  clip.ways.needsUpdate = true;
+}
+
+// true when any door stands otherwise than it did last frame
+const angles = [];
+function doorsMoved(world) {
+  let moved = false;
+  world.doors.forEach((d, i) => {
+    const at = d.sealed ? -1 : d.angle;
+    if (angles[i] !== at) { angles[i] = at; moved = true; }
+  });
+  return moved;
+}
+
+// Can a creature standing at p (x and z) throw a shadow in a spot's beam? The
+// creature is a ball of 1.1 m, the beam a cone.
+const BODY = 1.1;
+function inBeam(light, p) {
+  const { position: from, target: { position: to }, angle, distance } = light;
+  _axis.subVectors(to, from).normalize();
+  _v.set(p.x, 1, p.z).sub(from);
+  const along = _v.dot(_axis), off = Math.sqrt(Math.max(0, _v.lengthSq() - along * along));
+  return along > -BODY && along < distance + BODY && off * Math.cos(angle) - along * Math.sin(angle) < BODY;
 }
 
 // ---------------------------------------------------------------- materials
@@ -173,7 +232,6 @@ function addFixture(world, L, room, d, bodies) {
     room, kind: d.kind, pos, aim: at(model.aim), glow,
     color: d.color, strength: d.strength, range: d.range, flicker: d.flicker,
     shadow: !!d.shadow, angle: d.angle, priority: d.priority, near: d.near,
-    clip: clipFor(room, pos[0], pos[2]),
   };
   const handle = L.rig.addFixture(def);
   const started = d.on !== false;
@@ -319,6 +377,7 @@ function addMoon(world, L, win, index) {
     angle, shadow: true, spill: 0, priority: 1.5, penumbra: 0.12, near,
   };
   const handle = L.rig.addFixture(def);
+  handle.group.userData.warmTexture = cookie;   // uploaded with the rest (postfx.warm), not on the first look at the window
 
   // the pool on the floor while this window holds no shadow slot
   const geo = new THREE.BufferGeometry();
@@ -339,7 +398,7 @@ function addMoon(world, L, win, index) {
   fill.y = 1.1;
   L.rig.addFixture({
     room, kind: 'moonfill', pos: fill.toArray(), color: 0x7f9ee6, strength: MOON.fill * (win.boarded ? 0.4 : 1),
-    range: 5.5, priority: 0.8, clip: clipFor(room, fill.x, fill.z),
+    range: 5.5, priority: 0.8,
   });
 }
 
@@ -408,17 +467,15 @@ export function buildLights(world) {
   });
   const L = world._light = {
     rig, materials: bodyMaterials(), moons: [], moonRooms: new Set(), strays: [], adopted: new Set(),
-    pool: new Set(), rested: [], owners: [], eye: new THREE.Vector3(), tick: 0,
-    storm: { wait: FIRST_STRIKE, seed: 20260 },
+    pool: new Set(), rested: [], owners: [], eye: new THREE.Vector3(), creatures: [], tick: 0,
+    storm: { wait: FIRST_STRIKE, seed: 20260, sky: 1 },
   };
   L.view = { getWorldPosition: (v) => v.copy(L.eye) };   // the rig only asks the camera where it is
   plainSampler(rig.white);
   world.rig = rig;
 
-  rig.points.forEach((slot, i) => {
-    L.pool.add(slot.light);
-    if (patched.clip) slot.light.decay = 2 + 8 * (i + 1);
-  });
+  for (const slot of rig.points) L.pool.add(slot.light);
+  L.clipped = rig.points.map(() => ({ owner: undefined, at: new THREE.Vector3() }));
   for (const slot of rig.spots) {
     L.pool.add(slot.light);
     slot.light.shadow.radius = 1.8;
@@ -444,7 +501,7 @@ export function buildLights(world) {
   const s = world.playerStart.pos;
   L.eye.set(s.x, s.y, s.z);
   rig.update(1, 0, L.view, { room: world.roomAt(s.x, s.z) });
-  afterRig(L);
+  afterRig(world, L);
 }
 
 // What can only be placed once the whole house exists: fixtures that stand on
@@ -467,7 +524,7 @@ function strike(world, L, strength) {
   // a room with no window only gets what comes through its doorways
   const k = strength != null ? strength : (L.moonRooms.has(room) ? 0.6 : 0.22);
   L.rig.lightning(k);
-  if (world.exterior && world.exterior.flash) world.exterior.flash(1);
+  L.storm.sky = 1 / Math.max(k, 0.01);   // the sky flashes in full, whatever reaches this room
   const delay = 0.5 + rand(L) * 2.2;
   if (audio && typeof audio.thunder === 'function') audio.thunder(delay);
 }
@@ -478,8 +535,8 @@ function rand(L) {
 }
 
 // what follows the rig each frame: the spot each shadow slot now is, the room
-// clip of each point slot, and the moon pools and shafts
-function afterRig(L) {
+// clip of each point slot, and the moon pools
+function afterRig(world, L) {
   const rig = L.rig;
   rig.spots.forEach((slot, i) => {
     const def = slot.owner && slot.owner.def;
@@ -487,23 +544,33 @@ function afterRig(L) {
     const near = (def && def.near) || 0.08;
     if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
     slot.light.penumbra = (def && def.penumbra) || 0.38;
+    if (patched.beam) slot.light.decay = def && def.kind === 'moon' ? MOON_DECAY : 2;
     // A fixture does not move: its shadow map is redrawn every frame only while
-    // the slot changes hands, otherwise on every third frame (for the doors and
-    // creatures that do move), the two slots on different frames. An idle slot
-    // draws none.
-    const moved = L.owners[i] !== slot.owner || slot.gain < 1;
+    // the slot changes hands or a creature is in its beam, otherwise on every
+    // third frame (for a door on the swing), the two slots on different frames.
+    // An idle slot draws none.
+    const moved = L.owners[i] !== slot.owner || slot.gain < 1
+      || !!slot.owner && L.creatures.some((p) => inBeam(slot.light, p));
     L.owners[i] = slot.owner;
     shadow.autoUpdate = false;
     shadow.needsUpdate = !!slot.owner && (moved || (L.tick + i) % SHADOW_EVERY === 0);
   });
   if (patched.clip) {
+    // a slot's clip is written again only when it changes hands, its light moves or a door does
+    const swung = doorsMoved(world);
     rig.points.forEach((slot, i) => {
-      const clip = slot.owner && slot.owner.def.clip, o = 4 * (i + 1);
-      for (let k = 0; k < 4; k++) { clipA[o + k] = clip ? clip[k] : 0; clipB[o + k] = clip ? clip[4 + k] : 0; }
+      const f = slot.owner, was = L.clipped[i];
+      if (!swung && was.owner === f && (!f || was.at.equals(f.position))) return;
+      was.owner = f;
+      if (f) was.at.copy(f.position);
+      // a light that is in no room (or outside the house) is not clipped
+      const room = f && (f.def.room || world.roomAt(f.position.x, f.position.z));
+      slot.light.decay = room ? 2 + 8 * (i + 1) : 2;
+      if (room) setClip(world, i + 1, room, f.position);
     });
   }
-  const pulse = (t) => (t < 0 ? 0 : 1 - THREE.MathUtils.smoothstep(t, 0.012, 0.12));
-  const flash = rig.flashStrength * (pulse(rig.flashAge) + 0.67 * pulse(rig.flashAge - 0.164));
+  const flash = rig.flash;
+  if (world.exterior) world.exterior.setFlash(flash * L.storm.sky);
   for (const m of L.moons) {
     const slot = rig.spots.find((s) => s.owner && s.owner.handle === m.handle);
     const beam = slot ? THREE.MathUtils.smoothstep(slot.gain, 0, 1) : 0;
@@ -516,6 +583,7 @@ export function updateLights(world, dt, ctx) {
   const L = world._light;
   const t = ctx.time || 0;
   if (ctx.cameraPos) L.eye.copy(ctx.cameraPos);
+  L.creatures = ctx.enemyPositions || [];
 
   if (L.tick === 0) settle(world, L);
   if (L.tick++ % 90 === 0) findStrays(world, L);
@@ -527,5 +595,5 @@ export function updateLights(world, dt, ctx) {
   }
 
   L.rig.update(dt, t, L.view, { room: world.roomAt(L.eye.x, L.eye.z) });
-  afterRig(L);
+  afterRig(world, L);
 }

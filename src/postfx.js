@@ -18,7 +18,8 @@
 //     update(dt, params),       // params: { ca, vignette, grain, damage }, all optional 0..1
 //     setGrade(k),              // grade strength, 0 is the plain tone mapped image
 //     setScale(k),              // share of the canvas resolution the scene is drawn at
-//     warm(),                   // compile every shader now (after models or creatures are added)
+//     warm(),                   // compile and draw everything once (after models or creatures are added)
+//     stage,                    // stands in for the renderer in rig.prewarm()
 //     bloom, final, sceneTarget
 //   }
 // The grade strength belongs to this file: a `grade` in params is ignored.
@@ -169,6 +170,13 @@ export function createPostFX(renderer, scene, camera) {
   // the scene target: HDR, 4x MSAA, resolved by three when the scene is drawn
   // (a software renderer gets neither MSAA nor bloom: both are pure cost there)
   const sceneTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: image.software ? 0 : MSAA_SAMPLES });
+  if (!image.software && renderer.extensions.has('EXT_color_buffer_float')) {
+    // 32 bits a sample in place of 64: nothing reads the target's alpha, and
+    // four samples a pixel make this the widest thing the GPU writes. (three
+    // passes a string format straight to WebGL.)
+    sceneTarget.texture.format = 'RGB';
+    sceneTarget.texture.internalFormat = 'R11F_G11F_B10F';
+  }
 
   // bloom: high threshold so only emissive sources (which exceed 1 in HDR)
   // glow, not lit surfaces. Only its mip chain is used here; the final pass
@@ -177,6 +185,15 @@ export function createPostFX(renderer, scene, camera) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.62, 0.5, 1.05);
 
   bloom.enabled = !image.software;
+  // its blur loops over the kernel in the shader; written out instead, the Metal
+  // compiler can optimise it (ANGLE stops it from unrolling a loop)
+  for (const blur of bloom.separableBlurMaterials) {
+    blur.fragmentShader = blur.fragmentShader.replace(/for\s*\( int i = 1; i < KERNEL_RADIUS; i \+\+ \) {([\s\S]+?)}/, (loop, body) => {
+      let out = '';
+      for (let i = 1; i < blur.defines.KERNEL_RADIUS; i++) out += `{${body.replace('float(i)', i.toFixed(1)).replace('[i]', `[${i}]`)}}\n`;
+      return out;
+    });
+  }
 
   const finalMat = new THREE.ShaderMaterial({
     uniforms: THREE.UniformsUtils.clone(FinalShader.uniforms),
@@ -251,26 +268,61 @@ export function createPostFX(renderer, scene, camera) {
   // Build every shader and upload every texture and mesh the scene can need
   // now, off screen: three.js otherwise does that the first time a thing comes
   // into view, which is a hitch on the first step into each room and the first
-  // time the phone comes up. compile() covers what is hidden; one frame drawn
-  // with nothing culled (and every shadow map redrawn) covers the rest. Runs on
+  // time the phone comes up. compile() builds the shaders; one frame drawn with
+  // nothing culled or hidden (and every shadow map redrawn) covers the rest, down
+  // to what the driver only prepares for a thing it has to draw. Runs on
   // the first frame and again when the environment map arrives (it changes
   // every program), except on a software renderer, where building a shader
   // nobody looks at costs seconds; call warm() after adding models or creatures.
   let warmedFor;
+  const lit = new Set();
   function warm() {
     warmedFor = scene.environment;
     renderer.setRenderTarget(sceneTarget);
     renderer.compile(scene, camera);
-    const culled = [], shadows = [];
+    const culled = [], shadows = [], hidden = [];
+    // the phone, the guns, the night outside the windows and rooms out of sight
+    // are shown for this one frame, but no light is: the count must not change
+    scene.traverseVisible((o) => { if (o.isLight) lit.add(o); });
     scene.traverse((o) => {
+      if (o.isLight ? o.visible && !lit.has(o) : !o.visible) { hidden.push(o); o.visible = !o.visible; }
+    });
+    lit.clear();
+    scene.traverse((o) => {
+      if (o.userData.warmTexture) renderer.initTexture(o.userData.warmTexture);   // one no material holds yet
       if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && o.frustumCulled) { culled.push(o); o.frustumCulled = false; }
       if (o.isLight && o.castShadow && o.shadow && !o.shadow.autoUpdate && !o.shadow.needsUpdate) { shadows.push(o.shadow); o.shadow.needsUpdate = true; }
     });
     renderer.render(scene, camera);
     for (const o of culled) o.frustumCulled = true;
+    for (const o of hidden) o.visible = !o.visible;
     // a shadow map drawn only for the warm up is drawn again when its light asks
     for (const shadow of shadows) shadow.needsUpdate = false;
   }
+
+  // What rig.prewarm(postfx.stage, scene, camera) wants in place of the renderer.
+  // A shader is built for the target it draws into, so compiling the creatures
+  // against the canvas left theirs to be built when the first one walked in
+  // (about 400 ms each). Here they stand in the scene for one warm() instead,
+  // once the environment map, which changes every program, has come in.
+  const stage = Object.assign(Object.create(renderer), {
+    async compileAsync(group) {
+      for (let i = 0; i < 100 && !scene.environment; i++) await new Promise((r) => setTimeout(r, 100));
+      if (image.software) return;
+      // three keeps one shadow material for everything and rebuilds it when a two
+      // sided, textured mesh follows a skinned one: have that happen now as well
+      const box = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.01, 0.01), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, map: black }));
+      group.add(box);
+      const shy = [];      // they wait with their shadows off, and a shadow has a shader of its own
+      group.traverse((o) => { if (o.isMesh && !o.castShadow) { shy.push(o); o.castShadow = true; } });
+      scene.add(group);
+      warm();
+      scene.remove(group);
+      for (const o of shy) o.castShadow = false;
+      box.removeFromParent();
+      box.geometry.dispose();
+    },
+  });
 
   // Things made later (a creature spawned, a model that finished loading, a
   // decal): once a second, any material not seen before has its shader built
@@ -296,6 +348,8 @@ export function createPostFX(renderer, scene, camera) {
       else if (++frames % 60 === 0) compileNew();
     }
     renderer.setRenderTarget(sceneTarget);
+    // nothing reads the scene's depth afterwards: drop it instead of resolving it
+    renderer.properties.get(sceneTarget).__ignoreDepthValues = true;
     renderer.render(scene, opts.camera || camera);
 
     renderer.getClearColor(clear);
@@ -314,5 +368,5 @@ export function createPostFX(renderer, scene, camera) {
     quad.render(renderer);
   }
 
-  return { render, setSize, setScale, update, setGrade, warm, bloom, final: finalMat, sceneTarget, image };
+  return { render, setSize, setScale, update, setGrade, warm, stage, bloom, final: finalMat, sceneTarget, image };
 }

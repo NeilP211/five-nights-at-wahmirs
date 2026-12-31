@@ -35,6 +35,14 @@ function flicker(mode, t) {
   }
 }
 
+// How bright a lightning strike is t seconds after it, 0 to 1: a hard first
+// flash, a second one on its heels, and an afterglow that dies away.
+export function strikeLevel(t) {
+  if (t < 0 || t > 1.1) return 0;
+  const pulse = (s,hold,fall) => s < 0 ? 0 : Math.exp(-fall*Math.max(0,s-hold));
+  return Math.max(pulse(t,.05,34),.75*pulse(t-.17,.06,9))*(1-smoothstep(t,.8,1.1));
+}
+
 // Keep incumbents in place even when their rank changes. A full pool has
 // 150 ms to fade out the old owner and 150 ms to bring up its replacement.
 function assign(pool, best, dt, white) {
@@ -88,6 +96,7 @@ export class LightRig {
     this.level = 1;
     this.flashAge = Infinity;
     this.flashStrength = 0;
+    this.flash = 0;        // the strike's level this frame
     this.baseAmbient = ambient.intensity ?? .16;
     this.baseHemi = hemi.intensity ?? .46;
     this.ambient = new THREE.AmbientLight(ambient.color ?? 0xb6c7ef,this.baseAmbient);
@@ -143,8 +152,7 @@ export class LightRig {
       storm.remaining = storm.interval();
       storm.onStrike?.(.4 + this.random()*3);
     }
-    const pulse = t => t < 0 ? 0 : 1-smoothstep(t,.012,.12);
-    const flash = this.flashStrength*(pulse(this.flashAge)+.67*pulse(this.flashAge-.164));
+    const flash = this.flash = this.flashStrength*strikeLevel(this.flashAge);
     this.ambient.intensity = this.level*(this.baseAmbient+flash*1.25);
     this.hemi.intensity = this.level*(this.baseHemi+flash*3.6);
 
