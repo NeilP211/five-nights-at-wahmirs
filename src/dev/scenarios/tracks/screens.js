@@ -468,7 +468,7 @@ scenario('notices-off-the-phone', async (t) => {
     const v = g.camera.position.clone(), box = [];
     g.camera.updateMatrixWorld(true);
     for (const x of [-1, 1]) for (const y of [-1, 1]) {
-      v.set(x * 0.1, y * 0.17, 0).applyMatrix4(g.phone.group.matrixWorld).project(g.camera);
+      v.set(x * 0.134, y * 0.17, 0).applyMatrix4(g.phone.group.matrixWorld).project(g.camera);
       box.push((v.x + 1) / 2 * innerWidth);
     }
     return Math.min(...box);

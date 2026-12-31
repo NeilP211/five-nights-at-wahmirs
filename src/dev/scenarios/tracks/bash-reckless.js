@@ -120,6 +120,7 @@ scenario('reckless-restart-at-dawn-keeps-the-night', (t) => {
   t.step(0.1);
   const kept = g.flow.save.continueNight();  // null: the title offers no CONTINUE at all
   t.expect(kept ? kept.n : 0, 'the night CONTINUE offers after RESTART NIGHT at dawn').toBe(2);
+  t.expect(g.state.night, 'the night that starts').toBe(2);
 });
 
 // A key lies in plain sight before its night: E has to say something about it,
