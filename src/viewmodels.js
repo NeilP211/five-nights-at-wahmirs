@@ -414,9 +414,9 @@ export function phone({seed=41}={}) {
 export function flashlight({seed=53}={}) {
   const rand=random(seed);
   const list=[
-    turn(worn,0xaba99f,0,0,[[-144,32],[-132,32],[-105,21],[-90,20],[-85,18],
+    turn(worn,0x7d7a70,0,0,[[-144,32],[-132,32],[-105,21],[-90,20],[-85,18],
       [68,18],[69,19],[80,19],[82,17],[82,0]],24),
-    turn(worn,0xc7c5bc,0,0,[[-142,32],[-145,36],[-162,36],[-165,34],[-165,30],[-162,30]],28),
+    turn(worn,0x96938a,0,0,[[-142,32],[-145,36],[-162,36],[-165,34],[-165,30],[-162,30]],28),
     turn('blade',0xe1e2db,0,0,[[-125,5],[-130,13],[-143,24],[-160,31]],24),
     turn('glassDark',0x9eabb7,0,0,[[-162,0],[-162,31]],24),
     turn('emissive',0xffdda4,0,0,[[-138,0],[-136,4],[-125,5]],12),
@@ -532,7 +532,7 @@ export function idleSway(time,moving=false) {
 // poses it: the rest pose plus any number of the deltas above.
 
 const BUILD = { pistol, shotgun, axe:fireAxe, phone, flashlight };
-const AMBIENT = .2, SPILL = .7;  // of the lamplight they mirror, in the dark and by the flashlight
+const AMBIENT = .2, SPILL = 1.1;  // of the lamplight they mirror, in the dark and by the flashlight
 const REPEAT = 3.8, GRAIN = 2.6, CHECKS = 275;   // texture repeats per meter
 
 // A canvas that starts plain and is painted once the photograph is in, so a
@@ -576,11 +576,16 @@ function lamplight() {
   return t;
 }
 
-// A thing in the hand can be a hand's breadth from a lamp: ease its brightest
-// parts off, so it is lit and never a white hole in the picture.
+// A thing in the hand can be a hand's breadth from a lamp: it takes a part of
+// what the room's lights give, and its brightest spots are eased off, so it is
+// lit and never a white hole in the picture.
 function soften(shader) {
-  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
-    'outgoingLight /= 1.0 + 2.0 * max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );\n#include <opaque_fragment>');
+  shader.fragmentShader=shader.fragmentShader
+    .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+	reflectedLight.directDiffuse *= 0.3;
+	reflectedLight.directSpecular *= 0.6;`)
+    .replace('#include <opaque_fragment>',`outgoingLight /= 1.0 + 0.9 * max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );
+#include <opaque_fragment>`);
 }
 
 let finishes;
