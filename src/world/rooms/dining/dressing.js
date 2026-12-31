@@ -10,11 +10,11 @@ export default {
   items: [
     // ---- the table and its five chairs (long axis east to west, on the line of the hall door)
     { kit: 'rug', at: [-8.0, -5.35], rot: 90, opts: { width: 3.3, length: 5.4, rumple: 0.3, seed: 6 }, rug: { palette: 'green', seed: 21, decay: 0.75 } },
-    { id: 'table', model: 'dining_table', at: [-8.0, -5.35], stretch: [1.4, 1, 1.05], collide: [2.9, 1.3] },
-    { model: 'woodenchair_01', at: [-10.2, -5.35], face: 'e' },                                   // the eldest, at the head
-    { model: 'dining_chair_02', at: [-8.85, -6.52], face: 's' },
-    { model: 'dining_chair_02', at: [-7.1, -6.62], face: 's', rot: -7 },
-    { model: 'dining_chair_02', at: [-8.85, -4.2], face: 'n', rot: 5 },
+    { id: 'table', model: 'dining_table', at: [-8.0, -5.28], stretch: [1.4, 1, 1.05], collide: [2.9, 1.3] },
+    { model: 'woodenchair_01', at: [-10.2, -5.28], face: 'e' },                                   // the eldest, at the head
+    { model: 'dining_chair_02', at: [-8.85, -6.45], face: 's' },
+    { model: 'dining_chair_02', at: [-7.1, -6.55], face: 's', rot: -7 },
+    { model: 'dining_chair_02', at: [-8.85, -4.13], face: 'n', rot: 5 },
     { model: 'dining_chair_02', at: [-7.2, -3.72], face: 'n', rot: 24 },                         // pushed back: the one who would not eat
 
     // ---- five places, one sweet each; four were eaten
@@ -33,7 +33,7 @@ export default {
     { model: 'wine_bottles_01', pick: 'wine_bottles_01_champagne', on: 'table', at: [-0.38, 0.2], tilt: [90, 0], rot: 70, lift: 0.045 },
     { model: 'tea_set_01', on: 'table', at: [1.3, -0.02], rot: 82, scale: 0.85 },
     { model: 'street_rat', on: 'table', at: [-1.1, 0.33], rot: 250 },
-    { pickup: 'pistol', on: 'table', at: [0.02, 0.47], rot: 200 },
+    { pickup: 'pistol', on: 'table', at: [-0.1, 0.54], rot: 200 },          // saves know a pickup by where it lies, to 10 cm: move one and it comes back
 
     // ---- south wall: the fireplace, cold, and who hangs either side of it
     { id: 'fireplace', model: 'hero_fireplace', wall: 's', at: -8.0, collide: [2.47, 0.47] },   // its box stops short of the wall behind and the hearth stone in front
@@ -51,7 +51,7 @@ export default {
 
     // ---- east wall, south of the hall door: the sideboard under the family, a chair either side
     { id: 'sideboard', model: 'woodentable_03', wall: 'e', at: -2.75 },
-    { pickup: 'ammo', amount: 6, on: 'sideboard', at: [0.3, 0.05], rot: 15 },
+    { pickup: 'ammo', amount: 6, on: 'sideboard', at: [0.46, 0.05], rot: 15 },
     { model: 'jug_01', on: 'sideboard', at: [0.02, -0.08], rot: 200 },
     { model: 'brass_goblets', on: 'sideboard', at: [-0.2, 0.12], rot: 30 },
     { kit: 'portrait', on: 'wall', wall: 'e', at: -2.75, y: 1.95, width: 1.3, height: 1.02, figure: 'group5', gouged: true, seed: 19, style: 'gilt', askew: 0.02 },

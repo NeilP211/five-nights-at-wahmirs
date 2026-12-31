@@ -9,13 +9,15 @@ export default {
   room: 'bath',
   items: [
     // ---- the tub, out in the room, and what was run into it
-    { id: 'tub', kit: 'clawfootTub', at: [6.4, -13.75], opts: { water: 0.72, rust: true }, collide: [2.35, 1.35] },
+    { id: 'tub', kit: 'clawfootTub', at: [6.4, -13.75], opts: { water: 0.72, rust: true }, collide: [2.16, 1.16] },
     { kit: 'bathCurtain', at: [6.4, -13.75], opts: { a: 1.13, b: 0.63, from: 0.36, to: 0.92, seed: 7 } },
+    { kit: 'sightBlock', at: [6.35, -14.38], opts: { width: 2.3, depth: 0.14, height: 1.95 }, collide: true },      // nobody sees through the curtain:
+    { kit: 'sightBlock', at: [5.27, -13.78], opts: { width: 0.14, depth: 1.06, height: 1.95 }, collide: true },    // its long side and its closed end
     { kit: 'bathCable', at: [0, 0], from: [6.55, 3.29, -13.42], to: [6.48, 0.44, -13.7], opts: { sag: 0.05, strands: 2, seed: 3 } },
     { kit: 'bathCable', at: [0, 0], from: [7.85, 1.19, -15.81], via: [[7.86, 0.04, -15.74], [7.6, 0.02, -15.1], [7.3, 0.02, -14.55], [7.02, 0.64, -14.14]], to: [6.85, 0.44, -13.92], opts: { sag: [0, 0, 0, 0.02, 0.02] } },
-    { kit: 'bathCable', at: [0, 0], from: [8.21, 1.19, -15.81], via: [[8.22, 0.04, -15.74], [8.45, 0.02, -15.2]], to: [8.42, 0.27, -14.74], opts: { sag: [0, 0, 0.03] } },
-    { id: 'cells', kit: 'bathCells', at: [8.1, -14.6], rot: -22, opts: { count: 5 } },
-    { kit: 'bathCable', at: [0, 0], from: [7.76, 0.27, -14.47], via: [[7.5, 0.05, -14.2], [7.2, 0.64, -13.98]], to: [7.0, 0.44, -13.82], opts: { sag: [0.04, 0.03, 0.02] } },
+    { kit: 'bathCable', at: [0, 0], from: [8.21, 1.19, -15.81], via: [[8.22, 0.04, -15.74], [8.45, 0.02, -15.2]], to: [8.443, 0.262, -14.739], opts: { sag: [0, 0, 0.03] } },
+    { id: 'cells', kit: 'bathCells', at: [8.1, -14.6], rot: 22, opts: { count: 5 } },
+    { kit: 'bathCable', at: [0, 0], from: [7.766, 0.262, -14.465], via: [[7.5, 0.05, -14.2], [7.2, 0.64, -13.98]], to: [7.0, 0.44, -13.82], opts: { sag: [0.04, 0.03, 0.02] } },
     { id: 'stool', model: 'painted_wooden_stool', at: [8.0, -13.35] },
     { note: 'bath', on: 'stool', at: [0, 0], rot: 30 },
 

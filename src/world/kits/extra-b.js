@@ -45,6 +45,8 @@
 //                   its cord (origin: middle of its back, on the wall)
 //   floorPool       something spilt on the floor (blood by default), solid and a
 //                   little wet. opts: rx, rz (half sizes), color, seed
+//   sightBlock      nothing to see: the box a hanging cloth blocks sight with.
+//                   opts: width, depth, height
 
 import * as THREE from 'three';
 import { mergeSlots } from '../archkit.js';
@@ -253,7 +255,16 @@ function sack(b, x, z, w, h, color, lean, rand) {
     const pz = Math.sign(sn) * Math.abs(sn) ** 0.55 * (d / 2) * belly[j] * (1 - 0.9 * flat);
     pos.push(px, v * h + (j === nv ? 0.04 * Math.abs(cs) ** 4 * h : 0), pz);
     uv.push((i / nu) * 2, v);
-    if (i < nu && j < nv) { const k = j * (nu + 1) + i, m = k + nu + 1; idx.push(k, k + 1, m, m, k + 1, m + 1); }
+    if (i < nu && j < nv) { const k = j * (nu + 1) + i, m = k + nu + 1; idx.push(k, m, k + 1, m, m + 1, k + 1); }
+  }
+  for (const [j, y] of [[0, 0], [nv, h]]) {                       // sewn shut at both ends
+    const mid = pos.length / 3;
+    pos.push(0, y, 0); uv.push(0.5, 0.5);
+    for (let i = 0; i <= nu; i++) {
+      const k = (j * (nu + 1) + i) * 3;
+      pos.push(pos[k], pos[k + 1], pos[k + 2]); uv.push(0.5 + pos[k] / w, 0.5 + pos[k + 2] / w);
+      if (i < nu) idx.push(mid, ...(j ? [mid + i + 2, mid + i + 1] : [mid + i + 1, mid + i + 2]));
+    }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
@@ -522,9 +533,18 @@ function floorPool(item) {
   return { slots: { prop: g } };
 }
 
+// Draws nothing: a box that only counts as a collider, for a thing that hangs
+// (the curtain) and so has none of its own but should stop a line of sight.
+// opts: width, depth, height
+function sightBlock(item) {
+  const o = item.opts, g = new THREE.BoxGeometry(o.width, o.height, o.depth).translate(0, o.height / 2, 0);
+  g.setIndex([0, 0, 0]);
+  return { slots: { prop: g } };
+}
+
 export default {
   diningSetting, diningPlatter, diningPierGlass,
   kitchenHearth, kitchenSacks, kitchenShelf, kitchenStrings,
   bathCable, bathPipe, bathFuseBox, bathRadiator, bathCurtain, bathCells, bathPhone,
-  floorPool,
+  floorPool, sightBlock,
 };

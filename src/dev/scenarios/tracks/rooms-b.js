@@ -57,6 +57,16 @@ function boxOf(g, r) {
   return box.set(new T.Vector3(...r.box.min), new T.Vector3(...r.box.max)).applyMatrix4(m);   // an instanced copy
 }
 
+// a kit piece again, on its own and where it stands (in the house it is merged with the room's others)
+function kitMesh(g, r) {
+  const T = g.THREE, group = new T.Group(), both = new T.MeshBasicMaterial({ side: T.DoubleSide });
+  for (const geo of Object.values(KITS[r.kit](r.item).slots)) group.add(new T.Mesh(geo, both));
+  group.position.set(r.x, r.y, r.z);
+  group.rotation.y = r.yaw;
+  group.updateMatrixWorld(true);
+  return group;
+}
+
 // everything placed in a room, with its box. Flat things lying on the floor
 // (rugs, stains, paper) and cobwebs are left out of the solid checks.
 function placed(g, room) {
@@ -129,24 +139,25 @@ scenario('rooms-b-nothing-in-the-way', async (t) => {
   t.info('things checked', checked);
   t.info('deepest into a wall (m)', +worstWall.toFixed(3));
 
-  // A body that ends up inside a piece of furniture is pushed out of its nearest
-  // side. If that side is the back of a deep piece standing against a wall, the
-  // body lands inside the wall and comes out in the next room. So no collider
-  // here has a back within a body's reach of its wall and a middle a body can
-  // be behind: deep pieces carry a box that stops short of the wall.
-  const BODY = 0.42, NEAR = 0.35;               // the widest walker's radius; the nearest a body's middle is put to a wall face
+  // A body shoved into a piece of furniture leaves it by its nearest side. If
+  // that is the back of a piece standing against a wall, the body can come out
+  // in the next room. A bare wall gives way when a body is shoved half the wall
+  // past touching it, so no piece of furniture here may give way any sooner,
+  // for any creature's radius.
   for (const c of g.world.colliders) {
     if (!MINE.includes(c.dress)) continue;
     const rect = ROOMS[c.dress];
-    const sides = [
-      [c.minX - (rect.x0 + WT / 2), c.maxX - (rect.x0 + WT / 2), (c.maxZ - c.minZ) / 2],
-      [rect.x1 - WT / 2 - c.maxX, rect.x1 - WT / 2 - c.minX, (c.maxZ - c.minZ) / 2],
-      [c.minZ - (rect.z0 + WT / 2), c.maxZ - (rect.z0 + WT / 2), (c.maxX - c.minX) / 2],
-      [rect.z1 - WT / 2 - c.maxZ, rect.z1 - WT / 2 - c.minZ, (c.maxX - c.minX) / 2],
-    ];
-    for (const [back, front, half] of sides) {
-      const behind = (back + front) / 2 > NEAR + 0.001 && Math.max(NEAR, back) - back < half;
-      if (behind && back < BODY - WT / 2) t.fail(`${c.dress}: a body inside ${c.what} can be pushed out of its back, ${back.toFixed(2)} m from the wall, and through the wall`);
+    const sides = [[1, 0, c.maxX, c.minX - rect.x0], [-1, 0, c.minX, rect.x1 - c.maxX], [0, 1, c.maxZ, c.minZ - rect.z0], [0, -1, c.minZ, rect.z1 - c.maxZ]]
+      .filter((s) => s[3] < 1);                  // the fronts of pieces whose back is near a wall
+    for (const r of [0.34, 0.36, 0.42, 0.5, 0.6]) for (const [nx, nz, front] of sides) {
+      for (const along of [0.1, 0.3, 0.5, 0.7, 0.9]) for (let push = 0; push < r + WT / 2; push += 0.02) {
+        let x = nx ? front + nx * (r - push) : c.minX + (c.maxX - c.minX) * along;
+        let z = nz ? front + nz * (r - push) : c.minZ + (c.maxZ - c.minZ) * along;
+        for (let k = 0; k < 4; k++) ({ x, z } = g.world.collide(x, z, r, { forEnemy: true }));
+        if (x > rect.x0 && x < rect.x1 && z > rect.z0 && z < rect.z1) continue;
+        t.fail(`${c.dress}: a ${r} m body shoved ${push.toFixed(2)} m into ${c.what} comes out behind the wall, at ${x.toFixed(2)}, ${z.toFixed(2)}`);
+        push = Infinity;
+      }
     }
   }
 });
@@ -167,14 +178,10 @@ scenario('rooms-b-nothing-floats', async (t) => {
       const { r, box: b } = p, on = r.item.on || 'floor';
       if (p.line || r.item.corner) continue;                       // cables and pipes run where they are told, cobwebs sit in corners
       if (r.base) {
-        // under its middle, the top of what it stands on: the base's own mesh, or the top of a kit piece
-        let hit = null;
-        if (r.base.object) {
-          ray.set(new T.Vector3(r.x, b.min.y + 0.3, r.z), down);
-          ray.far = 1.2;
-          hit = ray.intersectObject(r.base.object, true)[0];
-        } else hit = { point: { y: r.base.top } };
-        if (r.item.y != null) { rested++; continue; }              // set on a shelf at a stated height: checked by eye
+        // under its middle, the real surface of what it stands on
+        ray.set(new T.Vector3(r.x, b.min.y + 0.3, r.z), down);
+        ray.far = 1.2;
+        const hit = ray.intersectObject(r.base.object || kitMesh(g, r.base), true)[0];
         if (!hit) { t.fail(`${room}: ${p.what} has nothing under it`); continue; }
         const gap = b.min.y - hit.point.y;
         rested++;
@@ -272,10 +279,24 @@ scenario('rooms-b-rooms-tell-it', async (t) => {
   t.expect(wires.filter((r) => Math.hypot(r.item.to[0] - tub.x, r.item.to[2] - tub.z) < 0.8 && r.item.to[1] < 0.5).length, 'bath: wires that end in the tub water').toBeGreaterThan(2);
   t.expect(kits('bath', 'bathFuseBox').length + kits('bath', 'bathPhone').length, 'bath: the fuse board and the telephone').toBe(2);
 
+  // the curtain stops a line of sight, and the open side of the tub does not
+  t.expect(w.los(6.4, -15.1, 6.4, -12), 'bath: a creature behind the curtain sees through it').toBeFalsy();
+  t.expect(w.los(4.6, -13.9, 6.4, -13.9), 'bath: a creature past the curtained end sees into the tub').toBeFalsy();
+  t.expect(w.los(6.4, -13.9, 6.4, -12), 'bath: a clear view into the tub from its open side').toBeTruthy();
+  // the flour sacks are closed and the right way out
+  const V = w.group.position.constructor, cloth = KITS.kitchenSacks({}).slots.fabric, q = cloth.attributes.position, ix = cloth.index, v = [new V(), new V(), new V()];
+  let volume = 0;
+  for (let i = 0; i < ix.count; i += 3) { v.forEach((p, k) => p.fromBufferAttribute(q, ix.getX(i + k))); volume += v[0].dot(v[1].cross(v[2])) / 6; }
+  t.expect(volume, 'kitchen: cubic meters of flour in the sacks').toBeGreaterThan(0.25);
   // what the player takes and reads here
-  const want = { dining: ['pickup pistol', 'pickup ammo', 'note dining'], kitchen: ['pickup axe', 'pickup ammo', 'note kitchen'], bath: ['pickup battery', 'note bath'] };
+  // (the names saves know the pickups by: one that changes is back on its table in every old save)
+  const want = {
+    dining: ['pistol@-8.1,-4.7', 'ammo@-2.5,-2.3', 'note dining'],
+    kitchen: ['axe@-13.8,-15.6', 'ammo@-6.8,-14.3', 'note kitchen'],
+    bath: ['battery@8.8,-10.2', 'note bath'],
+  };
   for (const room of MINE) {
-    const have = rec(room).filter((r) => r.interact).map((r) => (r.item.pickup ? 'pickup ' + r.item.pickup : 'note ' + r.item.note)).sort();
+    const have = rec(room).filter((r) => r.interact).map((r) => (r.item.pickup ? r.interact.id : 'note ' + r.item.note)).sort();
     t.expect(JSON.stringify(have), `${room}: pickups and notes`).toBe(JSON.stringify(want[room].slice().sort()));
   }
 
