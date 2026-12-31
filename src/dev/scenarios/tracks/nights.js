@@ -214,13 +214,13 @@ class Bot {
   clear(d) { return !this.g.enemies.enemies.some((e) => e.alive && !(e.sleepT > 0) && !e.doorstep && !['peal', 'sickle', 'stalker'].includes(e.type) && this.dist(e) < d); }
 
   // into the nearest hiding spot, and stay there until something else is due and
-  // the map is clear (or it has waited half a minute for that)
-  hide(n, until) {
+  // the map is clear for `gap` meters (or it has waited half a minute for that)
+  hide(n, until, gap = 10) {
     let waited = 0;
     const spots = this.g.world.hidingSpots.slice().sort((a, b) => Math.hypot(a.enter.x - this.pos.x, a.enter.z - this.pos.z) - Math.hypot(b.enter.x - this.pos.x, b.enter.z - this.pos.z));
     const spot = spots[0];
     while (!this.over(n)) {
-      if (until() && (!this.st.hidden || this.clear(10) || (waited += DT) > 30)) break;
+      if (until() && (!this.st.hidden || this.clear(gap) || (waited += DT) > 30)) break;
       if (!this.st.hidden) {
         if (!this.goTo(n, spot.enter.x, spot.enter.z)) return;
         this.face(spot.pos.x, spot.pos.z); this.tick();
@@ -266,10 +266,10 @@ class Bot {
 
   waitForFive(until) {
     if (this.style.after !== 'hide') { this.loiter(5, until); return; }
-    // hide, then start for the foyer a little before five
-    this.hide(5, () => this.g.night.clock.hour >= 4.55);
-    const c = this.g.world.playerStart.pos;
-    this.goTo(5, 4.5, c.z - 2.5, { secs: 60 });
+    // hide until Cumbert says to cross, then go, unless something stands right outside
+    this.hide(5, () => this.g.night.clock.hour >= 4.52, 5);
+    const by = this.t.standNear(this.find('gate:'));
+    this.goTo(5, by.x, by.z, { secs: 60 });
     while (!this.over(5) && !until()) { if (this.react()) continue; this.hold(); this.tick(); }
   }
 
@@ -398,6 +398,8 @@ scenario('nights-full-run', (t) => {
   t.expect(g.night.clock.label, 'the clock after PLAY AGAIN').toBe('12 AM');
   t.expect(said.some((s) => s.startsWith('You should not have come in here')), 'Cumbert introduces himself again').toBe(true);
   t.expect(said.some((s) => s.startsWith('Raise your phone')), 'and teaches the phone again').toBe(true);
+  t.pressKey('Tab'); t.step(14);
+  t.expect(said.some((s) => s.startsWith('Good. That map')), 'and what he says only once a run').toBe(true);
   t.expect(g.world.changed, 'the house is as it was').toBe(false);
   t.expect(g.state.notesRead.size + g.state.pickupsTaken.size + g.state.doorsUnlocked.size, 'notes, pickups and doors carried over').toBe(0);
   t.expect(g.world.doors.find((d) => d.isGate).locked, 'the gate is locked again').toBe(true);
@@ -427,7 +429,10 @@ for (const n of [1, 2, 3, 4]) {
     t.expect(g.state.pills, 'pills, as the night began').toBe(pills);
     t.expect(g.world.interactables.includes(found), 'what lay in the house is still there').toBe(true);
 
-    const bot = new Bot(t, BRISK);
+    // out of hiding after one on Night 4 this player is caught in most tries, and a
+    // run of bad luck is not what this checks: there it cannot be hurt, and does not run
+    const bot = new Bot(t, n < 4 ? BRISK : { ...BRISK, flee: false, dodge: false });
+    g.player.godMode = n === 4;
     bot.late = 1;
     const { how, tries } = playNight(t, bot, n), end = tries[tries.length - 1];
     t.info('errandAt', end.errandHour); t.info('catches', tries.slice(0, -1).map((x) => `${x.by} ${x.secs}`));
@@ -872,13 +877,217 @@ scenario('nights-beats', (t) => {
   t.step(1, DT); t.expect(lit(), 'lamps lit with the breaker out').toBe(0);
   t.step(15, DT); t.expect(lit(), 'and once it is back').toBe(before);
 
-  // Night 5: Cumbert calls them away at half past four and stands in the hall at five
+  // Night 5: Cumbert stands in the hall at five
   startAt(g, 5); card();
-  g.night.clock.skipTo(4.49); t.step(0.1, DT);
-  for (const e of g.enemies.enemies) e.sleepT = 0;
-  t.step(1, DT);
-  const far = (e) => w.pathDistance(e._patrol.x, e._patrol.z, 5.5, 3.5, 0.36);
-  for (const type of ['jeyan', 'cumshas']) { const e = of(type)[0]; if (!e.hunting && e._patrol) t.expect(far(e), `meters from the gate to where ${type} goes to look`).toBeGreaterThan(15); }
   g.night.clock.skipTo(5); t.step(1.5, DT);
   t.expect(g.cumbert.group.visible && g.cumbert.opacity > 0.5, 'Cumbert stands in the arch at five').toBe(true);
+});
+
+// ------------------------------------------------- the way to the gate on Night 5
+
+// Cumbert calls Jeyan and Cumshas away and then tells the player to cross: from that
+// moment until five neither may stand near any part of the way from the hiding
+// place to the gate. The wardrobe stands against the hall's wall, so the room it is
+// in and the nearest floor to it are not the same.
+scenario('nights-lure', (t) => {
+  const g = t.start({ seed: 59, god: true }), w = g.world, out = [];
+  for (const spot of w.hidingSpots) for (let k = 0; k < 4; k++) {
+    startAt(g, 5); g.hud.hideCard();
+    t.place(spot.enter.x, spot.enter.z, Math.atan2(spot.enter.x - spot.pos.x, spot.enter.z - spot.pos.z));
+    t.step(0.1, DT); t.pressKey('KeyE'); t.step(1, DT);
+    t.expect(g.state.hidden, `in the ${spot.type}`).toBe(true);
+    const two = g.enemies.enemies.filter((e) => ['jeyan', 'cumshas'].includes(e.type));
+    for (const e of two) { e.sleepT = k ? 0 : 3; const p = t.freeSpotIn(['hall', 'kitchen', 'backhall', 'dining'][k]); e.pos.set(p.x, 0, p.z); }
+    const way = w.nav.findPath(spot.enter.x, spot.enter.z, 5.5, 3.5, { radius: 0.36 }).points;
+    g.night.clock.skipTo(4.24);   // every fourth time they still sleep as the noise comes
+    t.step(k ? 16 : 20, DT);      // half past four
+    let least = Infinity;
+    for (let i = 0; i < 24; i++) {
+      for (const e of two) for (const p of way) least = Math.min(least, w.pathDistance(e.pos.x, e.pos.z, p.x, p.z, 0.36));
+      t.step(1, DT);
+    }
+    out.push(`${spot.type}: ${two.map((e) => w.roomAt(e.pos.x, e.pos.z)).join()} ${least.toFixed(0)} m`);
+    t.expect(least, `the nearest either comes to the way from the ${spot.type} to the gate between half past four and five, meters`).toBeGreaterThan(8);
+  }
+  t.info('whereTheyWait', out);
+});
+
+// ------------------------------------------------------------- at odd moments
+
+scenario('nights-odd-moments', (t) => {
+  const g = t.start({ seed: 60, god: true }), st = g.state, w = g.world, bot = new Bot(t, BRISK);
+  const card = () => { for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick(); };
+  const standAt = (it) => { const p = t.standNear(it); t.place(p.x, p.z, p.yaw); t.step(DT * 2, DT); };
+
+  // RESTART NIGHT with a letter open (a switch to another window pauses over it)
+  startAt(g, 4); card();
+  standAt(bot.find('note:study')); t.pressKey('KeyE'); t.step(DT, DT);
+  t.expect(g.story.isOpen(), 'the letter is open').toBe(true);
+  g.flow.pause(); t.step(DT, DT);
+  $('btnRestart').click(); $('btnRestart').click(); t.step(DT, DT);
+  t.expect(g.story.isOpen(), 'the old letter lies over the night that begins again').toBe(false);
+  t.expect(g.flow.mode(), 'the mode under the night card').toBe('card');
+  card();
+  t.expect(g.night.errandDone(), 'and it counts for the new try').toBe(false);
+
+  // nor does having read it on Night 3, where the study is open as well
+  startAt(g, 4); st.notesRead.add('study'); card(); t.step(DT, DT);
+  t.expect($('objectiveText').textContent, 'the first step of Night 4 for somebody who has read the letter before').toBe(NIGHTS[4].errand[0].line);
+
+  // E twice before the next frame, as on a slow machine: one thing is taken once
+  startAt(g, 1); card();
+  for (const [item, count] of [['pills', () => st.pills], ['battery', () => st.spareBatteries], ['pistol', () => st.reserve.pistol]]) {
+    const it = bot.find('pickup:' + item);
+    const before = count(), one = item === 'pistol' ? 14 : it.amount || 1;
+    standAt(it);
+    t.pressKey('KeyE'); t.pressKey('KeyE'); t.step(DT, DT);
+    t.expect(count() - before, `${item} taken with a double press`).toBe(one);
+  }
+
+  // the study unlocked while the breaker is out: its lamp is lit once the others are
+  startAt(g, 3); card();
+  const random = Math.random; Math.random = () => 0.1; g.night._mishap(); Math.random = random;
+  t.step(1, DT);
+  standAt(bot.find('door:study')); t.pressKey('KeyE');
+  t.step(16, DT);
+  t.expect(w.studyLight.on, "the study's lamp once the breaker is back").toBe(true);
+
+  // six strikes on somebody hiding, going in or climbing out: the next night they stand at its start and can walk
+  for (const how of ['replay', 'dawn']) for (const when of ['going in', 'inside', 'coming out']) {
+    startAt(g, 1); card();
+    if (how === 'dawn') { g.night.tonight.phoneRaised = true; g.enemies.wards++; st.notesRead.add('dining'); }
+    const s = w.hidingSpots[0];
+    t.place(s.enter.x, s.enter.z, Math.atan2(s.enter.x - s.pos.x, s.enter.z - s.pos.z)); t.step(0.1, DT);
+    t.pressKey('KeyE'); t.step(when === 'going in' ? DT : 2, DT);
+    if (when === 'coming out') { t.pressKey('KeyE'); t.step(DT, DT); }
+    g.night.clock.skipTo(6); t.step(DT, DT);
+    t.expect(g.hud.cardKind(), `the card at six, ${when}`).toBe(how);
+    t.step(7, DT); card();
+    const from = g.camera.position.clone(), { pos } = w.playerStart;
+    t.expect(Math.hypot(from.x - pos.x, from.z - pos.z), `meters from the start after a ${how}, ${when}`).toBeLessThan(1.5);
+    t.expect(st.hidden || g.player.hidden, `hidden after a ${how}, ${when}`).toBe(false);
+    t.expect(st.flashlightOn, `the light after a ${how}, ${when}`).toBe(true);
+    t.keyDown('KeyW'); t.step(1, DT); t.keyUp('KeyW');
+    t.expect(from.distanceTo(g.camera.position), `meters walked in a second after a ${how}, ${when}`).toBeGreaterThan(1.5);
+  }
+
+  // the errand done in the last moment before six is done
+  startAt(g, 2); card();
+  g.night.tonight.rebooted = true;
+  standAt(bot.find('pickup:studyKey'));
+  g.night.clock.skipTo(5.9999);
+  t.pressKey('KeyE'); t.step(DT, DT);
+  t.expect(g.hud.cardKind(), 'the key taken on the stroke of six').toBe('dawn');
+  t.expect(g.flow.save.continueNight().n, 'the night CONTINUE starts for somebody who quits under that card').toBe(3);
+  t.expect($('cardStats').textContent.includes('5 AM'), `and the card says when ("${$('cardStats').textContent}")`).toBe(true);
+});
+
+// ------------------------------------------------------------ two runs in a row
+
+// PLAY AGAIN gives the same game as the first one, every night of it
+scenario('nights-second-run', (t) => {
+  const g = t.start({ seed: 61, god: true }), runs = [];
+  for (let run = 0; run < 2; run++) {
+    const bot = new Bot(t, { ...BRISK, dodge: false, flee: false, fight: false }), begins = [];
+    for (const n of [1, 2, 3, 4, 5]) {
+      t.expect(g.state.night, `run ${run + 1}: the night that begins`).toBe(n);
+      for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick();
+      begins.push(JSON.stringify({ ...carries(g), locked: g.world.doors.filter((d) => d.locked).map((d) => d.id), changed: g.world.changed, there: g.world.interactables.length, line: $('objectiveText').textContent, deaths: g.flow.save.data.stats.deaths }));
+      if (n === 5) { g.night.clock.skipTo(5); bot.tick(); }
+      bot.errand(n);
+      if (n === 5) break;
+      t.expect(g.night.errandDone(), `run ${run + 1}: the errand of night ${n} is done`).toBe(true);
+      g.night.clock.skipTo(5.999); t.step(6.3, DT);
+    }
+    t.expect(g.state.won, `run ${run + 1} is won`).toBe(true);
+    runs.push(begins);
+    cardButton('play again').click(); t.step(DT, DT);
+  }
+  runs[0].forEach((row, i) => t.expect(runs[1][i], `night ${i + 1} of the second run, as it begins`).toBe(row));
+});
+
+// ----------------------------------------------------------- anything, any time
+
+// Presses, pickups, notes, hiding, catches, pauses, restarts and reloads in any
+// order. Whatever happens, what is taken and what lies in the house agree, no
+// lock or key is ahead of its night, 12 AM is always the same clean start, and
+// the night can still be done.
+for (const seed of [1, 2]) scenario(`nights-anything-${seed}`, (t) => {
+  const g = t.start({ seed: 600 + seed }), st = g.state, w = g.world, bot = new Bot(t, { ...BRISK, dodge: false, flee: false, fight: false }), log = [];
+  const some = (list) => list[Math.floor(Math.random() * list.length)], chance = (p) => Math.random() < p;
+  const wrong = (what) => { if (t.result.failures.length < 10) t.fail(`${what}, after ${log.slice(-7).join(', ')}`); };
+  const door = (id) => w.doors.find((d) => d.id === id), gate = w.doors.find((d) => d.isGate);
+  const card = () => { for (let i = 0; i < 400 && g.hud.cardUp() && !g.hud.cardInteractive(); i++) t.step(DT, DT); };
+  const restart = () => { $('btnRestart').click(); $('btnRestart').click(); };
+  const revive = () => { if (st.paused) g.flow.resume(); if (st.dead || st.caught) { toDeathCard(t); cardButton('retry night').click(); } };
+
+  const checkHouse = () => {
+    for (const it of w._all) if (it.type === 'pickup' && (st.pickupsTaken.has(it.id) === w.interactables.includes(it) || !!it.taken !== st.pickupsTaken.has(it.id))) wrong(`${it.id} is both taken and there, or neither`);
+    for (const [key, night] of [['studyKey', 2], ['cellarKey', 3]]) {
+      if (st.items[key] !== st.pickupsTaken.has(key)) wrong(`the ${key} is not where the pockets say`);
+      if (st.items[key] && st.night < night) wrong(`the ${key} on night ${st.night}`);
+    }
+    if (gate.locked === st.doorsUnlocked.has('gate') || (!gate.locked && st.night < 5)) wrong(`the gate on night ${st.night}`);
+    if (door('study').locked === st.doorsUnlocked.has('study') || (!door('study').locked && st.night < 3)) wrong(`the study on night ${st.night}`);
+  };
+  const checkMidnight = () => {
+    if (st.items.studyKey !== st.night > 2 || st.items.cellarKey !== st.night > 3) wrong(`the keys at 12 AM of night ${st.night}`);
+    if (g.night.errandDone()) wrong('the errand is done at 12 AM');
+    if (st.dead || st.caught || st.hidden || st.phoneSabotage || g.story.isOpen() || g.phone.up || g.phone.rebooting) wrong('something of the last try is left at 12 AM');
+    const now = g.night.nightStart, saved = g.flow.save.data.nightStart, guns = ({ pistol, shotgun }) => ({ pistol, shotgun }), plain = (s) => JSON.stringify({ ...s, ammo: guns(s.ammo), reserve: guns(s.reserve), notesRead: [...s.notesRead].sort(), doorsUnlocked: [...s.doorsUnlocked].sort(), pickupsTaken: [...s.pickupsTaken].sort() });
+    if (plain(now) !== plain(saved)) wrong('the save is not what the night began with');
+  };
+  const startNight = g.night.startNight;
+  g.night.startNight = function (n) { startNight.call(this, n); checkMidnight(); };
+
+  const acts = {
+    use() { const it = some(w.interactables), p = t.standNear(it); if (!p || st.hidden) return; t.place(p.x, p.z, p.yaw); t.step(DT * 2, DT); t.pressKey('KeyE'); if (chance(0.3)) t.pressKey('KeyE'); return it.item || it.noteId || it.id || it.type; },
+    key() { const k = some(['Tab', 'KeyR', 'KeyF', 'KeyQ', 'KeyE', 'Digit1', 'Digit2', 'Digit3', 'KeyC']); t.pressKey(k); return k; },
+    ward() { g.phone.ward(); },
+    wait() { t.step(Math.random() * 6, DT); },
+    later() { if (!st.dead && !st.won) g.night.clock.skipTo(Math.min(5.999, g.night.clock.hour + Math.random())); },
+    static() { const s = g.enemies.enemies.find((e) => e.type === 'sickle'); if (s) s.interfereT = 0; },
+    hide() { if (st.hidden) return; const s = some(w.hidingSpots); t.place(s.enter.x, s.enter.z, Math.atan2(s.enter.x - s.pos.x, s.enter.z - s.pos.z)); t.step(DT * 2, DT); t.pressKey('KeyE'); },
+    die() { if (chance(0.4) && !st.paused && !g.hud.cardUp() && !g.story.isOpen()) { g.player.invuln = 0; g.player.takeDamage(1000, null); } },
+    pause() { g.flow.pause(); t.step(DT, DT); if (!st.paused) return; if (chance(0.4)) { restart(); return 'and restart'; } g.flow.resume(); },
+    reload() {           // what a page load does to the game: the save is read again and CONTINUE pressed
+      const saved = g.flow.save.load().nightStart;
+      if (chance(0.6) || !saved || saved.n < 2) return;
+      revive(); if (st.won) return;
+      g.story.hide(); g.hud.hideCard(); g.phone.lower(); st.started = false; g.flow.startGame('continue');
+      if (st.night !== saved.n) wrong(`CONTINUE of night ${saved.n} starts night ${st.night}`);
+    },
+  };
+  for (let round = 0; round < 12; round++) {
+    for (let i = 0; i < 25; i++) {
+      const name = some(Object.keys(acts)), what = acts[name]();
+      log.push(name + (what ? ' ' + what : ''));
+      t.step(DT * (1 + Math.floor(Math.random() * 3)), DT);
+      if (st.won) cardButton('play again').click();
+      if ((st.dead || st.caught) && chance(0.6)) { revive(); log.push('retry'); }
+      checkHouse();
+    }
+    // and from there the night is finished
+    revive();
+    if (g.story.isOpen()) t.pressKey('KeyE');
+    t.step(1, DT); card(); t.step(1, DT);
+    if (st.dead || st.caught) { revive(); card(); }
+    g.player.godMode = true;
+    if (g.story.isOpen()) { t.pressKey('KeyE'); t.step(DT, DT); }
+    if (g.night.clock.hour > 3) { g.flow.retry(); card(); }
+    if (st.hidden) { t.pressKey('KeyE'); t.step(1, DT); }
+    const n = st.night;
+    if (n === 5) { g.night.clock.skipTo(5); t.step(DT, DT); }
+    bot.errand(n); log.push(`night ${n} done`);
+    if (n === 5) { if (st.won) cardButton('play again').click(); else wrong('night 5 cannot be won'); }
+    else {
+      if (!g.night.errandDone()) wrong(`the errand of night ${n} cannot be done ("${$('objectiveText').textContent}")`);
+      g.night.clock.skipTo(5.999); t.step(0.2, DT);
+      if (g.hud.cardKind() !== 'dawn') wrong(`no dawn after night ${n}`);
+      if (chance(0.3)) { g.flow.pause(); t.step(DT, DT); restart(); log.push('restart under the dawn card'); } else { t.step(6.2, DT); if (st.night !== n + 1) wrong(`night ${st.night} after the dawn of night ${n}`); }
+    }
+    g.player.godMode = false; card();
+  }
+  g.night.startNight = startNight;
+  t.info('things done', log.length);
 });

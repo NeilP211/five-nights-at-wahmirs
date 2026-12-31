@@ -55,6 +55,7 @@ export class Director {
     this._waiting = [];      // haunts that wait for a moment of the night
     this._rollT = 0;
     this._hiddenT = 0;       // how long the player has been in a hiding spot
+    this._lured = null;      // { list, spot, t }: who is called away, to where, and for how much longer
   }
 
   // 12 AM: clear the house and put tonight's cast in it. player is { x, z }.
@@ -64,6 +65,7 @@ export class Director {
     this.appeared = {};
     this._rollT = 0;
     this._hiddenT = 0;
+    this._lured = null;
     this._player = player;
     this._setLevels(0);
     for (const type of ['peal', 'sickle', 'jeyan', 'cumshas']) if (AI_LEVELS[n][type]) this._add(type);
@@ -161,7 +163,9 @@ export class Director {
   // ---------------------------------------------------------------- every frame
   // facts: { wards } this night. ctx is the frame's context.
   update(dt, ctx, facts) {
-    this._player = ctx.playerPos;
+    // a wardrobe stands against a wall: from inside it the nearest floor can be the next room's
+    this._player = ctx.player.hidden && ctx.player.hideSpot ? ctx.player.hideSpot.enter : ctx.playerPos;
+    this._keepAway(dt, ctx);
     for (const e of this.enemies.enemies) {
       const tonight = !!this.params[e.type];   // false for one that only the dev keys brought in
       if (tonight && e.type === 'peal') this._peal(e, ctx.playerPos, facts);
@@ -190,6 +194,7 @@ export class Director {
   // Jeyan gets its breath back after a charge before it can rear up again, and
   // after a swing that landed: the next one would kill before anybody could move
   _jeyan(e) {
+    e.speed = this.params.jeyan.walkSpeed * (this._calledAway(e) ? 2 : 1);
     if (e.mode === 'idle' && e.attackCd > (e._lastCd || 0)) { e.mode = 'recover'; e.recoverT = 0; }
     e._lastCd = e.attackCd;
     if (e.mode === 'recover' && e._lastMode !== 'recover') e.recoverT = Math.max(e.recoverT, this.params.jeyan.restSecs);
@@ -199,7 +204,7 @@ export class Director {
   // Cumshas: its pace, and one chance to run for somebody who lived through a blow
   _hunter(e, state) {
     const { huntSpeed, patrolSpeed } = this.params.cumshas;
-    e.speed = e.hunting ? huntSpeed : patrolSpeed / PATROL;
+    e.speed = e.hunting ? huntSpeed : (this._calledAway(e) ? huntSpeed : patrolSpeed) / PATROL;   // it runs to a noise
     if (e.attackCd > (e._lastCd || 0)) { e.stagger = RECOIL; state.stamina = 100; }
     e._lastCd = e.attackCd;
   }
@@ -233,27 +238,43 @@ export class Director {
     if (e) send(e, this.world.spawnPoint(room, e.radius));
   }
 
-  // Something calls them away: whoever does not have the player in front of them
-  // this moment goes to the room farthest from the player and from (x, z), and
-  // Cumshas is not sent back for `secs`. Returns where the noise was.
+  // Something calls Jeyan and Cumshas away: whoever does not have the player in
+  // front of them goes to the room farthest from the player's whole way to (x, z),
+  // and looks about there for `secs`. Returns where the noise was.
   lure(x, z, secs) {
     const { world } = this, p = this._player, R = 0.6;
+    const from = world.nav.nearestFree(p.x, p.z, 0.3) || p;
+    const path = world.nav.findPath(from.x, from.z, x, z, { radius: 0.3 });
+    const way = [from, ...(path ? [path.points[path.points.length >> 1]] : []), { x, z }];
     let spot = null, most = -1;
     for (const name of Object.keys(world.rooms)) {
       const q = world.spawnPoint(name, R);
       if (!q) continue;
-      const far = Math.min(world.pathDistance(p.x, p.z, q.x, q.z, 0.3), world.pathDistance(x, z, q.x, q.z, 0.3));
+      const far = Math.min(...way.map((w) => world.pathDistance(w.x, w.z, q.x, q.z, 0.3)));
       if (far > most && far < Infinity) { most = far; spot = q; }
     }
     if (!spot) return null;
     for (const e of this.enemies.enemies) {
-      const busy = e.brain ? e.brain.sees : isAfterPlayer(e);
-      if (e.sleepT > 0 || busy || (e.type !== 'jeyan' && !isHunter(e))) continue;
-      e._patrol = { ...spot }; e._restT = 0;
+      if ((e.type !== 'jeyan' && !isHunter(e)) || e.sleepT > 0 || (e.brain ? e.brain.sees : isAfterPlayer(e))) continue;
+      e._restT = 0;
       if (e.brain) e.brain.reset();
     }
+    this._lured = { list: [], spot, t: secs };
     this._rollT = -secs;
     return spot;
+  }
+
+  _calledAway(e) { return !!this._lured && this._lured.list.includes(e); }
+
+  // Until the time is up they keep to that room, all but one that has seen or heard
+  // the player. One that has lost the player again, or only now wakes, goes there too.
+  _keepAway(dt, ctx) {
+    if (!this._lured) return;
+    this._lured.t -= dt;
+    if (this._lured.t <= 0) { this._lured = null; return; }
+    this._lured.list = this.enemies.enemies.filter((e) => !(e.sleepT > 0)
+      && (isHunter(e) ? e.brain.mode === 'patrol' : e.type === 'jeyan' && !isAfterPlayer(e) && !e.canSeePlayer(ctx)));
+    for (const e of this._lured.list) e._patrol = { ...this._lured.spot };
   }
 
   // a free spot in one of the rooms beside `room` that this creature can walk to

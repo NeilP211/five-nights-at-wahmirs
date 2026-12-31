@@ -25,7 +25,7 @@ const LAMPS_OUT_SECS = 14;   // how long the lamps stay out when the breaker tri
 const CLOCK_AT = { x: -2.5, z: 0.9 };   // the grandfather clock in the foyer
 const FOYER_GATE = { x: 5.5, z: 3.5 };
 const LAST_STEPS_SECS = 8;   // Night 5: how long past six somebody beyond the gate has to get down the stairs
-const LURE_HOUR = 4.5;       // Night 5: Cumbert draws them off for the last half hour before the gate
+const LURE_HOUR = 4.25;      // Night 5: Cumbert draws them off, and at half past, with the way clear, he says to cross (core/lessons.js)
 const HALL_LAMPS = [-9.6, -14.6];       // where along the hall a figure can be seen
 const CHANGED_FROM = 4;      // the first night that begins in the changed house
 const TONIGHTS_KEY = { 2: 'studyKey', 3: 'cellarKey' };
@@ -88,6 +88,7 @@ export class NightManager {
     this.nightStart = makeSnapshot(st);
     if (this.save) this.save.startNight(this.nightStart);
 
+    this.player.story.hide();   // a restart from the pause menu can come with a note open
     this.hud.clearNotices();
     this.hud.showNightCard('NIGHT ' + n, def.sub);
     this.cumbert.startNight(n);
@@ -139,6 +140,7 @@ export class NightManager {
     const { player, state, hud } = this, tryInteract = player.tryInteract.bind(player);
     player.tryInteract = () => {
       const it = player.hidden ? null : player.nearInteract;
+      if (it && it.taken) return;   // E twice in one slow frame: it is in the pocket already
       tryInteract();
       if (!this.active || !it) return;
       if (it.type === 'note' && it.noteId === 'study') this.tonight.letterRead = true;
@@ -279,7 +281,7 @@ export class NightManager {
     if (this.state.night === FINAL_NIGHT && !this._lured && this.clock.hour >= LURE_HOUR) this._cumbertLures();
   }
 
-  // Night 5, half past four: Cumbert makes a noise far from the way to the gate,
+  // Night 5, a quarter past four: Cumbert makes a noise far from the way to the gate,
   // and they go to look
   _cumbertLures() {
     this._lured = true;
@@ -331,7 +333,7 @@ export class NightManager {
 
   _lampsBack() {
     this._lampsT = 0;
-    for (const [lamp, on] of this._lampsWere) lamp.on = on;
+    for (const [lamp, on] of this._lampsWere) lamp.on = on || lamp.on;   // one lit since, in a study just opened, stays lit
   }
 
   // shut the open doors that match, unless somebody stands in the doorway
