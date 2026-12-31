@@ -329,8 +329,8 @@ scenario('rooms-c-story-things', async (t) => {
   }
 
   // hiding: under the bed, in the armoire; both ways in are open floor the player can reach
-  const bed = w.hidingSpots.find((h) => h.type === 'bed'), robe = w.hidingSpots.find((h) => h.type === 'wardrobe');
-  t.expect(w.hidingSpots.length, 'hiding spots in the house').toBe(2);
+  const bed = w.hidingSpots.find((h) => h.type === 'bed'), robe = w.hidingSpots.find((h) => h.type === 'wardrobe' && w.roomAt(h.pos.x, h.pos.z) === 'master');
+  t.expect(w.hidingSpots.length, 'hiding spots in the house').toBeGreaterThan(5);
   t.expect(inside(col('master', 'bed'), bed.pos), 'the bed hiding spot is under the bed').toBeTruthy();
   t.expect(inside(col('master', 'armoire'), robe.pos, 0.05), 'the wardrobe hiding spot is in the armoire').toBeTruthy();
   for (const [h, label] of [[bed, 'bed'], [robe, 'armoire']]) {

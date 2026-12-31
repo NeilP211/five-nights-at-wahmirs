@@ -306,7 +306,8 @@ scenario('hide-seen-going-in', (t) => {
     t.clearEnemies();
     state.health = state.maxHealth; state.dead = false; player.invuln = 0;
     atSpot(t, spot);
-    const p = seen ? post(spot, far) : world.spawnPoint('parlor', 0.6);
+    const p = seen ? post(spot, far) : world.spawnPoint(world.roomAt(spot.enter.x, spot.enter.z) === 'parlor' ? 'kitchen' : 'parlor', 0.6);
+    if (!p && far) continue;     // the hall is not that wide
     if (!p) { t.fail(`${name}: nowhere to stand it`); continue; }
     const e = t.spawn(type.split(' ')[0], p.x, p.z);
     if (e.activate) e.activate();

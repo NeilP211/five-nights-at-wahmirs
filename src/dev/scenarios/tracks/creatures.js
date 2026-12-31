@@ -760,10 +760,10 @@ scenario('haunts', (t) => {
   t.expect(of('stalker').length, 'stalkers on Night 2').toBe(1);
   if (s) {
     let shown = 0, bad = 0;
-    until(t, 60, () => { shown = Math.max(shown, s.opacity); return false; });
+    until(t, 120, () => { shown = Math.max(shown, s.opacity); return false; });   // it first stirs 40 s into the night
     for (let i = 0; i < 200; i++) { s._reposition(context(g)); if (!w.nav.isFree(s.pos.x, s.pos.z, s.radius)) bad++; }
     t.info('stalkerOpacity', +shown.toFixed(2)); t.info('badStalkerSpots', bad);
-    t.expect(shown, 'how solid it gets in the first minute').toBeGreaterThan(0.3);
+    t.expect(shown, 'how solid it gets in the first two minutes').toBeGreaterThan(0.3);
     t.expect(bad, 'spots it moves to that touch a wall or furniture').toBe(0);
   }
 

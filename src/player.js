@@ -308,7 +308,7 @@ export class Player {
     const { low } = this.hiding.place;
     this._exitHide();
     this.audio && this.audio.door(true, 'slam');
-    this.hud && this.hud.message(low ? 'It saw you go under. It drags you out.' : 'It saw you go in. The doors are torn open.');
+    this.hud && this.hud.message(low ? 'It knows you are under there. It drags you out.' : 'It knows you are in there. The doors are torn open.');
   }
 
   // The light and the sound as they were before hiding. The light is out in

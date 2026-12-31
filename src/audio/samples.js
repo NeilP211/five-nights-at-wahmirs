@@ -7,6 +7,8 @@
 // folder's index.json lists what is there with each loop's start and end, so
 // a missing folder costs one request and the whole game stays on the synth.
 
+import { random } from './dice.js';
+
 // resolved from this module, so it works from any page of the site
 export const AUDIO_DIR = new URL('../../assets/audio/', import.meta.url).href;
 
@@ -218,7 +220,7 @@ export class SampleBank {
     const ready = def.files.filter((f) => this.buffers.has(f));
     if (!ready.length) return null;
     const last = this._rr.get(sound);
-    let f = ready[Math.floor(Math.random() * ready.length)];
+    let f = ready[Math.floor(random() * ready.length)];
     if (ready.length > 1 && f === last) f = ready[(ready.indexOf(f) + 1) % ready.length];
     this._rr.set(sound, f);
     return this.buffers.get(f);

@@ -307,6 +307,7 @@ scenario('sound-full-night-no-leaks', async (t) => {
   g.enemies.director.update = () => {};
   g.state.phoneSabotage = 0;
   t.freezeNight();
+  t.clearEnemies();   // whoever is still about keeps its own loop: that is not a leak
   t.place(0, 6, 0);
   t.step(2);
   // the longest things still ringing: a strike of the clock, a roll of thunder

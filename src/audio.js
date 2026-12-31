@@ -45,6 +45,7 @@
 // would all sound at once when it wakes.
 
 import { SOUNDS, BUS_DB, SampleBank } from './audio/samples.js';
+import { random } from './audio/dice.js';
 
 const AMBIENT_BASE = 0.5;       // ambientGain when nothing ducks it
 const DUCK_HOLD = 2.5;          // seconds a partial duck lasts unless refreshed
@@ -80,7 +81,7 @@ const HUSH_WITHIN = 12, HUSHED = 0.3;
 const ASLEEP = {};              // what _shot() returns for a sound it dropped
 
 const dB = (v) => Math.pow(10, v / 20);
-const rnd = (a) => (Math.random() * 2 - 1) * a;
+const rnd = (a) => (random() * 2 - 1) * a;
 const clamp01 = (v) => Math.max(0, Math.min(1, v));
 const smooth = (a, b, v) => { const k = clamp01((v - a) / (b - a)); return k * k * (3 - 2 * k); };
 
@@ -323,7 +324,7 @@ export class AudioEngine {
     const len = Math.floor(ctx.sampleRate * seconds);
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    for (let i = 0; i < len; i++) d[i] = random() * 2 - 1;
     return buf;
   }
 
@@ -335,7 +336,7 @@ export class AudioEngine {
     const d = buf.getChannelData(0);
     let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
     for (let i = 0; i < len; i++) {
-      const white = Math.random() * 2 - 1;
+      const white = random() * 2 - 1;
       b0 = 0.99886 * b0 + white * 0.0555179;
       b1 = 0.99332 * b1 + white * 0.0750759;
       b2 = 0.96900 * b2 + white * 0.1538520;
@@ -361,7 +362,7 @@ export class AudioEngine {
       let lp = 0;
       for (let i = 0; i < len; i++) {
         const frac = i / len;
-        const s = (Math.random() * 2 - 1) * Math.exp(-k * i);
+        const s = (random() * 2 - 1) * Math.exp(-k * i);
         const coef = 0.85 - frac * 0.6;
         lp += coef * (s - lp);
         d[i] = lp * 0.5;
@@ -373,7 +374,7 @@ export class AudioEngine {
       // a stairwell throws the sound back from the bottom, a little duller each time
       for (const at of echoes) {
         const idx = Math.floor(at * ctx.sampleRate) + ch * 211, n = Math.floor(ctx.sampleRate * 0.006);
-        for (let i = 0; i < n && idx + i < len; i++) d[idx + i] += (Math.random() * 2 - 1) * 0.9 * Math.exp(-k * idx) * (1 - i / n);
+        for (let i = 0; i < n && idx + i < len; i++) d[idx + i] += (random() * 2 - 1) * 0.9 * Math.exp(-k * idx) * (1 - i / n);
       }
       // scale every room to the same energy so setRoom changes size, not level
       let e = 0;
@@ -409,7 +410,7 @@ export class AudioEngine {
     const s = this.ctx.createBufferSource();
     s.buffer = this._pinkNoise;
     s.loop = true;
-    s.playbackRate.value = 0.9 + Math.random() * 0.2;
+    s.playbackRate.value = 0.9 + random() * 0.2;
     return s;
   }
 
@@ -554,7 +555,7 @@ export class AudioEngine {
     const g = ctx.createGain();
     g.gain.value = dB(def.gain) * gain;
     src.connect(g); g.connect(dest);
-    src.start(this.now(), pick.loopStart + Math.random() * (pick.loopEnd - pick.loopStart));
+    src.start(this.now(), pick.loopStart + random() * (pick.loopEnd - pick.loopStart));
     return { src, gain: g, base: dB(def.gain) };
   }
 
@@ -964,7 +965,7 @@ export class AudioEngine {
       // slow pitch wobble. Jeyan's is a fifth lower and rougher.
       const low = name === 'jeyanGrowl' ? 0.67 : 1;
       const voice = ctx.createGain(); voice.gain.value = 0.5;
-      const wob = ctx.createOscillator(); wob.type = 'sine'; wob.frequency.value = 0.35 + Math.random() * 0.3;
+      const wob = ctx.createOscillator(); wob.type = 'sine'; wob.frequency.value = 0.35 + random() * 0.3;
       const wobG = ctx.createGain(); wobG.gain.value = 7;
       wob.connect(wobG);
       const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 62 * low;
@@ -973,7 +974,7 @@ export class AudioEngine {
       o1.detune.value = -8; o2.detune.value = 11;
       const f1 = ctx.createBiquadFilter(); f1.type = 'bandpass'; f1.frequency.value = 320 * low; f1.Q.value = 6;
       const f2 = ctx.createBiquadFilter(); f2.type = 'bandpass'; f2.frequency.value = 740; f2.Q.value = 9;
-      const flfo = ctx.createOscillator(); flfo.type = 'sine'; flfo.frequency.value = 0.5 + Math.random() * 0.4;
+      const flfo = ctx.createOscillator(); flfo.type = 'sine'; flfo.frequency.value = 0.5 + random() * 0.4;
       const flfoG = ctx.createGain(); flfoG.gain.value = 110;
       flfo.connect(flfoG); flfoG.connect(f1.frequency);
       o1.connect(f1); o2.connect(f1); o1.connect(f2); o2.connect(f2);
@@ -1018,7 +1019,7 @@ export class AudioEngine {
       const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2000; bp.Q.value = 9;
       const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 1200;
       const g = ctx.createGain(); g.gain.value = 0.0001;
-      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 4.5 + Math.random();
+      const lfo = ctx.createOscillator(); lfo.type = 'sine'; lfo.frequency.value = 4.5 + random();
       const lfoG = ctx.createGain(); lfoG.gain.value = 0.45;
       lfo.connect(lfoG); lfoG.connect(g.gain);
       const flfo = ctx.createOscillator(); flfo.type = 'sine'; flfo.frequency.value = 0.6;
@@ -1032,7 +1033,7 @@ export class AudioEngine {
       const n = this._noiseSource();
       const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 4;
       const g = ctx.createGain(); g.gain.value = 0.0001;
-      const lfo = ctx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 13 + Math.random() * 6;
+      const lfo = ctx.createOscillator(); lfo.type = 'square'; lfo.frequency.value = 13 + random() * 6;
       const lfoG = ctx.createGain(); lfoG.gain.value = 0.3;
       const lfoBias = ctx.createConstantSource(); lfoBias.offset.value = 0.3;
       lfo.connect(lfoG); lfoG.connect(g.gain); lfoBias.connect(g.gain);
@@ -1123,9 +1124,9 @@ export class AudioEngine {
     }
     if (name === 'scuttle') {
       for (let k = 0; k < 6; k++) {
-        const at = t + k * (0.045 + Math.random() * 0.02);
+        const at = t + k * (0.045 + random() * 0.02);
         const n = this._noiseSource(); const f = ctx.createBiquadFilter(); f.type = 'bandpass';
-        f.frequency.value = 2200 + Math.random() * 900; f.Q.value = 5;
+        f.frequency.value = 2200 + random() * 900; f.Q.value = 5;
         const g = ctx.createGain();
         g.gain.setValueAtTime(0.0001, at);
         g.gain.exponentialRampToValueAtTime(0.3, at + 0.004);
@@ -1139,8 +1140,8 @@ export class AudioEngine {
       // the house settling: a short squeal of narrow-band noise
       const n = this._pinkSource();
       const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 14;
-      f.frequency.setValueAtTime(500 + Math.random() * 500, t);
-      f.frequency.linearRampToValueAtTime(700 + Math.random() * 700, t + 0.5);
+      f.frequency.setValueAtTime(500 + random() * 500, t);
+      f.frequency.linearRampToValueAtTime(700 + random() * 700, t + 0.5);
       const g = ctx.createGain(); this._env(g, t, 1.6, 0.6, 0.08);
       n.connect(f); f.connect(g); g.connect(out);
       n.start(t); n.stop(t + 0.65);
@@ -1380,7 +1381,7 @@ export class AudioEngine {
     if (!this.ready) return;
     const sound = DOOR_KINDS[kind] || (open ? 'doorOpen' : 'doorClose');
     if (this._shot(sound)) {
-      if (sound === 'doorOpen' && Math.random() < 0.4) this._shot('doorCreak', { volume: 0.5, at: this.now() + 0.05 });
+      if (sound === 'doorOpen' && random() < 0.4) this._shot('doorCreak', { volume: 0.5, at: this.now() + 0.05 });
       return;
     }
     const B = this.bus.foley;
@@ -1432,13 +1433,13 @@ export class AudioEngine {
   footstep(surface = 'wood', intensity = 1) {
     if (!this.ready || this._asleep()) return;
     const ctx = this.ctx, t = this.now(), B = this.bus.foley;
-    const jitter = 0.85 + Math.random() * 0.3;
+    const jitter = 0.85 + random() * 0.3;
 
     if (surface === 'water') {
       // splash: pink-noise squelch with a quick filter drop
       const n = this._pinkSource();
       const f = ctx.createBiquadFilter(); f.type = 'lowpass';
-      f.frequency.setValueAtTime((650 + Math.random() * 120), t);
+      f.frequency.setValueAtTime((650 + random() * 120), t);
       f.frequency.exponentialRampToValueAtTime(260, t + 0.1);
       f.Q.value = 3;
       const g = ctx.createGain(); this._env(g, t, 0.16 * intensity * jitter, 0.13, 0.003);
@@ -1611,7 +1612,7 @@ export class AudioEngine {
     if (this._shot('sickleGlitch', { through: this._phoneIn })) return;
     const ctx = this.ctx, t = this.now();
     for (let k = 0; k < 5; k++) {
-      const at = t + k * 0.07 + Math.random() * 0.03;
+      const at = t + k * 0.07 + random() * 0.03;
       const n = this._noiseSource();
       const g = ctx.createGain(); this._env(g, at, 0.5, 0.04, 0.001);
       n.connect(g); g.connect(this._phoneIn); n.start(at); n.stop(at + 0.05);
@@ -1647,7 +1648,7 @@ export class AudioEngine {
     const v = this._voice(x, 0.2, z, 'creatures', volume * dB(10), 0.35);
     for (const [f0, peak] of [[70, 0.7], [140, 0.4], [280, 0.2]]) {
       const o = ctx.createOscillator(); o.type = 'sine';
-      o.frequency.setValueAtTime(f0 * (0.9 + Math.random() * 0.1), t); o.frequency.exponentialRampToValueAtTime(f0 * 0.4, t + 0.18);
+      o.frequency.setValueAtTime(f0 * (0.9 + random() * 0.1), t); o.frequency.exponentialRampToValueAtTime(f0 * 0.4, t + 0.18);
       const g = ctx.createGain(); this._env(g, t, peak, 0.3, 0.004);
       o.connect(g); g.connect(v.input); o.start(t); o.stop(t + 0.34);
     }
@@ -1746,7 +1747,7 @@ export class AudioEngine {
   // scratches do not.
   ambientPunctuation(x, z) {
     if (!this.ready) return;
-    const r = Math.random();
+    const r = random();
     let kind = r < 0.5 ? 'creak' : r < 0.78 ? 'knock' : 'scratch';
     if (kind === this._houseNoise) kind = 'creak';
     this._houseNoise = kind;

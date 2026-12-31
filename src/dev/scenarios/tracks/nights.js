@@ -723,6 +723,8 @@ scenario('nights-tutorial', (t) => {
   t.expect(!!heard('That is all I needed'), 'then hiding').toBe(true);
   t.expect(line(), 'and the objective').toBe('Survive until 6 AM');
   bot.arm(1);
+  const shut = t.standNear(bot.find('door:kitchen'));      // the nearest hiding place is in this very room: past a shut door first
+  bot.goTo(1, shut.x, shut.z); bot.rest(8);
   bot.hide(1, () => false);
   t.expect(g.night.ending, 'the night of somebody who did as he was told').toBe('dawn');
   t.expect(!!heard('E opens a door'), 'doors are taught at one of them').toBe(true);

@@ -80,6 +80,11 @@ export const LESSONS = [
     text: 'That static is Sickle. The map lies while it is in there. Phone up, then R. It takes three seconds.',
   },
   {
+    id: 'tall', nights: [2], once: true,
+    when: (f) => f.tall < Infinity,
+    text: 'You hear whispering? It is behind you. Turn round and look at it. It cannot bear that.',
+  },
+  {
     id: 'kitchen', nights: [2],
     when: (f) => f.key,
     text: 'You have it. I felt the kitchen wake when you picked it up. Go by the back hall, and stay out of sight until six.',

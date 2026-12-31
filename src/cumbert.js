@@ -124,17 +124,18 @@ export class Cumbert {
   // the night as the lessons in core/lessons.js want to know it
   _facts(ctx) {
     const { state, world } = this, p = this.camera.position, night = ctx.night.facts(), near = ctx.player.nearInteract;
-    let peal = Infinity, jeyan = Infinity, hunted = false;
+    let peal = Infinity, jeyan = Infinity, tall = Infinity, hunted = false;
     for (const e of ctx.enemies.enemies) {
       if (!e.alive || e.sleepT > 0) continue;
       const d = Math.hypot(e.pos.x - p.x, e.pos.z - p.z);
       if (e.type === 'peal') peal = Math.min(peal, d);
+      else if (e.type === 'stalker' && e.aggro) tall = Math.min(tall, d);
       else if (e.type === 'jeyan' && world.los(e.pos.x, e.pos.z, p.x, p.z)) jeyan = Math.min(jeyan, d);
       if (d < HUNTED_NEAR && isAfterPlayer(e)) hunted = true;
     }
     return {
       t: this._nightT, hour: night.hour, phoneRaised: night.phoneRaised, wards: night.pealWards,
-      peal, jeyan, hunted, hidden: !!state.hidden, sabotage: state.phoneSabotage || 0,
+      peal, jeyan, tall, hunted, hidden: !!state.hidden, sabotage: state.phoneSabotage || 0,
       door: !!near && near.type === 'door' && near.door.closed && !near.door.locked && !near.door.sealed,
       light: state.flashlightOn ? state.battery : 0, errandDone: ctx.night.errandDone(), key: ctx.night.keyInHand(),
     };
