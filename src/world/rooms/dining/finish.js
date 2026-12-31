@@ -7,6 +7,6 @@ export default {
   floor: 'floorParquet',
   ceiling: 'ceilPlaster',
   trim: { baseboard: {}, wainscot: { top: 0.98 }, chairRail: { y: 0.98 }, pictureRail: { y: 2.92 }, crown: {} },
-  rose: [-8, -5],
+  rose: [-8, -5.35],
   drapes: 0x3a0b12,
 };
