@@ -810,3 +810,35 @@ scenario('hunter-light', (t) => {
   t.expect(out.lightOff, 'the hunter with the light off').toBe('patrol');
   t.expect(out.wallBetween, 'the hunter with a wall in the beam').toBe('patrol');
 });
+
+// A player who walks onto a creature standing against a wall shoves it. The
+// shove must never carry it across the wall into the next room (the far side
+// of a thin wall is otherwise the shortest way out of the overlap).
+scenario('shove-not-through-walls', (t) => {
+  const g = emptyHouse(t, 131), w = g.world, hall = w.rooms.hall;
+  let tried = 0;
+  const through = [];
+  for (const type of ['shambler', 'screamer', 'jeyan', 'cumshas']) {
+    for (let z = hall.z0 + 2; z < hall.z1 - 2; z += 1.7) {
+      for (const side of [-1, 1]) {
+        const wallX = side > 0 ? hall.x1 : hall.x0;
+        if (w.los(wallX - side, z, wallX + side, z)) continue;   // a doorway here: not a wall
+        t.clearEnemies();
+        const e = dummy(t, type, wallX - side * 0.3, z);
+        const at = w.collide(e.pos.x, e.pos.z, e.radius, { forEnemy: true });
+        e.pos.set(at.x, 0, at.z);
+        if (w.roomAt(e.pos.x, e.pos.z) !== 'hall') continue;
+        // from the middle of the hall, straight at it and on into the wall
+        t.place(wallX - side * 1.7, z, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+        g.player.locked = true;
+        t.keyDown('KeyW'); t.step(1.5); t.keyUp('KeyW');
+        tried++;
+        if (w.roomAt(e.pos.x, e.pos.z) !== 'hall') through.push(`${type} at z ${z.toFixed(1)}, ${side > 0 ? 'east' : 'west'} wall, ended in ${w.roomAt(e.pos.x, e.pos.z) || 'no room'}`);
+      }
+    }
+  }
+  t.info('shoves', tried);
+  t.info('through', through.slice(0, 6));
+  t.expect(tried, 'shoves tried along the hall walls').toBeGreaterThan(20);
+  t.expect(through.length, 'creatures shoved through a wall').toBe(0);
+});

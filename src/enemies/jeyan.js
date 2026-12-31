@@ -9,7 +9,7 @@ import { Enemy } from './base.js';
 import { losClear, pointSegmentDistance } from '../core/geom.js';
 import * as THREE from 'three';
 
-const WINDUP = 0.95;        // seconds from rearing back to the charge
+const WINDUP = 0.95;        // seconds from rearing back to the charge (tonight's level sets its own: tune, from core/ai.js)
 const LOCK_AT = 0.5;        // seconds into the windup when it stomps and its line is set
 const CHARGE_SPEED = 7.6;
 const CHARGE_REACH = 1.2;   // it hits a player this close to the line it runs
@@ -110,7 +110,8 @@ export class Jeyan extends Enemy {
   }
 
   _startWindup(ctx) {
-    this.mode = 'windup'; this.windupT = WINDUP; this.locked = false;
+    this.windup = this.tune ? LOCK_AT + this.tune.windupSecs : WINDUP;
+    this.mode = 'windup'; this.windupT = this.windup; this.locked = false;
     this.aim.set(ctx.playerPos.x, 0, ctx.playerPos.z);
     this.audio && this.audio.jeyanRoar && this.audio.jeyanRoar(this.pos.x, this.pos.z);
   }
@@ -118,7 +119,7 @@ export class Jeyan extends Enemy {
   _windup(dt, ctx) {
     this.animState = 'windup';
     this.windupT -= dt;
-    const t = WINDUP - this.windupT;
+    const t = this.windup - this.windupT;
     if (!this.locked) {
       // it follows the player it can see until the stomp, and nothing after it
       if (this.canSeePlayer(ctx)) this.aim.set(ctx.playerPos.x, 0, ctx.playerPos.z);
@@ -128,7 +129,7 @@ export class Jeyan extends Enemy {
         this.chargeDir.set(this.aim.x - this.pos.x, 0, this.aim.z - this.pos.z);
         const d = this.chargeDir.length() || 1;
         this.chargeDir.divideScalar(d);
-        this.chargeT = (d + OVERSHOOT) / CHARGE_SPEED;
+        this.chargeT = (d + OVERSHOOT) / (this.tune?.chargeSpeed ?? CHARGE_SPEED);
         this._stomp(ctx);
       }
     }
@@ -147,7 +148,7 @@ export class Jeyan extends Enemy {
   _charge(dt, ctx) {
     this.animState = 'charge';
     this.chargeT -= dt;
-    const st = ctx.state, pp = ctx.playerPos, step = CHARGE_SPEED * dt;
+    const st = ctx.state, pp = ctx.playerPos, step = (this.tune?.chargeSpeed ?? CHARGE_SPEED) * dt;
     const x0 = this.pos.x, z0 = this.pos.z;
     const res = this.world.collide(x0 + this.chargeDir.x * step, z0 + this.chargeDir.z * step, this.radius, { forEnemy: true });
     this.pos.x = res.x; this.pos.z = res.z;

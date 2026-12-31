@@ -49,7 +49,7 @@ export class Sickle extends Enemy {
       return;
     }
     // ramp the corruption up and hold it there
-    this.level = Math.min(0.95, Math.max(this.level, st.phoneSabotage || 0) + dt * 0.45);
+    this.level = Math.min(0.95, Math.max(this.level, st.phoneSabotage || 0) + dt * (this.tune?.rampPerSec ?? 0.45));
     st.phoneSabotage = this.level;
     this._crackleT -= dt;
     if (this._crackleT <= 0) { this._crackleT = 2.6 + Math.random() * 2.5; this.audio && this.audio.sickleGlitch(); }

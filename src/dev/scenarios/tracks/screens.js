@@ -36,6 +36,12 @@ function use(t, match, what) {
   return target;
 }
 
+// Night 1's errand done and the clock at six: dawn comes on the next step
+function dawnOfNight1(g) {
+  g.night.tonight.phoneRaised = true; g.enemies.wards++; g.state.notesRead.add('dining');
+  g.night.clock.skipTo(5.999);
+}
+
 // A scenario that needs a real page load: run() is called again after the
 // reload, and carried() hands the second run what the first one stored.
 const PHASE = 'wahmirs.scenario.phase';
@@ -153,6 +159,7 @@ scenario('win-play-again', (t) => {
   g.hud.hideNightCard();
   st.items.studyKey = true; st.items.cellarKey = true;
   st.pills = 7;
+  g.night.clock.skipTo(5);     // the gate gives at five
   t.step(0.2);
   use(t, (i) => i.type === 'gate', 'the cellar gate');
   const gate = g.world.doors.find((d) => d.isGate);
@@ -200,12 +207,13 @@ scenario('save-continue', async (t) => {
     use(t, (i) => i.type === 'note' && i.noteId === 'intro', 'the foyer note');
     t.expect(g.story.isOpen(), 'the note is open').toBe(true);
     t.pressKey('KeyE');
+    dawnOfNight1(g);
     t.step(1);
-    t.expect(g.night.transitioning, 'dawn after the note').toBe(true);
+    t.expect(g.night.transitioning, 'dawn at six').toBe(true);
     t.expect(g.hud.cardKind(), 'the card at dawn').toBe('dawn');
     t.expect($('cardSub').textContent, 'the dawn line').toBe('6 AM. You lived.');
     t.expect(g.flow.save.continueNight() && g.flow.save.continueNight().n, 'the saved night, under the dawn card').toBe(2);
-    t.step(5);
+    t.step(7);
     t.expect(st.night, 'the night after dawn').toBe(2);
     return reloadWith(t, { cells: st.spareBatteries, pills: st.pills, taken: [...st.pickupsTaken] });
   }
@@ -554,7 +562,7 @@ scenario('objective-always-visible', (t) => {
   const g = t.start({ seed: 68, god: true }), st = g.state;
   g.player.locked = true;
   const obj = $('objective'), DT = 1 / 60;
-  let playing = 0, missing = 0, firstMissing = null, pointed = 0;
+  let playing = 0, missing = 0, firstMissing = null, targeted = 0, pointed = 0;
   const modes = {};
   const sample = () => {
     t.step(DT, DT);
@@ -564,12 +572,14 @@ scenario('objective-always-visible', (t) => {
     const r = obj.getBoundingClientRect();
     const ok = visible(obj) && $('objectiveText').textContent.length > 5 && r.top >= 0 && r.left >= 0 && r.right <= window.innerWidth;
     if (!ok) { missing++; if (firstMissing === null) firstMissing = +g.sim.time.toFixed(2); }
+    if (!g.hud._objTarget) return;       // the phone, the ward and "survive" are nowhere on the map
+    targeted++;
     if ($('objPointer').classList.contains('show') || $('objMarker').classList.contains('show')) pointed++;
   };
   const run = (secs) => { for (let i = 0; i < secs * 60; i++) sample(); };
 
-  // a scripted minute: walk, look around, raise the phone, pause, read the note
-  // that ends Night 1, and carry on into Night 2
+  // a scripted minute: walk, look around, raise the phone, pause, read a note,
+  // see the dawn, and carry on into Night 2
   t.keyDown('KeyW'); run(6); t.keyUp('KeyW');
   for (let i = 0; i < 120; i++) { g.camera.rotation.y += 0.05; sample(); }
   t.pressKey('Tab'); run(3); t.pressKey('Tab'); run(2);
@@ -578,6 +588,7 @@ scenario('objective-always-visible', (t) => {
   use(t, (i) => i.type === 'note' && i.noteId === 'intro', 'the foyer note');
   run(3);
   t.pressKey('KeyE');
+  dawnOfNight1(g);
   run(12);
   t.expect(st.night, 'the night by the end of the minute').toBe(2);
   t.keyDown('KeyW'); t.keyDown('KeyD'); run(10); t.keyUp('KeyW'); t.keyUp('KeyD');
@@ -588,7 +599,8 @@ scenario('objective-always-visible', (t) => {
   if (firstMissing !== null) t.info('firstMissingAt', firstMissing);
   t.expect(playing, 'frames sampled while playing').toBeGreaterThan(1500);
   t.expect(missing, 'playing frames without the objective on screen').toBe(0);
-  t.expect(pointed, 'playing frames with the objective pointed at').toBeGreaterThan(playing * 0.8);
+  t.expect(pointed, 'playing frames with an objective in the house pointed at').toBeGreaterThan(targeted * 0.8);
+  t.expect(targeted, 'playing frames with such an objective').toBeGreaterThan(600);
   for (const m of ['card', 'reading', 'phone', 'paused']) t.expect(modes[m] || 0, `frames spent ${m}`).toBeGreaterThan(30);
   // leave a cheap frame behind: the runner waits for two more to draw
   t.freezeNight(); t.clearEnemies(); st.flashlightOn = false; t.step(0.1);

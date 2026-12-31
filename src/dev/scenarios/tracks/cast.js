@@ -4,6 +4,7 @@
 
 import { scenario } from '../index.js';
 import { losClear } from '../../../core/geom.js';
+import { NIGHTS } from '../../../core/nights2.js';
 
 const DT = 1 / 60;
 const TRIALS = 100;
@@ -92,13 +93,21 @@ scenario('jeyan-hidden-player', (t) => {
     }).hit) hits++;
   }
   g.player.hidden = g.state.hidden = false;
-  for (let n = 0; n < 10; n++) {
-    if (hallCharge(t, g, (j, _, since) => { if (since !== null && !g.story.isOpen()) g.story.showNote('intro'); }).hit) readingHits++;
-    g.story.hide();
+  for (let n = 0; n < 10; n++) {               // a note opened mid windup holds everything until it is put down
+    let read = false;
+    hallCharge(t, g, (j, _, since) => {
+      if (since === null || read) return;
+      read = true;
+      const at = j.pos.clone(), left = j.windupT;
+      g.story.showNote('intro'); t.step(2, DT); g.story.hide();
+      if (g.state.health < 100 || j.pos.distanceTo(at) > 0.001 || j.windupT !== left) readingHits++;
+      g.player.hidden = g.state.hidden = true;
+    });
   }
+  g.player.hidden = g.state.hidden = false;
   t.info('trials', TRIALS); t.info('hits', hits); t.info('readingHits', readingHits);
   t.expect(hits, 'hits on a hidden player').toBe(0);
-  t.expect(readingHits, 'hits on a reading player').toBe(0);
+  t.expect(readingHits, 'notes that did not hold Jeyan still').toBe(0);
 });
 
 scenario('jeyan-windup-tell', (t) => {
@@ -329,7 +338,7 @@ scenario('cumbert-queue-flush', (t) => {
   g.hud.hideNightCard();
   t.step(20);
   t.info('afterNightChange', heard().map((s) => s.slice(0, 18)));
-  t.expect(heard()[0] || '', 'first line of Night 4').toBe('Night four. Cumshas walks now. When the cold comes and your heart is in your ears, kill the light and hide. Bring the cellar key to the foyer.');
+  t.expect(heard()[0] || '', 'first line of Night 4').toBe(NIGHTS[4].intro);
   t.expect(heard().filter((s) => stale.includes(s)).length, 'stale lines after a night change').toBe(0);
 
   for (const s of stale) g.cumbert.say(s);
@@ -342,17 +351,19 @@ scenario('cumbert-queue-flush', (t) => {
   t.expect((heard()[0] || '').startsWith('Night four.'), 'the first line after a retry is the night intro').toBe(true);
   t.expect(heard().filter((s) => stale.includes(s)).length, 'stale lines after a retry').toBe(0);
 
-  // dawn: the morning line comes at once and nothing stale follows it
+  // dawn: the morning line is on the card, and nothing stale is said behind it
   g.night.startNight(1, { reposition: true });
   g.hud.hideNightCard();
   t.step(1);
   for (const s of stale) g.cumbert.say(s);
   said.length = 0;
-  g.state.notesRead.add('intro');
+  g.state.notesRead.add('dining'); g.night.tonight.phoneRaised = true; g.enemies.wards++;   // the errand
+  g.night.clock.skipTo(5.999);
   t.step(4);
   t.info('atDawn', heard().map((s) => s.slice(0, 18)));
-  t.expect((heard()[0] || '').startsWith('Morning.'), 'the first line at dawn is the morning line').toBe(true);
-  t.expect(heard().length, 'lines during the dawn card').toBe(1);
+  t.expect(g.hud.cardKind(), 'the card at six').toBe('dawn');
+  t.expect(document.getElementById('cardLines').textContent.includes(NIGHTS[1].dawn), 'the morning line is on the dawn card').toBe(true);
+  t.expect(heard().length, 'lines said behind the dawn card').toBe(0);
 });
 
 scenario('cumbert-first-apparition', (t) => {
@@ -400,15 +411,15 @@ scenario('cumbert-first-apparition', (t) => {
 
 scenario('cumbert-subtitles', (t) => {
   const g = t.start({ seed: 43, god: true });
-  t.freezeNight(); t.clearEnemies();
+  t.clearEnemies();
   const pips = spy(g, g.hud, 'phonePip');
   const said = spy(g, g.phone, 'setMessage');
   const chimes = spy(g, g.audio, 'cumbertChime');
   const pings = spy(g, g.audio, 'phonePing');
   const shown = spy(g, g.hud, 'message');
 
-  t.step(12);                                    // the intro and the first tutorial line, phone down
-  t.expect(said.length, 'messages in the first 12 s').toBeGreaterThan(1);
+  t.step(9);                                     // the intro and the first lesson, phone down
+  t.expect(said.length, 'messages in the first 9 s').toBeGreaterThan(1);
   t.expect(shown.length, 'subtitles for them').toBe(said.length);
   t.expect(shown[0] && shown[0].args[0], 'the subtitle').toBe(said[0].args[0]);
   t.expect(document.getElementById('subtitle').classList.contains('show'), 'the subtitle is on screen').toBe(true);
@@ -433,7 +444,7 @@ scenario('cumbert-subtitles', (t) => {
   t.step(40);
   t.info('messages', said.length); t.info('chimes', chimes.length); t.info('pings', pings.length);
   t.info('leastGapSecs', +Math.min(...said.slice(1).map((c, i) => c.at - said[i].at)).toFixed(1));
-  t.expect(said.length, 'the intro and all five tutorial lines').toBe(6);
+  t.expect(said.length, 'the intro, the phone and the map: the rest waits until it is needed').toBe(3);
   t.expect(chimes.length + pings.length, 'chimes, one per message').toBe(said.length);
 });
 

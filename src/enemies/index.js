@@ -158,7 +158,13 @@ export class EnemyManager {
       separateCircles(circles);
       solid.forEach((e, k) => Object.assign(circles[k], this.world.collide(circles[k].x, circles[k].z, e.radius, { forEnemy: true })));
     }
-    solid.forEach((e, k) => { e.pos.x = circles[k].x; e.pos.z = circles[k].z; });
+    // A shove never carries a body across a wall or a shut door: the far side
+    // of a thin wall is otherwise the shortest way out of the overlap.
+    solid.forEach((e, k) => {
+      const c = circles[k], t = this.world.firstHit(e.pos.x, e.pos.z, c.x, c.z);
+      if (t > 0 && t <= 1) return;
+      e.pos.x = c.x; e.pos.z = c.z;
+    });
   }
 
   update(dt, ctx) {

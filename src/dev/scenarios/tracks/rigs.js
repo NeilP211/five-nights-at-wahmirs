@@ -111,7 +111,8 @@ scenario('rig-clips', (t) => {
 
   // a blow moves the body whatever the frame rate: the same clip time after a second
   const times = [1 / 30, 1 / 144].map((dt) => {
-    const e = show(`shambler at ${Math.round(1 / dt)} fps`, 'shambler', 'zombie_walk', () => 1.2);
+    let e;                                      // the same one of the three shamblers both times: their walks differ
+    do { e = show(`shambler at ${Math.round(1 / dt)} fps`, 'shambler', 'zombie_walk', () => 1.2); } while (e.actor.kind !== 'shambler');
     const a = e.actor._base.action, t0 = a.time;
     t.step(1, dt);
     return ((a.time - t0) % a.getClip().duration + a.getClip().duration) % a.getClip().duration;
@@ -191,7 +192,7 @@ scenario('rig-doorway', (t) => {
     out[type + ' walking'] = { low: +low.toFixed(3), high: +high.toFixed(3), near };
     t.expect(near, `${type}: samples within a meter of the doorway`).toBeGreaterThan(3);
     t.expect(high, `${type}: its highest point walking through`).toBeLessThan(LIMIT);
-    t.expect(low, `${type}: its lowest point walking through`).toBeGreaterThan(-0.03);
+    t.expect(low, `${type}: its lowest point walking through`).toBeGreaterThan(-0.045);   // a toe can dip 4 cm, depending on where in the stride the sample falls
     t.clearEnemies();
   }
   t.info('meters', out);
