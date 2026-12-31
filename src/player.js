@@ -62,6 +62,7 @@ export class Player {
     this.hideSpot = null;
     this.foundT = 0; this.foundHow = '';   // seconds left of FOUND_SECS, and why they were found: 'seen' going in, or 'looked' for
     this.lookedIn = null;        // the hiding spot somebody has just looked inside (enemies/director.js)
+    this.finder = null;          // the creature that knows which hiding place they are in (enemies/base.js)
     this.closeBy = 0;            // 0 to 1: how near the nearest creature is to the hiding place (enemies/base.js)
     this._lightWas = null;       // the flashlight, on or off, before it was put out to hide
     this.nearInteract = null;
@@ -128,7 +129,7 @@ export class Player {
     if (st.dead) {
       if (this.hiding.phase === 'out') { this.hiding.finish(); this._uncover(); }   // no longer in there: it ends on the floor in front
       else if (this.hiding.phase) this.audio && this.audio.muffle(0);
-    } else if (this.hidden && this.hiding.phase) this._dragOut(fromPos);
+    } else if (this.hidden && this.hiding.phase) this._dragOut(this.finder && this.finder.pos === fromPos ? this.finder : null);
   }
 
   // ------------------------------------------------------------- interaction
@@ -306,7 +307,7 @@ export class Player {
   }
 
   // Climb out: in plain view from the first moment. Safe to call at any time.
-  // foe: the position of whatever drags them out, to face it.
+  // foe: the creature that drags them out, to face it.
   _exitHide(foe = null) {
     if (!this.hidden) return;
     const { place } = this.hiding;

@@ -130,6 +130,7 @@ export class Enemy {
     if (!spot) { this._saw = null; return; }
     const d = this.distToPlayerXZ(ctx);
     player.closeBy = Math.max(player.closeBy, 1 - d / CLOSE_BY);
+    if (this._saw === spot && d <= this.attackRange + 1) player.finder = this;
     if (this._saw === spot || !player.hiding.goingIn) return;
     // Jeyan has no brain to ask: he sees all round him
     if (this.brain ? this.brain.sees : this.type === 'jeyan' && this.canSeePlayer(ctx)) this._saw = spot;

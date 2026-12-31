@@ -3,6 +3,7 @@
 // Each one fails for as long as its bug is there.
 
 import { scenario } from '../index.js';
+import { faceOf } from '../../../enemies/body.js';
 
 const DT = 1 / 60;
 
@@ -155,7 +156,10 @@ scenario('hider-out-with-the-back-to-the-room', (t) => {
     for (let s = 0; s < 12 && (player.hidden || player.hiding.phase); s += DT) t.step(DT, DT);
     t.expect(state.health, `${spot.type} (${world.roomAt(spot.enter.x, spot.enter.z)}): health after being dragged out`).toBeLessThan(100);
     const angle = off(e.pos.x, e.pos.z);
-    out.push({ spot: spot.type, degreesFromTheAttacker: angle });
+    camera.updateMatrixWorld();
+    const face = faceOf(e, v).project(camera);      // facing it is not enough: a hunched one is below a level view
+    out.push({ spot: spot.type, degreesFromTheAttacker: angle, faceInThePicture: [+face.x.toFixed(2), +face.y.toFixed(2)] });
+    t.expect(Math.max(Math.abs(face.x), Math.abs(face.y)), `${spot.type}: how far its face is from the middle of the picture (1 is the edge)`).toBeLessThan(0.9);
     t.expect(angle, `${spot.type}: degrees between where the player looks and what dragged them out`).toBeLessThan(60);
   }
   t.info('views', out);

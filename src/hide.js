@@ -13,6 +13,7 @@
 
 import * as THREE from 'three';
 import { image } from './gfx.js';
+import { faceOf } from './enemies/body.js';
 import { mergeSlots } from './world/archkit.js';
 import { bothSides, box, surfaceMaterial, tint } from './world/shell.js';
 
@@ -25,13 +26,14 @@ const TILT = { low: [-0.12, 0.16], tall: [-0.26, 0.2] };
 const GAP = 0.13;                 // between the wardrobe's doors
 const FRAME_Y = 0.47;             // the underside of a bed
 const HEM_Y = 0.2;                // how low its valance hangs
+const DOWN = -0.7, UP = 0.3;      // radians: how far the head tips to the face of whatever drags them out
 const EYES = { low: 1.5, tall: 2.6 };               // how much brighter the picture gets as the eyes open to the dark,
 const EYES_SECS = 2;              // over this long
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const smooth = (t) => t * t * (3 - 2 * t);
-const euler = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3();
+const euler = new THREE.Euler(0, 0, 0, 'YXZ'), v = new THREE.Vector3(), face = new THREE.Vector3();
 
 // ------------------------------------------------------------- where it is
 // the furniture a spot belongs to: a record of world/dressing.js, or null
@@ -270,7 +272,7 @@ export class Hiding {
   }
 
   // From wherever the way in had got to, and out facing the room: the way they
-  // looked in there, or at `foe` (a creature's own position, followed as it moves).
+  // looked in there, or at the face of `foe`, a creature, followed as it moves.
   leave(foe = null) {
     if (this.phase !== 'in' && this.phase !== 'held') return;
     const looking = this.phase === 'held';
@@ -278,16 +280,22 @@ export class Hiding {
     this._foe = foe; this._out = looking ? this._a.yaw : this.place.yaw;
   }
 
-  // the way they face once out
-  _outYaw() {
-    const { p } = this.from, f = this._foe;
-    return f && Math.hypot(f.x - p.x, f.z - p.z) > 0.2 ? Math.atan2(p.x - f.x, p.z - f.z) : this._out;
+  // the way they face once out, { yaw, pitch }; some creatures are hunched, and right in front of them
+  _outLook() {
+    const { p } = this.from, foe = this._foe, f = foe && foe.pos;
+    if (!f || Math.hypot(f.x - p.x, f.z - p.z) < 0.2) return { yaw: this._out, pitch: 0 };
+    const at = faceOf(foe, face);
+    return {
+      yaw: Math.atan2(p.x - f.x, p.z - f.z),
+      pitch: at ? clamp(Math.atan2(at.y - p.y, Math.hypot(at.x - p.x, at.z - p.z)), DOWN, UP) : 0,
+    };
   }
 
   // back on the feet at once, exactly where they stood
   finish() {
     if (this.phase !== 'out') return;
-    this.camera.position.copy(this.from.p); this._look(this._outYaw(), 0);
+    const { yaw, pitch } = this._outLook();
+    this.camera.position.copy(this.from.p); this._look(yaw, pitch);
     this.drop();
   }
 
@@ -310,13 +318,13 @@ export class Hiding {
     if (this.phase === 'out' && this.t >= 1) { this.finish(); return true; }
 
     const k = smooth(this.t), going = this.phase === 'in';
-    const yaw = going ? place.yaw : this._outYaw();
+    const { yaw, pitch } = going ? { yaw: place.yaw, pitch: 0 } : this._outLook();
     v.copy(going ? place.eye(v, 0) : this.from.p);
     // down before under the bed, and out from under it before up, or the eyes go through the mattress
     const first = smooth(Math.min(1, this.t / 0.6)), then = smooth(Math.max(0, (this.t - 0.4) / 0.6));
     const across = !place.low ? k : going ? then : first, down = !place.low ? k : going ? first : then;
     camera.position.set(a.p.x + (v.x - a.p.x) * across, a.p.y + (v.y - a.p.y) * down, a.p.z + (v.z - a.p.z) * across);
-    this._look(a.yaw + wrap(yaw - a.yaw) * k, a.pitch * (1 - k));
+    this._look(a.yaw + wrap(yaw - a.yaw) * k, a.pitch + (pitch - a.pitch) * k);
     place.show(place.outside(camera.position.x, camera.position.z) < SWAP);
     openEyes(Math.max(1, image.eyes - dt * 2 * EYES.tall / HIDE_SECS));
     if (this.t >= 1) { this.phase = 'held'; this.t = 0; }
