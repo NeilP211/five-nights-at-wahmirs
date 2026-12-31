@@ -111,8 +111,8 @@ export const LESSONS = [
   },
   {
     id: 'nearly', nights: [5],
-    when: (f) => f.hour >= 4 && f.hour < 4.5,
-    text: 'One more hour. At half past I will make a noise at the far end of the house. When they go to look, cross to the foyer.',
+    when: (f) => f.hour >= 4 && f.hour < 4.25,
+    text: 'One more hour. Soon I will make a noise at the far end of the house. Let them go to it. When I say so, cross to the foyer.',
   },
   {
     id: 'cross', nights: [5],
