@@ -40,7 +40,7 @@ export const LESSONS = [
   {
     id: 'peal', nights: [1], once: true,
     when: (f) => f.phoneRaised,
-    text: 'Good. That map shows what moves near you. The pale ringed dot is Peal. It walks through walls, and only the phone sees it. Listen for its bell.',
+    text: 'Good. That map shows what moves near you. The pale ringed dot is Peal. It walks through walls, and your eyes will not find it until it is almost on you. Listen for its bell.',
   },
   {
     id: 'ward', nights: [1], again: 12,
