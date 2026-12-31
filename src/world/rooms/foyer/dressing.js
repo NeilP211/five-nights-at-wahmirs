@@ -4,15 +4,16 @@
 // Format: see the top of world/dressing.js. Plain data, no imports.
 //
 // Kept clear for the creatures and the checks that drive them: the line from
-// the front door to the arch (x 0), the strip at x 3 from the north wall to the
-// south, and the floor in front of the gate.
+// the front door to the arch (x 0) with room for a creature to stand beside a
+// player on it (so the centre table stays at x -1.9 or further west), the strip
+// at x 3 from the north wall to the south, and the floor in front of the gate.
 
 export default {
   room: 'foyer',
   items: [
     // ---- the middle of the room: the rug, the table, the first note
     { kit: 'rug', at: [0, 4.2], opts: { width: 3.4, length: 5.2, rumple: 0.45, seed: 4 }, rug: { palette: 'red', seed: 18, decay: 0.75 } },
-    { id: 'centre', model: 'round_wooden_table_01', at: [-1.75, 3.45] },
+    { id: 'centre', model: 'round_wooden_table_01', at: [-1.9, 3.45] },
     { kit: 'gummyJar', on: 'centre', at: [-0.2, 0.16], rot: 30, opts: { fill: 0.8, seed: 7 } },
     { model: 'brass_candleholders', pick: 'brass_candleholder_03', on: 'centre', at: [0.04, -0.14], scale: 0.6, rot: 20 },
     { note: 'intro', on: 'centre', at: [0.22, 0.24], rot: -18 },
@@ -20,7 +21,7 @@ export default {
     { kit: 'matchbox', on: 'centre', at: [-0.36, 0.02], rot: 40 },
 
     // someone sat here with the sweets
-    { model: 'greenchair_01', at: [-2.85, 3.85], face: 'e', rot: 14 },
+    { model: 'greenchair_01', at: [-3.0, 3.85], face: 'e', rot: 14 },
 
     // ---- north wall, either side of the arch: the hall chair and the clock
     { model: 'woodenchair_01', wall: 'n', at: -1.85 },

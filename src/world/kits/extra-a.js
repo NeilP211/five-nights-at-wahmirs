@@ -39,13 +39,13 @@ function tinted(g, hex) {
   return g;
 }
 
-// decades of dust and damp on a sheet: darker than a fresh one, darkest in the folds near the floor
+// decades of dust and damp on a sheet: yellowed, and dirtier in the folds near the floor
 function grimy(slots) {
   for (const g of Object.values(slots)) {
     const p = g.attributes.position, a = new Float32Array(p.count * 3);
     for (let i = 0; i < p.count; i++) {
-      const k = 0.5 + 0.22 * Math.min(1, p.getY(i) / 0.6) + 0.04 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 7);
-      a[i * 3] = k; a[i * 3 + 1] = k * 0.95; a[i * 3 + 2] = k * 0.84;
+      const k = 0.8 + 0.17 * Math.min(1, p.getY(i) / 0.6) + 0.03 * Math.sin(p.getX(i) * 9 + p.getZ(i) * 7);
+      a[i * 3] = k; a[i * 3 + 1] = k * 0.96; a[i * 3 + 2] = k * 0.86;
     }
     g.setAttribute('color', new THREE.BufferAttribute(a, 3));
   }

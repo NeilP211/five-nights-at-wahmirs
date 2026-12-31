@@ -277,6 +277,8 @@ scenario('rooms-a-first-frame', async (t) => {
   t.expect(w.los(s.pos.x, s.pos.z, note.pos.x, note.pos.z, { ignore: (c) => note.pos.x >= c.minX && note.pos.x <= c.maxX && note.pos.z >= c.minZ && note.pos.z <= c.maxZ }), 'a clear line from the start to the note').toBe(true);
   for (let z = 0.9; z <= 7.2; z += 0.3) if (!w.nav.isFree(0, z, 0.6)) t.fail(`the line from the front door to the arch is blocked at z ${z.toFixed(1)}`);
   for (let z = 1.4; z <= 7.1; z += 0.3) if (!w.nav.isFree(3, z, 0.6)) t.fail(`the strip at x 3 is blocked at z ${z.toFixed(1)}`);
+  // a creature can stand either side of a player on that line without being squeezed onto them
+  for (let z = 1.5; z <= 7; z += 0.25) for (const x of [-0.9, 0.9]) if (!w.nav.isFree(x, z, 0.45)) t.fail(`no room to stand beside the centre line at x ${x}, z ${z.toFixed(2)}`);
   t.expect(w.dressing.rooms.foyer.objects, 'things in the foyer').toBeGreaterThan(35);
 });
 

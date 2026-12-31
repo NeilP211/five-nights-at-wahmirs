@@ -1,6 +1,6 @@
 // rooms/hall/dressing.js - the long hall. Landmark: the empty wheelchair at the
 // far end, facing whoever comes in, under two rows of family portraits with
-// their eyes gouged out.
+// their eyes gouged out; halfway along, the console with a lamp still burning.
 // Format: see the top of world/dressing.js. Plain data, no imports.
 
 export default {
@@ -44,13 +44,14 @@ export default {
     { kit: 'books', on: 'console', at: [-0.5, -0.02], rot: 12, opts: { count: 3, seed: 7 } },
     { model: 'carved_wooden_plate', on: 'console', at: [0.05, 0.12] },
     { kit: 'matchbox', on: 'console', at: [0.28, 0.14], rot: 70 },
-    { kit: 'dustSheet', wall: 'e', at: -16.4, opts: { width: 1.35, depth: 0.5, height: 0.92, seed: 12 }, collide: [1.35, 0.5] },
-    // the far end
+    // a side table under a sheet, with whatever stood on it still standing on it
+    { kit: 'dustSheetOver', wall: 'e', at: -16.4, opts: { seed: 12, drape: 0.3 }, collide: [1.35, 0.5],
+      points: [[-0.6, 0.8, -0.18], [-0.6, 0.8, 0.18], [0.6, 0.8, -0.18], [0.6, 0.8, 0.18], [-0.28, 1.3, -0.02], [0.3, 1.02, 0.02]] },
+
+    // ---- the far end: the wheelchair and the sweets
     { model: 'dining_chair_02', wall: 'w', at: -23.6, rot: 14 },
     { kit: 'books', at: [-1.45, -24.6], rot: 30, opts: { count: 6, seed: 3 } },
     { model: 'brass_vase_01', at: [1.55, -25.4], collide: false },
-
-    // ---- the far end: the wheelchair and the sweets
     { id: 'wheelchair', model: 'hero_wheelchair', at: [1.05, -21.9], rot: 22 },
     { kit: 'gummyJar', at: [0.2, -20.6], rot: 200, opts: { spilled: true, seed: 74 } },
     { model: 'street_rat', at: [1.5, -12.6], rot: 150 },
