@@ -242,9 +242,11 @@ scenario('shooter-deaths-are-heard', (t) => {
     const e = still(t, type, 0, -7);
     e.health = 1;
     g.state.ammo.pistol = 9; t.step(0.5);
-    heard[type] = soundsDuring(g, () => { shootAt(g, e.pos.x, 1.3, e.pos.z); t.step(2.5); });
+    heard[type] = soundsDuring(g, () => { shootAt(g, e.pos.x, type === 'screamer' ? 0.6 : 1.3, e.pos.z);   // she crouches
+      t.step(2.5); });
     t.expect(e.alive, `${type} alive`).toBe(false);
-    t.expect(heard[type].some((n) => n !== 'wetStep'), `${type}: a death cry or a body hitting the floor among ${JSON.stringify(heard[type])}`).toBe(true);
+    t.expect(heard[type].some((n) => n !== 'wetStep' && n !== 'bodyFall'), `${type}: a death cry among ${JSON.stringify(heard[type])}`).toBe(true);
+    t.expect(heard[type].includes('bodyFall'), `${type}: the body hitting the floor among ${JSON.stringify(heard[type])}`).toBe(true);
   }
   t.info('heard', heard);
 });

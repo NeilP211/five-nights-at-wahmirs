@@ -11,7 +11,8 @@ import { Entity } from './entity.js';
 import { Peal } from './peal.js';
 import { Sickle } from './sickle.js';
 import { Jeyan } from './jeyan.js';
-import { separateCircles } from '../core/geom.js';
+import { separateCircles, segmentHit } from '../core/geom.js';
+import { H, wallColliders } from '../world/layout.js';
 import { NOISE } from '../core/perception.js';
 import { warn } from './base.js';
 import { Director } from './director.js';
@@ -19,6 +20,10 @@ import { Director } from './director.js';
 const BODILESS = ['peal', 'sickle'];   // these pass through others and through the player
 const PLAYER_GAP = 0.45;               // a creature's edge stays this far from the player's center
 const SEPARATE_ROUNDS = 3;             // pushing apart can push into a wall, and back out of it into another
+const SKIN = 0.1;                      // a shot this near to a body is a hit
+const CROWN = 0.2;                     // meters from the middle of a face to the top of its head
+const FAINT = 0.15;                    // less solid than this, nothing stops a bullet or a blade
+const LANDS = 1.3;                     // seconds into its death at which a body hits the floor
 const BEAM_RANGE = 22;                 // how far the flashlight gives the player away
 const BEAM_COS = 0.82;                 // and how wide: about 35 degrees to each side
 
@@ -33,6 +38,12 @@ export class EnemyManager {
     this._posCache = [];
     this._noises = [];             // heard by every creature on the next update
     this._fwd = new THREE.Vector3();
+    this._ray = new THREE.Ray();
+    this._body = new THREE.Line3();
+    this._near = new THREE.Vector3();
+    this._onBody = new THREE.Vector3();
+    this._normal = new THREE.Vector3();
+    this._walls = wallColliders();
     this.director = new Director(this, world);
   }
 
@@ -102,31 +113,74 @@ export class EnemyManager {
     return { x, z, dx, dz, range: BEAM_RANGE, cos: BEAM_COS, spot: hit <= BEAM_RANGE ? { x: x + dx * d, z: z + dz * d } : null };
   }
 
-  // weapon hitscan: nearest enemy along the ray within maxDist. The bullet ends
-  // at the first wall or closed door it meets.
-  shoot(origin, dir, damage, maxDist, ctx) {
+  // can a bullet or a blade touch it?
+  _solid(e) { return e.alive && e.group.visible && !BODILESS.includes(e.type) && !(e.opacity < FAINT); }
+
+  // one bullet; returns the creature it hit, or null
+  shoot(origin, dir, damage, maxDist, ctx) { return this.volley(origin, [dir], damage, maxDist, ctx)[0] || null; }
+
+  // Everything that leaves the gun in one shot, along dirs. Each ends
+  // in the first creature, wall, closed door, floor or ceiling it meets. Returns
+  // the creatures hit; each of them is heard once, however many pellets it took.
+  volley(origin, dirs, damage, maxDist, ctx, mark = 0.09) {
+    const hit = new Set();
+    let thud = null;
+    for (const dir of dirs) {
+      const end = this._stop(origin, dir, maxDist), e = this._inTheWay(origin, dir, end.t);
+      if (e) { e.takeDamage(damage, ctx); hit.add(e); continue; }
+      if (end.t >= maxDist) continue;
+      const p = this._near.copy(origin).addScaledVector(dir, end.t);
+      if (end.normal) this.world.bulletMark(p, end.normal, mark);
+      if (!thud) thud = p.clone();
+    }
+    for (const e of hit) this.audio.playAt('wetStep', e.pos.x, 1.3, e.pos.z, { volume: 0.4 });
+    if (thud) this.audio.playAt('stepStone', thud.x, thud.y, thud.z, { volume: 0.8, bus: 'weapons' });   // the nearest there is to a slug going into plaster
+    return [...hit];
+  }
+
+  // Where the house stops a bullet: { t } in meters along dir, with the normal of
+  // the surface when it is one that keeps a mark (not a door or a piece of furniture).
+  _stop(o, dir, maxDist) {
+    const bx = o.x + dir.x * maxDist, bz = o.z + dir.z * maxDist, n = this._normal;
+    let t = this.world.firstHit(o.x, o.z, bx, bz) * maxDist, normal = null;
+    if (t <= maxDist) {
+      const x = o.x + dir.x * t, z = o.z + dir.z * t;
+      for (const w of this._walls) {
+        if (Math.abs(segmentHit(o.x, o.z, bx, bz, w) * maxDist - t) > 1e-4) continue;
+        const onX = Math.min(Math.abs(x - w.minX), Math.abs(x - w.maxX)) < Math.min(Math.abs(z - w.minZ), Math.abs(z - w.maxZ));
+        normal = onX ? n.set(-Math.sign(dir.x), 0, 0) : n.set(0, 0, -Math.sign(dir.z));
+        break;
+      }
+    } else t = maxDist;
+    const level = dir.y < 0 ? 0 : H, up = dir.y ? (level - o.y) / dir.y : Infinity;
+    if (up < 0 || up >= t) return { t, normal };
+    const sunk = !dir.y || (level === 0 && this.world.floorY(o.x + dir.x * up, o.z + dir.z * up) < 0);   // over the cellar stair: no flat floor to mark
+    return { t: up, normal: sunk ? null : n.set(0, -Math.sign(dir.y), 0) };
+  }
+
+  // The nearest creature within `most` meters along the ray. A body is an upright
+  // capsule from its feet to the top of its head, wherever its pose has put that.
+  _inTheWay(origin, dir, most) {
+    const ray = this._ray.set(origin, dir), { start, end } = this._body, near = this._near, on = this._onBody;
     let best = null, bestT = Infinity;
-    const ox = origin.x, oy = origin.y, oz = origin.z;
-    const stop = this.world.firstHit(ox, oz, ox + dir.x * maxDist, oz + dir.z * maxDist) * maxDist;
     for (const e of this.enemies) {
-      if (!e.alive) continue;
-      const cx = e.pos.x, cy = e.aimY || 1.2, cz = e.pos.z;   // chest height of the real models (the old bodies scaled it, which put the hunter's at 2 m)
-      let t = (cx - ox) * dir.x + (cy - oy) * dir.y + (cz - oz) * dir.z;
-      if (t < 0 || t > maxDist) continue;
-      t = Math.min(t, stop - 0.01);     // as near as the bullet gets to it
-      const px = ox + dir.x * t, py = oy + dir.y * t, pz = oz + dir.z * t;
-      const d2 = (px - cx) ** 2 + (py - cy) ** 2 + (pz - cz) ** 2;
-      const hitR = (e.radius + 0.3) * (e.type === 'entity' ? 1.5 : 1.1);
-      // hitR is wider than a wall is thick, so a bullet in this room can be that
-      // near to an enemy in the next one: nothing may stand between them
-      if (d2 < hitR * hitR && t < bestT && this.world.los(px, pz, cx, cz)) { bestT = t; best = e; }
+      if (!this._solid(e)) continue;
+      const r = e.radius + SKIN, floor = e.pos.y;
+      if (e.actor) e.actor.face(end); else end.set(e.pos.x, floor + 1.35 * e.scale, e.pos.z);   // the stand-in worn until its model is loaded
+      end.y = Math.max(end.y + CROWN - r, floor + r);
+      start.set(e.pos.x, floor + r, e.pos.z);
+      ray.distanceSqToSegment(start, end, near, on);
+      let t = near.distanceTo(origin);
+      if (t > most - 0.01) {            // it ends before that: as near as it gets to the body
+        t = Math.max(0, most - 0.01);
+        ray.at(t, near);
+        this._body.closestPointToPoint(near, true, on);
+      }
+      // a body is wider than a wall is thick, so a bullet in this room can be that
+      // near to a creature in the next one: nothing may stand between them
+      if (t > 0 && t < bestT && near.distanceToSquared(on) < r * r && this.world.los(near.x, near.z, e.pos.x, e.pos.z)) { bestT = t; best = e; }
     }
-    if (best) {
-      best.takeDamage(damage, ctx);
-      this.audio.playAt('wetStep', best.pos.x, 1.3, best.pos.z, { volume: 0.4 });
-      return best;
-    }
-    return null;
+    return best;
   }
 
   // melee: hit all enemies in a short arc in front of the player, but none
@@ -134,7 +188,7 @@ export class EnemyManager {
   melee(origin, dir, damage, range, ctx) {
     let hit = 0;
     for (const e of this.enemies) {
-      if (!e.alive) continue;
+      if (!this._solid(e)) continue;
       const dx = e.pos.x - origin.x, dz = e.pos.z - origin.z;
       const dist = Math.hypot(dx, dz);
       if (dist > range) continue;
@@ -182,7 +236,11 @@ export class EnemyManager {
     this._playerNoise(ctx);
     ctx.noises = this._noises;
     ctx.light = this._flashlight(ctx);
-    for (const e of this.enemies) e.update(dt, ctx);
+    for (const e of this.enemies) {
+      const falling = e.dying && e.dyingT < LANDS;
+      e.update(dt, ctx);
+      if (falling && e.dyingT >= LANDS) this.audio.playAt('bodyFall', e.pos.x, 0.2, e.pos.z);
+    }
     this._noises = [];
     this._separate(ctx.playerPos);
 

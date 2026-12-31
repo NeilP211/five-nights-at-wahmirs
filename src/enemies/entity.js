@@ -65,12 +65,12 @@ export class Entity extends Enemy {
   takeDamage(amount, ctx) {
     this.hitFlash = 0.1;
     try { this.world.bloodSpatter(this.pos.x, this.pos.z, 0.7); } catch (e) { warn('blood spatter', e); }
-    this.audio && this.audio.playAt('wetStep', this.pos.x, 1.4, this.pos.z, { volume: 0.6 });
+    if (this.sleepT > 0) return;          // nothing wakes it before its hour
     const weapon = ctx.state.currentWeapon;
     if (weapon === 'shotgun' && this.distToPlayerXZ(ctx) <= BLAST_RANGE) {
       this.fleeT = FLEE_SECS; this._refuge = null; this.stagger = 0;
       this.brain.reset();
-    } else if (weapon !== 'melee' && this.staggerCd <= 0) {
+    } else if (weapon !== 'melee' && this.staggerCd <= 0 && !(this.fleeT > 0)) {   // on the run it does not stop for more
       this.stagger = STAGGER; this.staggerCd = STAGGER_GAP;
     }
   }

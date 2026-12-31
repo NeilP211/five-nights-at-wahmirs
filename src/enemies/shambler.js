@@ -17,7 +17,7 @@ export class Shambler extends Enemy {
   }
 
   onDeath() {
-    this.world && this.audio && this.audio.playAt('wetStep', this.pos.x, 1.0, this.pos.z, { volume: 0.5 });
+    this.audio && this.audio.playAt('shamblerDeath', this.pos.x, 1.3, this.pos.z);
   }
 
   behave(dt, ctx) {

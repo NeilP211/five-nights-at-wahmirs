@@ -6,6 +6,8 @@ import { Enemy } from './base.js';
 import { Hunter } from '../core/perception.js';
 
 const BURST_RANGE = 2.8;     // it leaves its wardrobe when the player is this near the doors
+const DOOR_SWING = 0.15;     // seconds in which it throws them open
+const DOOR_OPEN = { door_left: -1.9, door_right: 1.9 };   // radians
 
 export class Screamer extends Enemy {
   constructor(world, audio, opts = {}) {
@@ -18,6 +20,8 @@ export class Screamer extends Enemy {
     this.brain = new Hunter({ range: 8, searchPatience: 3 });
     this.startled = 0;
     this.doorstep = null;        // where it lands when it bursts out of its wardrobe
+    this.wardrobe = null;
+    this.doorT = 0;              // seconds its doors still have to swing
   }
 
   // worn only until its model is loaded
@@ -36,6 +40,11 @@ export class Screamer extends Enemy {
   hideIn(wardrobe) {
     const { x, z } = wardrobe.position, a = wardrobe.rotation.y;
     this.doorstep = this.world.nav.nearestFree(x + Math.sin(a) * 0.8, z + Math.cos(a) * 0.8, this.radius);
+    this.wardrobe = wardrobe;
+    if (!wardrobe.userData.doors) {
+      const doors = wardrobe.userData.doors = [];      // World.tidy() shuts them again
+      wardrobe.traverse((node) => { if (DOOR_OPEN[node.name]) doors.push({ node, shut: node.rotation.y }); });
+    }
     this.pos.set(x, 0, z);
     this.facing = this.group.rotation.y = a;
     this.group.visible = false;
@@ -47,8 +56,20 @@ export class Screamer extends Enemy {
     this.pos.set(d.x, 0, d.z);
     this.group.visible = true;
     this.doorstep = null;
+    this.doorT = DOOR_SWING;
+    this.audio && this.audio.playAt('doorSlam', d.x, 1.2, d.z);
     this.trigger(ctx);
   }
+
+  update(dt, ctx) {
+    super.update(dt, ctx);
+    if (this.doorT <= 0) return;
+    this.doorT = Math.max(0, this.doorT - dt);
+    const k = 1 - (this.doorT / DOOR_SWING) ** 2;      // fast, then slower as they reach the stop
+    for (const { node, shut } of this.wardrobe.userData.doors) node.rotation.y = shut + (DOOR_OPEN[node.name] - shut) * k;
+  }
+
+  onDeath() { this.audio && this.audio.playAt('screamerShriek', this.pos.x, 1.4, this.pos.z, { volume: 0.7 }); }
 
   // force the rush
   trigger(ctx) {

@@ -949,6 +949,28 @@ export function makeFleshMaterial(opts = {}) {
   return standard(opts, { kind: 'flesh', color: opts.color != null ? opts.color : PALETTE.flesh, seed: opts.seed || 22, wet: 0.55, rot: 0.5, warp: 0.4, normalStrength: 1.6, repeat: [1, 1], metalness: 0.0, octaves: 4 });
 }
 
+// alpha decal: a bullet hole, a dark pit in a ragged rim of broken plaster
+export function makeBulletHoleTexture() {
+  const size = 64, c = newCanvas(size), ctx = c.getContext('2d'), r = rng(41), mid = size / 2;
+  const blot = (radius, rough, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    for (let i = 0; i < 18; i++) {
+      const a = i / 18 * Math.PI * 2, d = radius * (1 + (r() - 0.5) * rough);
+      ctx.lineTo(mid + Math.cos(a) * d, mid + Math.sin(a) * d);
+    }
+    ctx.fill();
+  };
+  blot(28, 0.35, 'rgba(14,11,9,0.42)');      // soot
+  blot(20, 0.6, 'rgba(150,138,120,0.6)');    // chipped rim
+  blot(16, 0.45, 'rgba(34,28,23,0.95)');
+  blot(12, 0.3, 'rgba(6,5,4,1)');
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  _disposables.push(t);
+  return t;
+}
+
 // alpha decal: smear / stain. type: 'blood' | 'water' | 'scratch'
 export function makeStainTexture(opts = {}) {
   const size = opts.size || 256;
@@ -998,24 +1020,18 @@ export function makeStainTexture(opts = {}) {
     }
   } else {
     const isWater = type === 'water';
-    const col = isWater ? [40, 50, 45] : [70, 10, 8];
+    const col = isWater ? [40, 50, 45] : [74, 5, 4];
     const field = fbmField(size, { octaves: 4, seed });
-    const detail = fbmField(size, { octaves: 5, seed: seed * 5 + 2 });
     const img = ctx.createImageData(size, size);
-    const cx = size * (0.35 + r() * 0.3), cy = size * (0.3 + r() * 0.3);
-    const rad = size * (0.28 + r() * 0.18);
-
-    // blood gets a directional drag and an optional partial handprint.
-    const dragAng = r() * Math.PI * 2;
-    const dragX = Math.cos(dragAng), dragY = Math.sin(dragAng);
-    const wantHand = !isWater && opts.handprint !== false && r() > 0.45;
-    const handCx = cx + dragX * rad * 0.6, handCy = cy + dragY * rad * 0.6;
+    const off = isWater ? 0.3 : 0.08;            // blood stays clear of the edges of its texture
+    const cx = size * (0.5 + (r() - 0.5) * off), cy = size * (0.5 + (r() - 0.5) * off);
+    const rad = size * (isWater ? 0.28 + r() * 0.18 : opts.spray ? 0.24 : 0.38);
 
     for (let y = 0; y < size; y++) {
       for (let x = 0; x < size; x++) {
         const i = y * size + x;
         const dist = Math.hypot(x - cx, y - cy) / rad;
-        let a = 0;
+        let a = 0, shade = 0.5 + field[i] * 0.6;
 
         if (isWater) {
           // concentric tide rings + soft soak gradient out from the center
@@ -1024,49 +1040,30 @@ export function makeStainTexture(opts = {}) {
           const rings = Math.abs(Math.sin(warped * Math.PI * 5));
           a = edge * (0.35 + field[i] * 0.6) + smooth(rings) * edge * 0.45;
         } else {
-          // blood: smear elongated along the drag direction
-          const rel = ((x - cx) * dragX + (y - cy) * dragY) / rad; // along drag
-          const perp = (-(x - cx) * dragY + (y - cy) * dragX) / rad; // across
-          // stretched ellipse: longer along drag, thin across
-          const sm = Math.hypot(rel / 1.7, perp / 0.7);
-          const edge = 1 - smooth(Math.min(1, sm));
-          a = edge * (0.55 + field[i] * 0.6);
-          // leading pool is denser, trailing tail thins and breaks up
-          if (rel > 0) a *= clamp01(1 - rel * 0.35) ; else a *= 0.85;
-          a *= 0.6 + detail[i] * 0.6;             // streaky breakup
-
-          // downward drips below the smear
-          if (x > cx - rad * 0.5 && x < cx + rad * 0.5 && y > cy) {
-            const drip = Math.max(0, 1 - Math.abs(x - cx) / (rad * 0.5));
-            const run = Math.max(0, 1 - (y - cy) / (size * 0.55));
-            a += drip * run * field[i] * 0.9 * (detail[i] > 0.5 ? 1 : 0.3);
-          }
-
-          // partial handprint: a palm disc + four short finger lobes
-          if (wantHand) {
-            const palm = Math.hypot((x - handCx) / (rad * 0.32), (y - handCy) / (rad * 0.4));
-            let hand = 1 - smooth(Math.min(1, palm));
-            for (let fng = 0; fng < 4; fng++) {
-              const fa = dragAng - 0.5 + fng * 0.33;
-              const fxp = handCx + Math.cos(fa) * rad * 0.42;
-              const fyp = handCy + Math.sin(fa) * rad * 0.42;
-              const fd = Math.hypot((x - fxp) / (rad * 0.09), (y - fyp) / (rad * 0.22));
-              hand = Math.max(hand, (1 - smooth(Math.min(1, fd))) * 0.9);
-            }
-            a = Math.max(a, hand * (0.5 + field[i] * 0.5));
-          }
+          // blood: a liquid with a crisp uneven outline, thin at the rim and near black where it is deep
+          const deep = 1 - dist + (field[i] - 0.5) * 1.3;
+          a = smooth(clamp01((deep - 0.18) / 0.07)) * (0.86 + 0.14 * clamp01(deep * 2)) * clamp01((1.18 - dist) * 8);
+          shade = 1.1 - 0.5 * clamp01(deep);
         }
 
-        a = clamp01(a);
         const o = i * 4;
-        const shade = 0.5 + field[i] * 0.6;
         img.data[o] = col[0] * shade;
         img.data[o + 1] = col[1] * shade;
         img.data[o + 2] = col[2] * shade;
-        img.data[o + 3] = a * 255;
+        img.data[o + 3] = clamp01(a) * 255;
       }
     }
     ctx.putImageData(img, 0, 0);
+
+    // the drops around it: long and thin the way they flew, smaller farther out
+    if (!isWater) for (let i = opts.spray ? 60 : 12; i > 0; i--) {
+      const ang = r() * Math.PI * 2, far = opts.spray ? 0.16 + 0.3 * r() : 0.38 + 0.08 * r();
+      const len = size * 0.02 * (0.35 + r() * r() * 1.3) * (1.5 - far * 1.8);
+      ctx.fillStyle = 'rgba(78,5,4,' + (0.75 + r() * 0.2).toFixed(2) + ')';
+      ctx.beginPath();
+      ctx.ellipse(size * (0.5 + Math.cos(ang) * far), size * (0.5 + Math.sin(ang) * far), len * (1 + r() * 1.4), len * 0.75, ang, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   const t = new THREE.CanvasTexture(c);
