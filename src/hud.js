@@ -44,7 +44,11 @@ const CAUGHT_BY = {
   },
   stalker: {
     title: 'The tall one took you',
-    tip: 'It closes in while you look away. Turn and face it, and it is gone.',
+    tip: 'It closes in while you look away. Turn and face it, or put the light on it, and it is gone.',
+  },
+  sickle: {
+    title: 'Sickle got through',
+    tip: 'It lives in the phone and makes the radar lie. When the static climbs, raise the phone and press R: three blind seconds, then a clean signal.',
   },
   unknown: {
     title: 'The house took you',
@@ -127,6 +131,10 @@ export class HUD {
     this.onFullscreen = null;
     this.onGate = null;
     this.onDeathCard = null;     // (info) => stats; called as the death card goes up
+
+    this.cover = el('div');      // the flash and the blackout of a catch scene, under the cards
+    this.cover.id = 'catchCover';
+    document.body.append(this.cover);
 
     this._wireTitle($);
     this._wirePause($);
@@ -272,6 +280,13 @@ export class HUD {
         { label: 'Quit to Title', action: () => this.onQuit && this.onQuit() },
       ],
     });
+  }
+
+  // the sheet a catch scene draws over the picture: a css color and how much of
+  // it, 0 for none
+  setCover(alpha, color = '#000') {
+    this._set('coverColor', color, (v) => { this.cover.style.background = v; });
+    this._set('cover', +alpha.toFixed(3), (v) => { this.cover.style.opacity = v; this.cover.style.display = v > 0 ? 'block' : 'none'; });
   }
 
   showEscapeCard({ title, sub, stats } = {}) {

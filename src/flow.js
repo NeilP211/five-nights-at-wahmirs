@@ -9,6 +9,7 @@ import { SaveStore, browserStorage, defaultSave } from './core/save.js';
 import { makeSnapshot, applySnapshot } from './core/nights2.js';
 import { indexWorld, restoreWorld } from './worldstate.js';
 import { image } from './gfx.js';
+import { createCatch } from './catch.js';
 
 const TIME_KEY = 'wahmirs.playtime.v1';   // seconds played this run; the save itself has no room for it
 const HELD = new Set(['forward', 'back', 'left', 'right', 'sprint', 'crouch']);
@@ -55,8 +56,8 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     if (!state.started) return 'title';
     if (state.won) return 'won';
     if (state.dead) return 'dead';
-    if (state.caught) return 'caught';
     if (state.paused) return 'paused';
+    if (state.caught) return 'caught';
     if (story.isOpen()) return 'reading';
     if (hud.cardUp()) return 'card';
     if (phone.up) return 'phone';
@@ -71,6 +72,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
       state.mode = m;
     }
     if (m === 'playing' || m === 'phone' || m === 'reading' || m === 'card') playSeconds += dt;
+    catches.update(dt);
   }
 
   // -------------------------------------------------------- the mouse capture
@@ -111,7 +113,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   player.controls.addEventListener('unlock', () => {
     player.releaseAll();
     const m = mode();
-    if ((m === 'playing' || m === 'phone' || m === 'reading' || m === 'card') && !hud.cardInteractive()) pause();
+    if ((m === 'playing' || m === 'phone' || m === 'reading' || m === 'card' || m === 'caught') && !hud.cardInteractive()) pause();
   });
   window.addEventListener('blur', () => player.releaseAll());
 
@@ -195,7 +197,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   let pausedAt = 0;
 
   function pause() {
-    if (!state.started || state.paused || state.dead || state.won || state.caught) return;
+    if (!state.started || state.paused || state.dead || state.won) return;
     state.paused = true;
     pausedAt = Date.now();
     player.releaseAll();
@@ -237,23 +239,13 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   // ------------------------------------------------------- death and retry
   let deathShown = false;
 
-  // which creature did it: the one nearest to where the last blow came from
-  function killer() {
-    const from = player.lastHurt || camera.position;
-    let type = 'unknown', nearest = 6;
-    for (const e of enemies.enemies) {
-      if (e.dying || e.type === 'sickle') continue;
-      const d = Math.hypot(e.pos.x - from.x, e.pos.z - from.z);
-      if (d < nearest) { nearest = d; type = e.type; }
-    }
-    return type;
-  }
+  const catches = createCatch({ camera, state, hud, audio, world, player, enemies, weapons, phone });
 
-  // every tick while state.dead: the death card goes up once. A catch scene
-  // (state.caught) shows the card itself when it is over.
+  // every tick while state.dead: the scene of whatever did it plays once
+  // (catch.js), and the death card, which names it, comes at the end of that
   function die() {
     if (deathShown || state.caught) return;
-    hud.showDeathCard({ creature: killer() });
+    catches.begin(catches.killer(), (creature) => hud.showDeathCard({ creature }));
   }
 
   // the card is going up, whoever asked for it: stop the world and count the death
@@ -276,6 +268,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   // back to the start of this night, with what the player carried then
   function retry() {
     deathShown = false;
+    catches.end();
     hud.hideCard();
     night.retryNight();
     audio.startAmbient();
@@ -302,6 +295,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   hud.onPlayAgain = () => requestLock(() => {
     winShown = false; deathShown = false;
     state.won = false; state.dead = false;
+    catches.end();
     hud.hideCard();
     newRun();
     restore(freshStart);
@@ -375,6 +369,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     retry,
     usePills,
     die,
+    catches,
     descend,
     playSeconds: () => playSeconds,
   };

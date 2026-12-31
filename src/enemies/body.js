@@ -152,6 +152,45 @@ function flicker(enemy, dt, ctx) {
   a.update(dt);
 }
 
+// ---- the catch ----------------------------------------------------------
+// A catch scene (catch.js) holds the creature and poses it every tick; its own
+// behavior does not run meanwhile. clip: a state in the cast table; strike: play
+// it once, now; at: the world point it stares at; tilt: how far it leans over,
+// from its feet; roll: the cock of its head; jaw, fade, glow and grip as in rig.js.
+export function poseCatch(enemy, dt, { clip = 'idle', strike = false, at = null, tilt = 0, roll = 0, jaw = null, fade = 1, glow = 1, grip = null }) {
+  enemy.group.visible = true;
+  const a = enemy.actor;
+  if (!a) {
+    if (enemy.type === 'stalker') for (const m of [enemy.mat, enemy.hairMat, ...enemy.faceMats]) if (m) m.opacity = fade;
+    if (enemy.parts.headPivot) enemy.parts.headPivot.rotation.z = roll;
+    return;
+  }
+  a.root.visible = true;
+  a.root.position.set(0, 0, 0);
+  a.root.rotation.set(tilt, 0, 0);
+  a.flash(0); a.fade(fade); a.eyes(glow);
+  a.gape = jaw;
+  a.grip = grip || { k: 0, l: null, r: null };
+  if (strike) a.once(clip, { strike: true, hold: true }); else if (!a.shot || a.shot.state !== clip) { a.shot = null; a.play(clip); }
+  a.update(dt, at, roll);
+}
+
+// back on its own feet
+export function dropCatch({ actor: a }) {
+  if (!a) return;
+  a.root.rotation.set(0, 0, 0);
+  a.gape = null; a.shot = null; a.grip = { k: 0, l: null, r: null };
+}
+
+// where its face is in the world, or null when it has none to look at
+export function faceOf(enemy, out) {
+  if (enemy.actor) return enemy.actor.face(out);
+  const head = enemy.parts.headPivot;
+  if (!head) return null;
+  head.updateWorldMatrix(true, false);
+  return out.set(0, 0, 0.16).applyMatrix4(head.matrixWorld);
+}
+
 // ---- death --------------------------------------------------------------
 export function updateDeath(enemy, dt) {
   const a = enemy.actor, g = enemy.group;

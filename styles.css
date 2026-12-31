@@ -152,6 +152,9 @@ canvas { display: block; }
 #card[data-kind="replay"] .card-title { font-size: clamp(2rem, 8vh, 4.2rem); }
 #card[data-kind="death"] { background: radial-gradient(ellipse at 50% 40%, #1a0605 0%, #060202 60%, #000 100%); }
 #card[data-kind="death"] .card-title { color: var(--blood); font-size: clamp(2rem, 8.4vh, 4.4rem); }
+/* it comes up out of the black a catch scene cuts to */
+#card[data-kind="death"] > * { animation: card-rise 0.9s ease-out both; }
+@keyframes card-rise { from { opacity: 0; } }
 #card[data-kind="death"] .card-rule { background: rgba(211, 74, 63, 0.6); }
 #card[data-kind="escape"] { background: radial-gradient(ellipse at 50% 110%, #33260f 0%, #0c0905 58%, #000 100%); }
 #card[data-kind="escape"] .card-title { color: var(--dawn); }
@@ -324,6 +327,9 @@ body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibili
 #vig { position: fixed; inset: 0; z-index: 17; pointer-events: none;
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 42%, rgba(0, 0, 0, 0.55) 100%); }
 
+/* the flash and the blackout of a catch scene: over the picture, under the cards */
+#catchCover { position: fixed; inset: 0; z-index: 31; pointer-events: none; display: none; }
+
 /* smaller windows: the subtitle keeps clear of the readouts, and the toasts of
    an objective that takes two lines */
 @media (max-width: 1099px) {
@@ -332,7 +338,7 @@ body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibili
 @media (max-width: 899px) { #toasts { top: 5.8rem; } }
 
 @media (prefers-reduced-motion: reduce) {
-  #lockGate .gate-text, #phonePip.show, #objective.flash, .toast { animation: none; }
+  #lockGate .gate-text, #phonePip.show, #objective.flash, .toast, #card > * { animation: none !important; }
 }
 
 /* the serif's own figures hang below the line, and its 1 reads as an I next to
