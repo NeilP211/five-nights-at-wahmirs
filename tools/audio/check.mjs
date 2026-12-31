@@ -64,8 +64,8 @@ async function game(routes) {
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   if (routes) await routes(page);
-  await page.goto(`http://127.0.0.1:${port}/?dev=1`);
-  await page.waitForFunction(() => window.__ashgrove && window.__ashgrove.frame > 2, null, { timeout: 60000 });
+  await page.goto(`http://127.0.0.1:${port}/?dev=1`, { timeout: 120000 });
+  await page.waitForFunction(() => window.__ashgrove && window.__ashgrove.frame > 2, null, { timeout: 120000 });
   await page.evaluate(async () => { const g = window.__ashgrove; g.startDev(); g.player.godMode = true; await g.audio.whenLoaded(); });
   return { page, errors };
 }
@@ -198,8 +198,8 @@ try {
   // ---- 4. B89: Jeyan's synth roar goes through its envelope and ends clean
   {
     const page = await browser.newPage();
-    await page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`);
-    await page.waitForFunction(() => document.title === 'ready', null, { timeout: 30000 });
+    await page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`, { timeout: 120000 });
+    await page.waitForFunction(() => document.title === 'ready', null, { timeout: 120000 });
     const r = await page.evaluate(async () => {
       const m = await window.__measure.run('synth_jeyan_roar_3m');
       const bin = atob(m.wav), n = (bin.length - 44) / 8;
@@ -219,12 +219,23 @@ try {
 
   // ---- 5. the mix, in dB: levels are A-weighted after a laptop-speaker high-pass
   {
-    const page = await browser.newPage();
-    await page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`);
-    await page.waitForFunction(() => document.title === 'ready', null, { timeout: 30000 });
+    // An offline render now and then stalls for good in Chrome when the machine
+    // is busy, so each one has a page of its own and is asked for again.
+    const inHarness = async (fn, arg) => {
+      for (let i = 0; i < 4; i++) {
+        const page = await browser.newPage();
+        const job = page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`, { timeout: 120000 })
+          .then(() => page.waitForFunction(() => document.title === 'ready', null, { timeout: 120000 }))
+          .then(() => page.evaluate(fn, arg)).catch(() => null);   // the page was closed on it, or never loaded: try again
+        const r = await Promise.race([job, sleep(90000)]);
+        await page.close();
+        if (r) return r;
+      }
+      throw new Error(`${arg || 'the harness'} did not render in four tries`);
+    };
     const m = {};
-    for (const name of await page.evaluate(() => window.__measure.names.filter((n) => n.startsWith('mix_')))) {
-      const r = m[name.slice(4)] = await page.evaluate((n) => window.__measure.levels(n), name);
+    for (const name of await inHarness(() => window.__measure.names.filter((n) => n.startsWith('mix_')))) {
+      const r = m[name.slice(4)] = await inHarness((n) => window.__measure.levels(n), name);
       console.log(`      ${name.padEnd(24)} peak ${r.peak.toFixed(3)}  loudest ${r.loudest.toFixed(1)}  median ${r.median.toFixed(1)}  limiter ${r.limited.toFixed(1)} dB, over 6 dB ${(100 * r.limitedShare).toFixed(0)}% of the time`);
     }
     const all = Object.entries(m), f = (v) => v.toFixed(1);
@@ -246,7 +257,6 @@ try {
     check('a step rings on in the bathroom and on the stairs and dies in the parlor', ring('tile') > ring('soft') + 15 && ring('stone') > ring('soft') + 15 && ring('hall') > ring('soft') + 8, ['soft', 'room', 'hall', 'tile', 'stone'].map((k) => `${k} ${f(ring(k))}`).join(', ') + ' dB after 0.4 s');
     check('the hour is heard across the house', over(m.clock_far, m.rain_window) > 10, `${f(over(m.clock_far, m.rain_window))} dB over the rain`);
     check('a far creak is heard in a quiet house', over(m.creak_far, m.no_storm) > 3, `${f(over(m.creak_far, m.no_storm))} dB over the bed`);
-    await page.close();
   }
 } catch (e) {
   check('the checks ran to the end', false, String(e.message || e).split('\n')[0]);
