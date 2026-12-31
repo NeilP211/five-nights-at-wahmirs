@@ -289,7 +289,8 @@ export class AudioEngine {
 
   // The pause menu: creatures, steps, the body, the weapons and every loop (the
   // clock's tick is one) go silent, and come back as they were. The bed plays on,
-  // turned down by flow.js. What was left of a reload waits for the game.
+  // turned down by flow.js. What was left of a reload waits for the game,
+  // unless the guns began or dropped one on the very frame it goes on.
   _hold(on) {
     this.held = on;
     for (const name in this.bus) if (!this.bus[name].playsOn) this._setBus(this.bus[name], 0.05);
@@ -299,7 +300,7 @@ export class AudioEngine {
       const left = this._reloadParts.filter((p) => p.at > t);
       this.stopReload();
       this._reloadParts = left.map((p) => ({ sound: p.sound, wait: p.at - t }));
-    } else if (this._reloadParts.length) this._playReload(this._reloadParts.map((p) => [p.sound, p.wait]));
+    } else if (this._reloadParts.some((p) => p.wait != null)) this._playReload(this._reloadParts.map((p) => [p.sound, p.wait]));
   }
 
   // Which reverb the player stands in: 'soft', 'room', 'hall', 'tile', 'stone'.
