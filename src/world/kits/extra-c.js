@@ -11,6 +11,166 @@
 //     cast   optional, true if it should cast a shadow
 // Build geometry from three and the kits (softkit.js, fittings.js, archkit.js).
 // Do not import ../dresskit.js here: it imports this file.
+//
+// The pieces (master bedroom, parlor, study, nursery):
+//   bedPosts   the four posts and top rails of a tester bed; opts { width, length, height }
+//   throwOver  a blanket thrown over something; points as for dustSheetOver,
+//              cloth: 'velvet' | 'fabric' | 'shroud'
+//   globe      a library globe on a turned stand; opts { seed }
+//   toyBlocks  a child's wooden blocks, tumbled; opts { count, radius, seed }
+//   mobile     a nursery mobile, origin at the ceiling hook; opts { drop, seed }
+//   decanter   a decanter and two glasses on a tray (lies on a table)
+//   bookRow    books standing in a row between two ends; opts { count, seed }
 
-export default {
+import * as THREE from 'three';
+import * as soft from '../softkit.js';
+import { mergeSlots } from '../archkit.js';
+
+const PI = Math.PI;
+
+function random(seed = 1) {
+  let n = seed >>> 0;
+  return () => ((n = (Math.imul(n, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
+function tinted(g, color) {
+  const c = new THREE.Color(color);
+  const a = new Float32Array(g.attributes.position.count * 3);
+  for (let i = 0; i < a.length; i += 3) c.toArray(a, i);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return g;
+}
+const box = (w, h, d, x, y, z, color, yaw = 0) => tinted(new THREE.BoxGeometry(w, h, d).rotateY(yaw).translate(x, y, z), color);
+const lathe = (profile, x, z, color, seg = 10) => tinted(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), seg).translate(x, 0, z), color);
+const rod = (r, a, b, color, seg = 6) => {
+  const from = new THREE.Vector3(...a), to = new THREE.Vector3(...b), len = from.distanceTo(to);
+  const g = new THREE.CylinderGeometry(r, r, len, seg);
+  g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), to.clone().sub(from).normalize()));
+  return tinted(g.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2), color);
 };
+const slot = (name, ...geos) => mergeSlots(geos.map((g) => ({ [name]: g })));
+
+// ---------------------------------------------------------------- bedPosts
+function bedPosts(item) {
+  const { width = 1.9, length = 2.4, height = 2.3 } = item.opts || {};
+  const wood = 0x5e4e44, h = height;
+  const profile = [[0.055, 0], [0.055, 0.22], [0.04, 0.27], [0.034, 0.62], [0.05, 0.68], [0.05, 0.76], [0.032, 0.83],
+    [0.028, h - 0.3], [0.046, h - 0.22], [0.046, h - 0.02], [0.03, h], [0.036, h + 0.04], [0, h + 0.1]];
+  const parts = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) parts.push(lathe(profile, sx * width / 2, sz * length / 2, wood));
+  for (const s of [-1, 1]) {
+    parts.push(box(width, 0.05, 0.036, 0, h - 0.07, s * length / 2, wood));
+    parts.push(box(0.036, 0.05, length, s * width / 2, h - 0.07, 0, wood));
+  }
+  return { slots: slot('trimWood', ...parts), cast: true };
+}
+
+// ---------------------------------------------------------------- throwOver
+function throwOver(item) {
+  return { slots: soft.dustSheetOver(item.points, item.opts || {}), use: { fabric: item.cloth || 'velvet' }, cast: true };
+}
+
+// ---------------------------------------------------------------- globe
+function globe(item) {
+  const { seed = 3 } = item.opts || {};
+  const rand = random(seed), p1 = rand() * 6, p2 = rand() * 6, p3 = rand() * 6;
+  const wood = 0x6a584c, brass = 0xa8843e, R = 0.19, cy = 0.86;
+  const stand = [
+    lathe([[0.17, 0], [0.17, 0.03], [0.06, 0.06], [0.035, 0.12], [0.05, 0.2], [0.028, 0.28], [0.026, 0.46], [0.045, 0.5], [0.03, 0.56], [0, 0.58]], 0, 0, wood, 12),
+  ];
+  for (let i = 0; i < 3; i++) {
+    const a = i * PI * 2 / 3;
+    stand.push(box(0.26, 0.035, 0.05, Math.cos(a) * 0.13, 0.02, -Math.sin(a) * 0.13, wood, a));
+  }
+  // the ball: sea and land from a few crossed waves, coloured per vertex
+  const ball = new THREE.SphereGeometry(R, 28, 18);
+  const pos = ball.attributes.position, col = new Float32Array(pos.count * 3);
+  const sea = new THREE.Color(0x4f5b50), land = new THREE.Color(0xa08c5c), c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i) / R, y = pos.getY(i) / R, z = pos.getZ(i) / R;
+    const n = Math.sin(x * 4.1 + p1) * Math.cos(y * 3.3 + p2) + 0.6 * Math.sin(z * 5.2 + p3 + x * 2) + 0.35 * Math.cos(y * 7 + z * 3);
+    c.copy(sea).lerp(land, THREE.MathUtils.smoothstep(n, 0.1, 0.35));
+    c.toArray(col, i * 3);
+  }
+  ball.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const tilt = new THREE.Matrix4().makeRotationZ(0.41).setPosition(0, cy, 0);
+  ball.applyMatrix4(tilt);
+  // the meridian ring and the half fork that carries it
+  const ring = tinted(new THREE.TorusGeometry(R + 0.018, 0.007, 6, 28).applyMatrix4(tilt), brass);
+  const fork = tinted(new THREE.TorusGeometry(R + 0.04, 0.011, 6, 14, PI).rotateZ(PI).translate(0, cy, 0), brass);
+  const pins = [rod(0.006, [0, -R - 0.045, 0], [0, R + 0.045, 0], brass).applyMatrix4(tilt), rod(0.012, [0, 0.56, 0], [0, cy - R - 0.04, 0], brass)];
+  return { slots: mergeSlots([slot('trimWood', ...stand), { ceramic: ball }, slot('brass', ring, fork, ...pins)]), cast: true };
+}
+
+// ---------------------------------------------------------------- toyBlocks
+function toyBlocks(item) {
+  const { count = 9, radius = 0.4, seed = 5 } = item.opts || {};
+  const rand = random(seed), size = 0.058;
+  const paint = [0xff8a76, 0x8fb4d8, 0xe6c66a, 0x9cc79a, 0xe9e2cf, 0xd99a5c];
+  const parts = [];
+  for (let i = 0; i < count; i++) {
+    const a = rand() * PI * 2, d = Math.sqrt(rand()) * radius;
+    const x = Math.cos(a) * d, z = Math.sin(a) * d, yaw = rand() * PI;
+    const g = new THREE.BoxGeometry(size, size, size);
+    parts.push(tinted(g.rotateY(yaw).translate(x, size / 2, z), paint[i % paint.length]));
+    if (i % 4 === 0) parts.push(tinted(new THREE.BoxGeometry(size, size, size).rotateY(yaw + 0.5).translate(x + 0.006, size * 1.5, z - 0.004), paint[(i + 3) % paint.length]));
+  }
+  return { slots: slot('paintWood', ...parts) };
+}
+
+// ---------------------------------------------------------------- mobile
+function mobile(item) {
+  const { drop = 1.25, seed = 2 } = item.opts || {};
+  const rand = random(seed), wire = 0x6a6258, arm = 0.26;
+  const iron = [rod(0.004, [0, 0, 0], [0, -drop, 0], wire, 5)];
+  const shapes = [];
+  const pale = [0xe9e2cf, 0xb9c9d8, 0xe6d6a0, 0xd8b0a6];
+  let k = 0;
+  for (const yaw of [0.3, 0.3 + PI / 2]) {
+    const dx = Math.cos(yaw) * arm, dz = Math.sin(yaw) * arm, sag = 0.03;
+    iron.push(rod(0.004, [-dx, -drop - sag, -dz], [dx, -drop + sag, dz], wire, 5));
+    for (const s of [-1, 1]) {
+      const x = s * dx, z = s * dz, top = -drop + s * sag, len = 0.16 + rand() * 0.16;
+      iron.push(rod(0.002, [x, top, z], [x, top - len, z], wire, 4));
+      const turn = rand() * PI;
+      let g;
+      if (k % 2) g = new THREE.TorusGeometry(0.045, 0.012, 5, 12, PI * 1.15).rotateZ(1.2);          // a moon
+      else g = new THREE.OctahedronGeometry(0.05).scale(1, 1, 0.3);                                 // a star
+      shapes.push(tinted(g.rotateY(turn).translate(x, top - len - 0.045, z), pale[k % pale.length]));
+      k++;
+    }
+  }
+  return { slots: mergeSlots([slot('iron', ...iron), slot('paintWood', ...shapes)]) };
+}
+
+// ---------------------------------------------------------------- decanter
+function decanter() {
+  const glass = 0x6d5a3a, silver = 0x9a958c;
+  const tray = lathe([[0, 0.004], [0.15, 0.004], [0.16, 0.014], [0.155, 0.016], [0.146, 0.008], [0, 0.008]], 0, 0, silver, 20).scale(1, 1, 0.72);
+  const bottle = lathe([[0, 0.012], [0.05, 0.012], [0.056, 0.03], [0.052, 0.11], [0.02, 0.15], [0.016, 0.2], [0.022, 0.21], [0, 0.21]], -0.05, 0, glass, 12);
+  const stopper = lathe([[0, 0.21], [0.012, 0.212], [0.02, 0.235], [0.012, 0.255], [0, 0.26]], -0.05, 0, glass, 8);
+  const tumbler = (x, z) => lathe([[0, 0.012], [0.026, 0.012], [0.031, 0.085], [0.028, 0.085], [0.024, 0.02], [0, 0.02]], x, z, glass, 10);
+  return { slots: mergeSlots([{ lid: tray }, slot('ceramic', bottle, stopper, tumbler(0.07, 0.03), tumbler(0.06, -0.05))]) };
+}
+
+// ---------------------------------------------------------------- bookRow
+function bookRow(item) {
+  const { count = 8, seed = 4 } = item.opts || {};
+  const rand = random(seed);
+  const cloth = [0x5a2a22, 0x2f3d33, 0x3a3226, 0x26303f, 0x6a5a3c, 0x402a30];
+  const parts = [];
+  let x = 0;
+  const widths = Array.from({ length: count }, () => 0.028 + rand() * 0.03);
+  const total = widths.reduce((a, b) => a + b, 0);
+  x = -total / 2;
+  widths.forEach((w, i) => {
+    const h = 0.19 + rand() * 0.08, d = 0.13 + rand() * 0.04;
+    const lean = i === count - 1 ? 0.22 : 0;
+    const g = new THREE.BoxGeometry(w - 0.003, h, d).translate(0, h / 2, 0).rotateZ(-lean).translate(x + w / 2 + lean * 0.1, 0, 0);
+    parts.push(tinted(g, cloth[Math.floor(rand() * cloth.length)]));
+    x += w;
+  });
+  return { slots: slot('books', ...parts) };
+}
+
+export default { bedPosts, throwOver, globe, toyBlocks, mobile, decanter, bookRow };

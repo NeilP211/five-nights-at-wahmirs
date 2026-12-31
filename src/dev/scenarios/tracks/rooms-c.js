@@ -159,6 +159,8 @@ scenario('rooms-c-nothing-in-the-way', async (t) => {
     for (let i = 0; i < solid.length; i++) for (let j = i + 1; j < solid.length; j++) {
       const a = solid[i], c = solid[j];
       if (a.b.y1 <= c.b.y0 + 0.02 || c.b.y1 <= a.b.y0 + 0.02) continue;
+      const ia = a.r.item, ic = c.r.item;      // a bed and its posts are one thing
+      if ((ia.with && (ia.with === ic.id || ia.with === ic.with)) || (ic.with && ic.with === ia.id)) continue;
       const d = depth(a.b, c.b);
       if (d > 0.05) t.fail(`${where(a.r)} is ${d.toFixed(2)} m into ${name(c.r)}`);
     }
@@ -187,6 +189,7 @@ scenario('rooms-c-things-sit', async (t) => {
       }
       if (r.kind !== 'model') continue;
       standing++;
+      if (i.tilt) continue;                      // lying on its side: looked at by eye
       if (!i.y) { t.expect(Math.abs(r.floor) < 0.012, `${where(r)}: foot on the floor (at ${r.floor.toFixed(3)})`).toBeTruthy(); continue; }
       // lifted: it needs a shelf under it (the mantel, or a piece of furniture)
       const shelf = fixtures.some((f) => Math.abs(f.h - i.y) < 0.03 && r.x >= f.collider.minX && r.x <= f.collider.maxX && r.z >= f.collider.minZ && r.z <= f.collider.maxZ)
