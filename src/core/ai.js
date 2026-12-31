@@ -75,10 +75,14 @@ export function roamsToPlayer(level, d20) {
 }
 
 // The lesser haunts of a night. `after` waits for a moment of the night: 'ward'
-// is the first ward that reached Peal, 'key' the key of tonight's errand. `room`
-// fixes where they stand; without it they get any room out of the player's way.
+// is the first ward that reached Peal, 'key' the key of tonight's errand, a number
+// that hour. `room` fixes where they stand; without it they get any room out of
+// the player's way. `power` scales their blows: Night 1 is for learning.
 const HAUNTS = {
-  1: [{ type: 'shambler', count: 2, after: 'ward' }],
+  1: [
+    { type: 'shambler', count: 1, after: 'ward', power: 0.6 },
+    { type: 'shambler', count: 1, after: 3, power: 0.6 },
+  ],
   2: [
     { type: 'stalker', count: 1 },
     { type: 'shambler', count: 2, after: 'key', room: 'kitchen' },

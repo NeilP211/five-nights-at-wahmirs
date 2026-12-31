@@ -23,6 +23,8 @@ const DAWN_SECS = 6;         // the dawn card, with a line from Cumbert to read
 const REPLAY_SECS = 5;       // "The house keeps you"
 const LAMPS_OUT_SECS = 14;   // how long the lamps stay out when the breaker trips
 const CLOCK_AT = { x: -2.5, z: 0.9 };   // the grandfather clock in the foyer
+const FOYER_GATE = { x: 5.5, z: 3.5 };
+const LURE_HOUR = 4.5;       // Night 5: Cumbert draws them off for the last half hour before the gate
 const CHANGED_FROM = 4;      // the first night that begins in the changed house
 
 export class NightManager {
@@ -61,6 +63,7 @@ export class NightManager {
     this.errandHour = null;
     this._wards0 = this.enemies.wards;
     this._lampsT = 0;
+    this._lured = false;
     this._eventHour = n > 1 && n < FINAL_NIGHT ? 2 + Math.floor(Math.random() * 3) : 0;   // one mishap, at 2, 3 or 4
     this._creakT = 8;
 
@@ -254,6 +257,15 @@ export class NightManager {
       if (this._lampsT <= 0) this._lamps.forEach(({ e }, i) => { e.on = this._lampsWere[i]; });
     }
     this._hallFigure();
+    if (this.state.night === FINAL_NIGHT && !this._lured && this.clock.hour >= LURE_HOUR) this._cumbertLures();
+  }
+
+  // Night 5, half past four: Cumbert makes a noise far from the way to the gate,
+  // and they go to look
+  _cumbertLures() {
+    this._lured = true;
+    const at = this.enemies.director.lure(FOYER_GATE.x, FOYER_GATE.z, (5 - LURE_HOUR) * this.clock.hourSecs);
+    if (at) this.audio.playAt('jeyanCrash', at.x, 1.4, at.z);
   }
 
   // Nights 1 and 2, once a run: someone at the far end of the hall while the

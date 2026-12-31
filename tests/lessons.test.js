@@ -73,6 +73,7 @@ test('the later creatures are introduced when they are there', () => {
   assert.equal(id(c, 4, { hour: 0.9 }), null);
   assert.equal(id(c, 4, { hour: 1 }), 'cumshas');
   assert.equal(id(c, 5, { hour: 4 }), 'nearly');
+  assert.equal(id(c, 5, { hour: 4.5 }), 'cross');
   assert.equal(id(c, 5, { hour: 5 }), 'five');
 });
 

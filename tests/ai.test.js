@@ -114,7 +114,7 @@ test('the d20 roll sends Cumshas over level times in twenty', () => {
 });
 
 test('the lesser haunts of each night', () => {
-  assert.deepEqual(hauntsFor(1), [{ type: 'shambler', count: 2, after: 'ward' }]);
+  assert.deepEqual(hauntsFor(1), [{ type: 'shambler', count: 1, after: 'ward', power: 0.6 }, { type: 'shambler', count: 1, after: 3, power: 0.6 }]);
   assert.deepEqual(hauntsFor(2), [{ type: 'stalker', count: 1 }, { type: 'shambler', count: 2, after: 'key', room: 'kitchen' }]);
   assert.deepEqual(hauntsFor(3), [{ type: 'shambler', count: 1 }, { type: 'screamer', count: 1, room: 'parlor' }, { type: 'shambler', count: 1, after: 'key' }]);
   assert.deepEqual(hauntsFor(4), []);
@@ -123,5 +123,5 @@ test('the lesser haunts of each night', () => {
 
 test('changing a haunt list does not change the table', () => {
   hauntsFor(1)[0].count = 50;
-  assert.equal(hauntsFor(1)[0].count, 2);
+  assert.equal(hauntsFor(1)[0].count, 1);
 });

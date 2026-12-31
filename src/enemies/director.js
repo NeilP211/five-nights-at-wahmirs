@@ -66,6 +66,7 @@ export class Director {
   // the clock struck: everybody gets worse, and who slept until now wakes
   setHour(hour) {
     this._setLevels(hour);
+    this._haunts(hour);
     const asleep = this.enemies.enemies.find((e) => isHunter(e) && e.sleepT === Infinity);
     if (asleep && this.params.cumshas) {
       asleep.sleepT = asleep.distToPlayerXZ({ playerPos: this._player }) < WAKE_CLOSE ? WAKE_GRACE : 0;
@@ -126,7 +127,7 @@ export class Director {
         const { x, z } = this.world.parlorWardrobe.position, e = this.enemies.spawnType('screamer', x, z);
         e.hideIn(this.world.parlorWardrobe);
         e.sleepT = START_SLEEP;
-      } else this._add(h.type, { room: h.room });
+      } else this._add(h.type, { room: h.room }).attackDamage *= h.power || 1;
     }
   }
 
@@ -157,6 +158,7 @@ export class Director {
     for (const e of this.enemies.enemies) {
       if (e.type === 'peal') this._peal(e, ctx.playerPos, facts);
       else if (e.type === 'sickle') this._sickle(e);
+      else if (e.type === 'jeyan') this._jeyan(e);
       else if (isHunter(e) && this.params.cumshas) e.speed = e.hunting ? this.params.cumshas.huntSpeed : this.params.cumshas.patrolSpeed / PATROL;
       if (!(e.sleepT > 0) && !(e.type in this.appeared) && e.type !== 'sickle' && !e.doorstep) this.appeared[e.type] = this.hour;
     }
@@ -174,6 +176,12 @@ export class Director {
       e.pos.z = p.z + (e.pos.z - p.z) / d * least;
     }
     if (lesson || away() > e.attackRange + 0.5) e.attackCd = q.strikeSecs;
+  }
+
+  // Jeyan gets its breath back after a charge before it can rear up again
+  _jeyan(e) {
+    if (e.mode === 'recover' && e._lastMode !== 'recover') e.recoverT = Math.max(e.recoverT, this.params.jeyan.restSecs);
+    e._lastMode = e.mode;
   }
 
   _sickleGap() { return this.params.sickle.gapSecs * (0.8 + Math.random() * 0.2); }
@@ -196,6 +204,28 @@ export class Director {
     if (!roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) return;
     const spot = this.nextTo(this.world.roomAt(p.x, p.z), e);
     if (spot) { e._patrol = spot; e._restT = 0; }
+  }
+
+  // Something calls them away: whoever is not on the player's heels goes to the
+  // room farthest from the player and from (x, z), and Cumshas forgets the player
+  // for `secs`. Returns where the noise was.
+  lure(x, z, secs) {
+    const { world } = this, p = this._player, R = 0.6;
+    let spot = null, most = -1;
+    for (const name of Object.keys(world.rooms)) {
+      const q = world.spawnPoint(name, R);
+      if (!q) continue;
+      const far = Math.min(world.pathDistance(p.x, p.z, q.x, q.z, 0.3), world.pathDistance(x, z, q.x, q.z, 0.3));
+      if (far > most && far < Infinity) { most = far; spot = q; }
+    }
+    if (!spot) return null;
+    for (const e of this.enemies.enemies) {
+      if (e.sleepT > 0 || isAfterPlayer(e) || (e.type !== 'jeyan' && !isHunter(e))) continue;
+      e._patrol = { ...spot }; e._restT = 0;
+      if (e.brain) e.brain.reset();
+    }
+    this._rollT = -secs;
+    return spot;
   }
 
   // a free spot in one of the rooms beside `room` that this creature can walk to
