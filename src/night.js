@@ -14,7 +14,7 @@ import {
   NIGHTS, FINAL_NIGHT, newNightFacts, errandProgress, objectiveFor, outcomeAt,
   makeSnapshot, applySnapshot, restock, studyOpens, STUDY_NOT_YET, canDescend,
 } from './core/nights2.js';
-import { NightClock, hourLabel } from './core/clock.js';
+import { NightClock, timeLabel } from './core/clock.js';
 import { holdGate } from './core/nights.js';
 import { restoreWorld } from './worldstate.js';
 import { resolveTarget, roomName } from './targets.js';
@@ -225,7 +225,7 @@ export class NightManager {
       this.hud.showCard({
         kind: 'dawn', duration: DAWN_SECS,
         lines: [{ label: 'Cumbert', text: NIGHTS[n].dawn }],
-        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done at ${hourLabel(Math.min(5, Math.floor(this.errandHour)))}` },
+        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done at ${timeLabel(this.errandHour)}` },
       });
     } else {
       this._transT = REPLAY_SECS;
