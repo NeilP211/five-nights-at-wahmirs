@@ -26,6 +26,12 @@ const BODY = 0.5;            // meters of floor a creature takes up behind its f
 const SIDE = 0.3;            // and to each side of the line to it
 const HIDE_NEAR = 1.3;       // others this close to the lens or to the killer are left out of the picture
 const EYE = 1.7;             // height of a standing player's eyes
+const TORCH_AT = [0.03, -0.21, -0.03];   // the flashlight has slipped down: it lights the face from below, between the hands
+const TORCH_ANGLE = 0.5;     // and only the face
+const TORCH_BOOST = 2.2;     // how much stronger than in play, where it must not burn out a wall
+// A ghost that turns solid: pale, and dark where it is painted dark. rim is minus half of core then, so no part
+// of it gives less than no light.
+const SOLID = { solid: true, rimPower: 0.25, color: 0xd3dde4 };
 const HEADROOM = 2.05;       // no lens goes higher than this on the stairs, under their sloping ceiling
 
 const { clamp, lerp } = THREE.MathUtils;
@@ -61,14 +67,17 @@ const noise = (n) => { const s = Math.sin(n * 127.1 + 3.7) * 43758.5453; return 
 //   light, flick   the flashlight, 0 to 1, and how badly it gutters
 //   dark           black over the picture, 0 to 1
 //   hands          [x, y, z] from the lens, for its left hand; the right one mirrors it. grab: how far they get there
-//   clip, strike   the cast state it holds, and one it plays once at a time
+//   clip           the cast state it holds
+//   fade, glow, jaw, core, rim, tear, feet   its body, its eyes, its mouth, a ghost's own light (rig.js)
+//   solid          when a ghost stops being see-through
+//   cold           the light turns blue and no blood runs into the picture
 //   hit            { t, secs, color, alpha }: the one hard frame
 //   sounds         [time, (audio) => ...]
-const SCENES = {
+export const SCENES = {
   // It hangs its weight on you and drags you down with it.
   shambler: {
     secs: 2.3, black: 1.86, from: 'front', turn: 0.24, clip: 'seize',
-    near: [[0, 1.5], [0.4, 0.78], [0.95, 0.68], [1.5, 0.56], [1.8, 0.36, 'in']],
+    near: [[0, 1.5], [0.4, 0.68], [0.95, 0.58], [1.5, 0.5], [1.8, 0.3, 'in']],
     eye: [[0, null], [0.45, 1.56], [0.8, 1.42], [1.42, 0.55, 'in'], [1.9, 0.5]],
     aim: [[0, -0.08], [1.3, -0.06], [1.8, 0]],
     lean: [[0, 0], [0.5, 0.12], [1.42, 0.85, 'in'], [1.86, 1.0]],
@@ -86,13 +95,13 @@ const SCENES = {
   // It stands there. Then it is in your face, and you never saw it move.
   screamer: {
     secs: 1.75, black: 1.32, from: 'front', turn: 0.2, clip: 'seize',
-    near: [[0, 2.1], [0.5, 2.1], [0.501, 0.5, 'cut'], [1.1, 0.42], [1.3, 0.3, 'in']],
+    near: [[0, 2.1], [0.5, 2.1], [0.501, 0.42, 'cut'], [1.1, 0.36], [1.3, 0.24, 'in']],
     eye: [[0, null], [0.4, 1.66], [0.6, 1.58]],
     aim: [[0, -0.15], [0.5, -0.15], [0.501, -0.04, 'cut']],
     lean: [[0, 0], [0.5, 0], [0.501, 0.14, 'cut'], [1.3, 0.2]],
     cock: [[0, 0.35], [0.5, 0.35], [0.501, -0.12, 'cut'], [1.3, 0.12]],
     roll: [[0, 0], [0.5, 0], [0.501, -0.1, 'cut'], [1.3, 0.08]],
-    fov: [[0, 74], [0.45, 62], [0.501, 80, 'cut'], [1.3, 64]],
+    fov: [[0, 74], [0.45, 62], [0.501, 70, 'cut'], [1.3, 56]],
     shake: [[0, 0], [0.5, 0], [0.501, 2.2, 'cut'], [1.3, 1.6]],
     light: [[0, 1], [0.36, 0.8], [0.4, 0, 'cut'], [0.501, 1, 'cut']], flick: 0.25,
     dark: [[0, 0], [0.4, 0], [0.401, 0.97, 'cut'], [0.501, 0, 'cut']],
@@ -104,11 +113,11 @@ const SCENES = {
   // You turn round, and it is simply there.
   stalker: {
     secs: 2.5, black: 2.12, from: 'behind', turn: 0.85, clip: 'idle',
-    near: [[0, 0.95], [1.78, 0.9], [1.9, 0.42, 'cut'], [2.12, 0.38]],
+    near: [[0, 0.95], [1.78, 0.9], [1.9, 0.34, 'cut'], [2.12, 0.28]],
     eye: [[0, null], [0.8, 1.68], [2, 1.62]],
     aim: [[0, -0.1], [1.78, -0.06], [1.9, 0, 'cut']],
-    lean: [[0, 0.05], [1.78, 0.12], [1.9, 0.24, 'cut']],
-    cock: [[0.7, 0], [1.75, 0.55], [1.9, 0.6]],
+    lean: [[0, 0.05], [1.78, 0.12], [1.9, 0.3, 'cut']],
+    cock: [[0.7, 0], [1.75, 0.5], [1.9, 0.25, 'cut']],
     roll: 0,
     fov: [[0, 74], [0.85, 72], [1.8, 62], [2.1, 58]],
     shake: [[0, 0], [1.8, 0.15], [1.9, 0.9, 'cut']],
@@ -123,8 +132,8 @@ const SCENES = {
   // He takes you by the chest, off the floor, and breaks you.
   jeyan: {
     secs: 2.4, black: 1.9, from: 'front', turn: 0.16, clip: 'seize',
-    near: [[0, 1.6], [0.26, 0.85, 'in'], [0.9, 0.72], [1.5, 0.66], [1.72, 0.46, 'in']],
-    eye: [[0, null], [0.26, 1.6], [0.95, 2.1], [1.5, 2.16], [1.72, 1.7, 'in'], [1.9, 1.1, 'in']],
+    near: [[0, 1.6], [0.26, 0.72, 'in'], [0.9, 0.62], [1.5, 0.52], [1.72, 0.32, 'in']],
+    eye: [[0, null], [0.26, 1.6], [0.95, 2.02], [1.5, 2.06], [1.72, 1.7, 'in'], [1.9, 1.1, 'in']],
     aim: [[0, -0.12], [1, -0.1], [1.7, -0.02]],
     lean: [[0, 0.1], [0.26, 0.16], [1, 0], [1.72, 0.2]],
     cock: [[0, 0], [1.4, 0.16]],
@@ -134,26 +143,26 @@ const SCENES = {
     light: [[0, 1], [0.24, 1], [0.26, 0.3, 'cut'], [0.5, 1], [1.7, 0.9]], flick: 0.3,
     dark: [[0, 0], [0.26, 0], [0.27, 0.6, 'cut'], [0.4, 0]],
     glow: [[0, 1], [1.5, 1.7]],
-    hands: [0.3, -0.27, 0.36], grab: [[0.1, 0], [0.26, 1]],
+    hands: [0.36, -0.36, 0.34], grab: [[0.1, 0], [0.26, 1]],
     hit: { t: 1.72, secs: 0.09, color: '#ffffff', alpha: 0.95 },
     sounds: [[0.24, (a) => a.play('shamblerHit')], [0.6, (a) => a.catchSting('jeyan')], [1.72, (a) => { a.play('jeyanCrash'); a.play('bodyFall'); }]],
   },
 
   // It knocks you flat and comes down on you with its jaws unhinged.
   cumshas: {
-    secs: 2.4, black: 1.94, from: 'front', turn: 0.14, clip: 'hunt',
-    near: [[0, 1.6], [0.3, 1.0], [0.62, 1.15], [1.35, 0.72], [1.9, 0.26, 'in']],
+    secs: 2.4, black: 1.94, from: 'front', turn: 0.14, clip: 'search',
+    near: [[0, 1.6], [0.3, 1.0], [0.62, 1.0], [1.35, 0.55], [1.9, 0.2, 'in']],
     eye: [[0, null], [0.2, 1.6], [0.5, 0.34, 'in'], [1.9, 0.36]],
     aim: [[0, -0.1], [1.3, -0.05], [1.9, 0]],
-    lean: [[0, 0.1], [0.5, 0.45], [1.35, 0.95], [1.9, 1.1]],
+    lean: [[0, 0.1], [0.5, 0.45], [1.35, 0.8], [1.9, 0.85]],
     cock: [[0.6, 0], [1.1, 0.4], [1.5, 0.1]],
     roll: [[0, 0], [0.5, -0.5, 'in'], [0.75, -0.25], [1.9, 0.12]],
-    fov: [[0, 74], [0.5, 80], [1.35, 70], [1.9, 82]],
+    fov: [[0, 74], [0.5, 80], [1.35, 62], [1.9, 66]],
     shake: [[0, 0], [0.2, 1], [0.5, 3, 'in'], [0.8, 0.4], [1.3, 0.6], [1.9, 1.8]],
     light: [[0, 1], [0.5, 1], [0.51, 0, 'cut'], [0.64, 0.8, 'cut'], [1.9, 0.75]], flick: 0.45,
     dark: [[0, 0], [0.5, 0], [0.51, 0.9, 'cut'], [0.64, 0, 'cut']],
-    jaw: [[0, 0.6], [0.7, 0.5], [1.3, 1.1], [1.8, 1.7, 'in']],
-    hands: [0.34, -0.14, 0.42], grab: [[0.5, 0], [0.9, 1]],
+    jaw: [[0, 0.6], [0.7, 0.5], [1.3, 0.9], [1.85, 1.7, 'in']],
+    hands: [0.4, -0.31, 0.5], grab: [[0.5, 0], [0.9, 1]],
     hit: { t: 1.88, secs: 0.06, color: '#2a0202', alpha: 0.95 },
     sounds: [[0.12, (a) => a.play('cumshasStep')], [0.5, (a) => a.play('bodyFall')], [1.0, (a) => a.catchSting('cumshas')]],
   },
@@ -161,7 +170,7 @@ const SCENES = {
   // No blow at all. The light goes cold, and each time it comes back she is nearer.
   peal: {
     secs: 2.7, black: 2.3, from: 'front', turn: 0.55, clip: 'idle', cold: true,
-    near: [[0, 2.2], [0.8, 2.2], [0.86, 1.25, 'cut'], [1.4, 1.25], [1.46, 0.7, 'cut'], [2, 0.66], [2.3, 0.4, 'in']],
+    near: [[0, 2.2], [0.8, 2.2], [0.86, 1.25, 'cut'], [1.4, 1.25], [1.46, 0.52, 'cut'], [2, 0.42], [2.3, 0.16, 'in']],
     eye: [[0, null], [0.6, 1.5], [1.6, 1.02], [2.3, 0.98]],
     aim: [[0, -0.05], [2, 0]],
     lean: 0, cock: 0, roll: [[0, 0], [2.3, 0.05]],
@@ -169,7 +178,8 @@ const SCENES = {
     shake: [[0, 0], [2, 0.1]],
     light: [[0, 0.7], [0.7, 0.35], [0.8, 0, 'cut'], [0.86, 0.3, 'cut'], [1.36, 0.25], [1.4, 0, 'cut'], [1.46, 0.22, 'cut'], [2.3, 0.1]], flick: 0.15,
     dark: [[0, 0], [0.6, 0.3], [0.8, 0.98, 'cut'], [0.86, 0.25, 'cut'], [1.4, 0.98, 'cut'], [1.46, 0.2, 'cut']],
-    fade: [[0, 0.5], [0.86, 1.1], [1.46, 1.8], [2.3, 2.6]],
+    fade: [[0, 0.5], [0.86, 0.7], [1.46, 0.3, 'cut'], [2.3, 0.42]],
+    core: [[0, 0.12], [0.86, 0.35, 'cut'], [1.46, 1.4, 'cut']], rim: [[0, 1], [0.86, 0.3, 'cut'], [1.46, -0.7, 'cut']], feet: [[0, 0.07], [0.86, 0.3, 'cut'], [1.46, 0.52, 'cut']], solid: 1.46,
     hit: { t: 2.2, secs: 0.1, color: '#c9dcee', alpha: 0.85 },
     sounds: [[0.05, (a) => a.play('pealBell')], [0.86, (a) => a.play('pealBell')], [1.46, (a) => a.play('pealBell')], [1.9, (a) => a.catchSting('peal')]],
   },
@@ -177,7 +187,7 @@ const SCENES = {
   // A figure that is not all there, and less so each time you look at it.
   sickle: {
     secs: 2.2, black: 1.8, from: 'front', turn: 0.4, clip: 'seize', cold: true, torn: true,
-    near: [[0, 2.4], [0.6, 2.4], [0.7, 1.5, 'cut'], [1.0, 1.5], [1.1, 0.9, 'cut'], [1.4, 0.9], [1.5, 0.5, 'cut'], [1.8, 0.46]],
+    near: [[0, 2.4], [0.6, 2.4], [0.7, 1.5, 'cut'], [1.0, 1.5], [1.1, 0.9, 'cut'], [1.4, 0.9], [1.5, 0.28, 'cut'], [1.8, 0.23]],
     eye: [[0, null], [0.5, 1.66]],
     aim: [[0, -0.1], [1.5, 0]],
     lean: 0, cock: [[0, 0.2], [1.1, -0.35, 'cut'], [1.5, 0.05, 'cut']], roll: 0,
@@ -185,7 +195,8 @@ const SCENES = {
     shake: [[0, 0], [1.5, 0.2], [1.8, 0.5]],
     light: [[0, 0.8], [0.5, 0.4], [0.6, 0, 'cut'], [0.7, 0.3, 'cut'], [1.0, 0, 'cut'], [1.1, 0.25, 'cut'], [1.4, 0, 'cut'], [1.5, 0.2, 'cut']], flick: 0.8,
     dark: [[0, 0.1], [0.6, 0.98, 'cut'], [0.7, 0.2, 'cut'], [1.0, 0.98, 'cut'], [1.1, 0.2, 'cut'], [1.4, 0.98, 'cut'], [1.5, 0.15, 'cut']],
-    fade: [[0, 0.8], [0.7, 1.2], [1.1, 1.6], [1.5, 2.2]],
+    fade: [[0, 0.5], [1.5, 0.6]],
+    core: [[0, 0.2], [1.5, 0.2, 'cut']], rim: [[0, 0.9], [1.5, 0.7, 'cut']], feet: 0.5, tear: [[0, 1], [1.5, 0, 'cut']],
     hit: { t: 1.72, secs: 0.08, color: '#b9d6d2', alpha: 0.8 },
     sounds: [[0.05, (a) => a.sickleGlitch()], [0.7, (a) => a.sickleGlitch()], [1.1, (a) => a.sickleGlitch()], [1.5, (a) => a.sickleScreech()]],
   },
@@ -208,7 +219,8 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
   const up = new THREE.Vector3(0, 1, 0), face = new THREE.Vector3(), want = new THREE.Vector3(), aim = new THREE.Vector3();
   const qLook = new THREE.Quaternion(), qRoll = new THREE.Quaternion(), forward = new THREE.Vector3(0, 0, 1), look = new THREE.Matrix4();
   const ray = new THREE.Raycaster(), grip = { k: 0, l: new THREE.Vector3(), r: new THREE.Vector3() };
-  const fov = camera.fov, warm = player.flashlight.color.clone(), cold = new THREE.Color(0xa9c4e6);
+  const torch = player.flashlight, rest = { color: torch.color.clone(), at: torch.position.clone(), angle: torch.angle };
+  const fov = camera.fov, cold = new THREE.Color(0xa9c4e6);
   let play = null;           // the scene under way
   let blow = null;           // { enemy, x, z }: whose blow landed last, and where it stood
 
@@ -279,7 +291,7 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
     phone.lower();
     for (const k in weapons.models) weapons.models[k].visible = false;
     weapons.muzzle.intensity = 0;
-    player.flashlight.shadow.autoUpdate = true;
+    torch.shadow.autoUpdate = true;
     audio.duckAmbient(0, 0.1);
 
     const view = camera.getWorldDirection(aim), yaw = Math.atan2(view.x, view.z);
@@ -319,16 +331,15 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
   function draw(dt) {
     const p = play, { scene: s, stage, t: now } = p, t = Math.min(now, s.black);
     for (const [when, sound] of s.sounds.slice(p.heard)) { if (now < when) break; p.heard++; sound(audio); }
-    player.damageFlash = Math.max(0, player.damageFlash - dt * 2.2);
+    player.damageFlash = Math.max(0, player.damageFlash - dt * (s.cold ? 5 : 2.2));
 
     // the cover: black at the end, the hit just before it, else the failing light
     const hit = now >= s.hit.t && now < s.hit.t + s.hit.secs;
     const gutter = 1 - s.flick * (noise(Math.floor(now * 19)) > 0.62 ? noise(Math.floor(now * 19) + 40) : 0);
     const dark = p.blink && now < 0.12 ? 0.97 : at(s.dark, t) + (1 - gutter) * 0.35;
-    if (now >= s.black) { hud.setCover(1); player.flashlight.intensity = 0; return; }
+    if (now >= s.black) { hud.setCover(1); torch.intensity = 0; return; }
+    hud.setBlood(s.cold ? 0 : 0.45);
     if (hit) hud.setCover(s.hit.alpha, s.hit.color); else hud.setCover(clamp(dark, 0, 1), '#000');
-    player.flashlight.intensity = player.flash.baseIntensity * at(s.light, t) * gutter;
-    player.flashlight.color.copy(warm).lerp(cold, s.cold ? Math.min(1, t * 2) : 0);
 
     // the lens
     const turned = 1 - (1 - clamp(t / s.turn, 0, 1)) ** 3;
@@ -350,6 +361,13 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
     camera.quaternion.multiply(qRoll.setFromAxisAngle(forward, at(s.roll, t) + aim.y * 0.6));
     camera.rotateX(aim.x); camera.rotateY(aim.y);
     camera.updateMatrixWorld();
+
+    // the light: out of the hand, down and turned up at the face
+    torch.intensity = player.flash.baseIntensity * at(s.light, t) * gutter * lerp(1, TORCH_BOOST, turned);
+    torch.color.copy(rest.color).lerp(cold, s.cold ? turned : 0);
+    torch.angle = lerp(rest.angle, TORCH_ANGLE, turned);
+    torch.position.copy(rest.at).lerp(want.fromArray(TORCH_AT), turned);
+    if (seen) torch.target.position.copy(camera.worldToLocal(face));
   }
 
   // Stand the creature so that its face is where the scene wants it, and aim the
@@ -374,6 +392,7 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
       grip[side].set(sign * hx, hy + wobble, -hz).applyMatrix4(camera.matrixWorld);
     }
     const pose = { clip: s.clip, at: eye, tilt: at(s.lean, t), roll: at(s.cock, t), jaw: s.jaw ? at(s.jaw, t) : null, fade: s.fade ? at(s.fade, t) : 1, glow: s.glow ? at(s.glow, t) : 1, grip };
+    if (s.core) pose.shine = { core: at(s.core, t), rim: at(s.rim, t), tear: s.tear ? at(s.tear, t) : 0, feetFade: at(s.feet, t), ...(t >= (s.solid || Infinity) ? SOLID : null) };
     // The first time round nothing is known of its height or its reach: look twice.
     for (let pass = p.placed ? 1 : 0; pass < 2; pass++) {
       e.group.updateMatrixWorld(true);
@@ -405,7 +424,9 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
     play = null;
     state.caught = false;
     camera.fov = fov; camera.updateProjectionMatrix();
-    player.flashlight.color.copy(warm);
+    torch.color.copy(rest.color); torch.position.copy(rest.at); torch.angle = rest.angle;
+    torch.target.position.set(0, -0.12, -5);
+    hud.setBlood(1);
     player.damageFlash = 0;
   }
 

@@ -211,6 +211,7 @@ class Actor {
     this.root.visible = true;
     this.root.position.set(0, 0, 0); this.root.rotation.set(0, 0, 0);
     this.gape = null;                       // a jaw held this far open, whatever the clip
+    this.crane = 1;                         // how many times as far as usual it bends its neck to stare up or down
     this.grip = { k: 0, l: null, r: null }; // world points the hands are drawn to, k of the way
     for (const m of this.mats) {
       const u = m.userData.skin;
@@ -219,7 +220,7 @@ class Actor {
       if (u.uBloodAmt) u.uBloodAmt.value = this.recipe.skin.blood;
       m.emissive.setHex(0);
     }
-    this.fade(1); this.eyes(1);
+    this.fade(1); this.eyes(1); this.shine();
   }
 
   // the name of the clip it is showing or fading to
@@ -367,7 +368,7 @@ class Actor {
         // where the face points now, in the same space
         const now = _w.copy(this._face).transformDirection(head.matrixWorld).transformDirection(inv);
         yaw = THREE.MathUtils.clamp(yaw - Math.atan2(now.x, now.z), -LOOK_YAW, LOOK_YAW);
-        pitch = THREE.MathUtils.clamp(pitch - Math.asin(THREE.MathUtils.clamp(now.y, -1, 1)), -LOOK_PITCH, LOOK_PITCH);
+        pitch = THREE.MathUtils.clamp(pitch - Math.asin(THREE.MathUtils.clamp(now.y, -1, 1)), -LOOK_PITCH * this.crane, LOOK_PITCH * this.crane);
       }
     }
     // the turn is kept in body space (yaw about up, pitch about the side) and eased
@@ -408,6 +409,17 @@ class Actor {
   fade(k) {
     for (const m of this.mats) { const u = m.userData.skin; (u.uFade || u.uStrength).value = k; }
     if (this.solid) for (const o of this.model.children) o.traverse((c) => { if (c.isMesh && c.name !== 'eyes') c.castShadow = k > 0.5; });
+  }
+  // a ghost's own light: through the middle, at the edges, how torn it is and how
+  // high up it fades to nothing; none given, as it was made. solid: it hides what
+  // is behind it (a draw state, not a new shader)
+  shine({ core, rim, rimPower = 2.2, color = this.recipe.skin.color, tear = 0, feetFade, solid = false } = this.recipe.skin) {
+    for (const m of this.mats) {
+      const u = m.userData.skin;
+      if (!u.uCore) continue;
+      u.uCore.value = core; u.uRim.value = rim; u.uRimPower.value = rimPower; u.uGhost.value.setHex(color); u.uTear.value = tear; u.uFeet.value = feetFade;
+      m.blending = solid ? THREE.NormalBlending : THREE.AdditiveBlending; m.depthWrite = solid;
+    }
   }
   // the light in the eyes, 1 as authored
   eyes(k) {

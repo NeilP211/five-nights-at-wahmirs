@@ -40,7 +40,7 @@ const CAUGHT_BY = {
   },
   screamer: {
     title: 'A screamer caught you',
-    tip: 'It sprints, but it is frail: two pistol shots stop it. Give closed wardrobes a wide berth.',
+    tip: 'It sprints, but it is frail: one shot or one swing of the axe stops it. Give closed wardrobes a wide berth.',
   },
   stalker: {
     title: 'The tall one took you',
@@ -288,6 +288,9 @@ export class HUD {
     this._set('coverColor', color, (v) => { this.cover.style.background = v; });
     this._set('cover', +alpha.toFixed(3), (v) => { this.cover.style.opacity = v; this.cover.style.display = v > 0 ? 'block' : 'none'; });
   }
+
+  // how much of the red edge of a hurt player shows, 0 to 1 (a catch scene turns it down)
+  setBlood(k) { this._set('bloodAlpha', k, (v) => { this.blood.style.opacity = v; }); }
 
   showEscapeCard({ title, sub, stats } = {}) {
     this._pendingCard = null;
