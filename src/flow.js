@@ -173,7 +173,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
 
   function refreshTitle() {
     const snap = save.continueNight();
-    hud.setTitle({ continueNight: snap ? snap.n : 0 });
+    hud.setTitle({ continueNight: snap ? snap.n : 0, escaped: save.data.escaped });
   }
   hud.onNewGame = () => begin('new');
   hud.onContinue = () => begin('continue');
@@ -289,6 +289,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     if (enemies.entity) enemies.entity.silence();
     audio.endScreen();
     audio.stinger('reveal');
+    save.recordEscape();
     persistTime();
     hud.showEscapeCard({ stats: { Nights: state.night, Deaths: save.data.stats.deaths, Time: clockTime(playSeconds) } });
   }

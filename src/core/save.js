@@ -2,7 +2,7 @@
 // DOM: the storage object is passed in, so tests can use a fake. Nothing here
 // throws, whatever is on disk or however storage fails.
 //
-//   { v, furthestNight, nightStart: snapshot or null,
+//   { v, furthestNight, nightStart: snapshot or null, escaped: the last run was won,
 //     settings: { brightness, sensitivity, volume, fov, invertY, crouchKey },
 //     stats: { deaths, replays, bestErrandTimes: { night: in-game hour } } }
 
@@ -42,6 +42,7 @@ export function defaultSave() {
     v: SAVE_VERSION,
     furthestNight: 1,
     nightStart: null,
+    escaped: false,
     settings: cleanSettings(null),
     stats: { deaths: 0, replays: 0, bestErrandTimes: {} },
   };
@@ -59,6 +60,7 @@ export function migrate(raw) {
   out.nightStart = cleanSnapshot(raw.nightStart);
   const furthest = Math.min(FINAL_NIGHT, Math.max(1, count(raw.furthestNight)));
   out.furthestNight = Math.max(furthest, out.nightStart ? out.nightStart.n : 1);
+  out.escaped = raw.escaped === true;   // saves from before this field have not
   const stats = isObject(raw.stats) ? raw.stats : {};
   out.stats.deaths = count(stats.deaths);
   out.stats.replays = count(stats.replays);
@@ -101,19 +103,24 @@ export class SaveStore {
   // call at 12 AM with makeSnapshot(state), on every new night
   startNight(snapshot) {
     this.data.nightStart = cleanSnapshot(snapshot);
+    this.data.escaped = false;
     this.data.furthestNight = Math.max(this.data.furthestNight, snapshot.n);
     return this.save();
   }
 
   // The snapshot Continue starts from (its night is .n), or null when there is
-  // nothing past Night 1 to continue. A lost snapshot still keeps the night.
+  // nothing past Night 1 to continue, or the run was won. A lost snapshot still
+  // keeps the night.
   continueNight() {
+    if (this.data.escaped) return null;
     const { nightStart, furthestNight } = this.data;
     const snap = nightStart || freshSnapshot(furthestNight);
     return snap.n > 1 ? structuredClone(snap) : null;
   }
 
   recordDeath() { this.data.stats.deaths++; return this.save(); }
+
+  recordEscape() { this.data.escaped = true; return this.save(); }
 
   recordReplay() { this.data.stats.replays++; return this.save(); }
 

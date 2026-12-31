@@ -161,8 +161,10 @@ export class HUD {
     $('btnNewNo').addEventListener('click', () => { this.newConfirm.hidden = true; this.titleButtons.hidden = false; });
   }
 
-  // the title's buttons: CONTINUE NIGHT n when there is a save to continue
-  setTitle({ continueNight = 0 } = {}) {
+  // the title's buttons: CONTINUE NIGHT n when there is a save to continue;
+  // escaped: the last run was won, and the line under the name says so
+  setTitle({ continueNight = 0, escaped = false } = {}) {
+    if (escaped) this.startScreen.querySelector('.tagline').textContent = 'you got out, once';
     this._continueNight = continueNight;
     this.btnContinue.hidden = !continueNight;
     this.btnContinue.textContent = 'Continue Night ' + continueNight;
