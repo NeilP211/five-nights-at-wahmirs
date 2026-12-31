@@ -81,7 +81,8 @@ const freePort = () => new Promise((res) => {
   s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => res(p)); });
 });
 const median = (list) => { const s = [...list].sort((a, b) => a - b); return (s[(s.length - 1) >> 1] + s[s.length >> 1]) / 2; };
-const low = (list) => [...list].sort((a, b) => a - b)[Math.floor(0.2 * (list.length - 1))] || 0;
+const low = (list) => [...list].sort((a, b) => a - b)[Math.floor(0.2 * (list.length - 1))] ?? NaN;   // NaN: no reading
+const fig = (v) => (Number.isFinite(v) ? v.toFixed(1) : 'not measured');
 const errors = [];
 let browser = null;
 let code = 1;
@@ -135,16 +136,19 @@ async function batch({ view, frames, picture }) {
   // one of every creature in a fan ahead, held in place and walking on the spot
   const types = ['shambler', 'screamer', 'stalker', 'jeyan', 'cumshas', 'peal', 'sickle'];
   const fx = -Math.sin(view.yaw), fz = -Math.cos(view.yaw);
-  let spawned = 0;
+  const made = [];
   types.forEach((type, i) => {
     const side = (i - 3) * 0.55, d = view.ahead + (i % 2) * 1.2;
     const e = g.enemies.spawnType(type, view.x + fx * d - fz * side, view.z + fz * d + fx * side);
     if (!e) return;
-    spawned++;
+    made.push(e);
     e.behave = function (dt) {
       if (this.walkAnim && this.parts && this.parts.legL) this.walkAnim(dt, 0.6, 0.3);
       this.group.rotation.y = view.yaw;
       this.group.visible = true;
+      // the stalker and the two ghosts start out invisible
+      if (this.mat) this.mat.opacity = 1;
+      if (type === 'peal' || type === 'sickle') this.parts.core.material.opacity = 0.17;
     };
   });
   const px = new Uint8Array(4);
@@ -166,6 +170,7 @@ async function batch({ view, frames, picture }) {
   for (let i = 0; i < frames; i++) { const a = performance.now(); frame(); js += performance.now() - a; }
   sync();
   const ms = (performance.now() - t0) / frames;
+  const spawned = made.filter((e) => e.group.visible && (!e.actor || e.actor.root.visible)).length;   // those really on screen
   const calls = Math.round(info.render.calls / frames), tris = Math.round(info.render.triangles / frames);
   info.autoReset = true;
   const gpu = [], timer = gl.getExtension('EXT_disjoint_timer_query_webgl2');
@@ -176,8 +181,11 @@ async function batch({ view, frames, picture }) {
     g.postfx.render(1 / 60);
     gl.endQuery(timer.TIME_ELAPSED_EXT);
     gl.flush();
-    for (let i = 0; i < 400 && !gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE); i++) await new Promise((r) => setTimeout(r, 4));
-    gpu.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
+    let done = false;
+    for (let i = 0; i < 400 && !(done = gl.getQueryParameter(q, gl.QUERY_RESULT_AVAILABLE)); i++) await new Promise((r) => setTimeout(r, 4));
+    // a reading that never came, or that the GPU was interrupted in, says nothing
+    const disjoint = gl.getParameter(timer.GPU_DISJOINT_EXT);
+    if (done && !disjoint) gpu.push(gl.getQueryParameter(q, gl.QUERY_RESULT) / 1e6);
     gl.deleteQuery(q);
   }
   let shot = null;
@@ -213,7 +221,7 @@ try {
     rows.sort((x, y) => y.ms - x.ms);
     if (builds.length > 1) console.log(`  ${b.label}: ${b.dir}`);
     rows.forEach((r, i) => {
-      console.log(`  ${i < 3 ? '*' : ' '} ${r.ms.toFixed(2).padStart(6)} ms a frame  (${r.low.toFixed(2)} to ${r.high.toFixed(2)}, js ${r.js.toFixed(1)}, gpu ${r.gpu.toFixed(1)})   ${String(r.calls).padStart(4)} draws ${String(Math.round(r.tris / 1000)).padStart(5)}k tris  ${r.spawned} creatures   ${r.name}`);
+      console.log(`  ${i < 3 ? '*' : ' '} ${r.ms.toFixed(2).padStart(6)} ms a frame  (${r.low.toFixed(2)} to ${r.high.toFixed(2)}, js ${r.js.toFixed(1)}, gpu ${fig(r.gpu)})   ${String(r.calls).padStart(4)} draws ${String(Math.round(r.tris / 1000)).padStart(5)}k tris  ${r.spawned} creatures   ${r.name}`);
     });
     b.worst = rows[0];
     b.mean = rows.reduce((sum, r) => sum + r.ms, 0) / rows.length;
@@ -222,9 +230,9 @@ try {
     const means = Array.from({ length: ROUNDS }, (_, k) => b.results.reduce((sum, r) => sum + r.runs[k], 0) / VIEWS.length);
     const tops = Array.from({ length: ROUNDS }, (_, k) => Math.max(...b.results.map((r) => r.runs[k])));
     const span = (l) => `${Math.min(...l).toFixed(2)} to ${Math.max(...l).toFixed(2)}`;
-    console.log(`    mean of all views ${b.mean.toFixed(2)} ms (rounds ${span(means)}), heaviest ${b.worst.ms.toFixed(2)} ms (heaviest view of each round ${span(tops)}), ${b.worst.programs} programs; gpu mean ${b.gpu.toFixed(2)}, heaviest ${b.gpuTop.toFixed(2)} ms`);
+    console.log(`    mean of all views ${b.mean.toFixed(2)} ms (rounds ${span(means)}), heaviest ${b.worst.ms.toFixed(2)} ms (heaviest view of each round ${span(tops)}), ${b.worst.programs} programs; gpu mean ${fig(b.gpu)}, heaviest ${fig(b.gpuTop)} ms`);
   }
-  if (builds.length > 1) console.log(`  this build takes ${(100 * builds[0].mean / builds[1].mean).toFixed(0)}% of the time of the other on the mean, ${(100 * builds[0].worst.ms / builds[1].worst.ms).toFixed(0)}% in the heaviest view; gpu ${(100 * builds[0].gpu / builds[1].gpu).toFixed(0)}% and ${(100 * builds[0].gpuTop / builds[1].gpuTop).toFixed(0)}%`);
+  if (builds.length > 1) console.log(`  this build takes ${(100 * builds[0].mean / builds[1].mean).toFixed(0)}% of the time of the other on the mean, ${(100 * builds[0].worst.ms / builds[1].worst.ms).toFixed(0)}% in the heaviest view; gpu ${fig(100 * builds[0].gpu / builds[1].gpu)}% and ${fig(100 * builds[0].gpuTop / builds[1].gpuTop)}%`);
   const worst = builds[0].worst;
   for (const e of errors.slice(0, 8)) console.log('  page error: ' + e);
   const ok = worst.ms <= BUDGET && !errors.length;
