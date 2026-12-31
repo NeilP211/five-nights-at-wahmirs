@@ -254,7 +254,7 @@ export class Player {
       case 'studyKey': st.items.studyKey = true; msg = 'The study key. Small, brass, STUDY scratched into it.'; break;
       case 'cellarKey': st.items.cellarKey = true; msg = 'The cellar key. Cold and heavy.'; break;
       case 'pistol': st.giveWeapon('pistol'); st.ammo.pistol = st.magSize.pistol; st.reserve.pistol += 14; st.currentWeapon = 'pistol'; msg = 'A pistol, one magazine loaded. [1] holds it, left mouse fires, [R] reloads.'; break;
-      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun, the tube full. [3] holds it.'; break;
+      case 'shotgun': st.giveWeapon('shotgun'); st.ammo.shotgun = st.magSize.shotgun; st.currentWeapon = 'shotgun'; msg = 'A shotgun, loaded. [3] holds it.'; break;
       case 'axe': st.giveWeapon('melee'); st.currentWeapon = 'melee'; msg = 'A fire axe. Quiet work. [2] holds it.'; break;
       default: msg = item;
     }

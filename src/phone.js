@@ -6,11 +6,13 @@
 // Peal, and Cumbert's messages. Sickle corrupts it (phase 4).
 
 import * as THREE from 'three';
+import { mount } from './viewmodels.js';
 import { WARD_RANGE } from './enemies/peal.js';
 
 const RADAR_RANGE = 17;   // meters shown on the tracker
 const W = 256, H = 420;   // the screen's own units; the canvas has twice as many pixels
 const RES = 2;
+const GLOW = 1.5;         // how far the display outshines white paint
 const STRIP_ROWS = 9;     // rows of text kept free for messages
 const ROW_H = 12;
 const IN_REACH = 1 - WARD_RANGE / 9;   // pealAlert (1 at the player, 0 at 9 m) at the ward's edge
@@ -46,16 +48,19 @@ export class Phone {
     this.ctx.scale(RES, RES);
     this.tex = new THREE.CanvasTexture(this.cv);
     this.tex.colorSpace = THREE.SRGBColorSpace;
-    this.tex.minFilter = THREE.LinearFilter;
+    this.tex.minFilter = THREE.LinearMipmapLinearFilter;
+    this.tex.anisotropy = 4;
 
     // diegetic device, parented to the camera
     this.group = new THREE.Group();
-    const bodyMat = new THREE.MeshStandardMaterial({ color: 0x0c0e10, roughness: 0.6, metalness: 0.4 });
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.235, 0.385, 0.02), bodyMat);
-    const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.205, 0.335), new THREE.MeshBasicMaterial({ map: this.tex, transparent: false }));
-    screen.position.z = 0.012;
-    this.screen = screen;
-    this.group.add(body, screen);
+    const body = mount('phone', { screen: new THREE.MeshBasicMaterial({ map: this.tex, color: new THREE.Color().setScalar(GLOW) }) });
+    body.root.position.set(0, 0, 0);
+    body.root.rotation.set(0, 0, 0);
+    // the display's own middle is its origin
+    const screen = this.screen = body.meshes.screen;
+    screen.geometry.translate(0, -0.02, -0.021);
+    screen.position.set(0, 0.02, 0.021);
+    this.group.add(body.root);
     // a soft sickly-green glow from the screen onto the player's hands/face
     this.glow = new THREE.PointLight(0x6fae5a, 0.0, 1.2, 2);
     this.glow.position.set(0, 0, 0.1);
@@ -63,7 +68,7 @@ export class Phone {
     camera.add(this.group);
 
     this._down = { pos: new THREE.Vector3(0.34, -0.66, -0.52), rot: new THREE.Euler(0.8, -0.45, 0.35) };
-    this._up = { pos: new THREE.Vector3(0.0, -0.02, -0.34), rot: new THREE.Euler(-0.18, 0.02, 0) };
+    this._up = { pos: new THREE.Vector3(0, -0.018, -0.29), rot: new THREE.Euler(-0.06, 0.015, 0) };
     this.group.position.copy(this._down.pos);
     this.group.rotation.copy(this._down.rot);
     this.group.visible = false;
@@ -337,7 +342,7 @@ export class Phone {
     for (let i = 0; i < n; i++) {
       const y = Math.random() * H, h = 3 + Math.random() * 22;
       const dx = (Math.random() - 0.5) * 36 * sab;
-      try { ctx.drawImage(this.cv, 0, y * RES, W * RES, h * RES, dx, y, W, h); } catch (e) {}
+      ctx.drawImage(this.cv, 0, y * RES, W * RES, h * RES, dx, y, W, h);
     }
     // static specks
     for (let i = 0; i < sab * 45; i++) {

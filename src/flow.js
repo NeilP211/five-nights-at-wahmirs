@@ -161,9 +161,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   }
 
   function syncHands() {
-    const key = state.currentWeapon === 'melee' ? 'axe' : state.currentWeapon;
-    for (const k in weapons.models) weapons.models[k].visible = k === key;
-    weapons.reloadT = 0;
+    weapons.sync();
     phone.lower();
     // nothing of the last try carries over: a night starts with the light on, a clear screen and no old notices
     state.flashlightOn = true;
