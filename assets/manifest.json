@@ -670,6 +670,26 @@
   "checked": "2026-12-30"
  },
  {
+  "file": "assets/audio/rain_loop.mp3",
+  "bytes": 262477,
+  "sha256": "73ef00050fa402152d1c110aa49107299b10f0f8c159cb5324a70840e781217f",
+  "title": "Rain (Heavy)_From open window.wav",
+  "author": "KaleidacousticsAudio",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/KaleidacousticsAudio/sounds/630424/",
+  "checked": "2026-12-31"
+ },
+ {
+  "file": "assets/audio/rain_pane_loop.mp3",
+  "bytes": 148898,
+  "sha256": "caef53fd7a691a5294c00ea3e3890d6dec6f24c43822c4b0cec21794304e067a",
+  "title": "RAIN on glass window.wav",
+  "author": "nicoproson",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/nicoproson/sounds/648529/",
+  "checked": "2026-12-31"
+ },
+ {
   "file": "assets/audio/room_tone_loop.mp3",
   "bytes": 454738,
   "sha256": "874a9999162addc2c9b146780b503413ea6eff27cf2333209b60a5398a18018a",
@@ -850,6 +870,36 @@
   "checked": "2026-12-30"
  },
  {
+  "file": "assets/audio/step_carpet_1.mp3",
+  "bytes": 2821,
+  "sha256": "8fb5d4d9e6deb145342cd1e7c85eb2bebee929f9f3ef9cb2920f7d5c4a4ec54c",
+  "title": "Impact Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_carpet_2.mp3",
+  "bytes": 2507,
+  "sha256": "b12ee792099abd92b0a673a5ce77c43b5bae7157ef379efcb4217acf46de8971",
+  "title": "Impact Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_carpet_3.mp3",
+  "bytes": 2507,
+  "sha256": "0a16d7759b800b1b14504b80944d9f495fc81fd01f9e5b4fee719621676b57d0",
+  "title": "Impact Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
   "file": "assets/audio/step_soft_1.mp3",
   "bytes": 4075,
   "sha256": "6ade2ee7ec2d007d503d6b2a0b769c2a6a197a0bd7b760bb299dd265293cc225",
@@ -887,6 +937,46 @@
   "author": "Rickmk2",
   "license": "CC0-1.0",
   "source": "https://freesound.org/people/Rickmk2/sounds/164315/",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_stone_1.mp3",
+  "bytes": 1880,
+  "sha256": "f3478e50256ba9a42c810c0f0997a510e9c39a2afcfc7f0a5a2dcb72fe351055",
+  "title": "Impact Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_stone_2.mp3",
+  "bytes": 2194,
+  "sha256": "392d7b8fa3f45ab718c48e2a14cc6c711a47b3946427320339e38ae96ac003a3",
+  "title": "Impact Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_stone_3.mp3",
+  "bytes": 2194,
+  "sha256": "0236dc6e9abbe486c8baee8ecef25c88ab94ae7440f6871f882f2247d76f6346",
+  "title": "Impact Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds",
+  "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/step_stone_4.mp3",
+  "bytes": 2194,
+  "sha256": "f556f19e0acf06618fbda5f42747d98cd90fdc3c4db18e083b6db24eb1df7119",
+  "title": "Impact Sounds",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "source": "https://kenney.nl/assets/impact-sounds",
   "checked": "2026-12-30"
  },
  {
@@ -1028,6 +1118,56 @@
   "license": "CC0-1.0",
   "source": "https://kenney.nl/assets/impact-sounds | https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
   "checked": "2026-12-30"
+ },
+ {
+  "file": "assets/audio/thunder_clap_1.mp3",
+  "bytes": 78680,
+  "sha256": "dab82dfa01b5930677537e0b82dc6cebd75a74763bb2cf2e133c9e82f9c11909",
+  "title": "big thunder clap",
+  "author": "seth-m",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/seth-m/sounds/458015/",
+  "checked": "2026-12-31"
+ },
+ {
+  "file": "assets/audio/thunder_clap_2.mp3",
+  "bytes": 84636,
+  "sha256": "de27ad97a6295ee7ba186498308a83e77e1f52bf89787f44f60b3cc797fae65e",
+  "title": "Thunderclap",
+  "author": "Fission9",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Fission9/sounds/534023/",
+  "checked": "2026-12-31"
+ },
+ {
+  "file": "assets/audio/thunder_roll_1.mp3",
+  "bytes": 124447,
+  "sha256": "ec2d0b25c0a4f18383d93fd011ec6988bc66e033244e342053d144b82be221de",
+  "title": "Thunder clap.mp3",
+  "author": "Videoguy64",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/Videoguy64/sounds/690039/",
+  "checked": "2026-12-31"
+ },
+ {
+  "file": "assets/audio/thunder_roll_2.mp3",
+  "bytes": 120685,
+  "sha256": "56cb2893bb23d5fb59f294ed4a288b800a7910a7743412faf39cf968ab033120",
+  "title": "Distant Thunder.wav",
+  "author": "sarson",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/sarson/sounds/195522/",
+  "checked": "2026-12-31"
+ },
+ {
+  "file": "assets/audio/thunder_roll_3.mp3",
+  "bytes": 138866,
+  "sha256": "f246f16d7ac9f71b0010ff665f2b636495cf918d521ebc5cfcb551b557a10463",
+  "title": "THUNDER long rumbling - no Rain - 4-CHANNEL-44kHz.wav",
+  "author": "BlueDelta",
+  "license": "CC0-1.0",
+  "source": "https://freesound.org/people/BlueDelta/sounds/367702/",
+  "checked": "2026-12-31"
  },
  {
   "file": "assets/audio/ui_click_1.mp3",

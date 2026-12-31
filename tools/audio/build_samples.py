@@ -28,7 +28,7 @@ import numpy as np
 from scipy import signal
 
 SR = 44100
-CHECKED = '2026-12-30'
+CHECKED = '2026-12-30'        # when the license pages were read; a source added later carries its own date
 
 # Level table for the files themselves (the engine's bus table sets the mix).
 # kind 'peak': peak-normalize to the value. kind 'rms': RMS-normalize, then
@@ -45,15 +45,16 @@ LEVELS = {
     'bed': ('rms', -26.0, -3.0),              # room tone, wind, dawn, static
     'house': ('peak', -3.0),                  # creaks, knocks, scratches, clock
     'sting': ('peak', -1.5),
+    'thunder': ('rms', -19.0, -1.5),
 }
 
 FS = 'https://freesound.org/people/%s/sounds/%s/'
 OGA = 'https://opengameart.org/content/%s'
 
 
-def fs(sid, user, title, folder=None):
+def fs(sid, user, title, folder=None, checked=CHECKED):
     return dict(file='%s/%s-hq.mp3' % (folder or 'freesound_' + sid, sid), raw=None,
-                url=FS % (user, sid), author=urllib.parse.unquote(user), title=title, license='CC0 1.0', site='Freesound')
+                url=FS % (user, sid), author=urllib.parse.unquote(user), title=title, license='CC0 1.0', site='Freesound', checked=checked)
 
 
 def oga(folder, raw, member, slug, author, title):
@@ -117,6 +118,14 @@ SOURCES = {
     'dawn': fs('573080', 'squashy555', 'Dawn Chorus Birdsong'),
     'jumpscare': fs('587354', 'Breviceps', 'Jumpscare Scream'),
     'boy_breath': fs('260186', 'SpliceSound', 'Young boy, frightened breathing.wav'),
+    # the storm
+    'rain_heavy': fs('630424', 'KaleidacousticsAudio', 'Rain (Heavy)_From open window.wav', checked='2026-12-31'),
+    'rain_glass': fs('648529', 'nicoproson', 'RAIN on glass window.wav', checked='2026-12-31'),
+    'thunder_dry': fs('458015', 'seth-m', 'big thunder clap', checked='2026-12-31'),
+    'thunder_near': fs('534023', 'Fission9', 'Thunderclap', checked='2026-12-31'),
+    'thunder_valley': fs('690039', 'Videoguy64', 'Thunder clap.mp3', checked='2026-12-31'),
+    'thunder_far': fs('195522', 'sarson', 'Distant Thunder.wav', checked='2026-12-31'),
+    'thunder_long': fs('367702', 'BlueDelta', 'THUNDER long rumbling - no Rain - 4-CHANNEL-44kHz.wav', checked='2026-12-31'),
     # OpenGameArt CC0
     'ppq': pack(FFL, 'x/Prepared SFX Library/Walther PPQ/X_39P.wav'),
     'nova': pack(FFL, 'x/Prepared SFX Library/Nova/O_21P.wav'),
@@ -158,6 +167,8 @@ SOURCES = {
     'bell_heavy1': kenney('impact-sounds', 'impactBell_heavy_001.ogg', 'Impact Sounds'),
     'bell_heavy2': kenney('impact-sounds', 'impactBell_heavy_002.ogg', 'Impact Sounds'),
     'metal_heavy1': kenney('impact-sounds', 'impactMetal_heavy_001.ogg', 'Impact Sounds'),
+    **{'carpet%d' % i: kenney('impact-sounds', 'footstep_carpet_00%d.ogg' % i, 'Impact Sounds') for i in (0, 1, 3)},     # 2 and 4 are copies of 1 and 3
+    **{'concrete%d' % i: kenney('impact-sounds', 'footstep_concrete_00%d.ogg' % i, 'Impact Sounds') for i in range(4)},
     'k_creak2': kenney('rpg-audio', 'creak2.ogg', 'RPG Audio'),
     'k_chop': kenney('rpg-audio', 'chop.ogg', 'RPG Audio'),
     'k_click': kenney('rpg-audio', 'metalClick.ogg', 'RPG Audio'),
@@ -360,6 +371,9 @@ many('step_soft', 'foley_soft', [2.998, 21.042, 22.309, 32.686],
      lambda t: lp(hp(hit('steps_wood', t, 0.28), 80), 3500))
 many('step_tile', 'foley', [3.327, 3.697, 4.076, 6.031, 6.465],
      lambda t: hp(hit('steps_tile', t, 0.30), 90))
+
+many('step_carpet', 'foley', (0, 1, 3), lambda i: fade(lp(hp(seg('carpet%d' % i), 70), 3000)[:n_of(0.3)], 0.002, 0.08))
+many('step_stone', 'foley', range(4), lambda i: fade(hp(seg('concrete%d' % i), 80)[:n_of(0.35)], 0.002, 0.08))
 
 # Cumshas: heavy bare steps (taure's boots plus a wet slap), growl-breathing
 WET = ['wet1', 'wet2', 'wet3', 'wet2']
@@ -698,6 +712,28 @@ def _():
     return loopify(hp(seg('wind', 3.5, 29.5), 120), 2.0), 'bed', {'loop': True}
 
 
+# the storm: heavy rain for the roof and walls, drops on glass for the nearest
+# window, two near claps and three long rolls. The lowest rumble is cut and its
+# harmonics added, so a laptop can play thunder at all.
+@recipe('rain_loop')
+def _():
+    return loopify(hp(seg('rain_heavy', 24.0, 42.0, ch=2), 90), 2.0), 'bed', {'loop': True}
+
+
+@recipe('rain_pane_loop')
+def _():
+    return loopify(hp(seg('rain_glass', 86.0, 99.5), 200), 1.5), 'bed', {'loop': True}
+
+
+def thunder(key, t0, t1, fin=0.02):
+    return fade(excite(hp(seg(key, t0, t1), 45), amount=1.2, lo=120, hi=700), fin, 2.5)
+
+
+many('thunder_clap', 'thunder', [('thunder_dry', 0.0, 6.5), ('thunder_near', 0.0, 7.0)], lambda a: thunder(*a))
+many('thunder_roll', 'thunder', [('thunder_valley', 7.2, 17.5), ('thunder_far', 4.6, 14.6), ('thunder_long', 0.0, 11.5)],
+     lambda a: thunder(*a, fin=0.25))
+
+
 CREAKS = [('creaks', 0.0, 0.74), ('creaks', 1.93, 2.62), ('creaks', 2.95, 4.0), ('creaks', 4.79, 5.8)]
 many('creak', 'house', CREAKS, lambda a: fade(hp(seg(a[0], a[1], a[2]), 120), 0.01, 0.12))
 RECIPES['creak_5'] = lambda: (fade(hp(seg('floorboard'), 120), 0.004, 0.1), 'house')
@@ -881,7 +917,7 @@ def main():
                          'raw_sha256': hashes[raw], 'member': s['file'] if s['raw'] else None})
         m = measure(y)
         records[fname] = {'file': fname, 'bytes': entry['bytes'], 'seconds': entry['seconds'], 'family': family,
-                          'license': 'CC0 1.0', 'date_checked': CHECKED, 'measured': m, 'sources': srcs}
+                          'license': 'CC0 1.0', 'date_checked': min(SOURCES[k].get('checked', CHECKED) for k in USED), 'measured': m, 'sources': srcs}
         print('%-24s %-13s %6.2fs %7d B  peak %5.1f  rms %5.1f  rmsA %5.1f  laptop loss %4.1f (A %4.1f)  head %6.1f tail %6.1f'
               % (name, family, len(y) / SR, entry['bytes'], m['peak_db'], m['rms_db'], m['rms_a_db'],
                  m['laptop_loss_db'], m['laptop_loss_a_db'], m['head_db'], m['tail_db']))
@@ -907,7 +943,7 @@ def write_credits(path, manifest):
     lines = ['# Sound credits', '',
              'Every sound in this folder is cut from recordings released under CC0 1.0 (public domain',
              'dedication). No credit is required; this list is here so each file can be traced.',
-             'Licenses were last checked on the source pages on %s. Built by tools/audio/build_samples.py.' % manifest['date_checked'], '']
+             'Licenses were last checked on the source pages on %s, or later for sources added since. Built by tools/audio/build_samples.py.' % manifest['date_checked'], '']
     for url in sorted(by_url, key=lambda u: (by_url[u][0]['site'], by_url[u][0]['author'].lower(), u)):
         s, files = by_url[url]
         lines.append('- %s, "%s" (%s, CC0 1.0): %s' % (s['author'], s['title'], s['site'], url))

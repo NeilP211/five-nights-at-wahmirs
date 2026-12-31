@@ -345,6 +345,20 @@
    "channels": 1,
    "seconds": 0.355
   },
+  "rain_loop.mp3": {
+   "bytes": 262477,
+   "channels": 2,
+   "loopEnd": 16.15,
+   "loopStart": 0.15,
+   "seconds": 16.35
+  },
+  "rain_pane_loop.mp3": {
+   "bytes": 148898,
+   "channels": 1,
+   "loopEnd": 12.15,
+   "loopStart": 0.15,
+   "seconds": 12.35
+  },
   "room_tone_loop.mp3": {
    "bytes": 454738,
    "channels": 2,
@@ -445,6 +459,21 @@
    "loopStart": 0.15,
    "seconds": 8.85
   },
+  "step_carpet_1.mp3": {
+   "bytes": 2821,
+   "channels": 1,
+   "seconds": 0.167
+  },
+  "step_carpet_2.mp3": {
+   "bytes": 2507,
+   "channels": 1,
+   "seconds": 0.142
+  },
+  "step_carpet_3.mp3": {
+   "bytes": 2507,
+   "channels": 1,
+   "seconds": 0.142
+  },
   "step_soft_1.mp3": {
    "bytes": 4075,
    "channels": 1,
@@ -464,6 +493,26 @@
    "bytes": 4075,
    "channels": 1,
    "seconds": 0.28
+  },
+  "step_stone_1.mp3": {
+   "bytes": 1880,
+   "channels": 1,
+   "seconds": 0.103
+  },
+  "step_stone_2.mp3": {
+   "bytes": 2194,
+   "channels": 1,
+   "seconds": 0.106
+  },
+  "step_stone_3.mp3": {
+   "bytes": 2194,
+   "channels": 1,
+   "seconds": 0.11
+  },
+  "step_stone_4.mp3": {
+   "bytes": 2194,
+   "channels": 1,
+   "seconds": 0.108
   },
   "step_tile_1.mp3": {
    "bytes": 4388,
@@ -535,6 +584,31 @@
    "channels": 1,
    "seconds": 0.465
   },
+  "thunder_clap_1.mp3": {
+   "bytes": 78680,
+   "channels": 1,
+   "seconds": 6.5
+  },
+  "thunder_clap_2.mp3": {
+   "bytes": 84636,
+   "channels": 1,
+   "seconds": 7.0
+  },
+  "thunder_roll_1.mp3": {
+   "bytes": 124447,
+   "channels": 1,
+   "seconds": 10.3
+  },
+  "thunder_roll_2.mp3": {
+   "bytes": 120685,
+   "channels": 1,
+   "seconds": 10.0
+  },
+  "thunder_roll_3.mp3": {
+   "bytes": 138866,
+   "channels": 1,
+   "seconds": 11.5
+  },
   "ui_click_1.mp3": {
    "bytes": 3761,
    "channels": 1,
@@ -575,5 +649,5 @@
    "seconds": 24.35
   }
  },
- "total_bytes": 3301203
+ "total_bytes": 4276189
 }

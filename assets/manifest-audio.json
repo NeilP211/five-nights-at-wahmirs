@@ -48,9 +48,14 @@
   "sting": [
    "peak",
    -1.5
+  ],
+  "thunder": [
+   "rms",
+   -19.0,
+   -1.5
   ]
  },
- "total_bytes": 3301203,
+ "total_bytes": 4276189,
  "files": [
   {
    "file": "axe_hit_1.mp3",
@@ -2336,6 +2341,64 @@
    ]
   },
   {
+   "file": "rain_loop.mp3",
+   "bytes": 262477,
+   "seconds": 16.35,
+   "family": "bed",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-31",
+   "measured": {
+    "peak_db": -9.4,
+    "rms_db": -23.9,
+    "rms_a_db": -24.0,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -19.9,
+    "tail_db": -20.9
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/KaleidacousticsAudio/sounds/630424/",
+     "site": "Freesound",
+     "author": "KaleidacousticsAudio",
+     "title": "Rain (Heavy)_From open window.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_630424/630424-hq.mp3",
+     "raw_sha256": "9455b54b79bfa2a1072cd4f1185aab96bdfb05dcf6a78a1fcda45fc279e09044",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "rain_pane_loop.mp3",
+   "bytes": 148898,
+   "seconds": 12.35,
+   "family": "bed",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-31",
+   "measured": {
+    "peak_db": -8.9,
+    "rms_db": -26.5,
+    "rms_a_db": -27.5,
+    "laptop_loss_db": 0.1,
+    "laptop_loss_a_db": 0.0,
+    "head_db": -28.2,
+    "tail_db": -19.8
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/nicoproson/sounds/648529/",
+     "site": "Freesound",
+     "author": "nicoproson",
+     "title": "RAIN on glass window.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_648529/648529-hq.mp3",
+     "raw_sha256": "536a435b4d96608aeeff56786652114fe66748184807d87c2303d7087eb309a0",
+     "member": null
+    }
+   ]
+  },
+  {
    "file": "room_tone_loop.mp3",
    "bytes": 454738,
    "seconds": 28.35,
@@ -2998,6 +3061,93 @@
    ]
   },
   {
+   "file": "step_carpet_1.mp3",
+   "bytes": 2821,
+   "seconds": 0.167,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -23.4,
+    "rms_a_db": -29.4,
+    "laptop_loss_db": 2.2,
+    "laptop_loss_a_db": 0.2,
+    "head_db": -67.7,
+    "tail_db": -160.9
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/footstep_carpet_000.ogg"
+    }
+   ]
+  },
+  {
+   "file": "step_carpet_2.mp3",
+   "bytes": 2507,
+   "seconds": 0.142,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -20.3,
+    "rms_a_db": -26.4,
+    "laptop_loss_db": 2.6,
+    "laptop_loss_a_db": 0.2,
+    "head_db": -40.5,
+    "tail_db": -161.5
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/footstep_carpet_001.ogg"
+    }
+   ]
+  },
+  {
+   "file": "step_carpet_3.mp3",
+   "bytes": 2507,
+   "seconds": 0.142,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.3,
+    "rms_db": -23.3,
+    "rms_a_db": -30.0,
+    "laptop_loss_db": 1.9,
+    "laptop_loss_a_db": 0.3,
+    "head_db": -53.7,
+    "tail_db": -154.2
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/footstep_carpet_003.ogg"
+    }
+   ]
+  },
+  {
    "file": "step_soft_1.mp3",
    "bytes": 4075,
    "seconds": 0.28,
@@ -3110,6 +3260,122 @@
      "raw_download": "freesound_164315_preview/164315-hq.mp3",
      "raw_sha256": "ec51cee76b5790fccb318927bf6bbf6b122c3502f49a408d8dcec3d2d80b9a1d",
      "member": null
+    }
+   ]
+  },
+  {
+   "file": "step_stone_1.mp3",
+   "bytes": 1880,
+   "seconds": 0.103,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.2,
+    "rms_db": -21.8,
+    "rms_a_db": -29.8,
+    "laptop_loss_db": 1.8,
+    "laptop_loss_a_db": 0.3,
+    "head_db": -35.6,
+    "tail_db": -156.2
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/footstep_concrete_000.ogg"
+    }
+   ]
+  },
+  {
+   "file": "step_stone_2.mp3",
+   "bytes": 2194,
+   "seconds": 0.106,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -22.7,
+    "rms_a_db": -29.3,
+    "laptop_loss_db": 1.9,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -39.9,
+    "tail_db": -132.4
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/footstep_concrete_001.ogg"
+    }
+   ]
+  },
+  {
+   "file": "step_stone_3.mp3",
+   "bytes": 2194,
+   "seconds": 0.11,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.5,
+    "rms_db": -21.9,
+    "rms_a_db": -28.5,
+    "laptop_loss_db": 1.9,
+    "laptop_loss_a_db": 0.1,
+    "head_db": -39.4,
+    "tail_db": -143.6
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/footstep_concrete_002.ogg"
+    }
+   ]
+  },
+  {
+   "file": "step_stone_4.mp3",
+   "bytes": 2194,
+   "seconds": 0.108,
+   "family": "foley",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-30",
+   "measured": {
+    "peak_db": -3.4,
+    "rms_db": -22.0,
+    "rms_a_db": -29.5,
+    "laptop_loss_db": 1.9,
+    "laptop_loss_a_db": 0.2,
+    "head_db": -56.1,
+    "tail_db": -146.1
+   },
+   "sources": [
+    {
+     "source_url": "https://kenney.nl/assets/impact-sounds",
+     "site": "Kenney",
+     "author": "Kenney",
+     "title": "Impact Sounds",
+     "license": "CC0 1.0",
+     "raw_download": "kenney_impact-sounds/pack.zip",
+     "raw_sha256": "029d734af1582474edf3a694d1b0cebc97c1c152f2f39fa34d4c2bafc5de77f8",
+     "member": "kenney_impact-sounds/x/Audio/footstep_concrete_003.ogg"
     }
    ]
   },
@@ -3576,6 +3842,151 @@
      "raw_download": "oga_100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX.zip",
      "raw_sha256": "be6eba63b03409ac0c77787a956b1503a7c186403d04aef9725c52644a4b7878",
      "member": "oga_100-cc0-metal-and-wood-sfx/x/metal_hit_01.ogg"
+    }
+   ]
+  },
+  {
+   "file": "thunder_clap_1.mp3",
+   "bytes": 78680,
+   "seconds": 6.5,
+   "family": "thunder",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-31",
+   "measured": {
+    "peak_db": -4.0,
+    "rms_db": -20.0,
+    "rms_a_db": -30.0,
+    "laptop_loss_db": 3.5,
+    "laptop_loss_a_db": 1.0,
+    "head_db": -93.7,
+    "tail_db": -168.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/seth-m/sounds/458015/",
+     "site": "Freesound",
+     "author": "seth-m",
+     "title": "big thunder clap",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_458015/458015-hq.mp3",
+     "raw_sha256": "a3641e7c7a00edf79658c60de035fb845f8d81c104543382e8f91bdc7cb23fc3",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "thunder_clap_2.mp3",
+   "bytes": 84636,
+   "seconds": 7.0,
+   "family": "thunder",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-31",
+   "measured": {
+    "peak_db": -4.0,
+    "rms_db": -19.8,
+    "rms_a_db": -30.7,
+    "laptop_loss_db": 3.8,
+    "laptop_loss_a_db": 1.5,
+    "head_db": -112.3,
+    "tail_db": -163.1
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Fission9/sounds/534023/",
+     "site": "Freesound",
+     "author": "Fission9",
+     "title": "Thunderclap",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_534023/534023-hq.mp3",
+     "raw_sha256": "09c8a88b55593476c5ffeb84df0810b5cfc2f6eafe14166c388801aef208cf3f",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "thunder_roll_1.mp3",
+   "bytes": 124447,
+   "seconds": 10.3,
+   "family": "thunder",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-31",
+   "measured": {
+    "peak_db": -4.6,
+    "rms_db": -19.4,
+    "rms_a_db": -29.0,
+    "laptop_loss_db": 3.2,
+    "laptop_loss_a_db": 1.0,
+    "head_db": -138.1,
+    "tail_db": -152.5
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/Videoguy64/sounds/690039/",
+     "site": "Freesound",
+     "author": "Videoguy64",
+     "title": "Thunder clap.mp3",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_690039/690039-hq.mp3",
+     "raw_sha256": "7ad7ff795bfd4d491f79ecf5974245c62af763684f2f578ba9c143c9c02ef4d8",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "thunder_roll_2.mp3",
+   "bytes": 120685,
+   "seconds": 10.0,
+   "family": "thunder",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-31",
+   "measured": {
+    "peak_db": -2.4,
+    "rms_db": -19.4,
+    "rms_a_db": -31.2,
+    "laptop_loss_db": 4.7,
+    "laptop_loss_a_db": 1.8,
+    "head_db": -136.6,
+    "tail_db": -157.3
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/sarson/sounds/195522/",
+     "site": "Freesound",
+     "author": "sarson",
+     "title": "Distant Thunder.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_195522/195522-hq.mp3",
+     "raw_sha256": "8ed08374445e220b14f32b671cc4fa7814bdc261d1ba2ec7991016c78116d179",
+     "member": null
+    }
+   ]
+  },
+  {
+   "file": "thunder_roll_3.mp3",
+   "bytes": 138866,
+   "seconds": 11.5,
+   "family": "thunder",
+   "license": "CC0 1.0",
+   "date_checked": "2026-12-31",
+   "measured": {
+    "peak_db": -3.1,
+    "rms_db": -20.0,
+    "rms_a_db": -32.5,
+    "laptop_loss_db": 5.4,
+    "laptop_loss_a_db": 1.7,
+    "head_db": -161.5,
+    "tail_db": -173.8
+   },
+   "sources": [
+    {
+     "source_url": "https://freesound.org/people/BlueDelta/sounds/367702/",
+     "site": "Freesound",
+     "author": "BlueDelta",
+     "title": "THUNDER long rumbling - no Rain - 4-CHANNEL-44kHz.wav",
+     "license": "CC0 1.0",
+     "raw_download": "freesound_367702/367702-hq.mp3",
+     "raw_sha256": "c181b70d221131e24423d19a77151983b24d40e5672186c4c08444ec2229a284",
+     "member": null
     }
    ]
   },

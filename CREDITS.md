@@ -191,11 +191,13 @@ Recordings, cut and mixed for the game.
 
 - "[Angry door knocks - Wooden door.wav](https://freesound.org/people/khenshom/sounds/479333/)" by khenshom, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: knock_1.mp3, knock_2.mp3.
 - "[Bell - Japanese, small](https://freesound.org/people/Vrymaa/sounds/739753/)" by Vrymaa, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: peal_bell_1.mp3, peal_bell_2.mp3, peal_bell_3.mp3, peal_catch.mp3.
+- "[big thunder clap](https://freesound.org/people/seth-m/sounds/458015/)" by seth-m, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: thunder_clap_1.mp3.
 - "[Chop Off Head With Axe.wav](https://freesound.org/people/Smice_6/sounds/536528/)" by Smice_6, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: axe_hit_1.mp3, axe_hit_2.mp3.
 - "[Creaking Floorboards 04](https://freesound.org/people/qubodup/sounds/802576/)" by qubodup, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: creak_5.mp3.
 - "[Creaking Wood 4 Steps](https://freesound.org/people/Rudmer_Rotteveel/sounds/502507/)" by Rudmer_Rotteveel, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: creak_1.mp3, creak_2.mp3, creak_3.mp3, creak_4.mp3.
 - "[Dawn Chorus Birdsong](https://freesound.org/people/squashy555/sounds/573080/)" by squashy555, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: dawn_chorus.mp3.
 - "[Demonic Woman Scream.wav](https://freesound.org/people/nick121087/sounds/333832/)" by nick121087, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: cumshas_spotted.mp3.
+- "[Distant Thunder.wav](https://freesound.org/people/sarson/sounds/195522/)" by sarson, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: thunder_roll_2.mp3.
 - "[Door Smash 1](https://freesound.org/people/qubodup/sounds/218890/)" by qubodup, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: jeyan_crash.mp3.
 - "[Doorknob rattle 1.wav](https://freesound.org/people/CastIronCarousel/sounds/216869/)" by CastIronCarousel, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: door_locked_2.mp3.
 - "[Footsteps on Tiles.wav](https://freesound.org/people/RutgerMuller/sounds/50725/)" by RutgerMuller, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: step_tile_1.mp3, step_tile_2.mp3, step_tile_3.mp3, step_tile_4.mp3, step_tile_5.mp3.
@@ -207,6 +209,8 @@ Recordings, cut and mixed for the game.
 - "[Monster screech](https://freesound.org/people/Khrinx/sounds/565024/)" by Khrinx, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: cumshas_catch.mp3.
 - "[Paper Rustling.wav](https://freesound.org/people/acarney2019/sounds/489437/)" by acarney2019, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: paper_1.mp3, paper_2.mp3.
 - "[Picking Up Keys](https://freesound.org/people/WeeJee_vdH/sounds/267711/)" by WeeJee_vdH, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: pickup_keys.mp3.
+- "[Rain (Heavy)_From open window.wav](https://freesound.org/people/KaleidacousticsAudio/sounds/630424/)" by KaleidacousticsAudio, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: rain_loop.mp3.
+- "[RAIN on glass window.wav](https://freesound.org/people/nicoproson/sounds/648529/)" by nicoproson, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: rain_pane_loop.mp3.
 - "[Room Tone, Corridor, Howling Wind](https://freesound.org/people/Kinoton/sounds/558840/)" by Kinoton, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: room_tone_loop.mp3.
 - "[Scared Male Heavy Breathing](https://freesound.org/people/casiba842/sounds/554307/)" by casiba842, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: breath_panic_loop.mp3, hurt_1.mp3, hurt_2.mp3.
 - "[Scary horror terror shriek](https://freesound.org/people/SamsterBirdies/sounds/580320/)" by SamsterBirdies, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: screamer_shriek.mp3.
@@ -215,6 +219,9 @@ Recordings, cut and mixed for the game.
 - "[Ship Bell Single Ring](https://freesound.org/people/Sojan/sounds/353233/)" by Sojan, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: peal_bell_1.mp3, peal_bell_2.mp3, peal_bell_3.mp3, peal_catch.mp3, sting_reveal.mp3.
 - "[short creaks creek creaky door open close.wav](https://freesound.org/people/HowardV/sounds/393800/)" by HowardV, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: door_creak_1.mp3, door_creak_2.mp3, door_creak_3.mp3, door_slam.mp3.
 - "[Small pistol gunshot indoors](https://freesound.org/people/acidsnowflake/sounds/402789/)" by acidsnowflake, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: pistol_shot_1.mp3, pistol_shot_2.mp3.
+- "[Thunder clap.mp3](https://freesound.org/people/Videoguy64/sounds/690039/)" by Videoguy64, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: thunder_roll_1.mp3.
+- "[THUNDER long rumbling - no Rain - 4-CHANNEL-44kHz.wav](https://freesound.org/people/BlueDelta/sounds/367702/)" by BlueDelta, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: thunder_roll_3.mp3.
+- "[Thunderclap](https://freesound.org/people/Fission9/sounds/534023/)" by Fission9, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: thunder_clap_2.mp3.
 - "[Walking_Wood.mp3](https://freesound.org/people/taure/sounds/362777/)" by taure, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: cumshas_step_1.mp3, cumshas_step_2.mp3, cumshas_step_3.mp3, cumshas_step_4.mp3, jeyan_step_1.mp3, jeyan_step_2.mp3, jeyan_step_3.mp3, jeyan_step_4.mp3, wet_step_1.mp3, wet_step_2.mp3, wet_step_3.mp3.
 - "[Weapon Swing Air Sound](https://freesound.org/people/qubodup/sounds/59998/)" by qubodup, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: axe_swing_1.mp3.
 - "[wind whistling spooky haunted howling](https://freesound.org/people/squashy555/sounds/331892/)" by squashy555, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: wind_loop.mp3.
@@ -225,7 +232,7 @@ Recordings, cut and mixed for the game.
 
 Sound packs, cut and mixed for the game.
 
-- "[Impact Sounds](https://kenney.nl/assets/impact-sounds)" by Kenney, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: clock_strike.mp3, clock_tick_loop.mp3, hurt_1.mp3, hurt_2.mp3, jeyan_step_1.mp3, jeyan_step_2.mp3, jeyan_step_3.mp3, jeyan_step_4.mp3, sting_jump.mp3, sting_reveal.mp3, sting_spotted.mp3.
+- "[Impact Sounds](https://kenney.nl/assets/impact-sounds)" by Kenney, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: clock_strike.mp3, clock_tick_loop.mp3, hurt_1.mp3, hurt_2.mp3, jeyan_step_1.mp3, jeyan_step_2.mp3, jeyan_step_3.mp3, jeyan_step_4.mp3, step_carpet_1.mp3, step_carpet_2.mp3, step_carpet_3.mp3, step_stone_1.mp3, step_stone_2.mp3, step_stone_3.mp3, step_stone_4.mp3, sting_jump.mp3, sting_reveal.mp3, sting_spotted.mp3.
 - "[Interface Sounds](https://kenney.nl/assets/interface-sounds)" by Kenney, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: clock_tick_loop.mp3, cumbert_chime.mp3, phone_lower.mp3, phone_ping.mp3, phone_raise.mp3, sickle_glitch_1.mp3, sickle_glitch_2.mp3, sickle_glitch_3.mp3, ui_click_1.mp3, ui_click_2.mp3.
 - "[RPG Audio](https://kenney.nl/assets/rpg-audio)" by Kenney, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Used in: axe_hit_2.mp3, creak_6.mp3, dry_fire.mp3, pickup_item.mp3.
 
