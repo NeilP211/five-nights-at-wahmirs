@@ -130,7 +130,6 @@ export class Enemy {
     if (!spot) { this._saw = null; return; }
     const d = this.distToPlayerXZ(ctx);
     player.closeBy = Math.max(player.closeBy, 1 - d / CLOSE_BY);
-    if (this._saw === spot && d <= this.attackRange + 1) player.finder = this;
     if (this._saw === spot || !player.hiding.goingIn) return;
     // Jeyan has no brain to ask: he sees all round him
     if (this.brain ? this.brain.sees : this.type === 'jeyan' && this.canSeePlayer(ctx)) this._saw = spot;
@@ -368,6 +367,7 @@ export class Enemy {
       if (this.mat && this.mat.emissive) this.mat.emissive.setRGB(this.hitFlash > 0 ? 0.5 : 0, 0, 0);
     }
     if (this.sleepT > 0) { this.sleepT -= dt; return; }
+    if (ctx.state.hidden && ctx.player) ctx.player.finder = this;   // a blow that lands now is this one's
     this.behave(dt, ctx);
     this._watchHiding(ctx);
     this._stand(dt);
