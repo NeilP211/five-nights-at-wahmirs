@@ -325,10 +325,15 @@ export class HUD {
       sensitivity: range('sensRange', 'sensitivity', 'sensOut', (v) => v.toFixed(2)),
       volume: range('volRange', 'volume', 'volOut', pct),
       brightness: range('brightRange', 'brightness', 'brightOut', pct),
+      fov: range('fovRange', 'fov', 'fovOut', (v) => String(Math.round(v))),
     };
     this._crouchButtons = Array.from(document.querySelectorAll('#crouchSeg [data-crouch]'));
     for (const b of this._crouchButtons) {
       b.addEventListener('click', () => { this._paintCrouch(b.dataset.crouch); if (this.onSetting) this.onSetting('crouchKey', b.dataset.crouch); });
+    }
+    this._invertButtons = Array.from(document.querySelectorAll('#invertSeg [data-invert]'));
+    for (const b of this._invertButtons) {
+      b.addEventListener('click', () => { const on = b.dataset.invert === 'true'; this._paintInvert(on); if (this.onSetting) this.onSetting('invertY', on); });
     }
     // only the buttons act: the backdrop and the labels do nothing
     $('btnResume').addEventListener('click', () => this.onResume && this.onResume());
@@ -358,6 +363,10 @@ export class HUD {
     document.getElementById('ctrlWarn').hidden = key !== 'ctrl';
   }
 
+  _paintInvert(on) {
+    for (const b of this._invertButtons) b.setAttribute('aria-pressed', String((b.dataset.invert === 'true') === on));
+  }
+
   // show the saved settings on the pause menu's controls
   setSettings(s) {
     for (const key in this._ranges) {
@@ -366,6 +375,7 @@ export class HUD {
       this._ranges[key].paint();
     }
     this._paintCrouch(s.crouchKey || 'c');
+    this._paintInvert(!!s.invertY);
   }
 
   // nextNight: the restart button starts that night instead (the dawn card is up)

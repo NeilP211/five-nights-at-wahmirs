@@ -4,6 +4,7 @@
 // what each one may do in the current mode, so nothing acts while the game is
 // paused, a note is open, a card is up or the player is dead).
 
+import { Group, MathUtils } from 'three';
 import { actionFor, actionIn } from './core/input.js';
 import { SaveStore, browserStorage, defaultSave } from './core/save.js';
 import { makeSnapshot, applySnapshot } from './core/nights2.js';
@@ -27,11 +28,30 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   const freshStart = makeSnapshot(state);   // what a new game carries, for PLAY AGAIN
   let playSeconds = 0;
 
+  // What is held hangs on the camera through this: it keeps its size and place
+  // on the screen at any field of view.
+  const hands = new Group(), drawnAt = camera.fov;
+  camera.add(hands);
+  hands.add(phone.group, ...Object.values(weapons.models), weapons.burst, weapons.brass);
+  const tan = (deg) => Math.tan(MathUtils.degToRad(deg / 2));
+
+  function setFov(deg) {
+    camera.fov = deg;
+    camera.updateProjectionMatrix();
+    hands.scale.x = hands.scale.y = tan(deg) / tan(drawnAt);
+  }
+
+  // before the controls (three's own, on the document) read how far the mouse moved
+  window.addEventListener('mousemove', (e) => {
+    if (save.data.settings.invertY) Object.defineProperty(e, 'movementY', { value: -e.movementY });
+  }, true);
+
   function applySettings(s) {
     player.controls.pointerSpeed = s.sensitivity;
     state.masterVolume = s.volume;
     audio.setMasterVolume(s.volume);
     image.brightness = s.brightness;   // a gamma lift in the final pass (postfx.js)
+    setFov(s.fov);
     hud.setSettings(s);
   }
   applySettings(save.data.settings);
@@ -271,6 +291,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   function retry() {
     deathShown = false;
     catches.end();
+    setFov(save.data.settings.fov);   // the scene had a lens of its own
     hud.hideCard();
     night.retryNight();
     audio.startAmbient();
@@ -299,6 +320,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     winShown = false; deathShown = false;
     state.won = false; state.dead = false;
     catches.end();
+    setFov(save.data.settings.fov);
     hud.hideCard();
     newRun();
     restore(freshStart);

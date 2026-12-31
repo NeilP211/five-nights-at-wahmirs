@@ -253,15 +253,19 @@ scenario('settings-persist', async (t) => {
     volume: g.audio.masterVolume,
     brightness: +image.brightness.toFixed(3),
     crouchKey: g.flow.save.data.settings.crouchKey,
-    sliders: [$('sensRange').value, $('volRange').value, $('brightRange').value].join(),
-    shown: [$('sensOut').textContent, $('volOut').textContent, $('brightOut').textContent].join(),
+    fov: g.camera.fov,
+    invertY: g.flow.save.data.settings.invertY,
+    inverted: document.querySelector('[data-invert="true"]').getAttribute('aria-pressed'),
+    sliders: [$('sensRange').value, $('volRange').value, $('brightRange').value, $('fovRange').value].join(),
+    shown: [$('sensOut').textContent, $('volOut').textContent, $('brightOut').textContent, $('fovOut').textContent].join(),
     warning: !$('ctrlWarn').hidden,
   });
   const before = carried(t);
   if (!before) {
     t.expect(now().sensitivity, 'sensitivity at first boot').toBe(1);
     t.expect(now().warning, 'the Ctrl warning with C chosen').toBe(false);
-    set('sensRange', 2.2); set('volRange', 0.4); set('brightRange', 1.3);
+    set('sensRange', 2.2); set('volRange', 0.4); set('brightRange', 1.3); set('fovRange', 92);
+    document.querySelector('[data-invert="true"]').click();
     document.querySelector('[data-crouch="ctrl"]').click();
     const s = now();
     t.expect(s.sensitivity, 'sensitivity after the slider').toBe(2.2);
@@ -269,7 +273,9 @@ scenario('settings-persist', async (t) => {
     t.expect(s.brightness, 'picture brightness after the slider').toBeCloseTo(1.3, 0.002);
     t.expect(s.crouchKey, 'the crouch key').toBe('ctrl');
     t.expect(s.warning, 'the Ctrl warning with Ctrl chosen').toBe(true);
-    t.expect(s.shown, 'the values printed by the sliders').toBe('2.20,40%,130%');
+    t.expect(s.fov, 'the field of view after the slider').toBe(92);
+    t.expect(s.invertY, 'inverted look').toBe(true);
+    t.expect(s.shown, 'the values printed by the sliders').toBe('2.20,40%,130%,92');
     return reloadWith(t, s);
   }
   const s = now();
@@ -280,6 +286,27 @@ scenario('settings-persist', async (t) => {
   t.start({ seed: 65, god: true });
   t.freezeNight(); t.clearEnemies();
   g.player.locked = true;
+
+  // the mouse pushed away looks down when inverted, and up when not
+  const pitchAfterPush = () => {
+    const c = g.player.controls, was = c.isLocked, from = g.camera.rotation.x;
+    c.isLocked = true;
+    document.dispatchEvent(new MouseEvent('mousemove', { movementX: 0, movementY: -40, bubbles: true }));
+    c.isLocked = was;
+    return g.camera.rotation.x - from;
+  };
+  t.expect(pitchAfterPush(), 'the pitch after a push of the mouse, inverted').toBeLessThan(-0.01);
+  document.querySelector('[data-invert="false"]').click();
+  t.expect(pitchAfterPush(), 'the pitch after a push of the mouse, not inverted').toBeGreaterThan(0.01);
+
+  // a catch scene has its own lens and gives the chosen one back
+  g.flow.catches.begin({ type: 'peal', x: g.camera.position.x, z: g.camera.position.z - 3 }, () => {});
+  t.step(1);
+  g.flow.retry();
+  t.expect(g.camera.fov, 'the field of view after a catch and a retry').toBe(92);
+  t.freezeNight(); t.clearEnemies();
+  for (let i = 0; i < 600 && g.hud.cardUp(); i++) t.step(1 / 60);
+
   t.keyDown('ControlLeft'); t.step(0.2);
   t.expect(g.player.crouching, 'crouching on Ctrl, chosen').toBe(true);
   t.keyUp('ControlLeft'); t.step(0.2);
@@ -429,6 +456,51 @@ scenario('pause-menu', async (t) => {
   t.expect(st.pills, 'pills after RESTART NIGHT').toBe(1);
   t.expect(g.hud.cardKind(), 'the card after RESTART NIGHT').toBe('night');
   t.expect(g.flow.save.data.stats.deaths, 'deaths after a restart').toBe(0);
+});
+
+// The raised phone fills the middle of the screen, so the notices stay off it,
+// and nothing of the HUD shows through the pause menu or the mouse gate.
+scenario('notices-off-the-phone', async (t) => {
+  noTransitions();
+  const g = t.start({ seed: 68, god: true });
+  t.freezeNight(); t.clearEnemies();
+  const phoneLeft = () => {
+    const v = g.camera.position.clone(), box = [];
+    g.camera.updateMatrixWorld(true);
+    for (const x of [-1, 1]) for (const y of [-1, 1]) {
+      v.set(x * 0.1, y * 0.17, 0).applyMatrix4(g.phone.group.matrixWorld).project(g.camera);
+      box.push((v.x + 1) / 2 * innerWidth);
+    }
+    return Math.min(...box);
+  };
+  for (let i = 0; i < 600 && g.hud.cardUp(); i++) t.step(1 / 60);
+  t.pressKey('Tab');
+  t.step(1.5);
+  g.hud.clearNotices();
+  g.hud.toast('Flashlight dead. F loads a spare (2 left)');
+  g.hud.message('A line that the phone turns into a notice');
+  t.step(0.1);
+  const right = Math.max(...[...document.querySelectorAll('.toast')].map((n) => n.getBoundingClientRect().right));
+  t.info('edges', { noticesRight: Math.round(right), phoneLeft: Math.round(phoneLeft()), width: innerWidth });
+  t.expect(document.querySelectorAll('.toast').length, 'notices up').toBe(2);
+  // the runner's own window is too small for both, so there only the side is checked
+  if (innerWidth >= 1000) t.expect(right, 'the right edge of the notices, against the phone').toBeLessThan(phoneLeft());
+  else t.expect(getComputedStyle($('toasts')).alignItems, 'the notices hang on the left').toBe('flex-start');
+  t.pressKey('Tab');
+  t.step(1);
+
+  g.hud.message('A line low on the screen', 30);
+  t.step(0.1);
+  const seen = () => ['subtitle', 'toasts', 'hudTop', 'reticle'].filter((id) => getComputedStyle($(id)).visibility !== 'hidden').join();
+  t.expect(seen(), 'on screen while playing').toBe('subtitle,toasts,hudTop,reticle');
+  g.flow.pause();
+  t.expect(seen(), 'on screen behind the pause menu').toBe('');
+  g.flow.resume();
+  t.step(0.1);
+  g.hud.showGate('Click to resume');
+  t.expect(seen(), 'on screen behind the mouse gate').toBe('');
+  g.hud.hideGate();
+  t.expect(seen(), 'on screen again').toBe('subtitle,toasts,hudTop,reticle');
 });
 
 // ------------------------------------------------------------- loading gate
