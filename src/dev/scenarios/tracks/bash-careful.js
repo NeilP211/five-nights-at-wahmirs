@@ -115,7 +115,7 @@ scenario('careful-hidden-is-hidden', (t) => {
   const e = t.spawn('cumshas', -0.2, -21.6);      // in the hall, a wall between
   until(t, () => { e.pos.x = -0.2; e.pos.z = -21.6; return false; }, 20);
   t.info('said', said);
-  t.expect(said.filter((s) => /find a place to hide/i.test(s)).length, 'orders to hide while hidden').toBe(0);
+  t.expect(said.filter((s) => /has your scent|then hide|place to hide/i.test(s)).length, 'orders to hide while hidden').toBe(0);
 });
 
 // Night 3: the crosshair is on the cellar key, the errand, and E offers the shotgun.

@@ -96,9 +96,9 @@ export class Phone {
   }
 
   // a Cumbert message; corrupt=true means Sickle spoofed it (Cumbert rings the
-  // chime, so nothing sounds here)
+  // chime, so nothing sounds here). A line said again moves to the top.
   setMessage(text, corrupt = false) {
-    this.messages.unshift({ text, corrupt });
+    this.messages = [{ text, corrupt }, ...this.messages.filter((m) => m.text !== text)];
     this.messages.length = Math.min(3, this.messages.length);
   }
 

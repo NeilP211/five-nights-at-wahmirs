@@ -4,6 +4,7 @@
 // no keys of its own: flow.js turns key presses into actions (core/input.js)
 // and calls setHeld(), tryInteract() and toggleFlashlight().
 
+import { FINAL_NIGHT } from './core/nights2.js';
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { canTake, gateOpens } from './core/nights.js';
@@ -249,7 +250,7 @@ export class Player {
       } else {
         this.world.toggleDoor(d);   // the bars shake in their chain
         this.audio && this.audio.door(false, 'locked');
-        this.hud && this.hud.message(st.items.cellarKey ? 'The cellar key turns, but the gate will not give. Not tonight.' : 'The gate is chained and locked. It needs the cellar key.');
+        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? 'The key turns, but the gate holds. It gives at five.' : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.');
       }
     } else if (it.type === 'hide') {
       this._enterHide(it.spot);

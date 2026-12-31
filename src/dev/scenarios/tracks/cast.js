@@ -448,6 +448,52 @@ scenario('cumbert-subtitles', (t) => {
   t.expect(chimes.length + pings.length, 'chimes, one per message').toBe(said.length);
 });
 
+// Cumshas sees the player while he is in the middle of a line: the warning goes up
+// at once, and the line it cut short comes back after it.
+scenario('cumbert-warns-at-once', (t) => {
+  const g = t.start({ seed: 44, god: true }), sub = document.getElementById('subtitle');
+  g.night.startNight(5); g.hud.hideNightCard(); t.clearEnemies();
+  t.step(1);
+  t.expect(sub.textContent.startsWith('Night five'), 'he is speaking').toBe(true);
+  t.place(0, -2, 0);
+  const e = t.spawn('cumshas', 0, -9), shown = [];
+  e.activate(); e.facing = 0;
+  let hunted = null, warned = null;
+  for (let s = 0; s < 20; s += 1 / 60) {
+    t.step(1 / 60);
+    if (e.hunting && hunted === null) hunted = s;
+    if (sub.textContent.startsWith('Cumshas has your scent') && warned === null) { warned = s; e.removeMe = true; }
+    if (shown[shown.length - 1] !== sub.textContent) shown.push(sub.textContent);
+  }
+  t.info('shown', shown.map((s) => s.slice(0, 24))); t.info('secsToTheWarning', +(warned - hunted).toFixed(2));
+  t.expect(hunted !== null && warned !== null, 'it hunts, and he says so').toBe(true);
+  t.expect(warned - hunted, 'seconds from the hunt to the warning').toBeLessThan(0.1);
+  t.expect(shown.slice(0, 3).map((s) => s.slice(0, 10)).join(' / '), 'what was on screen, in order').toBe('Night five / Cumshas ha / Night five');
+});
+
+// An answer to a key does not wait for Cumbert; two notices wait for each other;
+// and nothing that waited is left once the notices are cleared.
+scenario('subtitle-queue', (t) => {
+  const g = emptyHouse(t, 45), sub = document.getElementById('subtitle');
+  const on = () => (sub.classList.contains('show') ? sub.textContent : '');
+  g.cumbert.update = () => {};
+  g.hud.clearNotices();
+  g.hud.message('A long line', 8, { voice: true }); t.step(1);
+  g.hud.message('Locked', 2); g.hud.message('Locked', 2);
+  t.expect(on(), 'the answer').toBe('Locked');
+  g.hud.message('The house exhales', 3);
+  t.step(2.1);
+  t.expect(on(), 'then the line it pushed aside').toBe('A long line');
+  t.step(7.1);
+  t.expect(on(), 'then what came last').toBe('The house exhales');
+  t.step(3.1);
+  t.expect(on(), 'and nothing twice').toBe('');
+  g.hud.message('One', 5); g.hud.message('Two', 5); g.hud.clearNotices(); t.step(0.1);
+  t.expect(on(), 'cleared').toBe('');
+  t.step(6);
+  t.expect(on(), 'and none that waited').toBe('');
+});
+
 // ---------------------------------------------------------------- the phone
 
 scenario('phone-battery', (t) => {
@@ -471,7 +517,7 @@ scenario('phone-messages', (t) => {
   const lines = [
     'an old line that has scrolled away',
     'Raise your phone. TAB, or the right mouse. It is how you see them coming when the dark will not.',
-    'Cumshas has your scent. Light off. Find a place to hide, now.',
+    'Cumshas has your scent. Light off. Get out of its sight, then hide.',
     'Night three. Jeyan wakes - do not freeze when it rears back, step aside and it overshoots. The cellar key and a shotgun are behind the study door.',
   ];
   for (const l of lines) ph.setMessage(l);

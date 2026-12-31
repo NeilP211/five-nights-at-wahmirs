@@ -1,10 +1,11 @@
 // core/lessons.js - what Cumbert teaches and when. One thing at a time, and
 // only once the player needs it. No three.js, no DOM.
 //
-// A lesson: { id, nights, when(f), text, again, once }. It is said the first
+// A lesson: { id, nights, when(f), text, again, once, danger, clear }. It is said the first
 // time when(f) holds on one of its nights, in table order. `again`: said once
 // more every that many seconds for as long as it still holds, for the few things
 // a night cannot go on without. `once`: said once in a run, not after a retry.
+// `danger`: said at once, over anything else. `clear`: Sickle never garbles it.
 // The facts f, all of them plain values:
 //   t            seconds since the night began (cards and notes do not count)
 //   hour         the clock's 0 to 6
@@ -16,12 +17,18 @@
 //   door         a shut door that opens is in front of the player
 //   light        percent left in the flashlight, 0 when it is off
 //   sabotage     0 to 1, Sickle in the phone
+//   staticFor    seconds it has been in there without a break
 //   errandDone   tonight's errand is finished
 //   key          the key tonight is about is in the player's hand
 //   hidden       the player is in a hiding spot
+//   hiddenFor    seconds the player has been in there
 
-const PEAL_CLOSE = 7;        // meters: about to come into the ward's reach
+const ON_MAP = 17;           // meters the phone's map shows (RADAR_RANGE in phone.js)
+const PEAL_CLOSE = 7;        // about to come into the ward's reach
 const JEYAN_CLOSE = 13;
+
+// the small hours of a night whose errand is done, with nothing at the player's heels
+const quietAt = (hour) => (f) => f.errandDone && !f.hunted && f.hour >= hour && f.hour < hour + 0.8;
 
 export const LESSONS = [
   // ---- before anything else: the way out is open
@@ -33,14 +40,24 @@ export const LESSONS = [
 
   // ---- Night 1: the phone, Peal, the pointer, doors, the light, hiding
   {
+    id: 'hunted', nights: [1], once: true, danger: true,
+    when: (f) => f.hunted && !f.hidden,
+    text: 'Something has seen you. Do not stand and look at it. Run with Shift, shut a door between you, and get out of its sight.',
+  },
+  {
     id: 'phone', nights: [1], again: 16,
     when: (f) => f.t > 2 && !f.phoneRaised,
-    text: 'Raise your phone: Tab, or the right mouse. Walk slowly while it is up.',
+    text: 'Raise your phone: Tab, or the right mouse. You walk slowly while it is up.',
+  },
+  {
+    id: 'map', nights: [1], once: true,
+    when: (f) => f.phoneRaised,
+    text: 'Good. That map shows what moves near you. You are the mark in the middle. Keep an eye on it, and listen for a bell.',
   },
   {
     id: 'peal', nights: [1], once: true,
-    when: (f) => f.phoneRaised,
-    text: 'Good. That map shows what moves near you. The pale ringed dot is Peal. It walks through walls, and only the phone sees it. Listen for its bell.',
+    when: (f) => f.phoneRaised && f.peal < ON_MAP,
+    text: 'The pale ringed dot on your map is Peal. It walks through walls, and only the phone sees it. That bell is Peal too.',
   },
   {
     id: 'ward', nights: [1], again: 12,
@@ -48,9 +65,14 @@ export const LESSONS = [
     text: 'The bell is close. Phone up, wait one breath, then the left mouse. That is a ward. It throws Peal back.',
   },
   {
+    id: 'comeOut', nights: [1], again: 60,
+    when: (f) => f.phoneRaised && !f.wards && f.hiddenFor > 20,
+    text: 'Peal will not come to you in there. Step out with E, let the bell come close, and ward it. Then you can hide.',
+  },
+  {
     id: 'pointer', nights: [1],
     when: (f) => f.wards > 0 && !f.errandDone,
-    text: 'It will be back, so ward it again when the bell quickens. Now find my note. The arrow at the edge of your screen points to it.',
+    text: 'It will be back. Ward it again when the bell quickens. Now find my note: Tab puts the phone away, and the arrow at the edge of your screen points to it.',
   },
   {
     id: 'door', nights: [1], once: true,
@@ -63,46 +85,82 @@ export const LESSONS = [
     text: 'F turns your light off and on. It shows you the room, and it shows the room you. When the cell dies, F loads a spare.',
   },
   {
-    id: 'hunted', nights: [1], once: true,
-    when: (f) => f.hunted && !f.hidden,
-    text: 'Something has seen you. Do not stand and look at it. Run with Shift, shut a door between you, and get out of its sight.',
-  },
-  {
     id: 'hide', nights: [1],
     when: (f) => f.errandDone,
-    text: 'That is all I needed. Now last until six. When something comes, get in a wardrobe or under a bed with E, before it sees you do it.',
+    text: 'That is all I needed. Now last until six. Most rooms have a wardrobe you can get into with E. Do it before anything sees you.',
+  },
+
+  // ---- the small hours of the first three nights: not advice, only company
+  {
+    id: 'bedtime', nights: [1], when: quietAt(3),
+    text: 'Three. This was the hour the five of us went to bed. I still count the doors closing.',
+  },
+  {
+    id: 'doorway', nights: [1], when: quietAt(4.6),
+    text: 'Jeyan used to stand in a doorway all night so the little ones could sleep. You will meet it. Remember that it was kind.',
+  },
+  {
+    id: 'channel', nights: [2], when: quietAt(3),
+    text: 'Sickle ran every wire in this house. It carried my voice from room to room, clean as water. Now it only interrupts.',
+  },
+  {
+    id: 'table', nights: [2], when: quietAt(4.6),
+    text: 'I was at the table when the sweets went round. I said no. I did not tell the others to. That is the part I keep.',
+  },
+  {
+    id: 'looking', nights: [3], when: quietAt(3),
+    text: 'I do not think they hunt because they are hungry. I think they are looking for each other, and they find you.',
+  },
+  {
+    id: 'company', nights: [3], when: quietAt(4.6),
+    text: 'It has been a long time since anyone was on this line with me. You need not say anything. It is nearly light.',
   },
 
   // ---- the later nights: each new creature, when it is there
   {
-    id: 'sickle', nights: [2, 3, 4, 5], again: 25,
+    id: 'sickle', nights: [2, 3, 4, 5], once: true, clear: true,
     when: (f) => f.sabotage > 0.5,
     text: 'That static is Sickle. The map lies while it is in there. Phone up, then R. It takes three seconds.',
   },
   {
-    id: 'tall', nights: [2], once: true,
-    when: (f) => f.tall < Infinity,
-    text: 'You hear whispering? It is behind you. Turn round and look at it. It cannot bear that.',
+    id: 'static', nights: [2, 3, 4, 5], again: 60, clear: true,
+    when: (f) => f.staticFor > 25,
+    text: 'Sickle is still in your phone. Raise it and press R when you have three quiet seconds.',
+  },
+  {
+    id: 'tallOne', nights: [2], once: true,
+    when: (f) => f.t > 2,
+    text: 'There is a tall one in here tonight. It only comes while you look away. If you hear whispering, turn and face it, and it is gone.',
+  },
+  {
+    id: 'tall', nights: [2], once: true, danger: true,
+    when: (f) => f.tall < Infinity && !f.hidden,
+    text: 'It is behind you. Turn round and look at it.',
+  },
+  {
+    id: 'taken', nights: [3], once: true,
+    when: (f) => f.t > 2,
+    text: 'Not the wardrobe beside the clock in the parlor. Something got in there before you. If E does not offer to hide you, keep away from it.',
   },
   {
     id: 'kitchen', nights: [2],
     when: (f) => f.key,
-    text: 'You have it. I felt the kitchen wake when you picked it up. Go by the back hall, and stay out of sight until six.',
+    text: 'You have it. I felt the kitchen wake when you picked it up. Keep away from there. The bed and the wardrobe in the master bedroom will both hide you.',
   },
   {
-    id: 'jeyan', nights: [3, 4, 5], once: true,
-    when: (f) => f.jeyan < JEYAN_CLOSE,
-    text: 'That is Jeyan. When it roars and stomps it has chosen its line. Step to the side, not back.',
+    id: 'jeyan', nights: [3, 4, 5], once: true, danger: true,
+    when: (f) => f.jeyan < JEYAN_CLOSE && !f.hidden,
+    text: 'That is Jeyan. When it roars and stomps it has chosen its line: step to the side, not back. It sees all round it. You cannot creep past.',
   },
   {
     id: 'changed', nights: [3],
     when: (f) => f.errandDone,
-    text: 'The house knows what you took. It is moving things. Do not trust the way you came. Hide until six.',
+    text: 'The house knows what you took. It is moving things. Do not trust the way you came. Hide, but never long in one place.',
   },
   {
     id: 'cumshas', nights: [4],
     when: (f) => f.hour >= 1,
-    text: 'One in the morning. Cumshas is awake. It follows light and sound. When you feel the cold, put the light out and hide.',
+    text: 'One in the morning. Cumshas is awake. It follows light and sound. When your heart starts to pound, put the light out and hide.',
   },
   {
     id: 'turned', nights: [4],
@@ -143,10 +201,11 @@ export class Teacher {
     for (const l of this.lessons) if (!l.once) this.said.delete(l.id);
   }
 
-  next(night, f) {
+  // dangerOnly: he is speaking already, and only danger may cut in.
+  next(night, f, dangerOnly = false) {
     if (this.cut) return null;
     for (const l of this.lessons) {
-      if (!l.nights.includes(night) || !l.when(f)) continue;
+      if ((dangerOnly && !l.danger) || !l.nights.includes(night) || !l.when(f)) continue;
       if (this.said.has(l.id) && !(l.again && f.t - this.said.get(l.id) >= l.again)) continue;
       this.said.set(l.id, f.t);
       if (l.id === LAST_WORDS) this.cut = true;

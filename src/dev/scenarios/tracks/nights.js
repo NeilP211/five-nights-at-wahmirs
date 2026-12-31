@@ -704,8 +704,9 @@ scenario('nights-tutorial', (t) => {
   t.expect(!!heard('The bell is close'), 'the ward is taught before the phone is up').toBe(false);
   t.expect(line(), 'the objective').toBe('Raise your phone: Tab or right mouse');
 
-  t.pressKey('Tab'); rest(12);
+  t.pressKey('Tab'); rest(22);
   t.expect(!!heard('Good. That map'), 'the map is explained once the phone is up').toBe(true);
+  t.expect(!!heard('The pale ringed dot'), 'and the dot on it').toBe(true);
   t.expect(!!heard('The bell is close'), 'the ward is taught with Peal close by').toBe(true);
   t.expect(line(), 'the next objective').toBe(NIGHTS[1].errand[1].line);
   g.phone.ward(); rest(0.2);
@@ -715,6 +716,17 @@ scenario('nights-tutorial', (t) => {
   t.expect(!!heard('It will be back'), 'the pointer is taught after the ward').toBe(true);
   t.expect($('objPointer').classList.contains('show') || $('objMarker').classList.contains('show'), 'something on screen points at the note').toBe(true);
 
+  // at a shut door, with nobody else about yet: what the first ward let in stays where it is for now
+  const door = g.world.doors.find((d) => d.id === 'dining'), by = t.standNear(bot.find('door:dining'));
+  for (const e of g.enemies.enemies) if (e.type === 'shambler') e.sleepT = 40;
+  for (let s = 0; s < 30 && Math.hypot(by.x - bot.pos.x, by.z - bot.pos.z) > 0.6; s += DT) bot.walk(by.x, by.z);
+  bot.hold();
+  if (!door.closed) g.world.closeDoor(door);
+  t.place(by.x, by.z, by.yaw);
+  t.expect(!!heard('E opens a door'), 'doors are taught before he is at one').toBe(false);
+  for (let s = 0; s < 12 && !heard('E opens a door'); s += DT) bot.tick();
+  t.expect(!!heard('E opens a door') && door.closed && g.player.nearInteract?.door === door, 'doors are taught in front of a shut one').toBe(true);
+
   bot.style = BRISK;
   bot.use(1, bot.find('note:dining'));
   t.expect(g.story.isOpen(), 'the note opens').toBe(true);
@@ -723,13 +735,10 @@ scenario('nights-tutorial', (t) => {
   t.expect(!!heard('That is all I needed'), 'then hiding').toBe(true);
   t.expect(line(), 'and the objective').toBe('Survive until 6 AM');
   bot.arm(1);
-  const shut = t.standNear(bot.find('door:kitchen'));      // the nearest hiding place is in this very room: past a shut door first
-  bot.goTo(1, shut.x, shut.z); bot.rest(8);
   bot.hide(1, () => false);
   t.expect(g.night.ending, 'the night of somebody who did as he was told').toBe('dawn');
-  t.expect(!!heard('E opens a door'), 'doors are taught at one of them').toBe(true);
-  // never two at once
-  const gaps = said.slice(1).map((s, i) => s.at - said[i].at);
+  // never two at once, but for a word of danger, which cuts in
+  const gaps = said.slice(1).map((s, i) => (s.text.startsWith('Something has seen you') ? Infinity : s.at - said[i].at));
   t.info('said', said.map((s) => `${s.at} ${s.text.slice(0, 22)}`)); t.info('leastGapSecs', +Math.min(...gaps).toFixed(1));
   t.expect(Math.min(...gaps), 'the least time between two lines').toBeGreaterThan(3.9);
   t.expect($('cardLines').textContent, "his morning line, on the dawn card").toBe('Cumbert' + NIGHTS[1].dawn);

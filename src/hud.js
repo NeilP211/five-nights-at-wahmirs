@@ -11,7 +11,8 @@
 //   hud.showDeathCard({ creature, how, title, tip, also, stats })
 //   hud.setCover(alpha, color) / setBlood(k)   what a catch scene draws over the picture
 //   hud.toast(text, seconds)                   a short notice, top centre
-//   hud.message(text, seconds)                 a subtitle, bottom centre
+//   hud.message(text, seconds, { voice, urgent })  a subtitle, bottom centre; one at a time, the rest wait
+//   hud.speaking()                             a subtitle is up
 //   hud.phonePip(on)                           Cumbert has sent a line not yet seen
 //   hud.cardUp() / hud.nightCardUp()           a card is on screen: the night waits
 
@@ -25,7 +26,7 @@ const NEAR = 2.2;            // meters: this close, the interact prompt takes ov
 const CAUGHT_BY = {
   cumshas: {
     title: 'Cumshas found you',
-    tip: 'It hunts what it sees and hears. When the cold comes, turn the light off, crouch, and get into a wardrobe or under a bed before it reaches the room.',
+    tip: 'It hunts what it sees and hears. When your heart pounds and you hear it breathe, turn the light off, crouch, and get into a wardrobe or under the bed before it reaches the room.',
   },
   jeyan: {
     title: 'Jeyan ran you down',
@@ -45,7 +46,7 @@ const CAUGHT_BY = {
   },
   screamer: {
     title: 'A screamer caught you',
-    tip: 'It sprints, but it is frail: one shot or one swing of the axe stops it. Give closed wardrobes a wide berth.',
+    tip: 'It sprints, but it is frail: one shot or one swing of the axe stops it. It waits in the wardrobe beside the clock in the parlor: leave that one alone.',
   },
   stalker: {
     title: 'The tall one took you',
@@ -112,6 +113,8 @@ export class HUD {
     this.blood = $('bloodVignette');
 
     this._shown = {};            // last value written to each readout, so the DOM is only touched on a change
+    this._line = null;           // the subtitle on screen: { text, dur, voice, urgent }
+    this._lines = [];            // the ones waiting for it to be read
     this._msgTimer = 0;
     this._toasts = [];           // { el, text, t }
     this._objText = '';
@@ -413,14 +416,41 @@ export class HUD {
   }
 
   // a subtitle low on the screen (pickup lines, Cumbert with the phone down).
-  // With the phone up it becomes a toast, clear of the phone.
-  message(text, dur = 4.2) {
+  // With the phone up it becomes a toast, clear of the phone. Lines wait for one
+  // another, but two kinds go up at once: an urgent one, and an answer to
+  // something the player did while Cumbert (voice) is talking. The line they push
+  // aside comes back after them.
+  message(text, dur = 4.2, { voice = false, urgent = false } = {}) {
     if (!text) return;
     if (this._mode === 'phone') { this.toast(text, dur); return; }
-    this.subtitle.textContent = text;
-    this.subtitle.classList.add('show');
-    this._msgTimer = dur;
+    const line = { text, dur, voice, urgent }, on = this._msgTimer > 0 ? this._line : null;
+    if (on && on.text === text) { this._msgTimer = dur; return; }
+    if (on && !urgent && (voice || !on.voice || on.urgent)) {
+      if (!this._lines.some((l) => l.text === text)) this._lines.push(line);
+      return;
+    }
+    if (on && this._msgTimer > 1) this._lines.unshift({ ...on, dur: Math.max(2.5, this._msgTimer) });
+    this._showLine(line);
   }
+
+  _showLine(line) {
+    this._line = line;
+    this._msgTimer = line.dur;
+    this.subtitle.textContent = line.text;
+    this.subtitle.classList.add('show');
+  }
+
+  // the line on screen has been up long enough
+  _nextLine() {
+    this.subtitle.classList.remove('show');
+    while (this._lines.length && !(this._msgTimer > 0)) {
+      const line = this._lines.shift();
+      if (this._mode !== 'phone') this._showLine(line);
+      else if (!line.voice) this.toast(line.text, line.dur);   // what Cumbert says is on the phone already
+    }
+  }
+
+  speaking() { return this._msgTimer > 0; }
 
   // a short notice under the objective
   toast(text, dur = TOAST_SECS) {
@@ -437,6 +467,7 @@ export class HUD {
   clearNotices() {
     for (const t of this._toasts.splice(0)) t.el.remove();
     this.subtitle.classList.remove('show');
+    this._lines.length = 0;
     this._msgTimer = 0;
   }
 
@@ -487,7 +518,8 @@ export class HUD {
 
     // timers: nothing runs out behind the pause menu or a note
     if (mode === 'paused' || mode === 'reading') return;
-    if (this._msgTimer > 0) { this._msgTimer -= dt; if (this._msgTimer <= 0) this.subtitle.classList.remove('show'); }
+    if (state.dead || state.caught) this._lines.length = 0;
+    if (this._msgTimer > 0) { this._msgTimer -= dt; if (this._msgTimer <= 0) this._nextLine(); }
     for (const t of this._toasts) { t.t -= dt; if (t.t <= 0.4) t.el.classList.add('out'); }
     while (this._toasts.length && this._toasts[0].t <= 0) this._toasts.shift().el.remove();
     if (this._cardKind && !this._cardButtons) {

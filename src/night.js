@@ -134,10 +134,9 @@ export class NightManager {
   keyInHand() { return !!this.state.items[TONIGHTS_KEY[this.state.night]]; }
 
   // The player's hands: what E was pressed on, for what leaves no trace of
-  // tonight in the state: a letter read again, and the key tried in the gate,
-  // which also has something to say about the time.
+  // tonight in the state: a letter read again, and the key tried in the gate.
   _watchHands() {
-    const { player, state, hud } = this, tryInteract = player.tryInteract.bind(player);
+    const { player, state } = this, tryInteract = player.tryInteract.bind(player);
     player.tryInteract = () => {
       const it = player.hidden ? null : player.nearInteract;
       if (it && it.taken) return;   // E twice in one slow frame: it is in the pocket already
@@ -146,7 +145,6 @@ export class NightManager {
       if (it.type === 'note' && it.noteId === 'study') this.tonight.letterRead = true;
       if (it.type !== 'gate' || !state.items.cellarKey || !it.door.locked) return;
       this.tonight.gateTried = true;
-      if (state.night === FINAL_NIGHT) hud.message('The key turns, but the gate holds. It gives at five.');
     };
   }
 
