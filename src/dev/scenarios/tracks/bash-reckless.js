@@ -153,7 +153,9 @@ scenario('reckless-peal-only-on-the-phone', async (t) => {
     t.expect(/only the phone (can )?sees? it/i.test(says), `${who} says that only the phone sees it`).toBe(false);
     t.expect(/your eyes .*until it is almost on you|your eyes .*only when it is almost on you/i.test(says), `${who} says when the eye can find it`).toBe(true);
   }
+  g.night.active = true;                    // a frozen night cannot be retried, and the dead see nothing move
   g.flow.retry(); g.hud.hideCard(); g.night.active = false; g.enemies.clearAll();
+  t.expect(g.state.dead, 'dead after the retry').toBe(false);
   t.place(0, -2, 0);
   t.step(1);
   const peal = t.spawn('peal', 0, -6);
