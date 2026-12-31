@@ -162,7 +162,8 @@ scenario('rooms-b-nothing-floats', async (t) => {
   let rested = 0, stood = 0, hung = 0;
   for (const room of MINE) {
     const R = g.world.dressing.rooms[room], rect = ROOMS[room];
-    for (const p of placed(g, room)) {
+    const all = placed(g, room);
+    for (const p of all) {
       const { r, box: b } = p, on = r.item.on || 'floor';
       if (p.line || r.item.corner) continue;                       // cables and pipes run where they are told, cobwebs sit in corners
       if (r.base) {
@@ -188,8 +189,13 @@ scenario('rooms-b-nothing-floats', async (t) => {
         if (b.max.y < H - 0.03) t.fail(`${room}: ${p.what} hangs ${(H - b.max.y).toFixed(3)} m below the ceiling with nothing holding it`);
       } else if (on === 'wall') {
         hung++;
-        const off = Math.min(b.min.x - (rect.x0 + WT / 2), rect.x1 - WT / 2 - b.max.x, b.min.z - (rect.z0 + WT / 2), rect.z1 - WT / 2 - b.max.z);
-        if (off > 0.05) t.fail(`${room}: ${p.what} hangs ${off.toFixed(3)} m off its wall`);
+        const reach = (q) => [q.min.x - (rect.x0 + WT / 2), rect.x1 - WT / 2 - q.max.x, q.min.z - (rect.z0 + WT / 2), rect.z1 - WT / 2 - q.max.z];
+        const off = Math.min(...reach(b));
+        if (off <= 0.05) continue;
+        // or it hangs over something that is itself on that wall (the cloth over the cabinet door)
+        const side = reach(b).indexOf(off), deep = (q) => [q.max.x - (rect.x0 + WT / 2), rect.x1 - WT / 2 - q.min.x, q.max.z - (rect.z0 + WT / 2), rect.z1 - WT / 2 - q.min.z][side];
+        const held = all.some((o) => o !== p && (o.r.item.on === 'wall') && reach(o.box)[side] <= 0.05 && o.box.intersectsBox(b.clone().expandByScalar(0.12)) && deep(o.box) > off - 0.12);
+        if (!held) t.fail(`${room}: ${p.what} hangs ${off.toFixed(3)} m off its wall`);
       }
     }
   }
@@ -290,6 +296,8 @@ scenario('rooms-b-draw-calls', async (t) => {
   const w = g.world, info = g.renderer.info;
   if (w.dressing.hidden) { t.info('note', 'software renderer: the furniture is not drawn, nothing measured'); return; }
   g.state.flashlightOn = true; g.state.battery = 100;
+  // the ally's ghost would walk into a view and be counted with the furniture
+  g.cumbert.flush(); g.cumbert._appear = false; g.cumbert._tutStep = 99;
   const measure = async (x, z, yaw) => {
     t.place(x, z, yaw);
     t.step(0.05);

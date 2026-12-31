@@ -29,9 +29,10 @@ export default {
 
     // ---- what is under the sheet (gone on the last run, leaving a smear to the door)
     { kit: 'sheetedBody', at: [-5.3, -14.3], rot: 20, seed: 5, when: 'unchanged', expose: 'kitchenBody' },
-    { kit: 'stain', kind: 'water', at: [-5.75, -13.95], size: [2.7, 2.3], seed: 13, tint: 0x8a1410, opacity: 0.9 },
+    { kit: 'stain', y: 0.006, kind: 'water', at: [-5.75, -13.95], size: [2.7, 2.3], seed: 13, tint: 0x8a1410, opacity: 0.9 },
+    { kit: 'floorPool', at: [-6.0, -13.8], rot: 25, opts: { rx: 0.95, rz: 0.62, seed: 13 } },
     { pickup: 'ammo', amount: 6, at: [-6.55, -13.55], rot: 80 },
-    { kit: 'stain', kind: 'drag', at: [-6.7, -15.3], rot: 48, size: [1.2, 2.7], seed: 99, tint: 0xa01810, opacity: 0.95, when: 'changed' },
+    { kit: 'stain', y: 0.006, kind: 'drag', at: [-6.7, -15.3], rot: 48, size: [1.2, 2.7], seed: 99, tint: 0xa01810, opacity: 0.95, when: 'changed' },
 
     // ---- the long table in the west half, under the pot rack
     { id: 'worktable', model: 'painted_wooden_table', at: [-10.6, -13.3], scale: 0.9 },
@@ -83,7 +84,7 @@ export default {
     { kit: 'kitchenStrings', on: 'wall', wall: 'n', at: -11.9, y: 2.25, opts: { width: 2.4, seed: 6 } },
 
     // ---- decay
-    { kit: 'stain', kind: 'water', at: [-9.3, -13.9], size: [2.8, 2.4], seed: 11, opacity: 0.55 },
+    { kit: 'stain', y: 0.006, kind: 'water', at: [-9.3, -13.9], size: [2.8, 2.4], seed: 11, opacity: 0.55 },
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 'n', at: -11.6, y: 1.5, size: [2.0, 2.4], seed: 6, opacity: 0.6 },
     { kit: 'stain', kind: 'water', on: 'ceiling', at: [-7.0, -11.6], drop: 0.004, size: [2.4, 2.0], seed: 15, opacity: 0.7 },
     { model: 'street_rat', at: [-3.0, -16.3], rot: 300 },

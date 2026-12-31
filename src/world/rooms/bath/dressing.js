@@ -29,6 +29,7 @@ export default {
     // ---- west wall: the basin with its cabinet, the high-tank toilet behind its screen
     { id: 'sink', model: 'hero_pedestal_sink', wall: 'w', at: -11.3 },
     { kit: 'medicineCabinet', on: 'wall', wall: 'w', at: -11.3, y: 1.68 },
+    { kit: 'hangingSheet', on: 'wall', wall: 'w', at: -11.31, y: 1.3, gap: 0.4, rot: 16, opts: { width: 0.64, height: 0.78, seed: 3 } },   // somebody covered the glass
     { model: 'hero_toilet', wall: 'w', at: -14.75, collide: [0.55, 0.45] },
     { kit: 'bathScreen', at: [3.2, -13.85], rot: 4, collide: true },
     { model: 'wooden_bucket_02', at: [2.7, -12.75], collide: false },
@@ -46,11 +47,13 @@ export default {
     { model: 'jug_01', on: 'cabinet', at: [-0.1, 0.1], rot: 140 },
 
     // ---- what the floor remembers: dragged in from the door, walked out wet
-    { kit: 'stain', kind: 'drag', at: [6.15, -11.6], rot: -4, size: [1.2, 3.2], seed: 21, tint: 0x8a1410, opacity: 0.85 },
-    { kit: 'stain', kind: 'water', at: [6.5, -13.7], size: [4.2, 3.2], seed: 16, tint: 0x30362c, opacity: 0.8 },
-    { kit: 'stain', kind: 'footprints', at: [7.75, -12.55], rot: 200, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
-    { kit: 'stain', kind: 'footprints', at: [7.5, -11.65], rot: 188, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
-    { kit: 'stain', kind: 'footprints', at: [7.15, -10.75], rot: 160, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
+    { kit: 'stain', y: 0.006, kind: 'drag', at: [6.15, -11.6], rot: -4, size: [1.2, 3.2], seed: 21, tint: 0x8a1410, opacity: 0.85 },
+    { kit: 'stain', y: 0.006, kind: 'water', at: [6.5, -13.7], size: [4.2, 3.2], seed: 16, tint: 0x30362c, opacity: 0.8 },
+    { kit: 'floorPool', at: [6.55, -13.3], rot: 8, opts: { rx: 1.55, rz: 1.0, color: 0x10160f, seed: 5 } },
+    { kit: 'floorPool', at: [7.6, -12.2], rot: 40, opts: { rx: 0.5, rz: 0.3, color: 0x10160f, seed: 9 } },
+    { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.75, -12.55], rot: 200, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
+    { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.5, -11.65], rot: 188, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
+    { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.15, -10.75], rot: 160, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
 
     // ---- decay
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 'e', at: -14.6, y: 1.9, size: [2.2, 2.6], seed: 8, opacity: 0.6 },

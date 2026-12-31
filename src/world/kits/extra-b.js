@@ -43,6 +43,8 @@
 //   bathCells       a plank of glass wet cells wired in a row. opts: count
 //   bathPhone       a wall telephone, its earpiece off the hook and hanging by
 //                   its cord (origin: middle of its back, on the wall)
+//   floorPool       something spilt on the floor (blood by default), solid and a
+//                   little wet. opts: rx, rz (half sizes), color, seed
 
 import * as THREE from 'three';
 import { mergeSlots } from '../archkit.js';
@@ -492,8 +494,37 @@ function bathPhone() {
   return { slots: b.slots() };
 }
 
+// Something spilt and lying on the floor: a thin ragged-edged sheet of it, wet
+// enough to catch a lamp. Stain decals are dark on dark here; this is solid.
+// opts: rx, rz (half sizes), color, seed
+function floorPool(item) {
+  const o = item.opts || {}, rand = rng(o.seed || 2), rx = o.rx || 0.8, rz = o.rz || 0.6, n = 40;
+  const inner = new THREE.Color(o.color != null ? o.color : 0x300505), edge = inner.clone().multiplyScalar(0.55);
+  const pos = [0, 0.005, 0], uv = [0.5, 0.5], col = [inner.r, inner.g, inner.b], idx = [];
+  const p1 = rand() * TAU, p2 = rand() * TAU, p3 = rand() * TAU;
+  for (let ring = 1; ring <= 2; ring++) for (let i = 0; i < n; i++) {
+    const a = (i / n) * TAU, wob = 1 + 0.16 * Math.sin(a * 3 + p1) + 0.1 * Math.sin(a * 5 + p2) + 0.07 * Math.sin(a * 11 + p3), k = ring === 1 ? 0.82 : 1;
+    pos.push(Math.cos(a) * rx * wob * k, ring === 1 ? 0.005 : 0.0015, Math.sin(a) * rz * wob * k);
+    uv.push(0.5 + Math.cos(a) * 0.5 * k, 0.5 + Math.sin(a) * 0.5 * k);
+    const c = ring === 1 ? inner : edge;
+    col.push(c.r, c.g, c.b);
+  }
+  for (let i = 0; i < n; i++) {
+    const j = (i + 1) % n;
+    idx.push(0, 1 + j, 1 + i, 1 + i, 1 + j, 1 + n + j, 1 + i, 1 + n + j, 1 + n + i);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return { slots: { prop: g } };
+}
+
 export default {
   diningSetting, diningPlatter, diningPierGlass,
   kitchenHearth, kitchenSacks, kitchenShelf, kitchenStrings,
   bathCable, bathPipe, bathFuseBox, bathRadiator, bathCurtain, bathCells, bathPhone,
+  floorPool,
 };

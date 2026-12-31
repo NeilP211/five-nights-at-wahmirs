@@ -73,7 +73,7 @@ export default {
     { model: 'brass_vase_01', at: [-13.35, -9.05], collide: false },
 
     // ---- decay
-    { kit: 'stain', kind: 'water', at: [-11.2, -7.6], size: [2.4, 2.2], seed: 7, opacity: 0.6 },
+    { kit: 'stain', y: 0.006, kind: 'water', at: [-11.2, -7.6], size: [2.4, 2.2], seed: 7, opacity: 0.6 },
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 'n', at: -6.3, y: 1.9, size: [1.6, 2.2], seed: 2, opacity: 0.5 },
     { kit: 'stain', kind: 'water', on: 'ceiling', at: [-11.4, -3.9], drop: 0.004, size: [2.6, 2.2], seed: 4, opacity: 0.7 },
     { kit: 'fallenPlaster', at: [-11.4, -3.9], rot: 40, opts: { width: 1.2, height: 3.29, ceiling: true, seed: 17 } },
