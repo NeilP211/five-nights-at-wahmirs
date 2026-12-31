@@ -17,6 +17,7 @@ const RADIUS = 0.34;
 const WALK = 2.7, SPRINT = 4.7, CROUCH_SPD = 1.45;
 const SPAWN_YAW = 0;         // from the front door, looking down the hall
 const HIDE_REACH = 1.6;      // meters from a hiding spot's way in
+const AIMED = 0.3;           // meters off the line of sight within which an item counts as aimed at
 const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
 const LOW_LIGHT = 20;        // percent of a cell left when the HUD warns (the beam starts to sag there)
 
@@ -129,7 +130,8 @@ export class Player {
   // ------------------------------------------------------------- interaction
   // What E would act on: the thing the player is facing. Everything in reach is
   // scored by how squarely it is faced first and how near it is second, so a
-  // wardrobe behind the player never takes a door's prompt. An open door is the
+  // wardrobe behind the player never takes a door's prompt; an item or a note right
+  // under the middle of the view beats its neighbours. An open door is the
   // last choice: E shuts the one in front of the player when nothing else is
   // there, but it only gets a prompt when its leaf is faced (_promptFor).
   _scanInteract() {
@@ -142,10 +144,17 @@ export class Player {
     };
     let best = null, bestScore = -Infinity;
     this._facesLeaf = null;
+    // 0 to 2: how near the middle of the view, up and down as well, passes to a thing in plain sight
+    const aimed = ({ x, y, z }) => {
+      const dx = x - camPos.x, dy = y - camPos.y, dz = z - camPos.z, along = dx * fx + dy * this._fwd.y + dz * fz;
+      const off = Math.sqrt(Math.max(0, dx * dx + dy * dy + dz * dz - along * along));
+      return along > 0 && off < AIMED && this.world.los(camPos.x, camPos.z, x, z) ? 2 * (1 - off / AIMED) : 0;
+    };
     const offer = (candidate, dist, range, face) => {
       if (dist > range) return;
       if (face < FACING && dist > 0.9) return;   // must be faced, unless the player stands on it
-      const score = face * 2 - dist / range;
+      const small = candidate.type === 'pickup' || candidate.type === 'note';
+      const score = face * 2 - dist / range + (small ? aimed(candidate.pos) : 0);
       if (score > bestScore) { bestScore = score; best = candidate; }
     };
     // pickups / notes / doors / gate
