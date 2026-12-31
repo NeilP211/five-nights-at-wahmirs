@@ -102,7 +102,28 @@ scenario('shooter-sleeping-cumshas', async (t) => {
   t.step(6);
   t.info('sixSecondsLater', { state: e.actor.state, sleepT: String(e.sleepT), stagger: e.stagger });
   t.expect(e.actor.state === 'stunned', 'still roaring six seconds after one bullet, asleep').toBe(false);
+  // nor may a blast be saved up for when it wakes: it runs now or not at all
+  t.clearEnemies();
+  const f = t.spawn('cumshas', 0, -9);
+  f.sleepT = Infinity;
+  g.weapons.select('shotgun'); t.step(1);
+  shootAt(g, f.pos.x, 1.4, f.pos.z);
+  t.step(6);
+  t.expect(f.sleepT > 0 ? f.fleeT : 0, 'seconds of flight waiting for a Cumshas that is still asleep').toBe(0);
 });
+
+// a point 0.3 m up on a leg as it is drawn: the middle can be the gap between the two
+function shinOf(g, e, out) {
+  const meshes = [], ray = new g.THREE.Raycaster(), eye = g.camera.position;
+  e.group.updateMatrixWorld(true);
+  e.actor.root.traverse((o) => { if (o.isMesh && o.visible) { if (o.isSkinnedMesh) o.boundingSphere = null; meshes.push(o); } });
+  for (let x = -0.6; x <= 0.6; x += 0.04) {
+    out.set(e.pos.x + x, 0.3, e.pos.z);
+    ray.set(eye, out.clone().sub(eye).normalize());
+    if (ray.intersectObjects(meshes, false).length) return;
+  }
+  throw new Error(`no leg found on ${e.type}`);
+}
 
 // A shot in the face is a hit, on every one of them, near and far.
 scenario('shooter-headshots-count', async (t) => {
@@ -118,7 +139,7 @@ scenario('shooter-headshots-count', async (t) => {
     e.takeDamage = () => { hit++; };
     const at = new g.THREE.Vector3();
     e.actor.face(at);
-    if (part === 'shin') at.set(e.pos.x, 0.3, e.pos.z);
+    if (part === 'shin') shinOf(g, e, at);
     shootAt(g, at.x, at.y, at.z);
     if (!hit) missed.push(`${type} ${part} at ${d} m (y ${at.y.toFixed(2)})`);
     t.step(0.6);
@@ -201,12 +222,15 @@ scenario('shooter-no-shot-before-the-gun-is-up', (t) => {
   t.expect(was - g.state.ammo.pistol, 'rounds fired by a pistol that is not in the hand yet').toBe(0);
 });
 
-// what audio.playAt is asked for while fn runs
+// what the audio engine is asked for in the world while fn runs, by name
 function soundsDuring(g, fn) {
-  const names = [], was = g.audio.playAt;
-  g.audio.playAt = function (name, ...a) { names.push(name); return was.call(this, name, ...a); };
+  const names = [], was = {};
+  for (const k of ['playAt', 'play', 'stinger', 'shriek', 'jeyanRoar']) {
+    was[k] = g.audio[k];
+    g.audio[k] = function (...a) { names.push(typeof a[0] === 'string' ? a[0] : k); return was[k].apply(this, a); };
+  }
   fn();
-  g.audio.playAt = was;
+  Object.assign(g.audio, was);
   return names;
 }
 
@@ -237,12 +261,13 @@ scenario('shooter-bullets-land-somewhere', (t) => {
 });
 
 // The E prompt does not lie over the middle of the raised phone, where the radar is.
-scenario('shooter-prompt-clear-of-the-radar', (t) => {
+scenario('shooter-prompt-clear-of-the-radar', async (t) => {
   const g = armed(t, 912);
   const it = g.world.interactables.find((i) => i.item === 'pills'), s = t.standNear(it);
   t.place(s.x, s.z, s.yaw);
   t.step(0.5);
   g.phone.raise(); t.step(1);
+  await new Promise((r) => setTimeout(r, 600));   // the prompt fades on the wall clock
   const el = document.getElementById('interactPrompt'), css = getComputedStyle(el), r = el.getBoundingClientRect();
   const c = new g.THREE.Vector3();
   g.camera.updateMatrixWorld(true);
@@ -253,8 +278,65 @@ scenario('shooter-prompt-clear-of-the-radar', (t) => {
     const px = (c.x + 1) / 2 * innerWidth, py = (1 - c.y) / 2 * innerHeight;
     x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
   }
-  const shown = css.display !== 'none' && css.visibility !== 'hidden' && /show|on/.test(el.className);
+  const shown = css.display !== 'none' && css.visibility !== 'hidden' && +css.opacity > 0.1;
   const over = r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0;
   t.info('prompt', { text: el.innerText, cls: el.className, shown, over });
   t.expect(shown && over, 'the prompt covers the phone screen').toBe(false);
+});
+
+// Pellets spread: a blast does less from across the hall than from close by, and
+// does not stop dead at some distance.
+scenario('shooter-shotgun-falls-off', (t) => {
+  const g = armed(t, 913, 'shotgun'), hits = {};
+  t.place(0, 0, 0);
+  for (const d of [2, 12, 17]) {
+    t.clearEnemies();
+    const e = still(t, 'shambler', 0, -d);
+    t.step(1);
+    let n = 0;
+    e.takeDamage = () => { n++; };
+    for (let i = 0; i < 20; i++) {
+      g.state.ammo.shotgun = 5; g.weapons.cd = g.weapons.reloadT = 0;
+      shootAt(g, e.pos.x, 1.3, e.pos.z);
+    }
+    hits[d] = n / 20;
+  }
+  t.info('pelletsOf8', hits);
+  t.expect(hits[12], 'pellets of 8 that land at 12 m').toBeLessThan(hits[2]);
+  t.expect(hits[17], 'pellets of 8 that land at 17 m').toBeGreaterThan(0);
+});
+
+// She comes out of the parlor wardrobe, so its doors are open once she is out.
+scenario('shooter-wardrobe-opens', (t) => {
+  const g = armed(t, 914), wd = g.world.parlorWardrobe, doors = [];
+  wd.traverse((o) => { if (/^door_(left|right)$/.test(o.name)) doors.push(o); });
+  t.expect(doors.length, 'doors on the parlor wardrobe').toBe(2);
+  const shut = doors.map((d) => d.rotation.y);
+  const e = t.spawn('screamer', wd.position.x, wd.position.z);
+  e.hideIn(wd);
+  t.place(e.doorstep.x + Math.sin(wd.rotation.y) * 1.6, e.doorstep.z + Math.cos(wd.rotation.y) * 1.6);
+  t.step(0.5);
+  t.expect(e.group.visible, 'she is out').toBe(true);
+  const swung = Math.max(...doors.map((d, i) => Math.abs(d.rotation.y - shut[i])));
+  t.expect(swung, 'radians the widest door has swung').toBeGreaterThan(0.5);
+});
+
+// The page asks for nothing that is not there: a browser fetches /favicon.ico by itself
+// unless the page names an icon.
+scenario('shooter-page-has-an-icon', async (t) => {
+  const named = document.querySelector('link[rel~="icon"]');
+  t.expect(!!named || (await fetch('/favicon.ico')).ok, 'an icon the browser can load').toBe(true);
+});
+
+// The figure that stands in the hall for a moment is a stalker, and a stalker
+// that is shot vanishes: it must not stand there taking bullets.
+scenario('shooter-figure-vanishes-when-shot', (t) => {
+  const g = armed(t, 915), f = g.enemies.director.figure(0, -12);
+  t.step(0.8);
+  g.state.ammo.pistol = 9;
+  t.expect(f.opacity, 'how solid it stands there').toBeGreaterThan(0.7);
+  shootAt(g, f.pos.x, 1.3, f.pos.z);
+  t.expect(g.state.ammo.pistol, 'rounds left after the shot').toBe(8);
+  t.step(0.6);
+  t.expect(f.opacity, 'how solid it still is 0.6 s after it was shot').toBeLessThan(0.4);
 });
