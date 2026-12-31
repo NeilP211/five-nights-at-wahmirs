@@ -62,8 +62,9 @@ export class Player {
     this.hidden = false;
     this.hideSpot = null;
     this.foundT = 0; this.foundHow = '';   // seconds left of FOUND_SECS, and why they were found: 'seen' going in, or 'looked' for
+    this.foundIn = null;         // the hiding spot that was: no way back into it for as long as foundT runs
     this.lookedIn = null;        // the hiding spot somebody has just looked inside (enemies/director.js)
-    this.finder = null;          // the creature that knows which hiding place they are in (enemies/base.js)
+    this.finder = null;          // the creature whose turn it is while they hide: whoever strikes them in there (enemies/base.js)
     this.closeBy = 0;            // 0 to 1: how near the nearest creature is to the hiding place (enemies/base.js)
     this._lightWas = null;       // the flashlight, on or off, before it was put out to hide
     this.nearInteract = null;
@@ -121,7 +122,7 @@ export class Player {
     const st = this.state;
     if (st.dead || this.invuln > 0 || this.godMode) return;
     st.damage(amount);
-    if (this.hidden) { this.foundT = FOUND_SECS; this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
+    if (this.hidden) { this.foundT = FOUND_SECS; this.foundIn = this.hideSpot; this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
     this.lastHurt = fromPos ? { x: fromPos.x, z: fromPos.z } : null;   // the death card names what stood there
     this.damageFlash = Math.min(1, this.damageFlash + amount / 35);
     this.invuln = 0.55;
@@ -183,6 +184,7 @@ export class Player {
     }
     // hiding spots: reached from their way in, faced where they are
     for (const hs of this.world.hidingSpots) {
+      if (this.foundT > 0 && hs === this.foundIn) continue;   // just dragged out of it
       const dist = Math.hypot(hs.enter.x - camPos.x, hs.enter.z - camPos.z);
       offer({ type: 'hide', spot: hs, pos: hs.enter }, dist, HIDE_REACH, facing(hs.pos.x, hs.pos.z));
     }
@@ -231,7 +233,7 @@ export class Player {
         } else {
           this.world.toggleDoor(d);   // a locked door only rattles in its frame
           this.audio && this.audio.door(false, 'locked');
-          this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? `Locked. It needs the ${ITEM_NAMES[d.lockedBy] || 'right key'}.` : d.sealed ? 'Nailed shut. It will not open.' : 'It will not open.'));
+          this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? `Locked. It needs the ${ITEM_NAMES[d.lockedBy] || 'right key'}.` : d.sealed ? 'Nailed shut. It will not open.' : 'It will not open.'), undefined, { answer: true });
         }
       } else {
         const opening = d.closed;   // E shuts an open door again
@@ -250,7 +252,7 @@ export class Player {
       } else {
         this.world.toggleDoor(d);   // the bars shake in their chain
         this.audio && this.audio.door(false, 'locked');
-        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? 'The key turns, but the gate holds. It gives at five.' : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.');
+        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? 'The key turns, but the gate holds. It gives at five.' : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.', undefined, { answer: true });
       }
     } else if (it.type === 'hide') {
       this._enterHide(it.spot);
@@ -291,7 +293,7 @@ export class Player {
     this._lightWas = this.state.flashlightOn;
     this.state.flashlightOn = false;
     const { low } = this.hiding.place;
-    this.hud && this.hud.message(low ? 'You slide underneath. Hold your breath.' : 'You pull the doors to. A crack of the room is left.');
+    this.hud && this.hud.message(low ? 'You slide underneath. Hold your breath.' : 'You pull the doors to. A crack of the room is left.', undefined, { answer: true });
     if (!this.audio) return;
     if (low) this.audio.footstep('wood', 0.5); else this.audio.door(false);
     this.audio.muffle(low ? 0.55 : 1);

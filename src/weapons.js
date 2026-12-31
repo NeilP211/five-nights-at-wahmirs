@@ -107,10 +107,13 @@ export class Weapons {
     this.kick = this._kickTo = 0;
     this._pendingMeleeHit = null;
     this._readyAt = {};        // when a gun that was put away right after a shot may fire again
-    this._clicked = false;     // the trigger was pulled before the gun was back up
+    this._clicked = false;     // the trigger was pulled before the gun was back up and ready
     this.muzzle.intensity = 0;
     this._show();
   }
+
+  // the game stops: a click that waits for the gun is not a click for later
+  letGo() { this._clicked = false; }
 
   _show() {
     const out = this.away < 1 && !this.state.hidden;
@@ -125,7 +128,7 @@ export class Weapons {
       const hint = w === 'melee' ? 'No melee yet. The fire axe is in the kitchen.'
         : w === 'shotgun' ? 'No shotgun yet. It is behind the study door.'
         : 'No pistol yet. Find one in the house.';
-      this.hud && this.hud.message(hint, 2.5);
+      this.hud && this.hud.message(hint, 2.5, { answer: true });
       return;
     }
     this.state.currentWeapon = w;
@@ -138,7 +141,7 @@ export class Weapons {
     // whatever the last one was in the middle of is dropped
     this.reloadT = this.pairT = 0;
     this.audio && this.audio.stopReload();
-    this._owed = false;
+    this._owed = this._clicked = false;
     this._pendingMeleeHit = null;
     this.cd = Math.max(STOW + 0.2, (this._readyAt[key] || 0) - this.time);   // changing hands and back does not skip the gap after a shot
     this.audio && this.audio.click();
@@ -161,10 +164,10 @@ export class Weapons {
 
   fire() {
     if (this.reloadT > 0) return;
-    if (this.away > UP) { this._clicked = !this.state.phoneUp; return; }   // not up yet: update() fires it when it is
+    if (this.away > UP) { this._clicked = !this.state.phoneUp; return; }   // not up yet: update() fires it when it is, and ready
     if (this.cd > 0) return;
     const w = this.state.currentWeapon;
-    if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6); this.cd = 0.3; return; }
+    if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6, { answer: true }); this.cd = 0.3; return; }
     this.camera.getWorldDirection(this._dir);
     if (w === 'melee') return this._melee();
 
@@ -240,6 +243,7 @@ export class Weapons {
 
   update(dt) {
     const st = this.state;
+    if (st.mode !== 'playing') this._clicked = false;         // the phone is going up, a note is open, a card came
     if (st.reading) return;                                   // the note is in the player's hands
     if (modelKey(st.currentWeapon) !== this.want) this.sync();   // changed behind our back (a restored night)
     this.time += dt;
@@ -281,8 +285,7 @@ export class Weapons {
     }
 
     this._move(dt);
-    if (st.phoneUp || st.hidden) this._clicked = false;
-    else if (this._clicked && this.away <= UP) { this._clicked = false; this.fire(); }
+    if (this._clicked && this.away <= UP && this.cd <= 0) { this._clicked = false; this.fire(); }
     this._show();
     const torch = this.player && this.player.flash;
     if (torch) VM.spill(torch.light.intensity / torch.baseIntensity);
@@ -300,6 +303,7 @@ export class Weapons {
 
     // out of the picture while the phone is up; hidden, at once
     const hiding = st.hidden || !!(player && player.hiding && player.hiding.phase);   // in a hiding place, or on the way in or out
+    if (hiding) this._clicked = false;
     this.away = hiding ? 1 : clamp(this.away + (st.phoneUp ? dt : -dt) / 0.24, 0, 1);
 
     this.drawT += dt;

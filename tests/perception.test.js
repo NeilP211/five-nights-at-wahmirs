@@ -171,3 +171,13 @@ test('with a wall between them nothing it does starts from sight', () => {
     assert.notEqual(h.mode, 'hunt');
   }
 });
+
+test('a crouched player\'s light leads nobody to them over furniture that hides them, only to the wall it reaches', () => {
+  const light = { x: 0, z: 0, dx: 0, dz: 1, range: 22, cos: 0.82, spot: { x: 0, z: 9 } };
+  const overTheChair = (ax, az, bx, bz, low) => !low;       // higher than the light held down there, lower than one held standing
+  const ahead = { x: 0, z: 6, facing: Math.PI }, turned = { x: 0, z: 6, facing: 0 };
+  const goal = (eye, more) => { const h = new Hunter(); h.sense(DT, eye, { player: at(0, 0, { lit: true, ...more }), light, los: overTheChair }); return h.mode === 'patrol' ? null : h.goal; };
+  assert.deepEqual(goal(ahead), { x: 0, z: 0 }, 'standing');
+  assert.equal(goal(ahead, { crouched: true }), null);
+  assert.deepEqual(goal(turned, { crouched: true }), { x: 0, z: 9 }, 'the lit wall is still noticed');
+});

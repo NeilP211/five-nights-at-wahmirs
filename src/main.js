@@ -39,6 +39,7 @@ const enemies = new EnemyManager(world, audio);
 const weapons = new Weapons({ camera, state, audio, hud, world, enemies, player });
 const phone = new Phone(camera, { state, audio, enemies, world });
 phone.onWard = () => enemies.wardPeal();   // ward pulse flings Peal back
+phone.onRebootCut = () => hud.toast('The power died before the reboot was done. Put the phone away to charge it, then press R again.', 7);
 const cumbert = new Cumbert(scene, camera, { phone, audio, state, world });
 const night = new NightManager({ state, world, enemies, hud, cumbert, phone, player, camera, audio });
 
@@ -89,7 +90,7 @@ function tick(dt) {
   if (active) {
     player.update(dt);
     const enemyPositions = enemies.positions();
-    world.update(dt, { time: t, cameraPos: camera.position, enemyPositions });
+    world.update(dt, { time: t, cameraPos: camera.position, enemyPositions, awake: enemies.awake() });
     // one frame context for every system (Cumbert used to get one without
     // playerPos and threw every frame once Cumshas walked: the Night 4 freeze)
     const ctx = { dt, time: t, camera, playerPos: camera.position, player, world, state, audio, hud, phone, enemies, night };

@@ -158,8 +158,11 @@ export class Phone {
     }
     if (this._wardFlash > 0) this._wardFlash -= dt;
 
-    // reboot countdown clears Sickle's sabotage
-    if (this.rebooting && live) {
+    // reboot countdown clears Sickle's sabotage; without power it stops, and has cleared nothing
+    if (this.rebooting && live && st.phoneBattery <= 0) {
+      this.rebooting = false;
+      this.onRebootCut && this.onRebootCut();
+    } else if (this.rebooting && live) {
       this.rebootT -= dt;
       if (this.rebootT <= 0) { this.rebooting = false; st.phoneSabotage = 0; this._fakeBlips.length = 0; this.audio && this.audio.phoneRebootDone && this.audio.phoneRebootDone(); }
     }

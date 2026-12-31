@@ -125,7 +125,8 @@ for (const type of TYPES) {
     const seen = watch(t, type, e);
     t.expect(others.pos.distanceTo(stood), 'meters another creature moved meanwhile').toBe(0);
     t.expect(st.battery, 'the battery meanwhile').toBe(battery);
-    t.expect($('cardTitle').textContent, 'the card names it').toBe(TITLES[type]);
+    // put down at arm's length, Jeyan swings: the card names the swing, not the charge
+    t.expect($('cardTitle').textContent, 'the card names it').toBe(type === 'jeyan' ? 'Jeyan beat you down' : TITLES[type]);
     const tip = $('cardLines').textContent;
     t.expect(tip.length, 'the tip, in characters').toBeGreaterThan(40);
     t.expect(g.flow.save.data.stats.deaths, 'deaths counted').toBe(1);

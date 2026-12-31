@@ -130,3 +130,15 @@ test('in the small hours of Nights 1 to 3 he has a word, once the errand is done
     assert.equal(id(c, n, { ...f, hour: 5 }), null);
   }
 });
+
+test('crouching behind furniture is taught once, on Night 2, when the kitchen wakes and nothing is at the heels yet', () => {
+  const c = new Teacher(), f = { key: true, t: 60 };
+  id(c, 2);
+  assert.equal(id(c, 2), null, 'not before the key is taken');
+  assert.equal(id(c, 2, { ...f, hunted: true }), 'kitchen');
+  assert.equal(id(c, 2, { ...f, hunted: true }), null, 'not in the middle of a chase');
+  assert.equal(id(c, 2, f), 'cover');
+  c.beginNight();
+  assert.equal(id(c, 2, f), 'kitchen');
+  assert.equal(id(c, 2, f), null, 'not again after a retry');
+});

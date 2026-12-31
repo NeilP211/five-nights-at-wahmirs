@@ -148,6 +148,11 @@ export const LESSONS = [
     text: 'You have it. I felt the kitchen wake when you picked it up. Keep away from there. The bed and the wardrobe in the master bedroom will both hide you.',
   },
   {
+    id: 'cover', nights: [2], once: true,
+    when: (f) => f.key && !f.hunted,
+    text: 'No time to hide? Put your light out and crouch, with C, behind an armchair or the piano. They will not see you over it. A table is too low.',
+  },
+  {
     id: 'jeyan', nights: [3, 4, 5], once: true, danger: true,
     when: (f) => f.jeyan < JEYAN_CLOSE && !f.hidden,
     text: 'That is Jeyan. When it roars and stomps it has chosen its line: step to the side, not back. It sees all round it. You cannot creep past.',

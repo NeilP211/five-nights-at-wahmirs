@@ -320,7 +320,8 @@ export class Hiding {
     this.phase = ''; this.place = null;
     this.t = 0;                  // 0 to 1 along the way in or out; seconds in there
     this.from = null;            // where the player stood: { p }
-    this._places = new Map();
+    // all of them now, so what they are made of is warmed behind the loading screen
+    this._places = new Map(world.hidingSpots.map((spot) => [spot, new HidingPlace(world, spot)]));
     this._a = { p: new THREE.Vector3(), yaw: 0, pitch: 0 };   // where this leg of the way began
     this._breath = 0; this._lift = 0;
   }
@@ -336,7 +337,6 @@ export class Hiding {
 
   enter(spot) {
     if (this.phase || !spot) return false;
-    if (!this._places.has(spot)) this._places.set(spot, new HidingPlace(this.world, spot));
     this.place = this._places.get(spot);
     this.place.stir(0, true);
     this._begin('in');

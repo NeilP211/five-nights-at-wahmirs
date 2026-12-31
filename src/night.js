@@ -181,7 +181,7 @@ export class NightManager {
 
     const st = this.state;
     if (st.phoneUp) this.tonight.phoneRaised = true;
-    if (this._rebooting && !this.phone.rebooting) this.tonight.rebooted = true;
+    if (this._rebooting && !this.phone.rebooting && this.phone.rebootT <= 0) this.tonight.rebooted = true;
     this._rebooting = this.phone.rebooting;
     this.clock.update(dt);
 

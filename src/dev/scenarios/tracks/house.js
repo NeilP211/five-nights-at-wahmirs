@@ -374,6 +374,7 @@ import { loading } from '../../../loading.js';
 import { textureStats } from '../../../assets.js';
 import { LINKS, DOORS, doorSpecs } from '../../../world/layout.js';
 import { KEY_NIGHT } from '../../../core/nights.js';
+import { restoreWorld } from '../../../worldstate.js';
 import { doorClearances, overlap } from '../../../world/placement.js';
 
 // the house with nobody in it, god mode on, every model in
@@ -435,6 +436,7 @@ scenario('dress-pickups-reachable', async (t) => {
     t.expect(!!it.taken, `${label(it)}: taken a night early`).toBeFalsy();
     if (g.story.isOpen()) g.story.hide();             // E read the note beside it instead
     g.state.night = night;
+    restoreWorld(w, g.state);                         // a night start puts the key in the room
     use(it);
   };
 
@@ -442,6 +444,7 @@ scenario('dress-pickups-reachable', async (t) => {
   for (const it of things.filter((i) => !inStudy(i) && !KEY_NIGHT[i.item])) use(it);
   key(things.find((i) => i.item === 'studyKey'));
   t.expect(t.standNear(things.find((i) => i.item === 'cellarKey')), 'a way to the cellar key while the study is locked').toBe(null);
+  g.state.doorsUnlocked.add('study');                 // as the key does it, so the next night start leaves it open
   w.unlock('study');
   t.step(1);
   for (const it of things.filter((i) => inStudy(i) && !KEY_NIGHT[i.item])) use(it);

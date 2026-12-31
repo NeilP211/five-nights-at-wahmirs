@@ -87,9 +87,11 @@ export class Cumbert {
     // long enough to read; the next line waits for this one
     const secs = Math.max(4, 1.5 + text.length * 0.045);
     this._cooldown = secs + 0.3;
-    // with the phone down the line is a subtitle, and the hud points at the phone
+    // with the phone down the line is a subtitle, and the hud points at the phone;
+    // a phone that is up but dark (no power, or a reboot when it cannot wait) gets it beside it
+    const dark = this.state.phoneBattery <= 0 || (urgent && this.phone.rebooting);
+    if (!this.phone.up || dark) ctx.hud.message(text, secs, { voice: true, urgent });
     if (!this.phone.up) {
-      ctx.hud.message(text, secs, { voice: true, urgent });
       this._unseen = true;
       if (ctx.hud.phonePip) ctx.hud.phonePip(true);
     }

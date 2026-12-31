@@ -235,12 +235,13 @@ export function updateDoors(world, dt, ctx) {
     d.rattle = Math.max(0, d.rattle - dt);
     pose(d, d.rattle > 0 ? Math.sin(d.rattle * 55) * 0.012 * (d.rattle / RATTLE_SECS) : 0);
   }
-  // unlocked doors open on their own when a creature is close
-  if (ctx.enemyPositions) {
+  // unlocked doors open on their own when a creature that is up and about is close
+  const near = ctx.awake || ctx.enemyPositions;
+  if (near) {
     for (const d of world.doors) {
       if (d.locked || d.sealed || !d.closed) continue;
       const dx = (d.isH ? d.c : d.fixed), dz = (d.isH ? d.fixed : d.c);
-      for (const ep of ctx.enemyPositions) {
+      for (const ep of near) {
         if ((ep.x - dx) ** 2 + (ep.z - dz) ** 2 < 2.2 * 2.2) { openDoor(d); break; }
       }
     }
