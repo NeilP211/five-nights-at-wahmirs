@@ -17,6 +17,7 @@
 //   light        percent left in the flashlight, 0 when it is off
 //   sabotage     0 to 1, Sickle in the phone
 //   errandDone   tonight's errand is finished
+//   key          the key tonight is about is in the player's hand
 //   hidden       the player is in a hiding spot
 
 const PEAL_CLOSE = 7;        // meters: about to come into the ward's reach
@@ -80,7 +81,7 @@ export const LESSONS = [
   },
   {
     id: 'kitchen', nights: [2],
-    when: (f) => f.errandDone,
+    when: (f) => f.key,
     text: 'You have it. I felt the kitchen wake when you picked it up. Go by the back hall, and stay out of sight until six.',
   },
   {

@@ -27,9 +27,9 @@ const start = (n, extra) => factsOf(freshSnapshot(n), extra);
 // tonight's changes once the errand is done
 const ERRAND = {
   1: { phoneRaised: true, pealWards: 1, notesRead: ['dining'] },
-  2: { items: { studyKey: true } },
+  2: { items: { studyKey: true }, rebooted: true },
   3: { items: { studyKey: true, cellarKey: true }, doorsUnlocked: ['study'] },
-  4: { gateTried: true },
+  4: { letterRead: true, gateTried: true },
   5: { doorsUnlocked: ['study', 'gate'], descended: true },
 };
 
@@ -76,16 +76,25 @@ test('reading the note first does not skip the phone lesson', () => {
   assert.equal(p.done, false);
 });
 
+test('every errand has more than one step', () => {
+  for (const n of ALL) assert.ok(NIGHTS[n].errand.length > 1, `night ${n}`);
+});
+
 test('nights 2, 3 and 4 step through their errands', () => {
   assert.equal(objectiveFor(2, start(2), clockAt(2, 0)).target, 'pickup:studyKey');
+  assert.equal(errandProgress(2, start(2, { items: { studyKey: true } })).step.id, 'reboot', 'the key alone is not enough');
+  assert.equal(errandProgress(2, start(2, { rebooted: true })).step.id, 'studyKey', 'nor is the reboot');
   assert.equal(errandProgress(2, start(2, ERRAND[2])).done, true);
 
   assert.equal(objectiveFor(3, start(3), clockAt(3, 0)).target, 'door:study');
   assert.equal(objectiveFor(3, start(3, { doorsUnlocked: ['study'] }), clockAt(3, 0)).target, 'pickup:cellarKey');
   assert.equal(errandProgress(3, start(3, ERRAND[3])).done, true);
 
-  assert.equal(objectiveFor(4, start(4), clockAt(4, 0)).target, 'gate');
-  assert.equal(errandProgress(4, start(4, { gateTried: true, items: {} })).done, false, 'rattling the gate without the key');
+  assert.equal(objectiveFor(4, start(4), clockAt(4, 0)).target, 'note:study');
+  assert.equal(objectiveFor(4, start(4, { notesRead: ['dining', 'study'] }), clockAt(4, 0)).target, 'note:study', 'read on another night');
+  assert.equal(objectiveFor(4, start(4, { letterRead: true }), clockAt(4, 0)).target, 'gate');
+  assert.equal(errandProgress(4, start(4, { gateTried: true })).step.id, 'letter', 'the gate first: the letter is still to do');
+  assert.equal(errandProgress(4, start(4, { ...ERRAND[4], items: {} })).done, false, 'rattling the gate without the key');
   assert.equal(errandProgress(4, start(4, ERRAND[4])).done, true);
 });
 

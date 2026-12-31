@@ -5,6 +5,8 @@
 // The rules read one plain facts object:
 //   phoneRaised    the phone has been up tonight
 //   pealWards      wards tonight that actually pushed Peal back
+//   rebooted       the phone was rebooted tonight with Sickle in it
+//   letterRead     Cumbert's letter in the study was read tonight
 //   gateTried      the cellar key was tried in the gate tonight
 //   descended      the player is on the cellar stairs
 //   notesRead      note ids (Set or array)
@@ -12,13 +14,13 @@
 //   doorsUnlocked  door ids (Set or array)
 //   hour           0 to 6; objectiveFor and outcomeAt take it from the clock
 //   dead           caught, so the night cannot end any other way
-// Start every night, retry and replay with the first four from newNightFacts().
+// Start every night, retry and replay with the first six from newNightFacts().
 
 export const FINAL_NIGHT = 5;
 export const GATE_HOUR = 5;   // the cellar gate gives at 5 AM of the final night
 
 export function newNightFacts() {
-  return { phoneRaised: false, pealWards: 0, gateTried: false, descended: false };
+  return { phoneRaised: false, pealWards: 0, rebooted: false, letterRead: false, gateTried: false, descended: false };
 }
 
 const has = (list, id) => !!list && (list instanceof Set ? list.has(id) : list.includes(id));
@@ -45,11 +47,12 @@ export const NIGHTS = {
   2: {
     hourSecs: 50,
     spawn: { room: 'foyer', yaw: 0 },
-    sub: 'Find the study key.',
+    sub: 'Find the study key. Clear the static.',
     intro: 'Night two. Sickle is in the signal now. When your screen turns to static, reboot it with R. The study key is on the dresser in the master bedroom.',
     dawn: 'You have the key. The study is off the back hall. Sleep first.',
     errand: [
       { id: 'studyKey', line: 'Take the study key from the master bedroom dresser', target: 'pickup:studyKey', done: (f) => !!f.items?.studyKey },
+      { id: 'reboot', line: 'When the phone fills with static: phone up, then R', target: null, done: (f) => !!f.rebooted },
     ],
   },
   3: {
@@ -66,10 +69,11 @@ export const NIGHTS = {
   4: {
     hourSecs: 60,
     spawn: { room: 'master', yaw: Math.PI },
-    sub: 'Try the key in the cellar gate.',
-    intro: 'Night four. Cumshas wakes at one. When the cold comes, kill your light, crouch and hide. Take the cellar key to the gate in the foyer.',
+    sub: 'Read my letter. Try the key in the gate.',
+    intro: 'Night four. Cumshas wakes at one. When the cold comes, kill your light, crouch and hide. My last letter is in the study. Read it, then try your key in the gate.',
     dawn: 'So it turns, but the gate holds. It gives at five in the morning, once. Tomorrow, then.',
     errand: [
+      { id: 'letter', line: "Read Cumbert's last letter in the study", target: 'note:study', done: (f) => !!f.letterRead },
       { id: 'tryGate', line: 'Try the cellar key in the gate in the foyer', target: 'gate', done: (f) => !!f.gateTried && !!f.items?.cellarKey },
     ],
   },

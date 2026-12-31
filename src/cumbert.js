@@ -105,13 +105,13 @@ export class Cumbert {
   // a new game, a continue or PLAY AGAIN: he teaches everything again
   newRun() {
     this.teacher.reset();
-    this.phone.messages.length = 0;
     this._newRun = true;
   }
 
   // 12 AM, also of a night played again (core/lessons.js says what is repeated)
   startNight(n) {
     this.flush();
+    this.phone.messages.length = 0;   // what he said last night, or on the last try, is not true at 12 AM
     this.teacher.beginNight();
     this._nightT = 0;
     if (n === 1 && this._newRun) this.startTutorial();
@@ -136,7 +136,7 @@ export class Cumbert {
       t: this._nightT, hour: night.hour, phoneRaised: night.phoneRaised, wards: night.pealWards,
       peal, jeyan, hunted, hidden: !!state.hidden, sabotage: state.phoneSabotage || 0,
       door: !!near && near.type === 'door' && near.door.closed && !near.door.locked && !near.door.sealed,
-      light: state.flashlightOn ? state.battery : 0, errandDone: ctx.night.errandDone(),
+      light: state.flashlightOn ? state.battery : 0, errandDone: ctx.night.errandDone(), key: ctx.night.keyInHand(),
     };
   }
 

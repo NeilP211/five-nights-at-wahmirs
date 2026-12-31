@@ -5,7 +5,7 @@ import { LESSONS, LAST_WORDS, Teacher } from '../src/core/lessons.js';
 
 const calm = {
   t: 10, hour: 0, phoneRaised: false, wards: 0, peal: 40, jeyan: Infinity, hunted: false, door: false,
-  light: 100, sabotage: 0, errandDone: false, hidden: false,
+  light: 100, sabotage: 0, errandDone: false, key: false, hidden: false,
 };
 const id = (teacher, night, extra) => teacher.next(night, { ...calm, ...extra })?.id ?? null;
 
@@ -68,6 +68,7 @@ test('the later creatures are introduced when they are there', () => {
   const c = new Teacher();
   assert.equal(id(c, 2), null);
   assert.equal(id(c, 2, { sabotage: 0.6 }), 'sickle');
+  assert.equal(id(c, 2, { key: true }), 'kitchen', 'with the key taken, the reboot still to do or not');
   assert.equal(id(c, 3, { jeyan: 20 }), null);
   assert.equal(id(c, 3, { jeyan: 9 }), 'jeyan');
   assert.equal(id(c, 4, { hour: 0.9 }), null);

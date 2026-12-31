@@ -24,9 +24,11 @@ const REPLAY_SECS = 5;       // "The house keeps you"
 const LAMPS_OUT_SECS = 14;   // how long the lamps stay out when the breaker trips
 const CLOCK_AT = { x: -2.5, z: 0.9 };   // the grandfather clock in the foyer
 const FOYER_GATE = { x: 5.5, z: 3.5 };
+const LAST_STEPS_SECS = 8;   // Night 5: how long past six somebody beyond the gate has to get down the stairs
 const LURE_HOUR = 4.5;       // Night 5: Cumbert draws them off for the last half hour before the gate
 const HALL_LAMPS = [-9.6, -14.6];       // where along the hall a figure can be seen
 const CHANGED_FROM = 4;      // the first night that begins in the changed house
+const TONIGHTS_KEY = { 2: 'studyKey', 3: 'cellarKey' };
 
 export class NightManager {
   constructor(deps) {
@@ -42,7 +44,8 @@ export class NightManager {
     this.errandHour = null;     // when tonight's errand was finished
     this._figureSeen = false;
     this._fwd = new THREE.Vector3();
-    this._lamps = new Map();    // every lamp -> { on, base } as the house starts
+    this._lamps = new Map();    // every lamp -> { on, base, strength } as the house starts
+    this._knowLamps();
     this._watchHands();
   }
 
@@ -63,6 +66,8 @@ export class NightManager {
     this.tonight = newNightFacts();
     this.errandHour = null;
     this._wards0 = this.enemies.wards;
+    this._warded = this._keyed = this._rebooting = false;
+    this._lateT = 0;
     this._lampsT = 0;
     this._lured = false;
     this._eventHour = n > 1 && n < FINAL_NIGHT ? 2 + Math.floor(Math.random() * 3) : 0;   // one mishap, at 2, 3 or 4
@@ -70,7 +75,9 @@ export class NightManager {
 
     this._setHouse(n >= CHANGED_FROM);
     st.phoneSabotage = 0;
+    this.phone.rebooting = false;
     this.phone.lower();
+    this.hud.phonePip(false);
     this._placePlayer(def.spawn);
     st.health = st.maxHealth; st.stamina = 100; st.phoneBattery = 100; st.wardCharge = 100;
     st.flashlightOn = true;
@@ -100,7 +107,6 @@ export class NightManager {
   retryNight() {
     if (!this.active || !this.nightStart) return false;
     applySnapshot(this.state, this.nightStart);
-    restoreWorld(this.world, this.state);
     this.state.dead = false; this.state.caught = false;
     if (this.onRestore) this.onRestore();
     this.startNight(this.state.night);
@@ -124,14 +130,19 @@ export class NightManager {
 
   errandDone() { return errandProgress(this.state.night, this.facts()).done; }
 
-  // The player's hands: what E was pressed on. The gate is the one thing whose
-  // use leaves no trace in the state, and it has something to say about the time.
+  keyInHand() { return !!this.state.items[TONIGHTS_KEY[this.state.night]]; }
+
+  // The player's hands: what E was pressed on, for what leaves no trace of
+  // tonight in the state: a letter read again, and the key tried in the gate,
+  // which also has something to say about the time.
   _watchHands() {
     const { player, state, hud } = this, tryInteract = player.tryInteract.bind(player);
     player.tryInteract = () => {
       const it = player.hidden ? null : player.nearInteract;
       tryInteract();
-      if (!this.active || !it || it.type !== 'gate' || !state.items.cellarKey || !it.door.locked) return;
+      if (!this.active || !it) return;
+      if (it.type === 'note' && it.noteId === 'study') this.tonight.letterRead = true;
+      if (it.type !== 'gate' || !state.items.cellarKey || !it.door.locked) return;
       this.tonight.gateTried = true;
       if (state.night === FINAL_NIGHT) hud.message('The key turns, but the gate holds. It gives at five.');
     };
@@ -140,7 +151,8 @@ export class NightManager {
   // keep the locks, the objective, the clock on the HUD and the phone's header true
   _sync() {
     const st = this.state, n = st.night, facts = this.facts();
-    holdGate(n === FINAL_NIGHT && !canDescend(n, this.clock.hour));
+    // shut to somebody struck down this very frame as well: a run never ends both ways
+    holdGate(facts.dead || (n === FINAL_NIGHT && !canDescend(n, this.clock.hour)));
     const study = this.world.doors.find((d) => d.id === 'study');
     if (study && study.locked) {
       const early = st.items.studyKey && !studyOpens(n, st.items);   // then its own key is no use to it
@@ -167,23 +179,27 @@ export class NightManager {
 
     const st = this.state;
     if (st.phoneUp) this.tonight.phoneRaised = true;
+    if (this._rebooting && !this.phone.rebooting) this.tonight.rebooted = true;
+    this._rebooting = this.phone.rebooting;
     this.clock.update(dt);
 
     const facts = this.facts();
-    if (facts.pealWards) this.enemies.director.moment('ward');   // only the first one finds anybody waiting
+    if (facts.pealWards && !this._warded) { this._warded = true; this.enemies.director.moment('ward'); }
+    if (this.keyInHand() && !this._keyed) { this._keyed = true; this._onKey(); }
     if (this.errandHour === null && errandProgress(st.night, facts).done) this._onErrand();
     this.enemies.director.update(dt, ctx, { wards: facts.pealWards });
     this._beats(dt);
     this._sync();
 
     const outcome = outcomeAt(st.night, facts, this.clock);
-    if ((outcome === 'dawn' || outcome === 'replay') && !this._onTheWayOut()) this._endNight(outcome);
+    if ((outcome === 'dawn' || outcome === 'replay') && !this._onTheWayOut(dt)) this._endNight(outcome);
   }
 
-  // Six strikes with the gate open and the player already past it: let them go down.
-  _onTheWayOut() {
+  // Six strikes with the gate open and the player already past it: a few seconds to go down.
+  _onTheWayOut(dt) {
     const p = this.camera.position;
-    return this.state.night === FINAL_NIGHT && this.state.doorsUnlocked.has('gate') && this.world.roomAt(p.x, p.z) === 'stair';
+    this._lateT += dt;
+    return this._lateT < LAST_STEPS_SECS && this.state.night === FINAL_NIGHT && this.state.doorsUnlocked.has('gate') && this.world.roomAt(p.x, p.z) === 'stair';
   }
 
   _endNight(outcome) {
@@ -233,15 +249,17 @@ export class NightManager {
 
   // the last step of tonight's errand is done
   _onErrand() {
-    const n = this.state.night;
     this.errandHour = this.clock.hour;
     this.hud.toast('Errand done');
-    if (n === 2) {
-      this.enemies.director.moment('key');
-      this.audio.stinger('reveal');
-      const { x, z } = this.world.roomCenter('kitchen');
-      this.audio.playAt('shamblerAlert', x, 1.4, z);
-    } else if (n === 3) this._houseChanges();
+  }
+
+  // the key tonight is about was taken: on Night 2 the kitchen wakes, on Night 3 the whole house
+  _onKey() {
+    if (this.state.night === 3) { this._houseChanges(); return; }
+    this.enemies.director.moment('key');
+    this.audio.stinger('reveal');
+    const { x, z } = this.world.roomCenter('kitchen');
+    this.audio.playAt('shamblerAlert', x, 1.4, z);
   }
 
   _beats(dt) {
@@ -340,17 +358,25 @@ export class NightManager {
   // remember how each lamp starts, before anything here touches it (one or two are
   // only built once the furniture they stand on is there)
   _knowLamps() {
-    for (const lamp of this.world.lights) if (!this._lamps.has(lamp)) this._lamps.set(lamp, { on: lamp.on, base: lamp.base });
+    for (const lamp of this.world.lights) if (!this._lamps.has(lamp)) this._lamps.set(lamp, { on: lamp.on, base: lamp.base, strength: lamp.def.strength });
   }
 
   _restoreLamps() {
     this._knowLamps();
-    for (const [lamp, { on, base }] of this._lamps) { if (lamp.base !== base) lamp.base = base; lamp.on = on; }
+    for (const [lamp, { on, base, strength }] of this._lamps) {
+      if (lamp.base !== base) lamp.base = base;
+      lamp.handle.setStrength(strength);   // setting its base may have turned it up
+      lamp.on = on;
+    }
     if (this.state.doorsUnlocked.has('study')) this.world.enterStudy();
   }
 
-  // the house as this night finds it: before or after it changed, every lamp and the gate's chain back
+  // The house as this night finds it, the same after a dawn, a retry and a
+  // CONTINUE: before or after it changed, what was not taken in its place, the
+  // doors shut, every lamp and the gate's chain back.
   _setHouse(changed) {
+    restoreWorld(this.world, this.state);
+    for (const d of this.world.doors) if (!d.sealed) d.rattle = Math.max(d.rattle, 1e-3);   // a door that was put back is only drawn again once it moves
     this.world.changed = changed;
     for (const r of this.world.dressing.conditional) r.group.visible = r.item.when === (changed ? 'changed' : 'unchanged');
     this._restoreLamps();
