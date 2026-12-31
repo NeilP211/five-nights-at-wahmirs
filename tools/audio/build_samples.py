@@ -11,7 +11,7 @@ CREDITS.md (the source list that ships beside them).
 <manifest.json> receives the license record of every staged file.
 
 Needs ffmpeg with libmp3lame, numpy and scipy. Nothing here is committed as
-audio: the lead reviews the staged folder and commits it once.
+audio: the staged folder is reviewed and committed once.
 
 Every sound is one function in RECIPES. A recipe returns float samples at
 44.1 kHz (mono, or stereo for a non-positional bed) and names the level

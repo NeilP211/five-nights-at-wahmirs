@@ -1,5 +1,5 @@
 // tools/assets/build-catalog.mjs - write the furniture catalog (what the room
-// dressers read) and the provenance manifest (what the lead checks before
+// dressers read) and the provenance manifest (what gets checked before
 // committing assets) from:
 //   - tools/assets/furniture-library.json and finishes-library.json (the picks
 //     and the hand-checked notes: front, mount, parts, scale, description)

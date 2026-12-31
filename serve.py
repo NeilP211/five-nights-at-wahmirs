@@ -5,7 +5,6 @@
 #
 #   python3 serve.py            # serves on http://localhost:8137
 import http.server
-import socketserver
 import sys
 
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8137
@@ -19,7 +18,7 @@ class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         super().end_headers()
 
 
-socketserver.TCPServer.allow_reuse_address = True
-with socketserver.TCPServer(('', PORT), NoCacheHandler) as httpd:
+# one thread per connection: a browser's idle spare connection must not hold up the rest
+with http.server.ThreadingHTTPServer(('', PORT), NoCacheHandler) as httpd:
     print('FIVE NIGHTS AT WAHMIRS dev server on http://localhost:%d' % PORT)
     httpd.serve_forever()

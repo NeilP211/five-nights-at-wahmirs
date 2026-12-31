@@ -48,7 +48,7 @@ if (finishes) {
   files = finishes.map((f) => f.slug);
 } else if (opt.list) {
   const order = JSON.parse(readFileSync(opt.list, 'utf8')).map((e) => e.slug.toLowerCase() + '.glb');
-  files = order.filter((f) => files.includes(f));   // the folder may hold other agents' models too
+  files = order.filter((f) => files.includes(f));   // the folder may hold other models too
 }
 
 const CELL = { w: 480, h: 400 };

@@ -9,6 +9,11 @@ import { resolveCircle, segmentBoxDistance, pointBoxDistance } from '../src/core
 import { buildHouse, doorSpecs, SPOTS, mulberry32 } from './fixtures/house.js';
 import { FULL, FineFlood, buildLayoutHouse, houses } from './fixtures/attack.js';
 
+// CPU time this process has used, in milliseconds. Unlike the wall clock it does
+// not run while another program has the processor, so the speed limits below
+// hold on a busy machine too.
+const cpuNow = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 const RADII = [0.3, 0.45, 0.6];
 const gridOf = (h) => new NavGrid(h.colliders, { bounds: h.bounds, rooms: h.rooms });
 const shut = (d) => d.closed && (d.locked || d.sealed);
@@ -216,9 +221,9 @@ test('starts and goals in walls, in furniture, out of the house, and not even nu
         for (const radius of [0, ...RADII, 1.4, 5]) {
           for (const maxExpansions of [undefined, 1e15, Infinity, 1, 0, -1, NaN]) {
             const label = `${name}, radius ${radius}, ${maxExpansions} expansions, from ${from} to ${to}`;
-            const t0 = performance.now();
+            const t0 = cpuNow();
             const path = nav.findPath(ax, az, bx, bz, { radius, maxExpansions });
-            assert.ok(performance.now() - t0 < 400, `${label}: hangs`);
+            assert.ok(cpuNow() - t0 < 400, `${label}: hangs`);
             if (!Number.isFinite(ax + az + bx + bz)) { assert.equal(path, null, label); continue; }
             if (!path) continue;
             assertSane(path, label);
@@ -407,7 +412,7 @@ test('build and query times over random pairs', (t) => {
   for (const [name, h] of Object.entries(houses())) {
     const builds = [];
     let nav;
-    for (let i = 0; i < 15; i++) { const t0 = performance.now(); nav = gridOf(h); builds.push(performance.now() - t0); }
+    for (let i = 0; i < 15; i++) { const t0 = cpuNow(); nav = gridOf(h); builds.push(cpuNow() - t0); }
     builds.sort((a, b) => a - b);
     t.diagnostic(`${name}: grid build p50 ${quantile(builds, 0.5).toFixed(2)} ms, max ${last(builds).toFixed(2)} ms`);
     assert.ok(quantile(builds, 0.5) < 50 * 4);
@@ -417,9 +422,9 @@ test('build and query times over random pairs', (t) => {
       const trips = Array.from({ length: pairs }, () => [spot(), spot()]);
       const times = [];
       for (const [a, b] of trips) {
-        const t0 = performance.now();
+        const t0 = cpuNow();
         nav.findPath(a.x, a.z, b.x, b.z, { radius });
-        times.push(performance.now() - t0);
+        times.push(cpuNow() - t0);
       }
       times.sort((a, b) => a - b);
       // the first query after a door changes also works out the floor again
@@ -427,9 +432,9 @@ test('build and query times over random pairs', (t) => {
       for (let i = 0; i < 21; i++) {
         h.doors.study.locked = !h.doors.study.locked;
         nav._floors.clear();
-        const t0 = performance.now();
+        const t0 = cpuNow();
         nav.findPath(-13, -25, 10, -13, { radius });
-        first.push(performance.now() - t0);
+        first.push(cpuNow() - t0);
       }
       first.sort((a, b) => a - b);
       t.diagnostic(`${name}, radius ${radius}: ${pairs} queries, p50 ${quantile(times, 0.5).toFixed(3)}, p95 ${quantile(times, 0.95).toFixed(3)}, max ${last(times).toFixed(3)} ms; right after a door change ${quantile(first, 0.5).toFixed(2)} ms`);

@@ -6,6 +6,11 @@ import { NavGrid } from '../src/core/nav.js';
 import { resolveCircle, separateCircles, pointBoxDistance } from '../src/core/geom.js';
 import { buildHouse, doorSpecs, ROOMS, BOUNDS, LINKS, SPOTS, mulberry32 } from './fixtures/house.js';
 
+// CPU time this process has used, in milliseconds. Unlike the wall clock it does
+// not run while another program has the processor, so the speed limits below
+// hold on a busy machine too.
+const cpuNow = () => { const u = process.cpuUsage(); return (u.user + u.system) / 1000; };
+
 const RADII = [0.3, 0.45, 0.6];
 const ROOM_NAMES = Object.keys(ROOMS);
 
@@ -100,9 +105,9 @@ test('building the grid for this house takes well under 50 ms', (t) => {
   const house = buildHouse();
   const times = [];
   for (let i = 0; i < 9; i++) {
-    const t0 = performance.now();
+    const t0 = cpuNow();
     new NavGrid(house.colliders, { bounds: house.bounds, rooms: house.rooms });
-    times.push(performance.now() - t0);
+    times.push(cpuNow() - t0);
   }
   times.sort((a, b) => a - b);
   t.diagnostic(`NavGrid build: best ${times[0].toFixed(2)} ms, median ${times[4].toFixed(2)} ms`);
@@ -521,9 +526,9 @@ test('a path across the whole house takes well under 2 ms', (t) => {
       for (let i = 0; i < 30; i++) nav.findPath(ax, az, bx, bz, { radius });   // warm up
       const times = [];
       for (let i = 0; i < 60; i++) {
-        const t0 = performance.now();
+        const t0 = cpuNow();
         nav.findPath(ax, az, bx, bz, { radius });
-        times.push(performance.now() - t0);
+        times.push(cpuNow() - t0);
       }
       times.sort((a, b) => a - b);
       const path = nav.findPath(ax, az, bx, bz, { radius });

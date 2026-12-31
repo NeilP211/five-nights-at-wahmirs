@@ -152,7 +152,7 @@ frameLoop();
 // them when it exists; without it the texture and model loads are watched
 // through three's own loading manager. Either way the wait is capped, so a
 // file that never arrives cannot keep the player out.
-const LOAD_CAP_MS = 25000;
+const LOAD_CAP_MS = 45000;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function watchLoads() {
