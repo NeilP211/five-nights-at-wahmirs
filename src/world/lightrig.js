@@ -327,7 +327,7 @@ export function chandelierFixture({ arms=6, radius=.45, drop=.9 } = {}) {
   }
   m.turn('metal',[[0,-.333],[.032,-.297],[.022,-.27],[.083,-.242],[.09,-.212],
     [.055,-.194],[.023,-.117],[.049,.003],[.083,.082],[.082,.115],[.031,.143],
-    [.019,.245],[.039,.27],[0,.303]],12,0,y);
+    [.019,.245],[.039,.27],[0,.303]],24,0,y);     // round enough to be turned brass from right underneath
   // A bent branch and a shorter returning scroll support each drip pan.
   const branch = fitting();
   branch.add('metal',arm([[0,-.216,0],[r*.31,-.177,0],[r*.56,-.224,0],
@@ -335,7 +335,7 @@ export function chandelierFixture({ arms=6, radius=.45, drop=.9 } = {}) {
   branch.add('metal',arm([[r*.83,-.29,0],[r*.69,-.163,0],[r*.56,-.145,0],
     [r*.59,-.093,0],[r*.65,-.125,0]],.008,12,6));
   branch.turn('metal',[[.014,-.198],[.036,-.175],[.069,-.163],[.072,-.15],
-    [.024,-.156],[.024,-.115]],7,r);
+    [.024,-.156],[.024,-.115]],14,r);
   taper(branch,r,-.124,0,.097);
   const part = branch.finish([0,0,0]);
   const slots = [], glow = [];
