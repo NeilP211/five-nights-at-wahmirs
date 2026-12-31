@@ -11,6 +11,7 @@ import { LINKS } from '../world/layout.js';
 
 // No creature starts a night in the player's face.
 const START_GAP = 12;        // meters from the player, and out of sight, for every one of them
+const ROOM_GAP = 6;          // the same for one that has to be in a certain room
 const PEAL_GAP = 18;         // Peal comes straight through the walls
 const HUNTER_WALK = 18;      // meters Cumshas would have to walk: two rooms away or more
 const START_SLEEP = 15;      // seconds before they stir
@@ -33,6 +34,7 @@ const HOMES = {
   sickle: ['kitchen', 'study', 'master', 'bath', 'parlor'],
   jeyan: ['kitchen'],
   cumshas: ['study', 'backhall', 'bath'],   // the far end of the house from the gate
+  asleep: ['bath'],                         // until its hour: out of the way of tonight's errand
   stalker: ['hall', 'backhall'],
   screamer: ['parlor'],
   shambler: ['kitchen', 'parlor', 'bath', 'master'],
@@ -106,8 +108,8 @@ export class Director {
 
   // ---------------------------------------------------------------- arrivals
   _add(type, { room = null, sleep = START_SLEEP } = {}) {
-    const reach = type === 'peal' ? { gap: PEAL_GAP } : type === 'cumshas' ? { walk: HUNTER_WALK } : {};
-    const at = this._startSpot(room ? [room] : HOMES[type], reach);
+    const reach = room ? { gap: ROOM_GAP } : type === 'peal' ? { gap: PEAL_GAP } : type === 'cumshas' ? { walk: HUNTER_WALK } : {};
+    const at = this._startSpot(room ? [room] : HOMES[type === 'cumshas' && !this.params.cumshas ? 'asleep' : type], reach);
     const e = this.enemies.spawnType(type, at.x, at.z);
     e.sleepT = sleep;
     if (type === 'peal') {
@@ -161,10 +163,11 @@ export class Director {
   update(dt, ctx, facts) {
     this._player = ctx.playerPos;
     for (const e of this.enemies.enemies) {
-      if (e.type === 'peal') this._peal(e, ctx.playerPos, facts);
-      else if (e.type === 'sickle') this._sickle(e);
-      else if (e.type === 'jeyan') this._jeyan(e);
-      else if (isHunter(e) && this.params.cumshas) this._hunter(e, ctx.state);
+      const tonight = !!this.params[e.type];   // false for one that only the dev keys brought in
+      if (tonight && e.type === 'peal') this._peal(e, ctx.playerPos, facts);
+      else if (tonight && e.type === 'sickle') this._sickle(e);
+      else if (tonight && e.type === 'jeyan') this._jeyan(e);
+      else if (tonight && isHunter(e)) this._hunter(e, ctx.state);
       if (!(e.sleepT > 0) && !(e.type in this.appeared) && e.type !== 'sickle' && !e.doorstep) this.appeared[e.type] = this.hour;
     }
     this._hiddenT = ctx.state.hidden ? this._hiddenT + dt : 0;
