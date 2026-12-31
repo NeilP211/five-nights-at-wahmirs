@@ -24,8 +24,9 @@ export const BUS_DB = {
 };
 
 // name: { files, bus, gain (dB trim), pitch (plus or minus fraction),
-//         jitter (plus or minus dB), wet (reverb send, 0 to 1), loop, rate (playback) }
-const s = (bus, gain, files, extra) => Object.assign({ bus, gain, files, pitch: 0.04, jitter: 1.5, wet: 0.25 }, extra);
+//         jitter (plus or minus dB), wet (reverb send, 0 to 1), loop, rate (playback),
+//         walls (how much of a wall's muffling it takes, 0 to 1) }
+const s = (bus, gain, files, extra) => Object.assign({ bus, gain, files, pitch: 0.04, jitter: 1.5, wet: 0.25, walls: 1 }, extra);
 const numbered = (stem, n) => Array.from({ length: n }, (_, i) => `${stem}_${i + 1}`);
 
 export const SOUNDS = {
@@ -90,7 +91,7 @@ export const SOUNDS = {
   screamerShriek: s('creatures', 3, ['screamer_shriek'], { wet: 0.5 }),
   whisper: s('creatures', -4, ['whisper_loop'], { loop: true, wet: 0.4 }),
   // Peal
-  pealBell: s('creatures', 5, numbered('peal_bell', 3), { pitch: 0.01, jitter: 1, wet: 0.45 }),
+  pealBell: s('creatures', 5, numbered('peal_bell', 3), { pitch: 0.01, jitter: 1, wet: 0.45, walls: 0.3 }),   // a signal more than a body: it carries through walls
   pealCatch: s('stingers', -4, ['peal_catch'], { pitch: 0, jitter: 0.5, wet: 0.4 }),
   // Sickle (heard through the phone)
   sickleStatic: s('creatures', -8, ['sickle_static_loop'], { loop: true, wet: 0 }),
@@ -99,15 +100,15 @@ export const SOUNDS = {
   // the house
   roomTone: s('ambience', 6, ['room_tone_loop'], { loop: true, wet: 0 }),
   wind: s('ambience', 0, ['wind_loop'], { loop: true, wet: 0 }),
-  rain: s('ambience', 8, ['rain_loop'], { loop: true, wet: 0 }),
-  rainPane: s('ambience', 8, ['rain_pane_loop'], { loop: true, wet: 0 }),
-  thunderClap: s('ambience', 14, numbered('thunder_clap', 2), { pitch: 0.05, jitter: 1, wet: 0.25 }),
-  thunderRoll: s('ambience', 14, numbered('thunder_roll', 3), { pitch: 0.05, jitter: 1, wet: 0.25 }),
-  creak: s('ambience', 7, numbered('creak', 6), { pitch: 0.08, jitter: 2, wet: 0.5 }),
-  knock: s('ambience', 14, numbered('knock', 2), { pitch: 0.05, jitter: 2, wet: 0.6 }),
-  scratch: s('ambience', 7, numbered('scratch', 2), { pitch: 0.05, jitter: 2, wet: 0.5 }),
+  rain: s('ambience', 4, ['rain_loop'], { loop: true, wet: 0 }),
+  rainPane: s('ambience', 5, ['rain_pane_loop'], { loop: true, wet: 0 }),
+  thunderClap: s('ambience', 8, numbered('thunder_clap', 2), { pitch: 0.05, jitter: 1, wet: 0.25 }),
+  thunderRoll: s('ambience', 9, numbered('thunder_roll', 3), { pitch: 0.05, jitter: 1, wet: 0.25 }),
+  creak: s('ambience', 7, numbered('creak', 6), { pitch: 0.08, jitter: 2, wet: 0.5, walls: 0.35 }),
+  knock: s('ambience', 14, numbered('knock', 2), { pitch: 0.05, jitter: 2, wet: 0.6, walls: 0.35 }),
+  scratch: s('ambience', 7, numbered('scratch', 2), { pitch: 0.05, jitter: 2, wet: 0.5, walls: 0.35 }),
   clockTick: s('ambience', 0, ['clock_tick_loop'], { loop: true, wet: 0.2 }),
-  clockStrike: s('ambience', 13, ['clock_strike'], { pitch: 0, jitter: 0.5, wet: 0.5 }),
+  clockStrike: s('ambience', 13, ['clock_strike'], { pitch: 0, jitter: 0.5, wet: 0.5, walls: 0.4 }),
   dawnChorus: s('ambience', 3, ['dawn_chorus'], { pitch: 0, jitter: 0, wet: 0 }),
   // stingers
   stingJump: s('stingers', -4, ['sting_jump'], { pitch: 0.02, jitter: 0.5, wet: 0.25 }),

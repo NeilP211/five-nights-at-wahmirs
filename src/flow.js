@@ -214,6 +214,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
 
   function unpause() {
     state.paused = false;
+    audio.resume();   // SOUND: this click may wake a browser that put the sound to sleep
     hud.hidePause();
     audio.duckAmbient(0.5, 0.6);
   }

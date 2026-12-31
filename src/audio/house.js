@@ -21,7 +21,7 @@ const ROOM_KIND = {
 };
 
 // how much of the storm gets into each room when no window is near
-const SHELTER = { stair: 0.03, hall: 0.1, nursery: 0.12 };
+const SHELTER = { stair: 0.03, hall: 0.18, nursery: 0.2 };
 const INDOORS = 0.16;
 const PANE_REACH = 7;           // m: from here in a window is heard as a window
 

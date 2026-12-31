@@ -61,13 +61,13 @@ const OUTPUT_DB = 3;            // gain after the limiter: held sound tops out n
 // (tile rings bright, cloth and books swallow the top), and late echoes in seconds.
 const ROOMS = {
   soft: { rt60: 0.35, level: 0.85, hz: 2600 },
-  room: { rt60: 0.85, level: 1, hz: 4200 },
-  hall: { rt60: 1.3, level: 1, hz: 4200 },
-  tile: { rt60: 1.1, level: 1.3, hz: 8000 },
-  stone: { rt60: 2.2, level: 1, hz: 3400, echoes: [0.11, 0.23, 0.36] },
+  room: { rt60: 0.85, level: 1.4, hz: 4200 },
+  hall: { rt60: 1.3, level: 1.8, hz: 4200 },
+  tile: { rt60: 1.1, level: 4, hz: 8000 },
+  stone: { rt60: 2.2, level: 2.4, hz: 3400, echoes: [0.11, 0.23, 0.36] },
 };
 const WAKE_MS = 1000;           // after resume(), sounds may queue this long while the context starts
-const HEARD_WITHIN = 10;        // m: the house's own noises travel in its timbers and are never fainter than this
+const HEARD_WITHIN = 7;         // m: the house's own noises travel in its timbers and are never fainter than this
 const STEPS = { wood: 'stepWood', tile: 'stepTile', concrete: 'stepTile', carpet: 'stepCarpet', stone: 'stepStone' };
 // meters between the footfalls of the creatures that have no step cue of their own
 const STRIDES = {
@@ -455,7 +455,7 @@ export class AudioEngine {
   // ------------------------------------------------------------------ voices
   // A positional voice: input -> occlusion low-pass -> panner -> bus, with the
   // reverb send taken before the panner.
-  _voice(x, y, z, busName, volume, wet) {
+  _voice(x, y, z, busName, volume, wet, walls = 1) {
     const ctx = this.ctx, B = this.bus[busName] || this.bus.creatures;
     const input = ctx.createGain();
     const occ = ctx.createBiquadFilter();
@@ -465,7 +465,7 @@ export class AudioEngine {
     const send = ctx.createGain();
     input.connect(occ); occ.connect(panner); panner.connect(B.dry);
     occ.connect(send); send.connect(B.wet);
-    const v = { input, occ, panner, send, x, y, z, volume, wet };
+    const v = { input, occ, panner, send, x, y, z, volume, wet, walls };
     this._place(v, true);
     return v;
   }
@@ -476,7 +476,7 @@ export class AudioEngine {
     const dx = v.x - this._lpos.x, dy = v.y - this._lpos.y, dz = v.z - this._lpos.z;
     const d = Math.min(MAX_DIST, Math.max(REF_DIST, Math.sqrt(dx * dx + dy * dy + dz * dz)));
     const att = REF_DIST / (REF_DIST + ROLLOFF * (d - REF_DIST));
-    const behind = this._occlusion(v.x, v.z);
+    const behind = this._occlusion(v.x, v.z) * v.walls;
     const hz = 20000 * Math.pow(OCCLUDED_HZ / 20000, behind);
     const gain = v.volume * (1 - (1 - OCCLUDED_GAIN) * behind);
     const send = v.wet * Math.sqrt(att) * (1 - 0.3 * behind);
@@ -513,7 +513,7 @@ export class AudioEngine {
     const wet = o.wet != null ? o.wet : def.wet;
     const busName = o.bus || def.bus;
     if (o.pos) {
-      const v = this._voice(o.pos[0], o.pos[1], o.pos[2], busName, gain, wet);
+      const v = this._voice(o.pos[0], o.pos[1], o.pos[2], busName, gain, wet, def.walls);
       src.connect(v.input);
       src.onended = () => this._dropVoice(v);
     } else {
@@ -1551,7 +1551,7 @@ export class AudioEngine {
     if (!this.ready) return;
     const volume = 0.55 + near * 0.45;
     if (this._shot('pealBell', { pos: [x, y, z], volume, rate: 0.98 + near * 0.04 })) return;
-    const v = this._voice(x, y, z, 'creatures', volume, 0.5);
+    const v = this._voice(x, y, z, 'creatures', volume, 0.5, SOUNDS.pealBell.walls);
     this._synthBell(v.input, this.now(), 988 * (0.98 + near * 0.04), 1.4, 0.5);
     setTimeout(() => this._dropVoice(v), 1700);
   }
@@ -1752,7 +1752,7 @@ export class AudioEngine {
     for (let i = 0; i < n; i++) {
       const at = t + i * 1.7;
       if (this._shot('clockStrike', { at, pos })) continue;
-      const out = pos ? this._voice(pos[0], pos[1], pos[2], 'ambience', 1, 0.5) : null;
+      const out = pos ? this._voice(pos[0], pos[1], pos[2], 'ambience', 1, 0.5, SOUNDS.clockStrike.walls) : null;
       this._synthBell(out ? out.input : this.bus.ambience.dry, at, 233, 2.6, 0.5);
       if (out) setTimeout(() => this._dropVoice(out), (i * 1.7 + 3) * 1000);
     }

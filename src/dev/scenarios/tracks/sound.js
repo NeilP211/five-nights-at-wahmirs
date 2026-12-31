@@ -103,8 +103,17 @@ scenario('sound-through-walls', async (t) => {
   t.info('roundTheCorner', corner);
   t.expect(corner > 0 && corner < 1, 'round the corner of an open door: in between').toBeTruthy();
   // furniture hides a creature from the eye, not from the ear
-  const tall = g.world.colliders.find((c) => c.h > 1.6 && g.world.roomAt((c.minX + c.maxX) / 2, c.maxZ + 0.6) === 'master');
-  t.expect(!!tall, 'a tall piece of furniture to stand behind').toBeTruthy();
+  const around = g.world.colliders.filter((c) => c.h > 1.4).map((c) => {
+    const x = (c.minX + c.maxX) / 2, z = (c.minZ + c.maxZ) / 2;
+    return [{ x: c.minX - 0.4, z }, { x: c.maxX + 0.4, z }, { x, z: c.minZ - 0.4 }, { x, z: c.maxZ + 0.4 }];
+  }).flatMap(([w, e, n, s]) => [[w, e], [n, s]]);
+  const pair = around.find(([a, b]) => {
+    const room = g.world.roomAt(a.x, a.z);
+    return room && room === g.world.roomAt(b.x, b.z) && !g.world.los(a.x, a.z, b.x, b.z)
+      && g.world.los(a.x, a.z, b.x, b.z, { ignore: (c) => c.h != null });
+  });
+  t.expect(!!pair, 'a tall piece of furniture with room on both sides').toBeTruthy();
+  if (pair) { t.place(pair[0].x, pair[0].z, 0); g.audio.update(0, g.camera); t.expect(muffled(pair[1].x, pair[1].z), 'behind a tall piece of furniture').toBe(0); }
 });
 
 // ---------------------------------------------------------------- steps
