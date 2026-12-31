@@ -220,6 +220,7 @@ scenario('rooms-c-things-sit', async (t) => {
       if (i.kit === 'toyBlocks') blocksApart(t, r);
       if (r.base) {
         laid++;
+        if (r.kind === 'note') t.expect(i.lift || 0, `${where(r)}: a flat page lifted clear of the table top, or the two flicker`).toBeGreaterThan(0.002);
         // over the piece it names, inside its edge
         const bb = r.base.box, at = i.at || [0, 0];
         const inX = at[0] >= bb.min[0] - 0.01 && at[0] <= bb.max[0] + 0.01, inZ = at[1] >= bb.min[2] - 0.01 && at[1] <= bb.max[2] + 0.01;

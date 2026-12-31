@@ -18,7 +18,7 @@ export default {
     { kit: 'bedCanopy', with: 'bed', at: [-7.26, -24.5], opts: { width: 1.86, length: 2.28, height: 2.28, seed: 6 } },
     { hide: 'bed', at: [-7.26, -24.5], enter: [-7.26, -22.45], yaw: 0 },
     { id: 'ns1', model: 'classicnightstand_01', wall: 'n', at: -8.72 },
-    { note: 'master', on: 'ns1', at: [0.13, 0.07], rot: 15 },
+    { note: 'master', on: 'ns1', at: [0.13, 0.07], rot: 15, lift: 0.004 },
     { id: 'ns2', model: 'classicnightstand_01', wall: 'n', at: -5.83 },
     { kit: 'photo', on: 'ns2', at: [-0.12, -0.08], rot: 20, figure: 'group5', seed: 12, gouged: true },
     { kit: 'candle', on: 'ns2', at: [0.14, 0.02], opts: { height: 0.05, seed: 5 } },

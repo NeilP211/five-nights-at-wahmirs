@@ -16,7 +16,7 @@ export default {
     { id: 'coffee', model: 'gothic_coffee_table', at: [11.8, -6.0], scale: 0.8 },
     { model: 'chess_set', on: 'coffee', at: [0.05, -0.05], rot: 15 },
     { pickup: 'pills', on: 'coffee', at: [0.38, 0.38], saveId: 'pills@11.9,-5.6' },
-    { note: 'parlor', on: 'coffee', at: [-0.35, 0.3], rot: 30 },
+    { note: 'parlor', on: 'coffee', at: [-0.35, 0.3], rot: 30, lift: 0.004 },
     { model: 'armchair_01', at: [11.95, -7.95], face: 's', rot: 22 },
     { kit: 'dustSheetOver', at: [11.95, -4.05], rot: 170, points: [[-0.34, 1.05, -0.34], [0.34, 1.05, -0.34], [-0.38, 0.62, 0.3], [0.38, 0.62, 0.3], [0, 0.46, 0.36]], opts: { seed: 14 }, collide: [0.9, 0.9] },
     { model: 'hero_fire_irons', wall: 'e', at: -7.23 },
