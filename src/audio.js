@@ -5,7 +5,7 @@
 //
 // Public interface (same names and arguments as before, plus the new ones):
 //   audio.init() / resume() / suspend() / setMasterVolume(v)
-//   audio.update(dt, camera)           - listener, heart, breath, ducking, occlusion
+//   audio.update(dt, camera, paused)   - listener, heart, breath, ducking, occlusion; under the pause menu only the bed and the buttons sound
 //   audio.startAmbient() / stopAmbient()
 //   audio.duckAmbient(target, time, hold) - a request: times out or is released
 //   audio.setBreathing(0..1) / setHeartbeat(0..1) / heartSpike()
@@ -13,6 +13,7 @@
 //   audio.playAt(name, x,y,z, opts)    - positional one shot
 //   audio.stinger(name)                - 'jump','screamer','reveal','sting','drone'
 //   audio.gunshot() / shotgunBlast() / melee() / meleeHit() / reload(kind, seconds) / dryFire()
+//   audio.stopReload()                 - the reload was dropped: its sounds stop, the ones still to come too
 //   audio.pickup(kind) / note() / door(open, kind) / click()
 //   audio.footstep(surface, intensity) - 'wood','tile','carpet','stone','water'; surfaceAt(x,z) names one
 //   audio.phoneRaise() / phoneLower() / phonePing() / wardPulse() / phoneReboot() / phoneRebootDone()
@@ -77,7 +78,8 @@ const STRIDES = {
 };
 // a clap would cover these through a wall, so thunder drops to HUSHED while one is this near
 const WARNS = ['cumshas', 'jeyan', 'shambler', 'peal'];
-const HUSH_WITHIN = 12, HUSHED = 0.3;
+const HUSH_WITHIN = 12, HUSHED = 0.17;
+const PLAYS_ON = ['ambience', 'ui'];   // the buses the pause menu does not silence
 const ASLEEP = {};              // what _shot() returns for a sound it dropped
 
 const dB = (v) => Math.pow(10, v / 20);
@@ -87,6 +89,8 @@ const smooth = (a, b, v) => { const k = clamp01((v - a) / (b - a)); return k * k
 
 // loopAt and playAt names the creatures already use -> sound names in samples.js
 const LOOP_NAMES = { entityBreath: 'cumshasBreath', entityDrag: 'cumshasDrag' };
+// the synth clicks of a reload, in Hz
+const RELOAD_CLICKS = { pistolMag: 1400, pistolSlide: 1600, shotgunShell: 1200, shotgunRack: 1600 };
 const DOOR_KINDS = {
   open: 'doorOpen', close: 'doorClose', creak: 'doorCreak', slam: 'doorSlam', locked: 'doorLocked',
   gate: 'gateOpen', unlock: 'keyTurn', crash: 'jeyanCrash',
@@ -94,7 +98,7 @@ const DOOR_KINDS = {
 // The synthesizer fallbacks, trimmed (dB) to sit where the recordings sit, so
 // a file that fails to load changes the timbre of a cue, not its place in the mix.
 const SYNTH_DB = {
-  entityBreath: 13, entityDrag: 15, shamblerGroan: 13, jeyanGrowl: 12, whisper: 6, clockTick: 6,
+  entityBreath: 16, entityDrag: 15, shamblerGroan: 16.5, jeyanGrowl: 12, whisper: 6, clockTick: 6,
   cumshasStep: 20, wetStep: 22, cumshasLost: 12, screamerShriek: -6, jeyanCrash: 14,
   shamblerStep: 6, shamblerLost: 10, creak: 8, knock: 8, scratch: 8, doorOpen: 10, doorClose: 10, doorCreak: 8, doorSlam: 12, doorLocked: 8, gateOpen: 10, keyTurn: 6,
 };
@@ -138,6 +142,8 @@ export class AudioEngine {
     this._occT = 0;
     this._panModel = 'HRTF';
     this._close = 0;              // muffle amount
+    this.held = false;            // the pause menu is up
+    this._reloadParts = [];       // the reload being heard: { sound, at, src }
     this._static = null;
     this.masterVolume = 0.85;
   }
@@ -202,7 +208,7 @@ export class AudioEngine {
     // and its volume. The world buses pass a low-pass that muffle() closes.
     for (const name in BUS_DB) {
       const dry = ctx.createGain(), wet = ctx.createGain();
-      const b = { dry, wet, level: dB(BUS_DB[name]), volume: 1, lp: null };
+      const b = { dry, wet, level: dB(BUS_DB[name]), volume: 1, lp: null, playsOn: PLAYS_ON.includes(name) };
       dry.gain.value = wet.gain.value = b.level;
       if (name === 'ambience' || name === 'creatures' || name === 'foley') {
         b.lp = [ctx.createBiquadFilter(), ctx.createBiquadFilter()];
@@ -221,6 +227,13 @@ export class AudioEngine {
 
     this._thunder = ctx.createGain();
     this._thunder.connect(this.ambientGain);
+
+    // a reload has a gain of its own, so it can be stopped without a click
+    this._reloadOut = ctx.createGain();
+    const reloadSend = ctx.createGain();
+    reloadSend.gain.value = SOUNDS.pistolMag.wet;
+    this._reloadOut.connect(this.bus.weapons.dry);
+    this._reloadOut.connect(reloadSend); reloadSend.connect(this.bus.weapons.wet);
 
     this.bioGain = ctx.createGain();
     this.bioGain.gain.value = 0.9;
@@ -267,12 +280,27 @@ export class AudioEngine {
   }
   _setBus(b, tau) {
     // the world buses also drop 5 dB at full muffle
-    const g = b.level * b.volume * (b.lp ? 1 - 0.44 * this._close : 1);
+    const g = this.held && !b.playsOn ? 0 : b.level * b.volume * (b.lp ? 1 - 0.44 * this._close : 1);
     const t = this.now();
     b.dry.gain.setTargetAtTime(g, t, tau);
     b.wet.gain.setTargetAtTime(g, t, tau);
   }
   getBusVolume(name) { return this.bus[name] ? this.bus[name].volume : 0; }
+
+  // The pause menu: creatures, steps, the body, the weapons and every loop (the
+  // clock's tick is one) go silent, and come back as they were. The bed plays on,
+  // turned down by flow.js. What was left of a reload waits for the game.
+  _hold(on) {
+    this.held = on;
+    for (const name in this.bus) if (!this.bus[name].playsOn) this._setBus(this.bus[name], 0.05);
+    for (const h of this._loops) this._place(h.voice, false);
+    const t = this.now();
+    if (on) {
+      const left = this._reloadParts.filter((p) => p.at > t);
+      this.stopReload();
+      this._reloadParts = left.map((p) => ({ sound: p.sound, wait: p.at - t }));
+    } else if (this._reloadParts.length) this._playReload(this._reloadParts.map((p) => [p.sound, p.wait]));
+  }
 
   // Which reverb the player stands in: 'soft', 'room', 'hall', 'tile', 'stone'.
   setRoom(kind) {
@@ -418,8 +446,9 @@ export class AudioEngine {
   // Position and orientation straight from the camera's world matrix, so the
   // up vector tilts with the view (a fixed up went degenerate looking straight
   // up or down and the panning jumped).
-  update(dt, camera) {
+  update(dt, camera, paused = false) {
     if (!this.ready) return;
+    if (paused !== this.held) this._hold(paused);
     if (camera.updateWorldMatrix) camera.updateWorldMatrix(true, false);
     const e = camera.matrixWorld.elements;
     this.setListener(e[12], e[13], e[14], -e[8], -e[9], -e[10], e[4], e[5], e[6]);
@@ -487,7 +516,7 @@ export class AudioEngine {
     const att = REF_DIST / (REF_DIST + ROLLOFF * (d - REF_DIST));
     const behind = this._occlusion(v.x, v.z) * v.walls;
     const hz = 20000 * Math.pow(OCCLUDED_HZ / 20000, behind);
-    const gain = v.volume * (1 - (1 - OCCLUDED_GAIN) * behind);
+    const gain = this.held && v.loop ? 0 : v.volume * (1 - (1 - OCCLUDED_GAIN) * behind);
     const send = v.wet * Math.sqrt(att) * (1 - 0.3 * behind);
     if (immediate) {
       v.occ.frequency.value = hz; v.input.gain.value = gain; v.send.gain.value = send;
@@ -902,6 +931,8 @@ export class AudioEngine {
     const sound = LOOP_NAMES[name] || name;
     const def = SOUNDS[sound];
     const v = this._voice(x, y, z, def ? def.bus : 'creatures', opts.volume != null ? opts.volume : 0.8, def ? def.wet : 0.35);
+    v.loop = true;
+    if (this.held) this._place(v, true);
     const h = {
       name, sound, voice: v, node: v.panner, path: null, part: null,
       setPosition: (nx, ny, nz) => {
@@ -1328,17 +1359,36 @@ export class AudioEngine {
     const parts = shotgun
       ? [['shotgunShell', 0.12], ['shotgunShell', 0.46], ['shotgunRack', 0.78]]
       : [['pistolMag', 0.1], ['pistolMag', 0.52], ['pistolSlide', 0.8]];
-    let recorded = true;
-    for (const [sound, at] of parts) recorded = !!this._shot(sound, { at: t + at * dur }) && recorded;
-    if (recorded) return;
-    this._click(t + 0.1 * dur, 1400, 0.25); this._click(t + 0.52 * dur, 900, 0.3); this._click(t + 0.8 * dur, 1600, 0.22);
+    this._playReload(parts.map(([sound, at]) => [sound, at * dur]));
+  }
+
+  // parts: [sound, seconds from now]
+  _playReload(parts) {
+    this.stopReload();
+    const t = this.now(), out = this._reloadOut;
+    out.gain.cancelScheduledValues(t);
+    out.gain.setValueAtTime(1, t);
+    this._reloadParts = parts.map(([sound, wait]) => {
+      const at = t + wait;
+      return { sound, at, src: this._shot(sound, { at, through: out, wet: 0 }) || this._click(at, RELOAD_CLICKS[sound], 0.04, out) };
+    });
+  }
+
+  // The reload was dropped (the phone came up, another weapon): what sounds
+  // fades in a moment and what was still to come never plays.
+  stopReload() {
+    if (!this.ready) return;
+    const t = this.now();
+    for (const { src } of this._reloadParts) if (src && src.stop) src.stop(t + 0.06);
+    if (this._reloadParts.length) this._reloadOut.gain.setTargetAtTime(0, t, 0.012);
+    this._reloadParts = [];
   }
 
   dryFire() { if (this.ready && !this._shot('dryFire')) this._click(this.now(), 2200, 0.25); }
   click() { if (this.ready && !this._shot('uiClick')) this._click(this.now(), 1800, 0.2); }
 
   // crisp mechanical click: a very short band-passed noise transient
-  _click(at, freq, amp) {
+  _click(at, freq, amp, out = this.bus.ui.dry) {
     const ctx = this.ctx;
     const n = this._noiseSource();
     const f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = 6;
@@ -1347,8 +1397,9 @@ export class AudioEngine {
     g.gain.setValueAtTime(0.0001, at);
     g.gain.exponentialRampToValueAtTime(amp, at + 0.0008);
     g.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
-    n.connect(f); f.connect(hp); hp.connect(g); g.connect(this.bus.ui.dry);
+    n.connect(f); f.connect(hp); hp.connect(g); g.connect(out);
     n.start(at); n.stop(at + 0.05);
+    return n;
   }
 
   // kind: 'key', 'paper', or anything else for a generic item

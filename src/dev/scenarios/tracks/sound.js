@@ -274,51 +274,141 @@ function census() {
       return start.apply(this, a);
     };
   }
-  return { nodes, sources, now: () => ({ nodes: nodes.size, sources: sources.size }) };
+  // A sped-up night plays minutes of sound in seconds, more than the audio thread
+  // can render. A recording that does not loop always ends by itself, so ending it
+  // early changes nothing about what it leaves behind; loops and tones are left alone.
+  const ringing = () => [...sources].filter((s) => s.buffer && !s.loop);
+  return { nodes, sources, ringing, now: () => ({ nodes: nodes.size, sources: sources.size }) };
 }
 
+// Three nights in a row, so anything a night leaves behind shows three times over.
 scenario('sound-full-night-no-leaks', async (t) => {
   const count = census();
   const g = await begin(t, { seed: 21 });
+  const ctx = g.audio.ctx, direct = g.enemies.director.update, begun = performance.now(), awake = ctx.currentTime;
   t.clearEnemies();
   t.place(0, 6, 0); t.step(1);
   await wait(4000);
   const base = count.now();
-  let most = 0;
-
-  // a whole Night 4 with everything in it, twenty times as fast
-  g.night.startNight(4);
-  g.hud.hideNightCard();
-  const secs = g.night.clock.hourSecs * 6, rooms = Object.keys(g.world.rooms).filter((r) => r !== 'stair');
+  const rooms = Object.keys(g.world.rooms).filter((r) => r !== 'stair');
   g.night.errandDone = () => true;
   g.player.locked = true;
-  t.keyDown('KeyW');
-  for (let s = 0; s < secs - 5; s += 5) {
-    const p = t.freeSpotIn(rooms[Math.floor(s / 5) % rooms.length]);
-    if (p) t.place(p.x, p.z, s);
-    t.step(5, 1 / 30);
-    if (s % 40 === 0) { g.audio.gunshot(); g.phone.toggle(); g.audio.wardPulse(); g.audio.reload('pistol', 1); g.audio.phoneReboot(); g.audio.phoneRebootDone(); }
-    most = Math.max(most, count.now().sources);
-    await wait(60);
+
+  for (let night = 1; night <= 3; night++) {
+    // a whole Night 4 with everything in it, many times as fast
+    g.enemies.director.update = direct;
+    g.night.startNight(4);
+    g.hud.hideNightCard();
+    t.keyDown('KeyW');
+    let most = 0, old = [];
+    for (let s = 0; s < g.night.clock.hourSecs * 6 - 5; s += 5) {
+      const p = t.freeSpotIn(rooms[Math.floor(s / 5) % rooms.length]);
+      if (p) t.place(p.x, p.z, s);
+      t.step(5, 1 / 30);
+      if (s % 40 === 0) { g.audio.gunshot(); g.phone.toggle(); g.audio.wardPulse(); g.audio.reload('pistol', 1); g.audio.phoneReboot(); g.audio.phoneRebootDone(); }
+      most = Math.max(most, count.now().sources);
+      for (const src of old) src.stop();
+      old = count.ringing();
+      await wait(60);
+    }
+    t.keyUp('KeyW');
+    t.expect(g.night.clock.hour, 'the hour it got to').toBeGreaterThan(5);
+    g.enemies.clearAll();
+    g.enemies.director.update = () => {};
+    g.state.phoneSabotage = 0;
+    t.clearEnemies();   // whoever is still about keeps its own loop: that is not a leak
+    t.place(0, 6, 0);
+    t.step(2);
+    g.audio.setStatic(0.001);   // the phone's static is built the first time it is needed: make sure it was
+
+    for (const src of count.ringing()) src.stop();
+    for (let i = 0; i < 40 && count.now().sources > base.sources + 1; i++) await wait(250);
+    await wait(700);        // stopped loops are taken apart half a second later
+    const end = count.now();
+    t.info('night ' + night, { most, sources: end.sources, nodes: end.nodes });
+    // that static is kept for good: one source and its gain, however many nights
+    t.expect(end.sources, `live sources after night ${night}`).toBe(base.sources + 1);
+    t.expect(end.nodes, `connected nodes after night ${night}`).toBe(base.nodes + 2);
   }
-  t.keyUp('KeyW');
-  t.expect(g.night.clock.hour, 'the hour it got to').toBeGreaterThan(5);
-  g.enemies.clearAll();
-  g.enemies.director.update = () => {};
-  g.state.phoneSabotage = 0;
-  t.freezeNight();
-  t.clearEnemies();   // whoever is still about keeps its own loop: that is not a leak
-  t.place(0, 6, 0);
-  t.step(2);
-  // the longest things still ringing: a strike of the clock, a roll of thunder
-  for (let i = 0; i < 60 && count.now().sources > base.sources; i++) await wait(500);
+  t.info('base', base);
+  t.info('audio clock behind the wall clock, seconds', +((performance.now() - begun) / 1000 - (ctx.currentTime - awake)).toFixed(1));
+});
+
+// ---------------------------------------------------------------- what must stop
+// the level, 0 to 1, coming out of a node right now (the page is muted, not the graph)
+function meter(g, node) {
+  const an = g.audio.ctx.createAnalyser(), data = new Float32Array(an.fftSize = 2048);
+  node.connect(an);
+  return async (ms) => {
+    let peak = 0;
+    for (const until = performance.now() + ms; performance.now() < until; await wait(20)) {
+      an.getFloatTimeDomainData(data);
+      for (const v of data) peak = Math.max(peak, Math.abs(v));
+    }
+    return peak;
+  };
+}
+
+scenario('sound-pause-menu', async (t) => {
+  const g = await begin(t, { seed: 23 });
+  t.freezeNight(); t.clearEnemies();
+  t.place(0, 6, 0); t.step(0.5);
+  const growl = g.audio.loopAt('jeyanGrowl', 0, 1.7, 3), breath = g.audio.loopAt('entityBreath', 1, 1.6, 4);
+  g.audio.setHeartbeat(0.9);
+  t.step(0.5);
+  const tick = [...g.audio._loops].find((h) => h.name === 'clockTick');
+  const creatures = meter(g, g.audio.bus.creatures.dry), clock = meter(g, tick.voice.panner), body = meter(g, g.audio.bus.body.dry), bed = meter(g, g.audio.ambientGain), all = [creatures, clock, body, bed];
+  const levels = async () => { const r = await Promise.all(all.map((m) => m(1500))); return { creatures: r[0], clock: r[1], body: r[2], bed: r[3] }; };
+  g.audio.reload('pistol', 3);   // its last two sounds are still to come
+
+  const before = await levels();
+  g.flow.togglePause(true);
+  t.step(0.1);
+  await wait(600);
+  t.step(0.1);
+  const waiting = g.audio._reloadParts.length;
+  const paused = await levels();
+  t.info('playing', before); t.info('paused', paused);
+  t.expect(before.creatures, 'a growl and a breath before the pause').toBeGreaterThan(0.01);
+  t.expect(before.clock, 'the clock before the pause').toBeGreaterThan(0.0001);
+  t.expect(paused.creatures, 'creatures under the pause menu').toBeLessThan(before.creatures / 1000);
+  t.expect(paused.clock, 'the clock under the pause menu').toBeLessThan(before.clock / 1000);
+  t.expect(paused.body, 'heart and breath under the pause menu').toBeLessThan(0.0001);
+  t.expect(paused.bed, 'the quiet bed under the pause menu').toBeGreaterThan(0.0001);
+  t.expect(waiting, 'reload sounds that wait for the game').toBeGreaterThan(0);
+
+  g.state.paused = false; g.hud.hidePause();   // RESUME needs the mouse, which a headless page has not got
+  t.step(0.1);
+  const after = await levels();
+  t.info('playing again', after);
+  t.expect(after.creatures, 'creatures after the pause').toBeGreaterThan(before.creatures / 4);
+  t.expect(after.clock, 'the clock after the pause').toBeGreaterThan(before.clock / 4);
+  t.expect(g.audio._reloadParts.filter((p) => p.src).length, 'reload sounds that play on').toBe(waiting);
+  growl.stop(); breath.stop();
+});
+
+scenario('sound-reload-cancelled', async (t) => {
+  const count = census();
+  const g = await begin(t, { seed: 25 });
+  t.freezeNight(); t.clearEnemies();
   await wait(1500);
-  const end = count.now();
-  t.info('sources', { base: base.sources, most, end: end.sources }); t.info('nodes', { base: base.nodes, end: end.nodes });
-  const kinds = {};
-  for (const n of count.nodes) kinds[n.constructor.name] = (kinds[n.constructor.name] || 0) + 1;
-  t.info('kinds', kinds);
-  // the phone's static bed is built the first time it is needed and kept: one source, one gain
-  t.expect(end.sources, 'live sources after the night').toBeLessThan(base.sources + 2);
-  t.expect(end.nodes, 'connected nodes after the night').toBeLessThan(base.nodes + 3);
+  const base = count.now(), level = meter(g, g.audio._reloadOut), nodes = count.now().nodes;
+
+  for (const kind of ['pistol', 'shotgun']) {
+    g.audio.reload(kind, 1);
+    const whole = await level(1700);
+    g.audio.reload(kind, 1);
+    await wait(200);         // the first sound is out, two are to come
+    g.audio.stopReload();
+    await wait(150);
+    const cut = await level(1500);
+    t.info(kind, { whole, cut });
+    t.expect(whole, `a ${kind} reload that runs its course`).toBeGreaterThan(0.01);
+    t.expect(cut, `a ${kind} reload after it was dropped`).toBeLessThan(0.0001);
+  }
+  g.audio.reload('pistol', 1);
+  t.expect(await level(1700), 'the next reload').toBeGreaterThan(0.01);
+  await wait(500);
+  t.expect(count.now().sources, 'live sources').toBe(base.sources);
+  t.expect(count.now().nodes, 'connected nodes').toBe(nodes);
 });
