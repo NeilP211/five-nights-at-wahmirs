@@ -148,3 +148,56 @@ scenario('careful2-first-errand-is-an-ambush', (t) => {
   t.info('seconds at the note until a shambler hunts the player, by seed (null: not in 12 s)', hunted);
   t.expect(hunted.filter((s) => s !== null).length, 'first walks out of 10 that end with a shambler hunting an unarmed player at the note').toBeLessThan(4);
 });
+
+// Peal comes through walls and the eye does not find it, but the doors it drifts past open
+// too, so leaving out Sickle alone does not keep a shut door shut.
+scenario('careful2-unseen-peal-opens-doors', (t) => {
+  const g = begin(t, 2), w = g.world;
+  for (const d of w.doors) if (!d.closed && !d.locked && !d.sealed) w.closeDoor(d);
+  t.place(0, 6, 0);
+  t.spawn('peal', 6, -12).sleepT = 0;            // in the bath: its way to the foyer is over the bath and parlor doors
+  t.step(20);
+  t.expect(w.doors.filter((d) => !d.closed).map((d) => d.id).join(', '), 'doors opened by Peal, which walks through walls').toBe('');
+});
+
+// Night 5 says "Hide until I call you". Somebody who does hears nothing from 12 AM until he
+// calls at 4. The limit is the one careful-night-one-goes-quiet has.
+scenario('careful2-night-five-goes-quiet', (t) => {
+  const g = t.start({ seed: 5, god: true });
+  g.night.nightStart = freshSnapshot(5);
+  g.night.retryNight(); g.hud.hideNightCard();
+  t.clearEnemies();                              // whoever may come to look is a matter of luck: this is about the words
+  t.step(10);
+  getIn(t, hidingIn(g, 'foyer'));
+  t.expect(!!g.state.hidden, 'hidden in the foyer wardrobe').toBeTruthy();
+  let last = '', quiet = 0, longest = 0;
+  until(t, () => {
+    const now = onScreen();
+    if (now !== last && now !== ' | ') quiet = 0;
+    last = now; quiet += DT; longest = Math.max(longest, quiet);
+    return g.night.clock.hour >= 4.1;
+  }, 300);
+  t.expect(longest, 'seconds with nothing said or shown').toBeLessThan(90);
+});
+
+// The phone lasts 100 seconds raised, and Night 1 asks for it to be held up and watched. Is
+// its power mentioned before it is gone?
+scenario('careful2-phone-power-is-taught', (t) => {
+  const g = begin(t, 1), said = [];
+  t.pressKey('Tab');
+  until(t, () => { const now = onScreen() + ' | ' + g.phone.messages.map((m) => m.text).join(' | '); if (now !== said[said.length - 1]) said.push(now); return g.state.phoneBattery < 10; }, 120);
+  t.expect(g.state.phoneBattery, 'percent of phone power left').toBeLessThan(10);
+  t.expect(said.some((s) => /power|charge|runs? (down|out)|battery/i.test(s)), 'a word about the phone running down before it is under 10 percent').toBeTruthy();
+});
+
+// Esc on the dawn card: the night is won, and the menu still says to survive it.
+scenario('careful2-pause-at-dawn-objective', (t) => {
+  const g = t.start({ seed: 44, god: true });
+  g.night.tonight.phoneRaised = true; g.enemies.wards++; g.state.notesRead.add('dining');
+  g.night.clock.skipTo(5.99);
+  t.step(1);
+  t.expect(g.hud.cardKind(), 'the card at six').toBe('dawn');
+  t.pressKey('Escape');
+  t.expect(g.flow.mode(), 'Esc on the dawn card').toBe('paused');
+  t.expect(/until 6 AM/i.test($('pauseObjective').textContent), 'the menu says "' + $('pauseObjective').textContent + '" after six').toBe(false);
+});
