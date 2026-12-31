@@ -532,7 +532,7 @@ export function idleSway(time,moving=false) {
 // poses it: the rest pose plus any number of the deltas above.
 
 const BUILD = { pistol, shotgun, axe:fireAxe, phone, flashlight };
-const AMBIENT = .13, SPILL = .7;  // of the lamplight they mirror, in the dark and by the flashlight
+const AMBIENT = .2, SPILL = .7;  // of the lamplight they mirror, in the dark and by the flashlight
 const REPEAT = 3.8, GRAIN = 2.6, CHECKS = 275;   // texture repeats per meter
 
 // A canvas that starts plain and is painted once the photograph is in, so a
@@ -580,7 +580,7 @@ function lamplight() {
 // parts off, so it is lit and never a white hole in the picture.
 function soften(shader) {
   shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
-    'outgoingLight /= 1.0 + 0.9 * max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );\n#include <opaque_fragment>');
+    'outgoingLight /= 1.0 + 2.0 * max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );\n#include <opaque_fragment>');
 }
 
 let finishes;

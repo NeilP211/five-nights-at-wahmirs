@@ -138,3 +138,179 @@ scenario('hands-death-and-retry', (t) => {
   t.expect(shown(g), 'in the hand after the retry').toBe('');
   t.expect(g.weapons.reloadT > 0 || g.weapons.muzzle.intensity > 0, 'a reload or a flash left over').toBe(false);
 });
+
+// the hands come up again behind the night card, and with nothing pending
+scenario('hands-night-card', (t) => {
+  const g = armed(t, 807), st = g.state;
+  g.weapons.select('shotgun'); t.step(1);
+  st.ammo.shotgun = 1;
+  g.weapons.reload(); t.step(0.3);
+  g.weapons.sync();
+  g.hud.showNightCard('Night 2', '', 3);
+  t.expect(g.hud.cardUp(), 'a card is up').toBe(true);
+  t.expect(shown(g), 'in the hand after sync()').toBe('shotgun');
+  t.expect(g.weapons.reloadT, 'the reload after sync()').toBe(0);
+  t.step(4);
+  t.expect(st.ammo.shotgun, 'rounds in the gun behind the card').toBe(1);
+  g.hud.hideNightCard(); t.step(0.5);
+  g.weapons.reload();
+  t.expect(g.weapons.reloadT, 'R works after the card').toBeGreaterThan(0);
+});
+
+// ----------------------------------------------------------------- the picture
+
+const drawn = async (g, n = 2) => { const f = g.frame; while (g.frame < f + n) await new Promise((r) => setTimeout(r, 10)); };
+
+// lights the renderer counts and shaders built so far (as in light-pool-flat)
+function census(g) {
+  let lights = 0;
+  const walk = (o) => { if (!o.visible) return; if (o.isLight) lights++; o.children.forEach(walk); };
+  walk(g.scene);
+  return `${lights} lights, ${g.renderer.info.programs.length} programs`;
+}
+
+// B112: a gun going off, a swing, a reload, a switch and the phone cost no new
+// light and no new shader
+scenario('hands-flat-20-shots', async (t) => {
+  const g = armed(t, 808), st = g.state;
+  for (let t0 = performance.now(); !g.scene.environment && performance.now() - t0 < 20000;) await new Promise((r) => setTimeout(r, 50));
+  await g.loaded;
+  t.step(1);
+  g.postfx.warm();
+  await drawn(g, 3);
+  const base = census(g);
+  t.info('base', base);
+  let brightest = 0, bursts = 0;
+  for (let i = 0; i < 20; i++) {
+    g.weapons.select(i % 2 ? 'shotgun' : 'pistol'); t.step(0.7);
+    st.ammo.pistol = 9; st.ammo.shotgun = 5;
+    const left = st.ammo.pistol + st.ammo.shotgun;
+    g.weapons.fire();
+    t.expect(left - st.ammo.pistol - st.ammo.shotgun, `rounds used by shot ${i + 1}`).toBe(1);
+    t.step(DT);
+    brightest = Math.max(brightest, g.weapons.muzzle.intensity);
+    if (g.weapons.burst.visible) bursts++;
+    await drawn(g, 1);
+    t.expect(census(g), `during shot ${i + 1}`).toBe(base);
+    t.step(0.3);
+    t.expect(g.weapons.muzzle.intensity > 0 || g.weapons.burst.visible, `the flash of shot ${i + 1} a third of a second on`).toBe(false);
+  }
+  t.expect(bursts, 'shots with a burst at the muzzle').toBe(20);
+  t.expect(brightest, 'the light of a shot').toBeGreaterThan(10);
+  st.ammo.shotgun = 1; g.weapons.reload(); t.step(1); await drawn(g);
+  t.expect(census(g), 'during a reload').toBe(base);
+  g.weapons.select('melee'); t.step(1); g.weapons.fire(); t.step(0.2); await drawn(g);
+  t.expect(census(g), 'during a swing').toBe(base);
+  g.phone.raise(); t.step(1); await drawn(g);
+  t.expect(census(g), 'with the phone up').toBe(base);
+});
+
+// Pixels of the held things in the picture, as the walls leave them (whole:
+// false) and with nothing else in the way (whole: true). They are painted flat
+// red for it, with their own way of being drawn untouched.
+function redPixels(g, root, whole) {
+  const { THREE, renderer, scene, camera } = g, w = 320, h = 180;
+  const target = new THREE.WebGLRenderTarget(w, h), was = renderer.getRenderTarget(), swapped = [], hiddenOnes = [];
+  const red = new THREE.MeshBasicMaterial({ color: 0xff0000, fog: false }), back = scene.background;
+  root.traverse((o) => { if (o.isMesh) { swapped.push([o, o.material]); o.material = red; } });
+  const held = new Set(swapped.map(([o]) => o));
+  scene.background = new THREE.Color(0);
+  scene.traverse((o) => { if ((o.isMesh || o.isSprite || o.isPoints || o.isLine) && !held.has(o) && o.visible && whole) { hiddenOnes.push(o); } });
+  for (const o of hiddenOnes) o.visible = false;
+  root.visible = true;
+  for (let o = root; o; o = o.parent) o.visible = true;
+  renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera);
+  const px = new Uint8Array(4 * w * h);
+  renderer.readRenderTargetPixels(target, 0, 0, w, h, px);
+  renderer.setRenderTarget(was);
+  for (const o of hiddenOnes) o.visible = true;
+  for (const [o, m] of swapped) o.material = m;
+  scene.background = back;
+  let n = 0, middle = 0;
+  for (let i = 0; i < w * h; i++) {
+    if (px[4 * i] < 250 || px[4 * i + 1] > 5 || px[4 * i + 2] > 5) continue;
+    n++;
+    if (Math.abs((i % w) + 0.5 - w / 2) < w * 0.03 && Math.abs(Math.floor(i / w) + 0.5 - h / 2) < h * 0.05) middle++;
+  }
+  target.dispose(); red.dispose();
+  return { n, middle };
+}
+
+// Nose to a wall, a door and a corner: the wall takes no bite out of what is
+// held. In the open it stays out of the middle of the picture.
+scenario('hands-against-a-wall', async (t) => {
+  const g = armed(t, 809), r = g.world.rooms.dining, seen = {};
+  await g.loaded;
+  const spots = {
+    open: [0, -2, 0],
+    wall: [-10.5, r.z1 - 0.5, Math.PI],
+    corner: [r.x0 + 0.5, r.z1 - 0.5, Math.PI * 0.75],
+  };
+  for (const [where, [x, z, yaw]] of Object.entries(spots)) {
+    t.place(x, z, yaw);
+    for (const w of ['pistol', 'shotgun', 'melee', 'phone', 'torch']) {
+      if (w === 'phone') g.phone.raise(); else { g.phone.lower(); g.weapons.select(w === 'torch' ? 'pistol' : w); }
+      t.step(1.5);
+      g.camera.updateMatrixWorld(true);
+      const root = w === 'phone' ? g.phone.group : g.weapons.models[w === 'torch' ? 'torch' : GUNS[w]];
+      const cut = redPixels(g, root, false), whole = redPixels(g, root, true);
+      seen[`${where} ${w}`] = `${cut.n}/${whole.n}`;
+      t.expect(whole.n, `${where}: pixels of the ${w}`).toBeGreaterThan(300);
+      t.expect(whole.n - cut.n, `${where}: pixels of the ${w} lost behind something`).toBeLessThan(1);
+      if (where === 'open' && w !== 'phone') t.expect(whole.middle, `pixels of the ${w} in the middle of the picture`).toBe(0);
+      if (w === 'shotgun') t.expect(g.weapons.near > 0.5, `${where}: the shotgun is pulled back`).toBe(where !== 'open');
+    }
+    g.phone.lower(); t.step(1);
+  }
+  t.info('pixels', seen);
+});
+
+// -------------------------------------------------------------------- motion
+
+scenario('hands-motion', (t) => {
+  const g = armed(t, 810), st = g.state, w = g.weapons;
+  const at = (k = 'pistol') => w.models[k].position.clone();
+  const drift = (secs, act, k) => { let far = 0; const from = at(k); for (let i = 0; i < secs * 60; i++) { if (act) act(i); t.step(DT); far = Math.max(far, at(k).distanceTo(from)); } return +far.toFixed(4); };
+  t.place(0, 4, 0); t.step(1);
+  const still = drift(2);
+  const turning = drift(0.4, () => { g.camera.rotation.y += 0.04; });
+  t.place(0, 5, 0); t.step(1);
+  g.player.locked = true; g.player.setHeld('forward', true);
+  const walking = drift(1.5);
+  g.player.releaseAll(); g.player.locked = false; t.step(1);
+  t.info('drift', { still, turning, walking });
+  t.expect(turning, 'meters it trails in a turn').toBeGreaterThan(still * 2);
+  t.expect(walking, 'meters it swings in a walk').toBeGreaterThan(still * 1.5);
+
+  // the view jumps with a shot and comes back to the same aim
+  for (const gun of ['pistol', 'shotgun']) {
+    w.select(gun); t.step(1.5);
+    st.ammo[gun] = 6;
+    const pitch = g.camera.rotation.x;
+    w.fire();
+    let top = 0;
+    for (let i = 0; i < 90; i++) { t.step(DT); top = Math.max(top, g.camera.rotation.x - pitch); }
+    t.info(gun + 'Kick', +top.toFixed(4));
+    t.expect(top, `${gun}: radians the view jumps`).toBeGreaterThan(0.008);
+    t.expect(g.camera.rotation.x, `${gun}: the aim after it`).toBeCloseTo(pitch, 1e-3);
+  }
+
+  // two barrels: a break after every second shell, none after the first
+  st.ammo.shotgun = 6; w.pairT = 0; w.cd = 0;
+  w.fire(); t.expect(w.pairT > 0, 'opened after one shot').toBe(false);
+  t.step(1); w.fire(); t.expect(w.pairT > 0, 'opened after two').toBe(true);
+  t.expect(st.ammo.shotgun, 'shells left').toBe(4);
+  t.step(1.5); w.fire(); t.expect(st.ammo.shotgun, 'and it fires again').toBe(3);
+});
+
+// B21: the static smears the screen's own picture with nothing swallowed
+scenario('phone-static', (t) => {
+  const g = armed(t, 811), ph = g.phone;
+  ph.raise(); t.step(1);
+  const px = () => ph.ctx.getImageData(0, 0, ph.cv.width, ph.cv.height).data.reduce((a, b) => a + b, 0);
+  g.state.phoneSabotage = 0; ph._draw();
+  const clean = px();
+  for (let i = 0; i < 400; i++) ph._glitch(1);
+  t.expect(px() !== clean, 'the static shows').toBe(true);
+  t.expect(/catch\s*(\([^)]*\))?\s*\{\s*\}/.test(ph._glitch.toString() + ph.constructor.toString()), 'an empty catch block in phone.js').toBe(false);
+});

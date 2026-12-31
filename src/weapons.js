@@ -13,16 +13,17 @@ import { NOISE } from './core/perception.js';
 // when a wall is closer than that.
 const pose = (position, rotation) => ({ position, rotation });
 const GEAR = {
-  pistol: { draw: [VM.pistolDraw, 0.42], fire: [VM.pistolFire, 0.42], reload: [VM.pistolReload, 1.5],
+  pistol: { draw: [VM.pistolDraw, 0.36], fire: [VM.pistolFire, 0.42], reload: [VM.pistolReload, 1.5],
     reach: 0.5, ready: pose([0, 0.005, 0.07], [-0.3, 0.2, 0]) },
-  shotgun: { draw: [VM.shotgunDraw, 0.6], fire: [VM.shotgunFire, 0.6], reload: [VM.shotgunReload, 2.1],
+  shotgun: { draw: [VM.shotgunDraw, 0.46], fire: [VM.shotgunFire, 0.6], reload: [VM.shotgunReload, 2.1],
     reach: 1.05, ready: pose([0.05, 0.02, 0.06], [-0.3, 0.3, 0.05]) },
-  axe: { draw: [VM.axeDraw, 0.55], fire: [VM.axeSwing, 0.78],
+  axe: { draw: [VM.axeDraw, 0.42], fire: [VM.axeSwing, 0.78],
     reach: 0.6, ready: pose([0.05, -0.05, 0.08], [0.15, 0, -0.1]) },
 };
 const KICK = { pistol: 0.02, shotgun: 0.06 };        // radians the view jumps with a shot
 const FLASH = { pistol: 26, shotgun: 38 };           // candela of the light at the muzzle
-const STOW = 0.16;                                   // seconds to drop what is in the hand
+const STOW = 0.13;                                   // seconds to drop what is in the hand
+const DRAWN = 0.22;                                 // where in its draw the next one starts: just out of the picture
 const AWAY = pose([0.05, -0.42, 0.06], [-0.55, 0.1, -0.25]);
 const RUN = pose([0.01, -0.045, 0.03], [-0.2, 0.3, 0.06]);
 const TORCH_AWAY = pose([-0.04, -0.3, 0.06], [-0.5, 0, 0.2]);
@@ -315,7 +316,7 @@ export class Weapons {
       part(RUN, this.run), part(gear.ready, this.near),
       part(AWAY, smooth(Math.max(this.away, this.drawT < 0 ? 1 + this.drawT / STOW : 0))),
     ];
-    if (this.drawT >= 0 && this.drawT < gear.draw[1]) deltas.push(gear.draw[0](this.drawT / gear.draw[1]));
+    if (this.drawT >= 0 && this.drawT < gear.draw[1]) deltas.push(gear.draw[0](DRAWN + (1 - DRAWN) * this.drawT / gear.draw[1]));
     if (this.fireT < gear.fire[1]) deltas.push(gear.fire[0](this._fireAt(gear.fire[1])));
     if (this.reloadT > 0 && gear.reload) deltas.push(gear.reload[0](1 - this.reloadT / this.reloadDur));
     else if (this.pairT > 0 && this.pairT < PAIR) deltas.push(VM.shotgunReload(1 - this.pairT / PAIR));
