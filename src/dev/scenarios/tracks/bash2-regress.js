@@ -114,3 +114,129 @@ scenario('regress-night-five-is-not-safe-behind-the-desk', (t) => {
   t.info('how it went', { hour: +g.night.clock.hour.toFixed(2), health: st.health, wards, stared: Math.round(stared) });
   t.expect(stared > 60 && st.health === 100, 'Cumshas stared for over a minute from 2.7 m or nearer and did no harm').toBe(false);
 });
+
+// The east half of the study is a third of the room, and the way in past the
+// bucket is too narrow for the two big ones: they stand at the desk and stare.
+// The spots are far enough in that no longer arm would do.
+scenario('regress-study-has-no-half-they-cannot-enter', (t) => {
+  const g = t.start({ seed: 2104 }), w = g.world;
+  t.freezeNight();
+  g.player.locked = true;
+  for (const d of w.doors) if (!d.locked && !d.sealed) w.openDoor(d);
+  w.unlock('study');
+  t.step(1);
+  let blows = 0;
+  g.player.takeDamage = () => { blows++; };
+  const safe = [];
+  for (const type of ['cumshas', 'jeyan']) for (const [x, z] of [[12.5, -24], [12.5, -22], [11.5, -20.5], [11.3, -22.5]]) {
+    t.clearEnemies();
+    t.place(x, z, 0);
+    const e = t.spawn(type, 5, -22);
+    e.sleepT = 0;
+    if (e.activate) e.activate();
+    if (e.brain) e.brain.sighted(x, z);
+    blows = 0;
+    for (let s = 0; s < 20 && !blows; s += DT) g.sim.step(DT);
+    if (!blows) safe.push(`${type} at ${x},${z} from ${Math.hypot(e.pos.x - x, e.pos.z - z).toFixed(1)} m`);
+  }
+  t.expect(safe.join('; '), 'places in the open where 20 seconds of a hunt end without a blow').toBe('');
+});
+
+// A bullet through a window leaves no plaster hole hanging in front of the glass.
+scenario('regress-no-bullet-hole-in-front-of-a-window', (t) => {
+  const g = t.start({ seed: 2105, god: true }), w = g.world, win = w.windows.find((v) => v.id === 'diningW1');
+  t.clearEnemies(); t.freezeNight();
+  g.state.giveWeapon('pistol'); g.state.currentWeapon = 'pistol'; g.weapons.sync();
+  w.tidy();
+  t.place(win.x + 3, win.z, 0);
+  t.step(1);
+  for (const [across, y] of [[-0.3, 1.5], [0, 1.5], [0.3, 1.9]]) {
+    g.state.ammo.pistol = 9;
+    g.camera.lookAt(win.x, y, win.z + across);
+    g.camera.updateMatrixWorld(true);
+    g.weapons.fire();
+    t.step(0.5);
+  }
+  const over = w._gore.marks.filter((m) => m.visible && Math.abs(m.position.x - win.x) < 0.3
+    && Math.abs(m.position.z - win.z) < win.width / 2 && m.position.y > win.sill && m.position.y < win.sill + win.height);
+  t.expect(over.length, 'holes hanging in the opening of the window').toBe(0);
+});
+
+// Night 3 at a walk, from where the night starts: the line about the house has
+// to come with the slam and the dying lamps, not after every line before it.
+scenario('regress-house-line-comes-with-the-key', (t) => {
+  t.start({ seed: 2106, god: true });
+  const g = nightOf(t, 3), w = g.world, cam = g.camera;
+  t.clearEnemies();
+  g.player.locked = true;
+  let time = 0, taken = null, house = null;
+  const step = () => {
+    g.sim.step(DT); time += DT;
+    const el = document.getElementById('subtitle'), text = el.classList.contains('show') ? el.textContent : '';
+    if (taken !== null && house === null && text.startsWith('The house exhales')) house = time - taken;
+  };
+  const go = (find) => {
+    const it = w.interactables.find(find), to = t.standNear(it), look = [to.x, to.z, to.yaw];
+    const path = w.nav.findPath(cam.position.x, cam.position.z, to.x, to.z, { radius: 0.36 });
+    t.keyDown('KeyW');
+    for (const q of path.points.slice(1)) for (let k = 0; k < 900 && Math.hypot(cam.position.x - q.x, cam.position.z - q.z) > 0.12; k++) {
+      cam.rotation.set(0, Math.atan2(cam.position.x - q.x, cam.position.z - q.z), 0, 'YXZ');
+      const n = g.player.nearInteract;
+      if (n && n.type === 'door' && n.door.closed && !n.door.locked) t.pressKey('KeyE');
+      step();
+    }
+    t.keyUp('KeyW');
+    t.place(...look);
+    for (let s = 0; s < 0.8; s += DT) step();   // the time it takes to look at the thing
+    t.pressKey('KeyE');
+    t.info(String(it.item || it.id), +time.toFixed(1));
+    step();
+  };
+  go((i) => i.type === 'door' && i.id === 'study');
+  go((i) => i.item === 'shotgun');
+  go((i) => i.item === 'cellarKey');
+  taken = time;
+  t.expect(g.state.items.cellarKey, 'the key in hand').toBe(true);
+  for (let s = 0; s < 40; s += DT) step();
+  t.info('house line, seconds after the key', house === null ? 'never' : +house.toFixed(1));
+  t.expect(house !== null && house < 5, 'the line about the house comes within 5 seconds of the slam').toBe(true);
+});
+
+// The pistol and a note lie side by side: a second press a moment after the
+// first is a double press, not a wish to read.
+scenario('regress-double-e-on-the-pistol-opens-no-note', (t) => {
+  const g = t.start({ seed: 2107, god: true });
+  t.clearEnemies(); t.freezeNight();
+  const p = t.standNear(g.world.interactables.find((i) => i.item === 'pistol'));
+  t.place(p.x, p.z, p.yaw);
+  t.step(0.1);
+  t.expect(g.player.nearInteract && g.player.nearInteract.item, 'what E offers').toBe('pistol');
+  t.pressKey('KeyE'); t.step(0.15); t.pressKey('KeyE'); t.step(0.05);
+  t.expect(!!g.state.weapons.pistol, 'the pistol taken').toBe(true);
+  t.expect(!!g.state.reading, 'a note opened by the second press').toBe(false);
+});
+
+// Jeyan sees the player across a table. One crash into it is the charge going
+// wrong; after that he has to come round it, not ram it until morning.
+scenario('regress-jeyan-does-not-ram-a-table-for-ever', (t) => {
+  const g = t.start({ seed: 2108 });
+  t.clearEnemies(); t.freezeNight();
+  g.player.locked = true;
+  let blows = 0;
+  g.player.takeDamage = () => { blows++; };
+  const stuck = [];
+  for (const [x, z, fromX, fromZ] of [[-3.4, -5.1, -10.2, -2.3], [-11.2, -6.9, -5.7, -6.0], [-10.1, -3.0, -3.8, -7.9]]) {
+    t.clearEnemies();
+    t.place(x, z, 0);
+    const e = t.spawn('jeyan', fromX, fromZ);
+    e.sleepT = 0;
+    blows = 0;
+    let crashes = 0, was = '';
+    for (let s = 0; s < 30 && !blows; s += DT) {
+      g.sim.step(DT);
+      if (e.mode !== was) { was = e.mode; if (was === 'stunned') crashes++; }
+    }
+    if (!blows) stuck.push(`player at ${x},${z}: ${crashes} crashes, still ${Math.hypot(e.pos.x - x, e.pos.z - z).toFixed(1)} m off`);
+  }
+  t.expect(stuck.join('; '), 'hunts across the dining table that never get anywhere in 30 seconds').toBe('');
+});
