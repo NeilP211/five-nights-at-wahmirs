@@ -11,17 +11,18 @@ const LIT_RANGE = 9;       // the beam drives it off from this near
 const HEARD = 9;           // its whisper starts this near
 const NEAR = 5;            // from here in it slows down, and the heart starts to beat
 const NEAR_PACE = 0.5;     // to this much of its speed
-const AT_BACK = 2.2;       // seconds it stands within reach before it strikes
+const AT_BACK = 2.2;       // seconds within reach before it strikes,
+const BREATH = 1.1;        // while it comes on to this near
 const LOST = 14;           // farther off than this, with a wall between, for
 const LOST_SECS = 8;       // this long, it gives up walking and turns up nearer
-const AWAY = [14, 22];     // seconds it is gone once it was seen, or has struck
+const AWAY = [16, 26];     // seconds it is gone once it was seen, or has struck
 const LEAST = 5;           // meters: it never turns up nearer than this
 
 export class Stalker extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
       type: 'stalker', health: 9999, speed: 2.3, senseRange: 30,
-      attackRange: 1.5, attackDamage: 55, attackInterval: 2.5,   // the first blow is a lesson, the second kills
+      attackRange: 1.9, attackDamage: 34, attackInterval: 2.5,   // two blows are a lesson, the third kills
       radius: 0.36, scale: 1.5, color: 0x14181a,
       eyeColor: 0xd2dad6, eyeGlow: 2.2, hair: true, hairLen: 0.88,
     }, opts));
@@ -117,6 +118,7 @@ export class Stalker extends Enemy {
 
     if (shown && this.isLookedAt(ctx, 1)) { this.walkAnim(dt, 0.1, 0); return; }      // in the corner of the eye it stands still
     if (this.inReach(ctx)) {
+      if (dist > BREATH) this.moveToward(ctx.playerPos.x, ctx.playerPos.z, this.speed * NEAR_PACE * 0.5, dt);
       this.walkAnim(dt, 0.1, 0);
       this.backT += dt;
       if (this.backT >= AT_BACK && this.tryAttack(dt, ctx)) this._vanish();

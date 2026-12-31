@@ -6,7 +6,7 @@
 // brain, attackCd, interfereT) and hands each one its numbers for tonight's hour
 // as `tune` (paramsFor in core/ai.js), for whatever a creature reads itself.
 
-import { AI_LEVELS, FRENZY, ROAM_ROLL_SECS, levelAt, paramsFor, hauntsFor, roamsToPlayer } from '../core/ai.js';
+import { AI_LEVELS, FRENZY, LONG_HIDE, FOUND_HIDE, LOOKS_INSIDE, ROAM_ROLL_SECS, levelAt, paramsFor, hauntsFor, roamsToPlayer } from '../core/ai.js';
 import { LINKS } from '../world/layout.js';
 
 // No creature starts a night in the player's face.
@@ -16,16 +16,19 @@ const PEAL_GAP = 18;         // Peal comes straight through the walls
 const HUNTER_WALK = 18;      // meters Cumshas would have to walk: two rooms away or more
 const START_SLEEP = 15;      // seconds before they stir
 const HUNTER_SLEEP = 20;
+const TALL_ONE_SLEEP = 40;
+const FIRST_BLOW = 2;        // seconds a creature that wakes beside the player needs before its first blow
 const WAKE_CLOSE = 9;        // a player this near when Cumshas wakes gets
 const WAKE_GRACE = 5;        // this many seconds to be gone
-const RECOIL = 2;            // seconds Cumshas roars over somebody it has just struck, who gets a second wind
+const RECOIL = 3.5;          // seconds Cumshas roars over somebody it has just struck, who gets a second wind
 const SPAWN_TRIES = 200;
 
 const PEAL_AWAY = 15;        // meters Peal keeps while a ward holds it off
 const LESSON_GAP = 4;        // until the first ward of Night 1 it waits this near, and does not strike
-const LONG_HIDE = 60;        // seconds in one hiding spot before somebody may come and look around that room,
-const VISIT_ODDS = 0.3;      // this likely at every roll,
+const VISIT_ODDS = 0.3;      // how likely at every roll somebody comes into the room of a player who has hidden for LONG_HIDE,
 const VISITORS = ['cumshas', 'jeyan', 'shambler'];   // and who it can be
+const SNIFF = 5;             // seconds it stands at the doors before it looks inside
+const AT_DOORS = 1.6;        // meters from the way in
 const PATROL = 0.7;          // how much of its speed Cumshas patrols at (enemies/entity.js)
 
 // rooms the four of them like to start in
@@ -44,6 +47,9 @@ const d20 = () => 1 + Math.floor(Math.random() * 20);
 const isHunter = (e) => e.type === 'cumshas';
 export const isAfterPlayer = (e) => !!(e.aggro || e.hunting || e.mode === 'rush' || e.mode === 'windup' || e.mode === 'charge');
 
+// up and about, and not after anybody
+const isIdle = (e) => e.alive && !(e.sleepT > 0) && !(e.fleeT > 0) && !isAfterPlayer(e) && (!e.brain || e.brain.mode === 'patrol');
+
 export class Director {
   constructor(enemies, world) {
     this.enemies = enemies;
@@ -54,7 +60,10 @@ export class Director {
     this.appeared = {};      // type -> the hour it first moved about tonight
     this._waiting = [];      // haunts that wait for a moment of the night
     this._rollT = 0;
-    this._hiddenT = 0;       // how long the player has been in a hiding spot
+    this._hiddenT = 0;       // how long the player has been in the hiding spot _hideSpot
+    this._hideSpot = null;
+    this._search = null;     // { e, spot, at, t }: who is coming to look inside it, where it will stand, and how long it has
+    this._looks = null;      // the odds of that tonight, until it has happened
     this._lured = null;      // { list, spot, t }: who is called away, to where, and for how much longer
   }
 
@@ -64,7 +73,8 @@ export class Director {
     this.night = n;
     this.appeared = {};
     this._rollT = 0;
-    this._hiddenT = 0;
+    this._hiddenT = 0; this._hideSpot = this._search = null;
+    this._looks = LOOKS_INSIDE[n] || null;
     this._lured = null;
     this._player = player;
     this._setLevels(0);
@@ -114,6 +124,7 @@ export class Director {
     const at = this._startSpot(room ? [room] : HOMES[type === 'cumshas' && !this.params.cumshas ? 'asleep' : type], reach);
     const e = this.enemies.spawnType(type, at.x, at.z);
     e.sleepT = sleep;
+    e.attackCd = e._lastCd = FIRST_BLOW;
     if (type === 'peal') {
       // thrown back by a ward or by its own strike, it stays gone for a while
       const pushBack = e.pushBack.bind(e);
@@ -136,7 +147,7 @@ export class Director {
       if (h.type === 'screamer') {
         const { x, z } = this.world.parlorWardrobe.position;
         this.enemies.spawnType('screamer', x, z).hideIn(this.world.parlorWardrobe);
-      } else this._add(h.type, { room: h.room }).attackDamage *= h.power || 1;
+      } else this._add(h.type, { room: h.room, sleep: h.type === 'stalker' ? TALL_ONE_SLEEP : START_SLEEP }).attackDamage *= h.power || 1;
     }
   }
 
@@ -174,8 +185,9 @@ export class Director {
       else if (tonight && isHunter(e)) this._hunter(e, ctx.state);
       if (!(e.sleepT > 0) && !(e.type in this.appeared) && e.type !== 'sickle' && !e.doorstep) this.appeared[e.type] = this.hour;
     }
-    this._hiddenT = ctx.state.hidden ? this._hiddenT + dt : 0;
-    this._roam(dt, ctx.playerPos);
+    this._countHiding(dt, ctx);
+    if (this._search) this._lookInside(dt, ctx);
+    this._roam(dt, ctx.playerPos, ctx.state.hidden);
   }
 
   // Peal keeps its distance while it is thrown off, needs a moment in reach
@@ -218,24 +230,53 @@ export class Director {
     e._burst = e.interfering;
   }
 
+  // Stepping out for a moment does not start the count again; another place does.
+  _countHiding(dt, { state, player, hud }) {
+    const spot = state.hidden ? player.hideSpot : null, was = this._hiddenT;
+    if (spot && spot !== this._hideSpot) { this._hideSpot = spot; this._hiddenT = 0; return; }
+    this._hiddenT = Math.max(0, was + (spot ? dt : -dt));
+    if (spot && was < LONG_HIDE && this._hiddenT >= LONG_HIDE && this._looks && this._looks.told) hud.message('You have been in here too long. They will look here next.', 6);
+  }
+
+  // It comes to the hiding place itself, stands there and listens, and then it knows.
+  // Whoever has left by then is not found.
+  _lookInside(dt, { state, player }) {
+    const s = this._search, { e, spot } = s;
+    if (!state.hidden || player.hideSpot !== spot || !isIdle(e) || this._lured) { this._search = null; return; }
+    if (Math.hypot(e.pos.x - spot.enter.x, e.pos.z - spot.enter.z) > AT_DOORS) { e._patrol = e._patrol || s.at; return; }
+    if (!s.t) this.enemies.audio.doorAt(spot.pos.x, spot.pos.z, 'creak');
+    s.t += dt;
+    e._restT = 1;                                       // it stays,
+    e.faceToward(spot.pos.x, spot.pos.z, dt, 4);        // and faces the doors
+    if (s.t < SNIFF) return;
+    e._saw = spot;
+    if (e.brain) e.brain.sighted(spot.pos.x, spot.pos.z);
+    this._looks = this._search = null;
+  }
+
+  // on the last night the player has to come out then
+  _lastHour() { return this.night === FRENZY.night && this.hour >= FRENZY.hour - 1; }
+
   // Every ROAM_ROLL_SECS while Cumshas patrols, a d20 at or under its level sends
   // it to a room next to the player's. It is never told where in it, or that it is
-  // right. And nobody sits out the night in one hiding spot: after LONG_HIDE one of
-  // those who walk may come and stand about in that very room.
-  _roam(dt, p) {
+  // right. And somebody who has hidden in one place for LONG_HIDE may get a visit.
+  _roam(dt, p, hidden) {
     this._rollT += dt;
     if (this._rollT < ROAM_ROLL_SECS) return;
     this._rollT = 0;
     const room = this.world.roomAt(p.x, p.z), send = (e, spot) => { if (spot) { e._patrol = spot; e._restT = 0; } };
-    const idle = (e) => e.alive && !(e.sleepT > 0) && !(e.fleeT > 0) && !isAfterPlayer(e) && (!e.brain || e.brain.mode === 'patrol');
 
-    const hunter = this.enemies.enemies.find((e) => isHunter(e) && idle(e));
+    const hunter = this.enemies.enemies.find((e) => isHunter(e) && isIdle(e) && !(this._search && this._search.e === e));
     if (hunter && roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) send(hunter, this.nextTo(room, hunter));
-    const lastHour = this.night === FRENZY.night && this.hour >= FRENZY.hour - 1;   // the player has to come out then
-    if (this._hiddenT < LONG_HIDE || lastHour || Math.random() > VISIT_ODDS) return;
-    const walkers = this.enemies.enemies.filter((e) => VISITORS.includes(e.type) && idle(e));
-    const e = walkers[Math.floor(Math.random() * walkers.length)];
-    if (e) send(e, this.world.spawnPoint(room, e.radius));
+    if (!hidden || this._search || this._hiddenT < LONG_HIDE || this._lastHour()) return;
+    const inside = this._hiddenT >= FOUND_HIDE && this._looks && Math.random() < this._looks.odds;
+    if (!inside && Math.random() > VISIT_ODDS) return;
+    const walkers = this.enemies.enemies.filter((e) => VISITORS.includes(e.type) && isIdle(e));
+    const e = walkers[Math.floor(Math.random() * walkers.length)], spot = this._hideSpot;
+    if (!e) return;
+    if (!inside) { send(e, this.world.spawnPoint(room, e.radius)); return; }
+    this._search = { e, spot, t: 0, at: this.world.nav.nearestFree(spot.enter.x, spot.enter.z, e.radius) || spot.enter };
+    send(e, this._search.at);
   }
 
   // Something calls Jeyan and Cumshas away: whoever does not have the player in

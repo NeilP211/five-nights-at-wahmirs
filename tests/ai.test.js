@@ -1,7 +1,7 @@
 // Tests for the AI levels and creature numbers in src/core/ai.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { levelAt, paramsFor, hauntsFor, roamsToPlayer, PARAMS, ROAM_ROLL_SECS } from '../src/core/ai.js';
+import { levelAt, paramsFor, hauntsFor, roamsToPlayer, PARAMS, ROAM_ROLL_SECS, LONG_HIDE, FOUND_HIDE, LOOKS_INSIDE } from '../src/core/ai.js';
 import { makeRng } from '../src/core/rng.js';
 
 const CREATURES = ['peal', 'sickle', 'jeyan', 'cumshas'];
@@ -119,6 +119,12 @@ test('the lesser haunts of each night', () => {
   assert.deepEqual(hauntsFor(3), [{ type: 'shambler', count: 1 }, { type: 'screamer', count: 1, room: 'parlor' }, { type: 'shambler', count: 1, after: 'key' }]);
   assert.deepEqual(hauntsFor(4), []);
   assert.deepEqual(hauntsFor(5), []);
+});
+
+test('nobody looks inside a hiding place on Night 1, nor before the player had a roll to move', () => {
+  assert.equal(LOOKS_INSIDE[1], undefined);
+  assert.ok(FOUND_HIDE >= LONG_HIDE + ROAM_ROLL_SECS);
+  for (const { odds } of Object.values(LOOKS_INSIDE)) assert.ok(odds > 0 && odds < 0.5);
 });
 
 test('changing a haunt list does not change the table', () => {

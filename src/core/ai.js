@@ -74,6 +74,13 @@ export function roamsToPlayer(level, d20) {
   return d20 <= level;
 }
 
+// Nobody sits out a night in one hiding place. After LONG_HIDE seconds in it one of
+// those who walk may come and stand about in that room, and from FOUND_HIDE on, once a
+// night, this likely at every roll, one of them looks inside. told: the player is
+// warned of it in words, on the nights that teach it.
+export const LONG_HIDE = 75, FOUND_HIDE = 95;
+export const LOOKS_INSIDE = { 2: { odds: 0.3, told: true }, 3: { odds: 0.3, told: true }, 5: { odds: 0.06, told: false } };
+
 // The lesser haunts of a night. `after` waits for a moment of the night: 'ward'
 // is the first ward that reached Peal, 'key' the key of tonight's errand, a number
 // that hour. `room` fixes where they stand; without it they get any room out of

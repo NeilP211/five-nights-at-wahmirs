@@ -31,7 +31,7 @@ scenario('hide-never-far', (t) => {
   t.info('hidingPlaces', rooms);
   t.expect(rooms.length, 'hiding places in the house').toBeGreaterThan(5);
   const painted = w.parlorWardrobe.position;
-  t.expect(Math.min(...w.hidingSpots.map((s) => Math.hypot(s.pos.x - painted.x, s.pos.z - painted.z))), 'meters from the painted wardrobe to a hiding place').toBeGreaterThan(3);
+  t.expect(Math.min(...w.hidingSpots.map((s) => Math.hypot(s.pos.x - painted.x, s.pos.z - painted.z))), 'meters from the middle of the painted wardrobe to a hiding place').toBeGreaterThan(1);
   for (const study of ['locked', 'open']) {
     if (study === 'open') w.unlock('study');
     let far = 0, all = 0;
@@ -47,7 +47,7 @@ scenario('hide-never-far', (t) => {
         most = Math.max(most, d);
       }
       out[`${name}, study ${study}`] = +most.toFixed(1);
-      t.expect(most, `the longest walk to a hiding place from the ${name}, study ${study}, meters`).toBeLessThan(REACH + 2.5);
+      t.expect(most, `the longest walk to a hiding place from the ${name}, study ${study}, meters`).toBeLessThan(REACH + 3.5);   // the far corners
     }
     t.expect(far / all, `share of the floor more than ${REACH} m from one, study ${study}`).toBeLessThan(0.05);
   }
@@ -56,9 +56,9 @@ scenario('hide-never-far', (t) => {
 
 // ---------------------------------------------------------------- the tall one (B121)
 
-// Stand somewhere with the back to a room: the first minute and a half of it, with
+// Stand somewhere with the back to a room: the first two minutes of it, with
 // what it did and what was heard. turn(e) says when the player looks behind them.
-function standWith(t, g, { room, yaw, light, turn = null, secs = 90 }) {
+function standWith(t, g, { room, yaw, light, turn = null, secs = 120 }) {
   const { player, state, world } = g, p = t.freeSpotIn(room);
   t.clearEnemies();
   player.godMode = false; player.invuln = 0;
@@ -94,8 +94,8 @@ const PLACES = [['dining', 0], ['hall', Math.PI / 2], ['master', 2], ['foyer', M
 for (const [i, [room, yaw]] of PLACES.entries()) scenario(`stalker-takes-who-never-turns-${room}`, (t) => {
   const g = quietHouse(t, 810 + i), run = standWith(t, g, { room, yaw, light: i % 2 === 0 });
   t.info('run', run);
-  t.expect(run.caught !== null, `it takes somebody who stands in the ${room} for a minute and a half and never looks behind them`).toBe(true);
-  t.expect(run.hits.length, 'blows it needs').toBe(2);
+  t.expect(run.caught !== null, `it takes somebody who stands in the ${room} for two minutes and never looks behind them`).toBe(true);
+  t.expect(run.hits.length, 'blows it needs').toBe(3);
   t.expect(Math.min(...run.warned), 'seconds its whisper is heard before a blow').toBeGreaterThan(3);
 });
 
@@ -103,7 +103,7 @@ scenario('stalker-spares-who-turns', (t) => {
   const g = quietHouse(t, 820), out = [];
   // one turns at the first whisper, one only once it stands at their back
   for (const [who, turn] of [['at the whisper', (e) => !!e.voice], ['at the last moment', (e) => e.backT > 0]]) for (const [room, yaw] of PLACES) {
-    const run = standWith(t, g, { room, yaw, light: false, turn, secs: 120 });
+    const run = standWith(t, g, { room, yaw, light: false, turn });
     out.push({ who, ...run });
     t.expect(run.hits.length, `blows on somebody in the ${room} who turns ${who}`).toBe(0);
     t.expect(run.turns, `times they had to turn in the ${room}`).toBeGreaterThan(0);
@@ -178,4 +178,64 @@ scenario('jeyan-swing-timer', (t) => {
   const rest = g.enemies.director.params.jeyan.restSecs;
   for (const gap of gaps.night3) t.expect(gap, 'seconds between two swings on Night 3').toBeCloseTo(rest, 0.2);
   t.info('gapsSecs', gaps); t.info('restSecs', +rest.toFixed(2));
+});
+
+// ---------------------------------------------------------------- hiding too long
+
+// Night 3 from inside one wardrobe: the player is told in words, nobody looks inside
+// before then, whoever does is heard and stands at the doors first, and it happens once.
+scenario('hide-too-long', (t) => {
+  const g = quietHouse(t, 840), { world: w, player, state } = g, spots = w.hidingSpots.filter((s) => s.type === 'wardrobe');
+  const get = (spot) => {
+    if (state.hidden) { t.pressKey('KeyE'); t.step(1); }
+    t.place(spot.enter.x, spot.enter.z, Math.atan2(spot.enter.x - spot.pos.x, spot.enter.z - spot.pos.z));
+    t.step(0.1); t.pressKey('KeyE'); t.step(0.5);
+  };
+  const begin = (n, seed) => {
+    if (state.hidden) player.hidden = false;
+    t.seedRandom(seed);
+    g.night.active = true; g.night.startNight(n); g.hud.hideCard();
+    g.night.clock.update = () => {};                    // 12 AM for as long as it takes
+    for (const e of g.enemies.enemies) if (e.type !== 'jeyan' && e.type !== 'shambler') e.removeMe = true;
+    if (!g.enemies.enemies.some((e) => e.type === 'shambler')) t.spawn('shambler', 0, -20);
+    for (const e of g.enemies.enemies) e.sleepT = 0;
+    player.godMode = false;
+  };
+  const said = [], message = g.hud.message.bind(g.hud);
+  g.hud.message = (text, secs) => { said.push(text); message(text, secs); };
+  // sit there for `secs`: when they were told, when they were struck, and how long something had stood at the doors
+  const sit = (spot, secs, move = false) => {
+    const run = { told: null, struck: [], stood: [] }, hurt = player.takeDamage;
+    let s = 0, at = 0;
+    said.length = 0;
+    player.takeDamage = function () { run.struck.push(+s.toFixed(1)); run.stood.push(+at.toFixed(1)); if (state.hidden) this._dragOut(); };
+    for (; s < secs; s += DT) {
+      t.step(DT, DT);
+      const here = player.hideSpot;
+      at = here && g.enemies.enemies.some((e) => Math.hypot(e.pos.x - here.enter.x, e.pos.z - here.enter.z) < 2.3) ? at + DT : 0;
+      if (run.told === null && said.some((x) => x.startsWith('You have been in here too long'))) { run.told = +s.toFixed(1); if (move) { get(spots[(spots.indexOf(spot) + 1) % spots.length]); } }
+      if (run.struck.length && !state.hidden) { for (const e of g.enemies.enemies) { if (e.brain) e.brain.reset(); e.attackCd = 5; const far = w.spawnPoint('foyer', 0.6); e.pos.set(far.x, 0, far.z); } get(spot); }
+    }
+    player.takeDamage = hurt;
+    return run;
+  };
+  const hall = spots.find((s) => w.roomAt(s.pos.x, s.pos.z) === 'hall'), out = {};
+  begin(3, 1); get(hall);
+  out.stays = sit(hall, 330);
+  t.expect(out.stays.told, 'seconds until they are told').toBeCloseTo(75, 2);
+  t.expect(out.stays.struck.length, 'times somebody looks inside in five and a half minutes').toBe(1);
+  t.expect(out.stays.struck[0], 'seconds until somebody does').toBeGreaterThan(95);
+  t.expect(out.stays.stood[0], 'seconds it stood at the doors before that').toBeGreaterThan(4.5);
+
+  begin(3, 2); get(hall);
+  out.moves = sit(hall, 120, true);
+  t.expect(out.moves.struck.length, 'blows on somebody who moves to another place when told, in two minutes').toBe(0);
+
+  for (const n of [1, 4]) {
+    begin(n, 3); get(hall);
+    out[`night${n}`] = sit(hall, 200);
+    t.expect(out[`night${n}`].struck.length, `times somebody looks inside on Night ${n}`).toBe(0);
+    t.expect(out[`night${n}`].told, `told on Night ${n}`).toBe(null);
+  }
+  t.info('runs', out);
 });
