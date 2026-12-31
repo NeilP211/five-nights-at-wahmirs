@@ -1,7 +1,8 @@
 // stalker.js - the tall one. Its rule: it only comes while nobody looks. Unwatched
 // it closes in from behind, whispering louder the nearer it is, stands at the
 // player's back for a moment, and strikes. Looked at, or caught in the light, it is
-// gone, and stays away for a while. At the edge of the picture it only stands there.
+// gone, and stays away for a while. In the corner of the eye it stands still for a
+// moment, and then comes from another side.
 
 import { Enemy } from './base.js';
 import * as MAT from '../materials.js';
@@ -16,6 +17,8 @@ const BREATH = 1.1;        // while it comes on to this near
 const LOST = 14;           // farther off than this, with a wall between, for
 const LOST_SECS = 8;       // this long, it gives up walking and turns up nearer
 const AWAY = [16, 26];     // seconds it is gone once it was seen, or has struck
+const CORNER = 2;          // seconds it stands in the corner of the eye,
+const ROUND = 4;           // and then this many to come round
 const LEAST = 5;           // meters: it never turns up nearer than this
 
 export class Stalker extends Enemy {
@@ -33,6 +36,7 @@ export class Stalker extends Enemy {
     this.awayT = 0;              // seconds before it comes again
     this.backT = 0;              // how long it has stood at the player's back
     this.lostT = 0;
+    this.cornerT = 0;
     this.aggro = false;          // near enough for the heart to beat (index.js, threatNear)
   }
 
@@ -58,7 +62,7 @@ export class Stalker extends Enemy {
     this.mode = 'vanish';
     this.targetOpacity = 0;
     this.awayT = secs;
-    this.backT = this.lostT = 0;
+    this.backT = this.lostT = this.cornerT = 0;
     this.aggro = false;
     if (this.voice) { this.voice.stop(); this.voice = null; }
   }
@@ -116,7 +120,12 @@ export class Stalker extends Enemy {
     this._whisper(dist);
     this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 2);
 
-    if (shown && this.isLookedAt(ctx, 1)) { this.walkAnim(dt, 0.1, 0); return; }      // in the corner of the eye it stands still
+    if (shown && this.isLookedAt(ctx, 1)) {
+      this.walkAnim(dt, 0.1, 0);
+      this.cornerT += dt;
+      if (this.cornerT > CORNER) this._vanish(ROUND);
+      return;
+    }
     if (this.inReach(ctx)) {
       if (dist > BREATH) this.moveToward(ctx.playerPos.x, ctx.playerPos.z, this.speed * NEAR_PACE * 0.5, dt);
       this.walkAnim(dt, 0.1, 0);
