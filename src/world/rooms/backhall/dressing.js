@@ -32,6 +32,9 @@ export default {
     // ---- north wall, east of the door: the shelves, the stand, and the
     // furniture that was carried out of the nursery and left under a sheet
     { id: 'shelves', model: 'painted_wooden_shelves', wall: 'n', at: 2.9 },
+    { kit: 'photo', on: 'shelves', at: [-0.06, 0.12], y: 0.738, rot: 14, figure: 'child', seed: 22, gouged: true },
+    { kit: 'gummyJar', on: 'shelves', at: [0.08, 0.12], y: 0.462, rot: 50, opts: { fill: 0.18, seed: 19 } },
+    { kit: 'books', on: 'shelves', at: [-0.02, 0.13], y: 0.006, rot: 8, opts: { count: 1, seed: 15 } },
     { kit: 'portrait', on: 'wall', wall: 'n', at: 2.9, y: 2.0, width: 0.6, figure: 'child', gouged: true, seed: 33, style: 'dark', askew: 0.06 },
     { id: 'stand', model: 'side_table_tall_01', wall: 'n', at: 3.7 },
     { note: 'backhall', on: 'stand', at: [0, 0], rot: 20 },
@@ -47,7 +50,7 @@ export default {
     { kit: 'books', at: [-4.95, -28.55], rot: 60, opts: { count: 4, seed: 21 } },
 
     // ---- east end: the boards went up from inside
-    { model: 'wooden_ladder_02', at: [6.2, -26.7], rot: 82 },
+    { model: 'wooden_ladder_02', at: [6.2, -26.7], rot: 88 },
     { model: 'wooden_bucket_01', at: [5.6, -26.5], collide: false },
 
     // ---- decay
