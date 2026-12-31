@@ -21,6 +21,7 @@ const SPAWN_TRIES = 200;
 
 const PEAL_AWAY = 15;        // meters Peal keeps while a ward holds it off
 const LESSON_GAP = 4;        // until the first ward of Night 1 it waits this near, and does not strike
+const LONG_HIDE = 40;        // seconds in one hiding spot before the roll may send Cumshas into that very room
 const PATROL = 0.7;          // how much of its speed Cumshas patrols at (enemies/entity.js)
 
 // rooms the four of them like to start in
@@ -48,6 +49,7 @@ export class Director {
     this.appeared = {};      // type -> the hour it first moved about tonight
     this._waiting = [];      // haunts that wait for a moment of the night
     this._rollT = 0;
+    this._hiddenT = 0;       // how long the player has been in a hiding spot
   }
 
   // 12 AM: clear the house and put tonight's cast in it. player is { x, z }.
@@ -56,6 +58,7 @@ export class Director {
     this.night = n;
     this.appeared = {};
     this._rollT = 0;
+    this._hiddenT = 0;
     this._player = player;
     this._setLevels(0);
     for (const type of ['peal', 'sickle', 'jeyan', 'cumshas']) if (AI_LEVELS[n][type]) this._add(type);
@@ -124,9 +127,8 @@ export class Director {
     this._waiting = this._waiting.filter((h) => !due.includes(h));
     for (const h of due) for (let i = 0; i < h.count; i++) {
       if (h.type === 'screamer') {
-        const { x, z } = this.world.parlorWardrobe.position, e = this.enemies.spawnType('screamer', x, z);
-        e.hideIn(this.world.parlorWardrobe);
-        e.sleepT = START_SLEEP;
+        const { x, z } = this.world.parlorWardrobe.position;
+        this.enemies.spawnType('screamer', x, z).hideIn(this.world.parlorWardrobe);
       } else this._add(h.type, { room: h.room }).attackDamage *= h.power || 1;
     }
   }
@@ -162,6 +164,7 @@ export class Director {
       else if (isHunter(e) && this.params.cumshas) e.speed = e.hunting ? this.params.cumshas.huntSpeed : this.params.cumshas.patrolSpeed / PATROL;
       if (!(e.sleepT > 0) && !(e.type in this.appeared) && e.type !== 'sickle' && !e.doorstep) this.appeared[e.type] = this.hour;
     }
+    this._hiddenT = ctx.state.hidden ? this._hiddenT + dt : 0;
     this._roam(dt, ctx.playerPos);
   }
 
@@ -194,7 +197,8 @@ export class Director {
   }
 
   // While Cumshas patrols, a d20 at or under its level sends it to a room next
-  // to the player's. It is never told where in it, or that it is right.
+  // to the player's. It is never told where in it, or that it is right. Somebody
+  // who sits in one hiding spot for long gets it in the room with them as well.
   _roam(dt, p) {
     this._rollT += dt;
     if (this._rollT < ROAM_ROLL_SECS) return;
@@ -202,7 +206,8 @@ export class Director {
     const e = this.enemies.enemies.find(isHunter);
     if (!e || e.sleepT > 0 || e.fleeT > 0 || e.brain.mode !== 'patrol') return;
     if (!roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) return;
-    const spot = this.nextTo(this.world.roomAt(p.x, p.z), e);
+    const room = this.world.roomAt(p.x, p.z), inside = this._hiddenT > LONG_HIDE && Math.random() < 0.5;
+    const spot = inside ? this.world.spawnPoint(room, e.radius) : this.nextTo(room, e);
     if (spot) { e._patrol = spot; e._restT = 0; }
   }
 

@@ -23,6 +23,13 @@ const PEAL_CLOSE = 7;        // meters: about to come into the ward's reach
 const JEYAN_CLOSE = 13;
 
 export const LESSONS = [
+  // ---- before anything else: the way out is open
+  {
+    id: 'five', nights: [5],
+    when: (f) => f.hour >= 5,
+    text: 'Five. The gate will give. Open it and go down. I am holding the hall. Do not look back at me.',
+  },
+
   // ---- Night 1: the phone, Peal, the pointer, doors, the light, hiding
   {
     id: 'phone', nights: [1], again: 16,
@@ -103,18 +110,13 @@ export const LESSONS = [
   },
   {
     id: 'nearly', nights: [5],
-    when: (f) => f.hour >= 4,
+    when: (f) => f.hour >= 4 && f.hour < 4.5,
     text: 'One more hour. At half past I will make a noise at the far end of the house. When they go to look, cross to the foyer.',
   },
   {
     id: 'cross', nights: [5],
-    when: (f) => f.hour >= 4.5,
+    when: (f) => f.hour >= 4.5 && f.hour < 5,
     text: 'Now. They are looking for me instead. Go to the foyer and stay near the gate.',
-  },
-  {
-    id: 'five', nights: [5],
-    when: (f) => f.hour >= 5,
-    text: 'Five. The gate will give. Open it and go down. I am holding the hall. Do not look back at me.',
   },
 ];
 

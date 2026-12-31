@@ -25,6 +25,7 @@ const LAMPS_OUT_SECS = 14;   // how long the lamps stay out when the breaker tri
 const CLOCK_AT = { x: -2.5, z: 0.9 };   // the grandfather clock in the foyer
 const FOYER_GATE = { x: 5.5, z: 3.5 };
 const LURE_HOUR = 4.5;       // Night 5: Cumbert draws them off for the last half hour before the gate
+const HALL_LAMPS = [-9.6, -14.6];       // where along the hall a figure can be seen
 const CHANGED_FROM = 4;      // the first night that begins in the changed house
 
 export class NightManager {
@@ -204,7 +205,7 @@ export class NightManager {
       this.hud.showCard({
         kind: 'dawn', duration: DAWN_SECS,
         lines: [{ label: 'Cumbert', text: NIGHTS[n].dawn }],
-        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done by ${hourLabel(Math.min(5, Math.floor(this.errandHour)))}` },
+        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done at ${hourLabel(Math.min(5, Math.floor(this.errandHour)))}` },
       });
     } else {
       this._transT = REPLAY_SECS;
@@ -234,7 +235,7 @@ export class NightManager {
   _onErrand() {
     const n = this.state.night;
     this.errandHour = this.clock.hour;
-    this.hud.toast('Done. Now last until 6 AM');
+    this.hud.toast('Errand done');
     if (n === 2) {
       this.enemies.director.moment('key');
       this.audio.stinger('reveal');
@@ -254,7 +255,7 @@ export class NightManager {
     }
     if (this._lampsT > 0) {
       this._lampsT -= dt;
-      if (this._lampsT <= 0) for (const [lamp, on] of this._lampsWere) lamp.on = on;
+      if (this._lampsT <= 0) this._lampsBack();
     }
     this._hallFigure();
     if (this.state.night === FINAL_NIGHT && !this._lured && this.clock.hour >= LURE_HOUR) this._cumbertLures();
@@ -268,15 +269,17 @@ export class NightManager {
     if (at) this.audio.playAt('jeyanCrash', at.x, 1.4, at.z);
   }
 
-  // Nights 1 and 2, once a run: someone at the far end of the hall while the
+  // Nights 1 and 2, once a run: someone under one of the hall's lamps while the
   // player looks down it. A door slams, and there is nobody there.
   _hallFigure() {
     const n = this.state.night, p = this.camera.position;
     if (this._figureSeen || n > 2 || (n === 1 && this.clock.hour < 1)) return;
     if (Math.abs(p.x) > 1.6 || p.z > 6 || p.z < -10 || this.player.hidden || this.phone.up) return;
-    if (this.camera.getWorldDirection(this._fwd).z > -0.94 || !this.world.los(p.x, p.z, 0, -23)) return;
+    if (this.camera.getWorldDirection(this._fwd).z > -0.94) return;
+    const z = HALL_LAMPS.find((lamp) => p.z - lamp > 8 && this.world.los(p.x, p.z, 0, lamp));
+    if (z === undefined) return;
     this._figureSeen = true;
-    this.enemies.director.figure(0, -23);
+    this.enemies.director.figure(0, z);
     this.audio.duckAmbient(0.06, 0.2, 3);
     this.audio.stinger('sting');
     this.audio.doorAt(0, -26, 'slam');
@@ -285,6 +288,7 @@ export class NightManager {
   // Night 3, the cellar key: the study door slams, the lamps die, and what lay
   // in the kitchen is not there any more.
   _houseChanges() {
+    if (this._lampsT > 0) this._lampsBack();
     this._knowLamps();
     this.world.applyChange();
     this.enemies.director.moment('key');
@@ -305,6 +309,11 @@ export class NightManager {
       this.audio.duckAmbient(0.1, 0.4, 3);
       this.hud.message('Every lamp in the house goes out at once.');
     } else this._slam(() => true);
+  }
+
+  _lampsBack() {
+    this._lampsT = 0;
+    for (const [lamp, on] of this._lampsWere) lamp.on = on;
   }
 
   // shut the open doors that match, unless somebody stands in the doorway

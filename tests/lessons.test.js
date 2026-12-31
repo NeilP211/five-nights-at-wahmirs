@@ -74,7 +74,7 @@ test('the later creatures are introduced when they are there', () => {
   assert.equal(id(c, 4, { hour: 1 }), 'cumshas');
   assert.equal(id(c, 5, { hour: 4 }), 'nearly');
   assert.equal(id(c, 5, { hour: 4.5 }), 'cross');
-  assert.equal(id(c, 5, { hour: 5 }), 'five');
+  assert.equal(id(c, 5, { hour: 5, sabotage: 1, jeyan: 3 }), 'five', 'before anything else');
 });
 
 test('on Night 4 the line goes dead at three, until the next try', () => {

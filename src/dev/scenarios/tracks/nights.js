@@ -670,16 +670,22 @@ scenario('nights-levels', (t) => {
     c.sleepT = 0;
     t.place(p.x, p.z, 0);
     g.state.hidden = g.player.hidden = true;            // it learns nothing about where the player is
-    let sent = 0;
+    let sent = 0, visits = 0;
+    const inside = () => g.world.roomAt(c.pos.x, c.pos.z) === 'parlor';
     const nextTo = d.nextTo.bind(d);
     d.nextTo = (room, e) => { const q = nextTo(room, e); if (q) { sent++; const r = g.world.roomAt(q.x, q.z); if (!['hall', 'bath'].includes(r)) t.fail(`sent to the ${r}`); } return q; };
-    t.step(240, DT);
+    for (let i = 0, was = false; i < 240 / DT; i++) {
+      t.step(DT, DT);
+      if (inside() && !was) visits++;
+      was = inside();
+    }
     d.nextTo = nextTo;
     g.state.hidden = g.player.hidden = false;
-    return sent;
+    return { sent, visits };
   };
-  const sent = near();
-  t.info('timesSentIn240s', sent);
+  const { sent, visits } = near();
+  t.info('roamIn240s', { besideThePlayer: sent, intoTheRoom: visits });
+  t.expect(visits, 'visits to the room of somebody who hides for four minutes').toBeGreaterThan(0);
   t.expect(sent, 'times the roll sent it beside the player in four minutes of Night 5').toBeGreaterThan(3);
 });
 
