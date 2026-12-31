@@ -1,26 +1,38 @@
-// stalker.js - tall, slender, hides. Avoids the flashlight, lurks at the edge
-// of sightlines, vanishes when looked at directly and reappears closer. Rarely
-// attacks head on. Pure psychological dread: the player should think they saw
-// it more than they actually did.
+// stalker.js - the tall one. Its rule: it only comes while nobody looks. Unwatched
+// it closes in from behind, whispering louder the nearer it is, stands at the
+// player's back for a moment, and strikes. Looked at, or caught in the light, it is
+// gone, and stays away for a while. At the edge of the picture it only stands there.
 
 import { Enemy } from './base.js';
 import * as MAT from '../materials.js';
+
+const SEEN = 0.5;          // this near the middle of the picture (1 is its edge) it is looked at
+const LIT_RANGE = 9;       // the beam drives it off from this near
+const HEARD = 9;           // its whisper starts this near
+const NEAR = 5;            // from here in it slows down, and the heart starts to beat
+const NEAR_PACE = 0.5;     // to this much of its speed
+const AT_BACK = 2.2;       // seconds it stands within reach before it strikes
+const LOST = 14;           // farther off than this, with a wall between, for
+const LOST_SECS = 8;       // this long, it gives up walking and turns up nearer
+const AWAY = [14, 22];     // seconds it is gone once it was seen, or has struck
+const LEAST = 5;           // meters: it never turns up nearer than this
 
 export class Stalker extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
       type: 'stalker', health: 9999, speed: 2.3, senseRange: 30,
-      attackRange: 2.2, attackDamage: 26, attackInterval: 2.5,   // it strikes from 2.2 m when unwatched (see update), so its reach must cover that
+      attackRange: 1.5, attackDamage: 55, attackInterval: 2.5,   // the first blow is a lesson, the second kills
       radius: 0.36, scale: 1.5, color: 0x14181a,
       eyeColor: 0xd2dad6, eyeGlow: 2.2, hair: true, hairLen: 0.88,
     }, opts));
-    this.mode = 'lurk';
+    this.mode = 'lurk';          // lurk | vanish
     this.opacity = 0;
     this.targetOpacity = 0.0;
-    this.lurkDist = 11;
-    this.seenCooldown = 0;
-    this.reappearT = 0;
-    this.appearances = 0;
+    this.lurkDist = 11;          // about how far off it turns up
+    this.awayT = 0;              // seconds before it comes again
+    this.backT = 0;              // how long it has stood at the player's back
+    this.lostT = 0;
+    this.aggro = false;          // near enough for the heart to beat (index.js, threatNear)
   }
 
   // worn only until its model is loaded
@@ -39,20 +51,19 @@ export class Stalker extends Enemy {
     if (this.hairMat) { this.hairMat.transparent = true; this.hairMat.opacity = 0; }
   }
 
-  takeDamage() { /* shooting it only makes it vanish */ this._vanish(); }
+  takeDamage() { this._vanish(); }   // shooting it only makes it vanish
 
-  _vanish() {
+  _vanish(secs = AWAY[0] + Math.random() * (AWAY[1] - AWAY[0])) {
     this.mode = 'vanish';
     this.targetOpacity = 0;
-    this.seenCooldown = 1.2 + Math.random() * 1.5;
-    if (this.audio && Math.random() < 0.5) {
-      const w = this.audio.loopAt('whisper', this.pos.x, 1.6, this.pos.z, { volume: 0.4 });
-      if (w) setTimeout(() => w.stop(), 1600);
-    }
+    this.awayT = secs;
+    this.backT = this.lostT = 0;
+    this.aggro = false;
+    if (this.voice) { this.voice.stop(); this.voice = null; }
   }
 
-  // reposition to an unseen edge point, generally closer to the player: free
-  // floor that it could have walked to
+  // Turn up somewhere out of the player's sight, a little closer every time: free
+  // floor that it could have walked to. False when there is no such place now.
   _reposition(ctx) {
     const px = ctx.playerPos.x, pz = ctx.playerPos.z, w = this.world;
     let best = null, bestScore = -Infinity;
@@ -60,16 +71,24 @@ export class Stalker extends Enemy {
       const ang = Math.random() * Math.PI * 2;
       const r = this.lurkDist * (0.6 + Math.random() * 0.6);
       const p = w.nav.nearestFree(px + Math.cos(ang) * r, pz + Math.sin(ang) * r, this.radius);
-      if (!p || w.pathDistance(this.pos.x, this.pos.z, p.x, p.z, this.radius) === Infinity) continue;
-      // prefer spots NOT currently visible but with a clear lane to appear from
-      const score = (w.los(p.x, p.z, px, pz) ? 0 : 2) + Math.random();
+      if (!p || Math.hypot(p.x - px, p.z - pz) < LEAST) continue;
+      const open = w.los(p.x, p.z, px, pz);
+      if (open && this._inFront(ctx, p)) continue;
+      if (w.pathDistance(this.pos.x, this.pos.z, p.x, p.z, this.radius) === Infinity) continue;
+      const score = (open ? 0 : 1) + Math.random();
       if (score > bestScore) { bestScore = score; best = p; }
     }
-    if (best) {
-      this.pos.set(best.x, 0, best.z);
-      this.lurkDist = Math.max(5, this.lurkDist - 0.8); // creep closer each time
-      this.appearances++;
-    }
+    if (!best) return false;
+    this.pos.set(best.x, 0, best.z);
+    this._path = null;
+    this.lurkDist = Math.max(LEAST + 2, this.lurkDist - 0.8);
+    return true;
+  }
+
+  // is that floor on the side the player looks to?
+  _inFront(ctx, p) {
+    const f = ctx.camera.getWorldDirection(this._np);
+    return (p.x - ctx.playerPos.x) * f.x + (p.z - ctx.playerPos.z) * f.z > 0;
   }
 
   behave(dt, ctx) {
@@ -80,34 +99,42 @@ export class Stalker extends Enemy {
     if (this.hairMat) this.hairMat.opacity = this.opacity;
     this.group.visible = this.opacity > 0.02;
 
-    const lookedAt = this.opacity > 0.05 && this.isLookedAt(ctx, 0.5);
-    const lit = this.isInFlashlight(ctx);
-    const dist = this.distToPlayerXZ(ctx);
-
-    if (this.seenCooldown > 0) this.seenCooldown -= dt;
-
     if (this.mode === 'vanish') {
-      if (this.opacity < 0.03) {
-        if (this.seenCooldown <= 0) { this._reposition(ctx); this.mode = 'lurk'; this.targetOpacity = 0.0; }
-      }
+      this.awayT -= dt;
+      if (this.opacity < 0.03 && this.awayT <= 0) { if (this._reposition(ctx)) this.mode = 'lurk'; else this.awayT = 1; }
       this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 3);
       return;
     }
 
-    // looked at directly, or caught in the beam -> vanish (it was never quite there)
-    if (lookedAt || (lit && dist < 9)) { this._vanish(); return; }
+    const dist = this.distToPlayerXZ(ctx), shown = this.opacity > 0.05;
+    if ((shown && this.isLookedAt(ctx, SEEN)) || (dist < LIT_RANGE && this.isInFlashlight(ctx))) { this._vanish(); return; }
+    if (ctx.state.hidden) { this._vanish(6); return; }     // it finds nobody
 
-    // lurk: fade partially in at the edge of sight, drift slowly closer
-    this.mode = 'lurk';
     this.targetOpacity = 0.85;
+    this.aggro = dist < NEAR;
+    this._whisper(dist);
     this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 2);
-    if (dist > this.lurkDist) {
-      this.navMoveToPlayer(this.speed, dt, ctx);
-      this.walkAnim(dt, 0.5, 0.0);
-    } else {
-      // very rare lunge if extremely close and unobserved
-      if (dist < 2.2 && !lookedAt) { this.tryAttack(dt, ctx); this._vanish(); }
-      else this.walkAnim(dt, 0.1, 0.0);
+
+    if (shown && this.isLookedAt(ctx, 1)) { this.walkAnim(dt, 0.1, 0); return; }      // in the corner of the eye it stands still
+    if (this.inReach(ctx)) {
+      this.walkAnim(dt, 0.1, 0);
+      this.backT += dt;
+      if (this.backT >= AT_BACK && this.tryAttack(dt, ctx)) this._vanish();
+      return;
     }
+    this.backT = 0;
+    this.lostT = dist > LOST && !this.canSeePlayer(ctx) ? this.lostT + dt : 0;
+    if (this.lostT > LOST_SECS) { this._vanish(1); return; }
+    this.navMoveToPlayer(dist < NEAR ? this.speed * NEAR_PACE : this.speed, dt, ctx);
+    this.walkAnim(dt, 0.5, 0);
+  }
+
+  // the tell: heard from HEARD meters, and plainly at the player's back
+  _whisper(dist) {
+    if (dist > HEARD) { if (this.voice) { this.voice.stop(); this.voice = null; } return; }
+    if (!this.voice) this.voice = this.audio && this.audio.loopAt('whisper', this.pos.x, 1.6, this.pos.z, { volume: 0.3 });
+    if (!this.voice) return;
+    this.voice.setPosition(this.pos.x, 1.6, this.pos.z);
+    this.voice.setVolume(0.3 + 0.9 * (1 - dist / HEARD));
   }
 }

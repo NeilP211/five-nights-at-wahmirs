@@ -54,6 +54,10 @@ export default {
     { model: 'hero_deer_head', on: 'wall', wall: 'n', at: 10.4, y: 2.25, gap: 0.028 },
     { model: 'wooden_stool_01', at: [10.1, -24.5], rot: 15 },
 
+    // ---- the armoire you can hide in, in the corner by the shelves
+    { id: 'armoire', model: 'hero_armoire', wall: 'n', at: 12.1 },
+    { hide: 'wardrobe', at: [12.1, -25.55], enter: [12.1, -24.4], yaw: 0 },
+
     // ---- south wall: the stove and the chair drawn up to it, the steps for the top shelves
     { id: 'stove', model: 'hero_potbelly_stove', wall: 's', at: 9.7 },
     { kit: 'coalScuttle', at: [10.55, -18.7], rot: 20 },

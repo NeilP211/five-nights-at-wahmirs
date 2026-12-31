@@ -72,6 +72,11 @@ export default {
     { id: 'gtable', model: 'round_wooden_table_02', at: [12.9, -2.0] },
     { model: 'hero_gramophone', on: 'gtable', at: [0, 0], rot: -130 },
 
+    // ---- the armoire you can hide in, in the corner behind the piano. (Not the painted
+    // wardrobe on the bath wall: something waits in that.)
+    { id: 'armoire', model: 'hero_armoire', wall: 's', at: 3.4 },
+    { hide: 'wardrobe', at: [3.4, -1.45], enter: [3.4, -2.6], yaw: 3.1416 },
+
     // ---- decay
     { kit: 'stain', kind: 'water', on: 'ceiling', at: [7.2, -3.6], drop: 0.004, size: [2.8, 2.4], seed: 9, opacity: 0.8 },
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 's', at: 12.3, y: 1.6, size: [1.8, 2.2], seed: 5, opacity: 0.55 },
