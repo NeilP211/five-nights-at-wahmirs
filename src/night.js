@@ -41,7 +41,7 @@ export class NightManager {
     this.errandHour = null;     // when tonight's errand was finished
     this._figureSeen = false;
     this._fwd = new THREE.Vector3();
-    this._lamps = this.world.lights.map((e) => ({ e, on: e.on, base: e.base }));   // as the house starts
+    this._lamps = new Map();    // every lamp -> { on, base } as the house starts
     this._watchHands();
   }
 
@@ -254,7 +254,7 @@ export class NightManager {
     }
     if (this._lampsT > 0) {
       this._lampsT -= dt;
-      if (this._lampsT <= 0) this._lamps.forEach(({ e }, i) => { e.on = this._lampsWere[i]; });
+      if (this._lampsT <= 0) for (const [lamp, on] of this._lampsWere) lamp.on = on;
     }
     this._hallFigure();
     if (this.state.night === FINAL_NIGHT && !this._lured && this.clock.hour >= LURE_HOUR) this._cumbertLures();
@@ -285,6 +285,7 @@ export class NightManager {
   // Night 3, the cellar key: the study door slams, the lamps die, and what lay
   // in the kitchen is not there any more.
   _houseChanges() {
+    this._knowLamps();
     this.world.applyChange();
     this.enemies.director.moment('key');
     this._slam((d) => d.id === 'study');
@@ -296,8 +297,9 @@ export class NightManager {
   // once a night, on the hour: the breaker trips, or the doors slam
   _mishap() {
     if (Math.random() < 0.5) {
-      this._lampsWere = this._lamps.map(({ e }) => e.on);
-      for (const { e } of this._lamps) e.on = false;
+      this._knowLamps();
+      this._lampsWere = this.world.lights.map((lamp) => [lamp, lamp.on]);
+      for (const lamp of this.world.lights) lamp.on = false;
       this._lampsT = LAMPS_OUT_SECS;
       this.audio.click();
       this.audio.duckAmbient(0.1, 0.4, 3);
@@ -326,8 +328,15 @@ export class NightManager {
   }
 
   // ------------------------------------------------------------- the house
+  // remember how each lamp starts, before anything here touches it (one or two are
+  // only built once the furniture they stand on is there)
+  _knowLamps() {
+    for (const lamp of this.world.lights) if (!this._lamps.has(lamp)) this._lamps.set(lamp, { on: lamp.on, base: lamp.base });
+  }
+
   _restoreLamps() {
-    for (const { e, on, base } of this._lamps) { if (e.base !== base) e.base = base; e.on = on; }
+    this._knowLamps();
+    for (const [lamp, { on, base }] of this._lamps) { if (lamp.base !== base) lamp.base = base; lamp.on = on; }
     if (this.state.doorsUnlocked.has('study')) this.world.enterStudy();
   }
 

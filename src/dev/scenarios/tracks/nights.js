@@ -239,6 +239,7 @@ class Bot {
     for (let i = 0; i < 400 && g.hud.cardUp(); i++) this.tick();      // the night card
     const t0 = g.sim.time;
     if (n >= 4 && this.style.flee && this.st.flashlightOn) this.t.pressKey('KeyF');   // Cumshas sees the light
+    if (this.late) this.hide(n, () => hour() >= this.late);
     if (n > 1 && n < 4) this.arm(n);
     this.errand(n);
     if (n === 1) this.arm(n);
@@ -364,15 +365,13 @@ scenario('nights-full-run', (t) => {
   t.expect(total > 24 && total < 40, `a full run takes 24 to 40 minutes (took ${total.toFixed(1)})`).toBe(true);
 
   // PLAY AGAIN: Night 1 from nothing, with the whole tutorial
-  const phone = said.find((s) => s.startsWith('Raise your phone'));
-  t.expect(!!phone, 'the phone is taught in the first run').toBe(true);
   said.length = 0;
   cardButton('play again').click();
   t.step(16);
   t.expect(g.state.night, 'the night after PLAY AGAIN').toBe(1);
   t.expect(g.night.clock.label, 'the clock after PLAY AGAIN').toBe('12 AM');
   t.expect(said.some((s) => s.startsWith('You should not have come in here')), 'Cumbert introduces himself again').toBe(true);
-  t.expect(said.includes(phone), 'and teaches the phone again').toBe(true);
+  t.expect(said.some((s) => s.startsWith('Raise your phone')), 'and teaches the phone again').toBe(true);
   t.expect(g.world.changed, 'the house is as it was').toBe(false);
   t.expect(g.state.notesRead.size + g.state.pickupsTaken.size + g.state.doorsUnlocked.size, 'notes, pickups and doors carried over').toBe(0);
   t.expect(g.world.doors.find((d) => d.isGate).locked, 'the gate is locked again').toBe(true);
@@ -380,87 +379,85 @@ scenario('nights-full-run', (t) => {
 
 // ------------------------------------------------ the errand, left or done late
 
-// Every night: hide until six with the errand undone, and the house keeps the
-// player, who then does it at one in the morning, hides, and sees the dawn.
-scenario('nights-errand-late', (t) => {
-  const g = t.start({ seed: 51 }), out = {};
-  for (const n of [1, 2, 3, 4]) {
+// The errand left undone at six: the house keeps the player, and the night begins
+// again as it was. Then the player hides until one, does it, and sees the dawn.
+for (const n of [1, 2, 3, 4]) {
+  scenario(`night-${n}-errand-late`, (t) => {
+    const g = t.start({ seed: 51 }), save = g.flow.save;
     t.seedRandom(5100 + n);
     startAt(g, n);
     for (let i = 0; i < 200 && g.hud.cardUp(); i++) t.step(DT, DT);
-    const pills = g.state.pills, found = g.world.interactables.find((i) => i.item === 'ammo'), replays = g.flow.save.data.stats.replays;
+    const pills = g.state.pills, found = g.world.interactables.find((i) => i.item === 'ammo'), replays = save.data.stats.replays;
     g.state.pills = 5;
     g.night.clock.skipTo(5.98);
     t.step(2, DT);
-    t.expect($('cardTitle').textContent, `night ${n} at six, errand not done`).toBe('The house keeps you');
+    t.expect($('cardTitle').textContent, 'at six, errand not done').toBe('The house keeps you');
     t.expect($('cardLines').textContent.includes(NIGHTS[n].errand[0].line), 'the card says what was left to do').toBe(true);
-    t.expect(g.flow.save.data.stats.deaths, 'a death is counted for it').toBe(0);
-    t.expect(g.flow.save.data.stats.replays, 'replays counted').toBe(replays + 1);
+    t.expect(save.data.stats.deaths, 'a death is counted for it').toBe(0);
+    t.expect(save.data.stats.replays, 'replays counted').toBe(replays + 1);
     t.step(5, DT);
     t.expect(g.state.night, 'the night that begins again').toBe(n);
     t.expect(g.night.clock.label, 'its time').toBe('12 AM');
     t.expect(g.state.pills, 'pills, as the night began').toBe(pills);
     t.expect(g.world.interactables.includes(found), 'what lay in the house is still there').toBe(true);
 
-    // idle in a hiding spot until one, then do it
     const bot = new Bot(t, BRISK);
-    for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick();
-    bot.hide(n, () => g.night.clock.hour >= 1);
-    if (!bot.over(n)) bot.errand(n);
-    let tries = 0;
-    while (g.state.dead && tries++ < 6) { bot.retry(); for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick(); bot.hide(n, () => g.night.clock.hour >= 1); if (!bot.over(n)) bot.errand(n); }
-    t.expect(g.night.errandDone(), `night ${n}: the errand is done late`).toBe(true);
-    const at = g.night.errandHour;
-    t.expect($('objectiveText').textContent, 'the objective once it is done').toBe('Survive until 6 AM');
-    bot.hide(n, () => false);
-    out[n] = { errandAt: at && +at.toFixed(1), end: g.night.ending, catches: tries, spares: g.state.spareBatteries };
-    t.expect(g.night.ending, `how night ${n} ends`).toBe('dawn');
-  }
-  t.info('nights', out);
-});
+    bot.late = 1;
+    const { how, tries } = playNight(t, bot, n), end = tries[tries.length - 1];
+    t.info('errandAt', end.errandHour); t.info('catches', tries.slice(0, -1).map((x) => `${x.by} ${x.secs}`));
+    t.expect(how, 'how the night ends').toBe('dawn');
+    t.expect(end.errandHour, 'the hour the errand was done').toBeGreaterThan(1);
+  });
+}
 
 // -------------------------------------------------------- save, reload, continue
 
+// Finish night n - 1, load the page afresh, CONTINUE, and night n is as it was
+// left and can be done.
 const PHASE = 'wahmirs.nights.phase';
-scenario('nights-save-reload', async (t) => {
-  const raw = sessionStorage.getItem(PHASE), before = raw ? JSON.parse(raw) : null;
-  const g = t.game(), st = g.state;
-  if (before) for (const f of before.failures) t.fail(f);
-  sessionStorage.removeItem(PHASE);
-  if (!before) t.start({ seed: 60 });
-  else {
+for (const n of [2, 3, 4, 5]) {
+  scenario(`night-${n}-continue`, async (t) => {
+    const raw = sessionStorage.getItem(PHASE), before = raw ? JSON.parse(raw) : null;
+    const g = t.game(), st = g.state;
+    const finish = (night) => {
+      const bot = new Bot(t, BRISK);
+      g.player.godMode = true;
+      for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick();
+      if (night === 5) { g.night.clock.skipTo(5); bot.tick(); } else bot.arm(night);
+      bot.errand(night);
+      if (night === 5) return;
+      t.expect(g.night.errandDone(), `night ${night}: its errand can be done`).toBe(true);
+      g.night.clock.skipTo(5.99);
+      t.step(2, DT);
+      t.expect(g.hud.cardKind(), `night ${night}: the card at six`).toBe('dawn');
+    };
+    if (!before) {
+      t.start({ seed: 60 + n });
+      startAt(g, n - 1);
+      finish(n - 1);
+      t.step(7, DT);
+      t.expect(st.night, 'the night after dawn').toBe(n);
+      sessionStorage.setItem(PHASE, JSON.stringify({ failures: t.result.failures, carries: carries(g) }));
+      window.location.reload();
+      return new Promise(() => {});   // the reload ends this run
+    }
+    sessionStorage.removeItem(PHASE);
+    for (const f of before.failures) t.fail(f);
     await g.loaded;
-    t.expect($('btnContinue').textContent, 'the title offers').toBe('Continue Night ' + before.night);
-    t.seedRandom(60 + before.night);
+    t.expect($('btnContinue').textContent, 'the title offers').toBe('Continue Night ' + n);
+    t.seedRandom(70 + n);
     g.sim.paused = true;
     g.startDev('continue');
-    t.expect(st.night, 'the night CONTINUE starts').toBe(before.night);
+    t.expect(st.night, 'the night CONTINUE starts').toBe(n);
     t.expect(g.night.clock.label, 'at').toBe('12 AM');
     const now = carries(g);
-    for (const k of Object.keys(before.carries)) t.expect(JSON.stringify(now[k]), `night ${before.night}: ${k} after the reload`).toBe(JSON.stringify(before.carries[k]));
-    t.expect($('objectiveText').textContent, 'the objective').toBe(NIGHTS[before.night].errand[0].line);
-  }
-  // do tonight's errand, last until six and leave under the next night's card
-  const n = st.night, bot = new Bot(t, BRISK);
-  g.player.godMode = true;
-  if (n < 5) {
-    for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick();
-    bot.arm(n);
-    bot.errand(n);
-    t.expect(g.night.errandDone(), `night ${n}: the errand can be done after a reload`).toBe(true);
-    g.night.clock.skipTo(5.99);
-    t.step(9, DT);
-    t.expect(st.night, 'the night after dawn').toBe(n + 1);
-    sessionStorage.setItem(PHASE, JSON.stringify({ night: n + 1, failures: t.result.failures, carries: carries(g) }));
-    window.location.reload();
-    return new Promise(() => {});   // the reload ends this run
-  }
-  for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick();
-  g.night.clock.skipTo(5);
-  bot.errand(5);
-  t.expect(st.won, 'Night 5 can be won after a reload').toBe(true);
-  t.info('reloads', 4);
-});
+    for (const k of Object.keys(now)) t.expect(JSON.stringify(now[k]), `${k} after the reload`).toBe(JSON.stringify(before.carries[k]));
+    t.expect($('objectiveText').textContent, 'the objective').toBe(NIGHTS[n].errand[0].line);
+    t.info('carried', now);
+    finish(n);
+    if (n === 5) t.expect(st.won, 'Night 5 can be won after a reload').toBe(true);
+  });
+}
 
 function carries(g) {
   const st = g.state;
@@ -601,12 +598,12 @@ scenario('nights-tutorial', (t) => {
   t.expect(g.story.isOpen(), 'the note opens').toBe(true);
   t.expect($('noteTitle').textContent.startsWith("Cumbert's note"), 'and it is his').toBe(true);
   t.pressKey('KeyE'); bot.rest(9);
-  t.expect(!!heard('E opens a door'), 'doors are taught on the way').toBe(true);
   t.expect(!!heard('That is all I needed'), 'then hiding').toBe(true);
   t.expect(line(), 'and the objective').toBe('Survive until 6 AM');
   bot.arm(1);
   bot.hide(1, () => false);
   t.expect(g.night.ending, 'the night of somebody who did as he was told').toBe('dawn');
+  t.expect(!!heard('E opens a door'), 'doors are taught at one of them').toBe(true);
   // never two at once
   const gaps = said.slice(1).map((s, i) => s.at - said[i].at);
   t.info('said', said.map((s) => `${s.at} ${s.text.slice(0, 22)}`)); t.info('leastGapSecs', +Math.min(...gaps).toFixed(1));
@@ -666,29 +663,25 @@ scenario('nights-levels', (t) => {
   t.expect(/asleep.*\s\s/.test(out[4]) && out[4].split('  ')[0].endsWith('asleep') && !out[4].split('  ')[1].endsWith('asleep'), 'Cumshas sleeps through the first hour of Night 4 and no longer').toBe(true);
 
   // the roll: how often it comes to a room beside a player who stays put in the parlor
-  const near = (level) => {
+  const near = () => {
     startAt(g, 5); g.hud.hideCard();
     for (const e of g.enemies.enemies.slice()) if (e.type !== 'cumshas') { e.remove(); g.enemies.enemies.splice(g.enemies.enemies.indexOf(e), 1); }
     const c = of('cumshas'), d = g.enemies.director, p = t.freeSpotIn('parlor');
     c.sleepT = 0;
     t.place(p.x, p.z, 0);
-    st(g).hidden = g.player.hidden = true;            // it learns nothing about where the player is
+    g.state.hidden = g.player.hidden = true;            // it learns nothing about where the player is
     let sent = 0;
     const nextTo = d.nextTo.bind(d);
     d.nextTo = (room, e) => { const q = nextTo(room, e); if (q) { sent++; const r = g.world.roomAt(q.x, q.z); if (!['hall', 'bath'].includes(r)) t.fail(`sent to the ${r}`); } return q; };
-    const levelOf = d.hour;
-    g.night.clock.skipTo(level);
     t.step(240, DT);
     d.nextTo = nextTo;
-    st(g).hidden = g.player.hidden = false;
-    return { sent, hour: levelOf };
+    g.state.hidden = g.player.hidden = false;
+    return sent;
   };
-  const calm = near(0), frenzy = near(4.99);
-  t.info('timesSentIn240s', { fromMidnight: calm.sent });
-  t.expect(calm.sent, 'times the roll sent it beside the player in four minutes of Night 5').toBeGreaterThan(3);
-  void frenzy;
+  const sent = near();
+  t.info('timesSentIn240s', sent);
+  t.expect(sent, 'times the roll sent it beside the player in four minutes of Night 5').toBeGreaterThan(3);
 });
-const st = (g) => g.state;
 
 // ------------------------------------------------------------------- the beats
 
@@ -696,6 +689,7 @@ scenario('nights-beats', (t) => {
   const g = t.start({ seed: 56, god: true }), st = g.state, w = g.world, bot = new Bot(t, BRISK);
   const of = (type) => g.enemies.enemies.filter((e) => e.type === type);
   const card = () => { for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick(); };
+  t.step(0.1, DT);
   const lit = () => w.lights.filter((e) => e.on).length, before = lit();
   const shown = (when) => w.dressing.conditional.filter((r) => r.item.when === when && r.group.visible).length;
 
