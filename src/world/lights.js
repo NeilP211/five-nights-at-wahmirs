@@ -31,9 +31,9 @@ import {
   candleFixture, bulbFixture, fluorescentFixture, fireGlow,
 } from './lightrig.js';
 import { place, mergeSlots } from './archkit.js';
-import { H, WT, ROOMS } from './layout.js';
+import { H, WT, ROOMS, LINKS, DOOR_H, doorSpecs } from './layout.js';
 import { image } from '../gfx.js';
-import { clipA, clipB, patched, patchLightShaders } from './lightshader.js';
+import { clip, WAYS, patched, patchLightShaders } from './lightshader.js';
 import { audio } from '../audio.js';
 import foyer from './rooms/foyer/lights.js';
 import hall from './rooms/hall/lights.js';
@@ -75,15 +75,44 @@ const SHADOW_EVERY = 3;            // frames between redraws of a fixture's shad
 const _v = new THREE.Vector3();
 
 // ---------------------------------------------------------------- room clip
-// the clip rectangle of a light at (x, z) in a room: the room out to the middle
-// of its walls, with a fade past each side that is wider the farther the light
-// is from that side (a sconce does not shine through its own wall)
-function clipFor(room, x, z) {
-  const r = ROOMS[room];
-  if (!r) return null;
-  const x0 = r.x0 - WT / 2, x1 = r.x1 + WT / 2, z0 = r.z0 - WT / 2, z1 = r.z1 + WT / 2;
-  const fade = (d) => 1 / THREE.MathUtils.clamp(0.3 * d, 0.05, 1);
-  return [x0, x1, z0, z1, fade(x - x0), fade(x1 - x), fade(z - z0), fade(z1 - z)];
+// Which doorways each room has and what is behind them. A pool light is kept to
+// its room and shines on through those that stand open (lightshader.js).
+const EDGE = 0.03;    // the opening counts a little wider than the wall's, so the jambs stay lit
+let WAYS_OUT = null;
+function waysOut(world) {
+  if (WAYS_OUT) return WAYS_OUT;
+  WAYS_OUT = {};
+  for (const name in ROOMS) WAYS_OUT[name] = [];
+  for (const spec of Object.values(doorSpecs())) {
+    const x = spec.isH ? spec.c : spec.fixed, z = spec.isH ? spec.fixed : spec.c;
+    const link = LINKS.find(([, , p]) => Math.abs(p[0] - x) < 0.01 && Math.abs(p[1] - z) < 0.01);
+    if (!link) continue;
+    const door = world.doors.find((d) => d.id === spec.id);
+    for (const [from, to] of [[link[0], link[1]], [link[1], link[0]]]) WAYS_OUT[from].push({ x, z, spec, door, next: ROOMS[to] });
+  }
+  return WAYS_OUT;
+}
+
+// how far open a doorway stands, 0 to 1: an arch and the barred gate always
+function openness(door) {
+  if (!door || door.isGate) return 1;
+  return door.sealed ? 0 : door.angle;
+}
+
+// write the clip of a light at p (a Vector3) in a room into slot i
+function setClip(world, i, room, p) {
+  const r = ROOMS[room], o = 4 * i;
+  clip.room[o] = r.x0; clip.room[o + 1] = r.x1; clip.room[o + 2] = r.z0; clip.room[o + 3] = r.z1;
+  clip.lamp[o] = p.x; clip.lamp[o + 1] = p.y; clip.lamp[o + 2] = p.z;
+  let n = 0;
+  for (let k = 0; k < WAYS; k++) clip.way[4 * (i * WAYS + k) + 2] = 0;
+  const near = waysOut(world)[room].filter((w) => openness(w.door) > 0)
+    .sort((a, b) => (a.x - p.x) ** 2 + (a.z - p.z) ** 2 - (b.x - p.x) ** 2 - (b.z - p.z) ** 2);
+  for (const w of near.slice(0, WAYS)) {
+    const q = 4 * (i * WAYS + n++), half = w.spec.w / 2 * openness(w.door) + EDGE;
+    clip.way[q] = w.spec.fixed; clip.way[q + 1] = w.spec.c; clip.way[q + 2] = w.spec.isH ? half : -half; clip.way[q + 3] = DOOR_H;
+    clip.next[q] = w.next.x0; clip.next[q + 1] = w.next.x1; clip.next[q + 2] = w.next.z0; clip.next[q + 3] = w.next.z1;
+  }
 }
 
 // ---------------------------------------------------------------- materials
@@ -173,7 +202,6 @@ function addFixture(world, L, room, d, bodies) {
     room, kind: d.kind, pos, aim: at(model.aim), glow,
     color: d.color, strength: d.strength, range: d.range, flicker: d.flicker,
     shadow: !!d.shadow, angle: d.angle, priority: d.priority, near: d.near,
-    clip: clipFor(room, pos[0], pos[2]),
   };
   const handle = L.rig.addFixture(def);
   const started = d.on !== false;
@@ -339,7 +367,7 @@ function addMoon(world, L, win, index) {
   fill.y = 1.1;
   L.rig.addFixture({
     room, kind: 'moonfill', pos: fill.toArray(), color: 0x7f9ee6, strength: MOON.fill * (win.boarded ? 0.4 : 1),
-    range: 5.5, priority: 0.8, clip: clipFor(room, fill.x, fill.z),
+    range: 5.5, priority: 0.8,
   });
 }
 
@@ -415,10 +443,7 @@ export function buildLights(world) {
   plainSampler(rig.white);
   world.rig = rig;
 
-  rig.points.forEach((slot, i) => {
-    L.pool.add(slot.light);
-    if (patched.clip) slot.light.decay = 2 + 8 * (i + 1);
-  });
+  for (const slot of rig.points) L.pool.add(slot.light);
   for (const slot of rig.spots) {
     L.pool.add(slot.light);
     slot.light.shadow.radius = 1.8;
@@ -444,7 +469,7 @@ export function buildLights(world) {
   const s = world.playerStart.pos;
   L.eye.set(s.x, s.y, s.z);
   rig.update(1, 0, L.view, { room: world.roomAt(s.x, s.z) });
-  afterRig(L);
+  afterRig(world, L);
 }
 
 // What can only be placed once the whole house exists: fixtures that stand on
@@ -478,8 +503,8 @@ function rand(L) {
 }
 
 // what follows the rig each frame: the spot each shadow slot now is, the room
-// clip of each point slot, and the moon pools and shafts
-function afterRig(L) {
+// clip of each point slot, and the moon pools
+function afterRig(world, L) {
   const rig = L.rig;
   rig.spots.forEach((slot, i) => {
     const def = slot.owner && slot.owner.def;
@@ -497,9 +522,11 @@ function afterRig(L) {
     shadow.needsUpdate = !!slot.owner && (moved || (L.tick + i) % SHADOW_EVERY === 0);
   });
   if (patched.clip) {
+    // a light that is in no room (or outside the house) is not clipped
     rig.points.forEach((slot, i) => {
-      const clip = slot.owner && slot.owner.def.clip, o = 4 * (i + 1);
-      for (let k = 0; k < 4; k++) { clipA[o + k] = clip ? clip[k] : 0; clipB[o + k] = clip ? clip[4 + k] : 0; }
+      const f = slot.owner, room = f && (f.def.room || world.roomAt(f.position.x, f.position.z));
+      slot.light.decay = room ? 2 + 8 * (i + 1) : 2;
+      if (room) setClip(world, i + 1, room, f.position);
     });
   }
   const pulse = (t) => (t < 0 ? 0 : 1 - THREE.MathUtils.smoothstep(t, 0.012, 0.12));
@@ -527,5 +554,5 @@ export function updateLights(world, dt, ctx) {
   }
 
   L.rig.update(dt, t, L.view, { room: world.roomAt(L.eye.x, L.eye.z) });
-  afterRig(L);
+  afterRig(world, L);
 }
