@@ -55,7 +55,7 @@ export class Director {
     this._waiting = [];      // haunts that wait for a moment of the night
     this._rollT = 0;
     this._hiddenT = 0;       // how long the player has been in a hiding spot
-    this._lured = null;      // { list, spot, t }: who was called away, to where, and for how much longer
+    this._lured = null;      // { list, spot, t }: who is called away, to where, and for how much longer
   }
 
   // 12 AM: clear the house and put tonight's cast in it. player is { x, z }.
@@ -238,8 +238,8 @@ export class Director {
     if (e) send(e, this.world.spawnPoint(room, e.radius));
   }
 
-  // Something calls them away: whoever does not have the player in front of them
-  // this moment goes to the room farthest from the player's whole way to (x, z),
+  // Something calls Jeyan and Cumshas away: whoever does not have the player in
+  // front of them goes to the room farthest from the player's whole way to (x, z),
   // and looks about there for `secs`. Returns where the noise was.
   lure(x, z, secs) {
     const { world } = this, p = this._player, R = 0.6;
@@ -254,22 +254,26 @@ export class Director {
       if (far > most && far < Infinity) { most = far; spot = q; }
     }
     if (!spot) return null;
-    const list = this.enemies.enemies.filter((e) => (e.type === 'jeyan' || isHunter(e)) && !(e.sleepT > 0) && !(e.brain ? e.brain.sees : isAfterPlayer(e)));
-    for (const e of list) { e._restT = 0; if (e.brain) e.brain.reset(); }
-    this._lured = { list, spot, t: secs };
+    for (const e of this.enemies.enemies) {
+      if ((e.type !== 'jeyan' && !isHunter(e)) || e.sleepT > 0 || (e.brain ? e.brain.sees : isAfterPlayer(e))) continue;
+      e._restT = 0;
+      if (e.brain) e.brain.reset();
+    }
+    this._lured = { list: [], spot, t: secs };
     this._rollT = -secs;
     return spot;
   }
 
   _calledAway(e) { return !!this._lured && this._lured.list.includes(e); }
 
-  // whoever was called away keeps to that room until the time is up, or until it
-  // has seen or heard the player
+  // Until the time is up they keep to that room, all but one that has seen or heard
+  // the player. One that has lost the player again, or only now wakes, goes there too.
   _keepAway(dt, ctx) {
     if (!this._lured) return;
     this._lured.t -= dt;
-    this._lured.list = this._lured.list.filter((e) => (e.brain ? e.brain.mode === 'patrol' : !isAfterPlayer(e) && !e.canSeePlayer(ctx)));
     if (this._lured.t <= 0) { this._lured = null; return; }
+    this._lured.list = this.enemies.enemies.filter((e) => !(e.sleepT > 0)
+      && (isHunter(e) ? e.brain.mode === 'patrol' : e.type === 'jeyan' && !isAfterPlayer(e) && !e.canSeePlayer(ctx)));
     for (const e of this._lured.list) e._patrol = { ...this._lured.spot };
   }
 

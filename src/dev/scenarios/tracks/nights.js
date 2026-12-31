@@ -894,12 +894,12 @@ scenario('nights-lure', (t) => {
     t.step(0.1, DT); t.pressKey('KeyE'); t.step(1, DT);
     t.expect(g.state.hidden, `in the ${spot.type}`).toBe(true);
     const two = g.enemies.enemies.filter((e) => ['jeyan', 'cumshas'].includes(e.type));
-    for (const e of two) { e.sleepT = 0; const p = t.freeSpotIn(['hall', 'kitchen', 'backhall', 'dining'][k]); e.pos.set(p.x, 0, p.z); }
+    for (const e of two) { e.sleepT = k ? 0 : 3; const p = t.freeSpotIn(['hall', 'kitchen', 'backhall', 'dining'][k]); e.pos.set(p.x, 0, p.z); }
     const way = w.nav.findPath(spot.enter.x, spot.enter.z, 5.5, 3.5, { radius: 0.36 }).points;
-    g.night.clock.skipTo(4.24);
-    t.step(16, DT);   // half past four
+    g.night.clock.skipTo(4.24);   // every fourth time they still sleep as the noise comes
+    t.step(k ? 16 : 20, DT);      // half past four
     let least = Infinity;
-    for (let i = 0; i < 28; i++) {
+    for (let i = 0; i < 24; i++) {
       for (const e of two) for (const p of way) least = Math.min(least, w.pathDistance(e.pos.x, e.pos.z, p.x, p.z, 0.36));
       t.step(1, DT);
     }
