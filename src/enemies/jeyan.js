@@ -58,7 +58,7 @@ export class Jeyan extends Enemy {
       if (d.locked || d.sealed || !d.closed) continue;
       const x = d.isH ? d.c : d.fixed, z = d.isH ? d.fixed : d.c;
       const dx = x - this.pos.x, dz = z - this.pos.z;
-      if (dx * dx + dz * dz < 3.5 * 3.5) { this.world.openDoor(d); this.audio && this.audio.playAt('jeyanCrash', x, 1.2, z); }
+      if (dx * dx + dz * dz < 3.5 * 3.5) { this.world.openDoor(d); d.opened = false; this.audio && this.audio.playAt('jeyanCrash', x, 1.2, z); }
     }
   }
 

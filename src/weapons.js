@@ -183,7 +183,7 @@ export class Weapons {
     const key = this._modelKey();
     const m = this.models[key];
     if (m) {
-      m.visible = !this.state.phoneUp;   // both hands on the phone while it is up
+      m.visible = !this.state.phoneUp && !(this.player && this.player.hiding.phase);   // both hands on the phone while it is up; nothing held while hiding
       this.recoil = Math.max(0, this.recoil - dt * 6);
       this.swing = Math.max(0, this.swing - dt * 4);
       const t = performance.now() * 0.001;

@@ -324,7 +324,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
       case 'reload': weapons.reload(); break;
       case 'reboot': phone.startReboot(); break;
       case 'pistol': case 'melee': case 'shotgun': weapons.select(action); break;
-      case 'fire': if (!player.hidden) weapons.fire(); break;
+      case 'fire': if (!player.hidden && !player.hiding.phase) weapons.fire(); break;   // no shot while hidden or climbing in or out
       case 'ward': phone.ward(); break;
       case 'close': story.hide(); break;
       case 'pause': pause(); break;
