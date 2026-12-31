@@ -362,7 +362,7 @@ export function createPostFX(renderer, scene, camera) {
     renderer.autoClear = autoClear;
 
     u.tScene.value = sceneTarget.texture;
-    u.exposure.value = renderer.toneMappingExposure;
+    u.exposure.value = renderer.toneMappingExposure * image.eyes;
     u.gamma.value = 1 / Math.min(2, Math.max(0.5, image.brightness));
     renderer.setRenderTarget(null);
     quad.render(renderer);

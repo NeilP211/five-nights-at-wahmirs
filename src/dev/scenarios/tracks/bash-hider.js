@@ -28,13 +28,14 @@ function hideIn(t, spot) {
   t.expect(t.game().player.hiding.phase, `in the ${spot.type}`).toBe('held');
 }
 
-// a free point `d` meters out into the room from the way in, with a clear line to it
+// a free point `d` meters out into the room from the way in, or nearer where the room is small, with a clear line to it
 function before(t, spot, d) {
   const { world } = t.game(), a0 = Math.atan2(spot.enter.x - spot.pos.x, spot.enter.z - spot.pos.z);
   for (const a of [0, 0.2, -0.2, 0.4, -0.4, 0.7, -0.7, 1, -1]) {
     const x = spot.enter.x + Math.sin(a0 + a) * d, z = spot.enter.z + Math.cos(a0 + a) * d;
     if (world.nav.isFree(x, z, 0.6) && world.los(x, z, spot.enter.x, spot.enter.z)) return { x, z };
   }
+  if (d > 1.6) return before(t, spot, d - 0.2);
   t.fail(`nowhere to stand ${d} m from the ${spot.type}`);
   return null;
 }
@@ -139,17 +140,18 @@ scenario('hider-out-with-the-back-to-the-room', (t) => {
   const off = (x, z) => {       // degrees between the view and a point
     camera.getWorldDirection(v);
     const dx = x - camera.position.x, dz = z - camera.position.z;
-    return Math.round(Math.acos((v.x * dx + v.z * dz) / Math.hypot(v.x, v.z) / Math.hypot(dx, dz)) * 180 / Math.PI);
+    return Math.round(Math.acos(Math.min(1, (v.x * dx + v.z * dz) / Math.hypot(v.x, v.z) / Math.hypot(dx, dz))) * 180 / Math.PI);
   };
   for (const spot of world.hidingSpots) {
     t.clearEnemies(); state.health = 100; player.invuln = 0;
     atSpot(t, spot);
     const at = before(t, spot, 3), e = t.spawn('shambler', at.x, at.z);
-    e.facing = Math.atan2(spot.enter.x - at.x, spot.enter.z - at.z);
-    for (let k = 0; k < 90 && e.brain.mode !== 'hunt'; k++) t.step(DT, DT);
+    for (let k = 0; k < 90 && e.brain.mode !== 'hunt'; k++) {       // it looks at them until it is sure
+      e.facing = Math.atan2(spot.enter.x - e.pos.x, spot.enter.z - e.pos.z); t.step(DT, DT);
+    }
     t.pressKey('KeyE');
     for (let s = 0; s < 12 && (player.hidden || player.hiding.phase); s += DT) t.step(DT, DT);
-    t.expect(state.health, `${spot.type}: health after being dragged out`).toBeLessThan(100);
+    t.expect(state.health, `${spot.type} (${world.roomAt(spot.enter.x, spot.enter.z)}): health after being dragged out`).toBeLessThan(100);
     const angle = off(e.pos.x, e.pos.z);
     out.push({ spot: spot.type, degreesFromTheAttacker: angle });
     t.expect(angle, `${spot.type}: degrees between where the player looks and what dragged them out`).toBeLessThan(60);
@@ -183,7 +185,9 @@ scenario('hider-card-says-why-hiding-failed', (t) => {
 // right in front of it, 4 m off, hardly changes the picture.
 scenario('hider-sees-what-is-outside', async (t) => {
   const g = quiet(t, 10), { world, camera, player } = g, W = 320, H = 180;
-  const spot = world.hidingSpots.find((s) => s.type === 'wardrobe');
+  // one with free floor straight ahead: a creature off to the side is behind the boards
+  const ahead = ({ enter: e, pos: p }) => { const d = Math.hypot(e.x - p.x, e.z - p.z); return { x: e.x + (e.x - p.x) / d * 2.8, z: e.z + (e.z - p.z) / d * 2.8 }; };
+  const spot = world.hidingSpots.find((s) => { const { x, z } = ahead(s); return s.type === 'wardrobe' && world.nav.isFree(x, z, 0.6) && world.los(x, z, s.enter.x, s.enter.z); });
   camera.aspect = 16 / 9; camera.updateProjectionMatrix();
   const picture = () => {
     g.postfx.render(DT);
@@ -194,18 +198,20 @@ scenario('hider-sees-what-is-outside', async (t) => {
     return out;
   };
   hideIn(t, spot); t.step(3);
-  const empty = picture(), again = picture();
-  const at = before(t, spot, 2.8), e = t.spawn('shambler', at.x, at.z);
+  const at = ahead(spot), e = t.spawn('shambler', at.x, at.z);
   e.behave = () => e.walkAnim(DT, 0.1, 0.3);
   e.facing = e.group.rotation.y = Math.atan2(spot.enter.x - at.x, spot.enter.z - at.z);
   t.step(1); await new Promise((r) => setTimeout(r, 1500)); t.step(0.1);
+  // both from the same moment: the view moves with the player's breath
   const with_ = picture();
+  e.group.visible = false;
+  const empty = picture(), again = picture();
   let n = 0, sum = 0, noise = 0;
   for (let i = 0; i < empty.length; i++) { noise = Math.max(noise, Math.abs(again[i] - empty[i])); const d = Math.abs(with_[i] - empty[i]); if (d > 1) { n++; sum += d; } }
-  t.info('picture', { metersFromTheEyes: +e.distToPlayerXZ({ playerPos: camera.position }).toFixed(1), pixelsItChanges: n, ofAll: W * H, meanChange: +(sum / Math.max(1, n)).toFixed(1), noise: +noise.toFixed(1) });
+  t.info('picture', { room: world.roomAt(spot.enter.x, spot.enter.z), metersFromTheEyes: +e.distToPlayerXZ({ playerPos: camera.position }).toFixed(1), pixelsItChanges: n, ofAll: W * H, meanChange: +(sum / Math.max(1, n)).toFixed(1), noise: +noise.toFixed(1) });
   t.expect(player.hidden, 'still hidden').toBe(true);
-  // standing at the doors instead, the same shambler makes 7.7 of difference with the light off and 11.9 with it on
-  t.expect(sum / Math.max(1, n), 'how much darker or lighter (0 to 255) the gap gets where a shambler stands in it').toBeGreaterThan(5);
+  // 6.3 before the eyes opened to the dark in there
+  t.expect(sum / Math.max(1, n), 'how much darker or lighter (0 to 255) the gap gets where a shambler stands in it').toBeGreaterThan(10);
 });
 
 // Night 1's errand is to ward Peal when it is close. In a hiding place it never

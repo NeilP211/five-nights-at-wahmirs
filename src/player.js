@@ -123,7 +123,7 @@ export class Player {
     if (st.dead) {
       if (this.hiding.phase === 'out') { this.hiding.finish(); this._uncover(); }   // no longer in there: it ends on the floor in front
       else if (this.hiding.phase) this.audio && this.audio.muffle(0);
-    } else if (this.hidden && this.hiding.phase) this._dragOut();
+    } else if (this.hidden && this.hiding.phase) this._dragOut(fromPos);
   }
 
   // ------------------------------------------------------------- interaction
@@ -292,21 +292,22 @@ export class Player {
   }
 
   // Climb out: in plain view from the first moment. Safe to call at any time.
-  _exitHide() {
+  // foe: the position of whatever drags them out, to face it.
+  _exitHide(foe = null) {
     if (!this.hidden) return;
     const { place } = this.hiding;
     this._hidden = false; this.state.hidden = false; this.hideSpot = null;
     if (!this.hiding.phase) return;   // marked hidden with no spot to step out of
-    this.hiding.leave();
+    this.hiding.leave(foe);
     if (!this.audio) return;
     this.audio.muffle(0);
     if (place.low) this.audio.footstep('wood', 0.5); else this.audio.door(true);
   }
 
   // whoever saw the player go in has got to them
-  _dragOut() {
+  _dragOut(foe) {
     const { low } = this.hiding.place;
-    this._exitHide();
+    this._exitHide(foe);
     this.audio && this.audio.door(true, 'slam');
     this.hud && this.hud.message(low ? 'It knows you are under there. It drags you out.' : 'It knows you are in there. The doors are torn open.');
   }
