@@ -72,7 +72,7 @@ const VIEWS = [
   { name: 'parlor, from the hall door', x: 2.8, z: -5.25, yaw: -Math.PI / 2, ahead: 4.5 },
   { name: 'master, from the south east corner', x: -3, z: -18, yaw: 0.95, ahead: 4.5 },
   { name: 'bath, from the door', x: 6, z: -10.4, yaw: 0, ahead: 3 },
-  { name: 'study, from the door', x: 4.5, z: -25, yaw: -0.9, ahead: 4 },
+  { name: 'study, from the door', x: 4.5, z: -25, yaw: -2.3, ahead: 4 },
 ].filter((v) => !onlyViews.length || onlyViews.some((n) => v.name.startsWith(n)));
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -102,8 +102,8 @@ async function open(build) {
   const context = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2 });
   const page = build.page = await context.newPage();
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
-  await page.goto(`http://127.0.0.1:${port}/?dev=1${extraQuery ? '&' + extraQuery : ''}`);
-  await page.waitForFunction(() => window.__ashgrove && window.__ashgrove.frame > 5, null, { timeout: 60000 });
+  await page.goto(`http://127.0.0.1:${port}/?dev=1${extraQuery ? '&' + extraQuery : ''}`, { timeout: 120000 });
+  await page.waitForFunction(() => window.__ashgrove && window.__ashgrove.frame > 5, null, { timeout: 120000 });
   build.setup = await page.evaluate(async () => {
     const g = window.__ashgrove;
     await g.loaded;
