@@ -311,7 +311,7 @@ scenario('hide-seen-going-in', (t) => {
     const name = `${type}, ${spot.type} ${i + 1}, ${seen ? 'watching' : 'behind a wall'}`, far = type === 'jeyan from afar';
     if (far && !seen) continue;
     t.clearEnemies();
-    state.health = state.maxHealth; state.dead = false; player.invuln = 0;
+    state.health = state.maxHealth; state.dead = false; player.invuln = player.foundT = 0;   // each run is on its own: the last one closed this place for a while
     atSpot(t, spot);
     const p = seen ? post(spot, far) : world.spawnPoint(world.roomAt(spot.enter.x, spot.enter.z) === 'parlor' ? 'kitchen' : 'parlor', 0.6);
     if (!p && far) continue;     // the hall is not that wide
