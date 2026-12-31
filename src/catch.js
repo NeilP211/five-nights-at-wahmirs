@@ -300,7 +300,7 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
     const depth = scene.near ? Math.max(...scene.near.map((k) => k[1])) + BODY : 1;
     const stage = findStage(start.x, start.z, wanted, depth);
     play = {
-      scene, enemy, done, type, t: 0, heard: 0, stage, start,
+      scene, enemy, done, type, lens: camera.fov, t: 0, heard: 0, stage, start,
       reach: stage.depth - BODY,                   // its face stays this near in a tight spot
       first: far || scene.from === 'behind' ? null : { a: Math.atan2(x - start.x, z - start.z), d: Math.hypot(x - start.x, z - start.z) },
       blink: far && scene.from !== 'behind',       // it is not where the scene needs it: put it there in a blink of the light
@@ -347,7 +347,7 @@ export function createCatch({ camera, state, hud, audio, world, player, enemies,
     let y = at(s.eye.map(height), t);
     if (p.floor < 0) y = Math.min(y, HEADROOM);
     eye.set(lerp(p.start.x, stage.x, turned), p.floor + y, lerp(p.start.z, stage.z, turned));
-    const width = at(s.fov, t);
+    const width = at(s.fov, t) + (p.lens - 74) * (1 - turned);   // from the player's own field of view
     if (camera.fov !== width) { camera.fov = width; camera.updateProjectionMatrix(); }
 
     if (p.enemy && p.enemy.gone) p.enemy = null;   // taken out of the house mid-scene: the rest plays without it
