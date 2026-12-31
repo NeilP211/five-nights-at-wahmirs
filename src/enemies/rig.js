@@ -488,7 +488,13 @@ export const rig = {
       stage.add(actor.root);
       for (const m of actor.mats) for (const t of new Set([m.map, m.normalMap, m.roughnessMap, m.aoMap])) if (t) renderer.initTexture(t);
     }
-    await renderer.compileAsync(stage, camera, scene);
+    // the game draws into a target of its own, and the shaders for that are not those for the canvas
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }), was = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    const built = renderer.compileAsync(stage, camera, scene);
+    renderer.setRenderTarget(was);
+    await built;
+    target.dispose();
     for (const actor of cast) this.release(actor);
   },
 };
