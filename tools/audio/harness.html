@@ -37,7 +37,22 @@ const THREATS = {
   peal_bell: { dur: 6, cue: (d) => every(3, 1.6, (e) => e.pealChime(0, 1.45, -d, Math.max(0, 1 - d / 9))) },
 };
 
+// the bed running in a room, with the storm as audio/house.js would set it; the pane is 1.5 m to the right
+const PANE = { x: 1.5, z: 0, sill: 0.85, height: 1.7 };
+function house(e, room, base, near) { const c = clock(e); e.setRoom(room); e.startAmbient(); e.setStorm(base, near, near ? PANE : null); return c; }
+const tick = (t, every) => t % every < 1 / 60;
+// every warning, 6 m away and behind a wall: the hardest it has to work
+const WARNINGS = {
+  cumshas: (e) => { e.loopAt('entityBreath', 0, 1.6, -6, { volume: 0.9 }); e.loopAt('entityDrag', 0, 0.2, -6, { volume: 0.7 }); },
+  jeyan: every(6, 0.6, (e) => e.jeyanStep(0, -6, 1)),
+  jeyan_growl: (e) => { e.loopAt('jeyanGrowl', 0, 1.7, -6); },
+  shambler: (e) => { e.loopAt('shamblerGroan', 0, 1.3, -6, { volume: 0.8 }); },
+  peal: every(3, 1.4, (e) => e.pealChime(0, 1.45, -6, 0.3)),
+  spotted: at(0.05, (e) => e.spotted(0, -6)),
+};
+
 const specs = {};
+for (const w in WARNINGS) specs['mix_warning_' + w] = { dur: 8, fn: (e, oac) => { e.setOcclusionTest(() => 1); WARNINGS[w](e, oac); } };
 for (const name in THREATS) {
   const th = THREATS[name];
   for (const d of [3, 12]) {
@@ -120,6 +135,50 @@ Object.assign(specs, {
     c.t = 6.0; e.catchSting('cumshas'); e.jeyanRoar(0, -1.5); e.gunshot();
     c.t = 6.1; e.shotgunBlast(); e.spotted(0, -2);
   } },
+  // ---- moments of a night, for the mix rules in tools/audio/check.mjs
+  mix_quiet_foyer: { dur: 15, skip: 7, fn: (e) => { house(e, 'hall', 0.3, 0.2); e.loopAt('clockTick', -2, 1.5, -3, { volume: 1 }); } },
+  mix_chase_hall: { dur: 13, skip: 5, fn: (e) => {
+    const c = house(e, 'hall', 0.18, 0); e.setHeartbeat(0.95); e.setBreathing(0.95);
+    e.loopAt('entityBreath', 0, 1.6, -3, { volume: 0.9 }); e.loopAt('entityDrag', 0, 0.2, -3, { volume: 0.7 });
+    for (c.t = 0.01; c.t < 13; c.t += 1 / 60) {
+      e._updateHeart(c.t); e._updateBreath(1 / 60);
+      if (tick(c.t, 0.5)) e.duckAmbient(0.05, 0.5);
+      if (tick(c.t, 0.32)) e.footstep('carpet', 1.2);
+      if (tick(c.t, 0.33)) e.playAt('cumshasStep', 0, 0.1, -3, { volume: 0.8 });
+    }
+    c.t = 7; e.spotted(0, -3);
+  } },
+  mix_catch: { dur: 8, skip: 1, fn: (e) => {
+    const c = house(e, 'room', 0.3, 0.3); e.setHeartbeat(1);
+    e.loopAt('entityBreath', 0, 1.6, -1.5, { volume: 0.9 });
+    for (c.t = 0.01; c.t < 6; c.t += 1 / 60) e._updateHeart(c.t);
+    c.t = 2; e.duckAmbient(0, 0.1);
+    c.t = 2.12; e.play('cumshasStep'); c.t = 2.5; e.play('bodyFall'); c.t = 3; e.catchSting('cumshas');
+  } },
+  mix_thunder_window: { dur: 16, skip: 5, fn: (e) => { const c = house(e, 'room', 0.3, 0.9); c.t = 6; e.thunder(0.5); } },
+  mix_hidden: { dur: 13, skip: 5, fn: (e) => {
+    const c = house(e, 'soft', 0.3, 0.3); e.muffle(1); e.setHeartbeat(0.9); e.setBreathing(0.7);
+    e.loopAt('entityBreath', 0, 1.6, -2.5, { volume: 0.9 });
+    for (c.t = 0.01; c.t < 13; c.t += 1 / 60) { e._updateHeart(c.t); e._updateBreath(1 / 60); if (tick(c.t, 0.5)) e.duckAmbient(0.05, 0.5); }
+  } },
+  // the storm alone at its loudest, open and with a hunter near: what a warning has to beat
+  mix_storm_worst: { dur: 22, skip: 5, fn: (e) => { const c = house(e, 'room', 0.3, 1); c.t = 6; e.thunder(0.5); c.t = 14; e.thunder(0.5); } },   // both claps
+  mix_storm_ducked: { dur: 16, skip: 5, fn: (e) => {
+    const c = house(e, 'room', 0.3, 1);
+    for (c.t = 3; c.t < 16; c.t += 0.5) e.duckAmbient(0.05, 0.5);
+    c.t = 6; e.thunder(0.5);
+  } },
+  mix_rain_window: { dur: 14, skip: 7, fn: (e) => { house(e, 'room', 0.3, 0.9); } },
+  mix_rain_hall: { dur: 14, skip: 7, fn: (e) => { house(e, 'hall', 0.18, 0); } },
+  mix_no_storm: { dur: 14, skip: 7, fn: (e) => { house(e, 'hall', 0, 0); } },
+  // a cue from this room and from the next, one step in each kind of room, the clock across the house
+  mix_growl_clear: { dur: 8, fn: (e) => { e.loopAt('jeyanGrowl', 0, 1.7, -6); } },
+  ...Object.fromEntries(['soft', 'room', 'hall', 'tile', 'stone'].map((k) => ['mix_step_' + k, one(2.5, (e) => { e.setRoom(k); e.footstep('tile', 0.8); })])),
+  mix_bed_tile: { dur: 14, skip: 7, fn: (e) => { house(e, 'tile', 0, 0); } },
+  mix_growl_tile: { dur: 8, fn: (e) => { e.setRoom('tile'); e.loopAt('jeyanGrowl', 0, 1.7, -6); } },
+  mix_shotgun_tile: { dur: 5, skip: 1, fn: (e) => { const c = house(e, 'tile', 0.3, 0.5); c.t = 2; e.shotgunBlast(); } },
+  mix_clock_far: one(4, (e) => { e.setOcclusionTest(() => 1); e.clockStrike(1, 0, -30); }),
+  mix_creak_far: one(3, (e) => { e.setOcclusionTest(() => 1); e.playAt('creak', 0, 1.2, -10, { volume: 1 }); }),
   // a quiet 1 kHz tone straight into the master: the chain must pass it at unity
   chain_unity: { dur: 1, fn: (e, oac) => {
     e.master.gain.value = 1;
@@ -152,7 +211,7 @@ function wavFloat(buf) {
   return btoa(bin);
 }
 
-async function run(name) {
+async function run(name, raw = false) {
   const s = specs[name];
   if (!s) return { error: 'no spec ' + name };
   const oac = new OfflineAudioContext(2, Math.ceil(SR * s.dur), SR);
@@ -171,12 +230,97 @@ async function run(name) {
     window.setTimeout = () => 0;
     s.fn(e, oac);
   } finally { Math.random = realRandom; window.setTimeout = realTimeout; }
+  // how hard the limiter works, four times a second (its meter needs half a second to settle)
+  const limiting = [];
+  if (raw) for (let t = 0.25; t < s.dur; t += 0.25) oac.suspend(t).then(() => { if (t > 0.5) limiting.push(-e.limiter.reduction); oac.resume(); });
   const buf = await oac.startRendering();
+  if (raw) return { buf, limiting, skip: s.skip || 0 };
   let peak = 0;
   for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < d.length; i++) { const a = Math.abs(d[i]); if (a > peak) peak = a; } }
   return { name, dur: s.dur, loop: !!s.loop, skip: s.skip || 0, peak, stats: e.stats, wav: wavFloat(buf) };
 }
 
-window.__measure = { run, names: Object.keys(specs) };
+// ---- levels, measured in the page for check.mjs. Loudness is A-weighted after a
+// 180 Hz high-pass (a laptop's speakers), in 125 ms windows.
+const A_B = [0.23418304260461875, -0.4683660852092375, -0.23418304260461875, 0.936732170418475, -0.23418304260461875, -0.4683660852092375, 0.23418304260461875];
+const A_A = [1.0, -4.113043408775871, 6.553121752655047, -4.990849294163378, 1.7857373029375712, -0.24619059531948634, 0.011224250033231135];
+async function weighted(buf) {
+  const oac = new OfflineAudioContext(buf.numberOfChannels, buf.length, buf.sampleRate);
+  const src = oac.createBufferSource(); src.buffer = buf;
+  let n = src;
+  for (const q of [0.541, 1.307]) { const f = oac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 180; f.Q.value = 20 * Math.log10(q); n.connect(f); n = f; }
+  const a = oac.createIIRFilter(A_B, A_A); n.connect(a); a.connect(oac.destination); src.start();
+  return oac.startRendering();
+}
+
+function windows(buf, skip, secs = 0.125) {
+  const n = Math.floor(SR * secs), out = [], ch = [buf.getChannelData(0), buf.getChannelData(1)];
+  for (let i = Math.floor(skip * SR); i + n <= buf.length; i += n) {
+    let p = 0;
+    for (const d of ch) for (let k = i; k < i + n; k++) p += d[k] * d[k];
+    out.push(10 * Math.log10(p / n / 2 + 1e-12));
+  }
+  return out;
+}
+
+// third-octave levels, 200 Hz to 8 kHz, of the loudest second (both ears summed)
+function bands(buf, skip) {
+  const secs = windows(buf, skip, 1), at = Math.floor((skip + secs.indexOf(Math.max(...secs))) * SR), N = 32768;
+  const pow = new Float64Array(N / 2);
+  for (const c of [0, 1]) {
+    const d = buf.getChannelData(c), re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; i++) re[i] = (d[at + i] || 0) * (0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+    fft(re, im);
+    for (let i = 0; i < N / 2; i++) pow[i] += re[i] * re[i] + im[i] * im[i];
+  }
+  const out = [];
+  for (let b = 0; b < 17; b++) {
+    const fc = 200 * 2 ** (b / 3), lo = Math.ceil(fc / 2 ** (1 / 6) * N / SR), hi = fc * 2 ** (1 / 6) * N / SR;
+    let p = 0;
+    for (let i = lo; i < hi; i++) p += pow[i];
+    out.push(10 * Math.log10(p / N / N * 2 + 1e-14));
+  }
+  return out;
+}
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) {
+    let b = n >> 1;
+    for (; j & b; b >>= 1) j ^= b;
+    j ^= b;
+    if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; }
+  }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len;
+    for (let i = 0; i < n; i += len) for (let k = 0; k < len / 2; k++) {
+      const c = Math.cos(a * k), s = Math.sin(a * k), p = i + k, q = p + len / 2;
+      const x = re[q] * c - im[q] * s, y = re[q] * s + im[q] * c;
+      re[q] = re[p] - x; im[q] = im[p] - y; re[p] += x; im[p] += y;
+    }
+  }
+}
+
+// Chrome now and then never comes back from a pause of an offline render: ask again
+async function rendered(name) {
+  for (let i = 0; i < 4; i++) {
+    const r = await Promise.race([run(name, true), new Promise((res) => setTimeout(res, 20000, null))]);
+    if (r) return r;
+  }
+  throw new Error(name + ' did not render');
+}
+
+async function levels(name) {
+  const { buf, limiting, skip } = await rendered(name);
+  let peak = 0;
+  for (const c of [0, 1]) for (const v of buf.getChannelData(c)) peak = Math.max(peak, Math.abs(v));
+  const w = windows(await weighted(buf), skip), sorted = [...w].sort((a, b) => a - b);
+  return {
+    peak, loudest: sorted[sorted.length - 1], median: sorted[sorted.length >> 1], after: w.slice(w.indexOf(Math.max(...w)), w.indexOf(Math.max(...w)) + 8),   // the loudest eighth of a second and the seven after it
+   
+    limited: Math.max(...limiting), limitedShare: limiting.filter((v) => v > 6).length / limiting.length, bands: bands(buf, skip),
+  };
+}
+
+window.__measure = { run, levels, names: Object.keys(specs) };
 document.title = 'ready';
 </script>

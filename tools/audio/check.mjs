@@ -7,7 +7,10 @@
 // corrupt file falls back to the synth, the ambient duck comes back, the
 // listener's up vector follows the camera, Cumbert's chime and Sickle's
 // screech fire once, Jeyan's synth roar ends without a click, and the end
-// screen stops every loop.
+// screen stops every loop. Its last part renders a few moments of a night
+// offline (harness.html, the mix_ specs) and holds the mix to its rules:
+// nothing clips, the limiter rests, the bed sits under the creatures, the storm
+// never covers a warning, a wall sounds like a wall, a tiled room rings.
 
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
@@ -30,7 +33,7 @@ const watchdog = setTimeout(() => {
   console.error('check: FAIL (timed out)');
   server.kill();
   Promise.resolve(browser && browser.close()).finally(() => process.exit(1));
-}, 240000);
+}, 420000);
 
 // runs in the page: call every public method once, return what threw
 const exercise = () => {
@@ -44,9 +47,9 @@ const exercise = () => {
   run('weapons', () => { a.gunshot(); a.shotgunBlast(); a.melee(); a.meleeHit(); a.reload(); a.reload('shotgun', 1.5); a.dryFire(); a.click(); });
   run('phone', () => { a.phoneRaise(); a.phoneLower(); a.phonePing(); a.wardPulse(); a.phoneReboot(); a.phoneRebootDone(); });
   run('cast', () => { a.pealChime(2, 1.4, 2, 0.5); a.jeyanStep(2, 2, 1); a.jeyanRoar(2, 2); a.shriek(4, 4, 0.5); a.shriek(4, 4, 0.7); a.shriek(4, 4, 0.85); });
-  run('new', () => { a.spotted(2, 2); a.lostYou(2, 2); a.catchSting('jeyan'); a.clockStrike(2); a.clockStrike(1, 0, 3); a.dawn(); a.ambientPunctuation(5, 5); a.sickleGlitch(); a.setStatic(0.5); a.setStatic(0); });
+  run('new', () => { a.spotted(2, 2); a.lostYou(2, 2); a.catchSting('jeyan'); a.clockStrike(2); a.clockStrike(1, 0, 3); a.dawn(); a.ambientPunctuation(5, 5); a.thunder(0.5); a.thunder(2.5); a.lostYou(2, 2, 'shambler'); for (const f of ['tile', 'carpet', 'stone']) a.footstep(f, 0.8); a.sickleGlitch(); a.setStatic(0.5); a.setStatic(0); });
   run('stingers', () => { for (const n of ['jump', 'screamer', 'reveal', 'sting', 'drone']) a.stinger(n); a.heartSpike(); });
-  run('mix', () => { a.setBusVolume('ui', 0.5); a.setBusVolume('ui', 1); a.muffle(1); a.muffle(0); a.setRoom('hall'); a.setRoom('room'); a.setOutput('speakers'); a.setOutput('headphones'); a.setOcclusionTest(() => true); a.setOcclusionTest(null); });
+  run('mix', () => { a.setBusVolume('ui', 0.5); a.setBusVolume('ui', 1); a.muffle(1); a.muffle(0); for (const k of ['soft', 'hall', 'tile', 'stone', 'room']) a.setRoom(k); a.setStorm(0.3, 0.8, { x: 1, z: 1, sill: 1, height: 1 }); a.setStorm(0.1, 0, null); a.setOutput('speakers'); a.setOutput('headphones'); a.setOcclusionTest(() => true); a.setOcclusionTest(null); });
   run('positional', () => {
     for (const n of ['entityBreath', 'entityDrag', 'shamblerGroan', 'whisper', 'jeyanGrowl', 'clockTick', 'scuttle']) { const h = a.loopAt(n, 3, 1.5, 3, { volume: 0.5 }); h.setPosition(4, 1.5, 4); h.setVolume(0.3); h.stop(); }
     for (const n of ['screamerShriek', 'wetStep', 'scuttle', 'cumshasStep', 'shamblerHit', 'shamblerDeath', 'bodyFall']) a.playAt(n, 3, 1, 3, { volume: 0.5 });
@@ -211,6 +214,38 @@ try {
       return { peak, jump, last };
     });
     check("Jeyan's synth roar ends in a release, not a cut", r.jump < r.peak * 0.08 && r.peak > 0.02, `peak ${r.peak.toFixed(3)}, largest step near the end ${r.jump.toFixed(4)}`);
+    await page.close();
+  }
+
+  // ---- 5. the mix, in dB: levels are A-weighted after a laptop-speaker high-pass
+  {
+    const page = await browser.newPage();
+    await page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`);
+    await page.waitForFunction(() => document.title === 'ready', null, { timeout: 30000 });
+    const m = {};
+    for (const name of await page.evaluate(() => window.__measure.names.filter((n) => n.startsWith('mix_')))) {
+      const r = m[name.slice(4)] = await page.evaluate((n) => window.__measure.levels(n), name);
+      console.log(`      ${name.padEnd(24)} peak ${r.peak.toFixed(3)}  loudest ${r.loudest.toFixed(1)}  median ${r.median.toFixed(1)}  limiter ${r.limited.toFixed(1)} dB, over 6 dB ${(100 * r.limitedShare).toFixed(0)}% of the time`);
+    }
+    const all = Object.entries(m), f = (v) => v.toFixed(1);
+    const clipped = all.filter(([, r]) => r.peak >= 0.98).map(([n]) => n);
+    check('nothing clips', clipped.length === 0, clipped.join(', ') || `highest peak ${Math.max(...all.map(([, r]) => r.peak)).toFixed(3)}`);
+    const pinned = all.filter(([, r]) => r.limitedShare > 0.05).map(([n]) => n);
+    check('the limiter is never pinned', pinned.length === 0, pinned.join(', ') || `most time over 6 dB: ${(100 * Math.max(...all.map(([, r]) => r.limitedShare))).toFixed(0)}%`);
+    check('the quiet foyer sits well under a chase and a catch', m.quiet_foyer.median < m.chase_hall.median - 10 && m.quiet_foyer.loudest < m.catch.loudest - 15, `foyer ${f(m.quiet_foyer.median)}, chase ${f(m.chase_hall.median)}, catch ${f(m.catch.loudest)}`);
+    check('rain is plain at a window and nearly gone in the hall', m.rain_window.median > m.no_storm.median + 3 && m.rain_hall.median < m.no_storm.median + 1.5, `window ${f(m.rain_window.median)}, hall ${f(m.rain_hall.median)}, no storm ${f(m.no_storm.median)}`);
+    check('thunder stands over the rain', m.thunder_window.loudest > m.rain_window.loudest + 2, `${f(m.thunder_window.loudest)} over ${f(m.rain_window.loudest)}`);
+    // heard as soon as one third-octave band clears what else is there
+    const over = (a, b) => Math.max(...a.bands.map((v, i) => v - b.bands[i]));
+    for (const [n, r] of all.filter(([k]) => k.startsWith('warning_'))) {
+      const rain = over(r, m.rain_window), clap = over(r, m.storm_worst);
+      check(`${n.slice(8)}, 6 m off behind a wall, is heard over rain at the window and a near clap`, rain >= 6 && clap >= 3, `${f(rain)} dB over the rain, ${f(clap)} dB over the clap`);
+    }
+    check('the next room sounds like the next room', m.growl_clear.loudest - m.warning_jeyan_growl.loudest > 4, `growl ${f(m.growl_clear.loudest)} here, ${f(m.warning_jeyan_growl.loudest)} there`);
+    const ring = (k) => m['step_' + k].after[3] - m['step_' + k].after[0];
+    check('a step rings on in the bathroom and on the stairs and dies in the parlor', ring('tile') > ring('soft') + 15 && ring('stone') > ring('soft') + 15 && ring('hall') > ring('soft') + 8, ['soft', 'room', 'hall', 'tile', 'stone'].map((k) => `${k} ${f(ring(k))}`).join(', ') + ' dB after 0.4 s');
+    check('the hour is heard across the house', over(m.clock_far, m.rain_window) > 10, `${f(over(m.clock_far, m.rain_window))} dB over the rain`);
+    check('a far creak is heard in a quiet house', over(m.creak_far, m.no_storm) > 3, `${f(over(m.creak_far, m.no_storm))} dB over the bed`);
     await page.close();
   }
 } catch (e) {
