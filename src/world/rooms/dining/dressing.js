@@ -52,7 +52,7 @@ export default {
     // ---- east wall, south of the hall door: the sideboard under the family, a chair either side
     { id: 'sideboard', model: 'woodentable_03', wall: 'e', at: -2.75 },
     { pickup: 'ammo', amount: 6, on: 'sideboard', at: [0.46, 0.05], rot: 15 },
-    { model: 'jug_01', on: 'sideboard', at: [0.02, -0.08], rot: 200 },
+    { model: 'jug_01', on: 'sideboard', at: [0.28, -0.14], rot: 200 },
     { model: 'brass_goblets', on: 'sideboard', at: [-0.2, 0.12], rot: 30 },
     { kit: 'portrait', on: 'wall', wall: 'e', at: -2.75, y: 1.95, width: 1.3, height: 1.02, figure: 'group5', gouged: true, seed: 19, style: 'gilt', askew: 0.02 },
     { model: 'dining_chair_02', wall: 'e', at: -3.85 },
