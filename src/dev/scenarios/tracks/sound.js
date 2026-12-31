@@ -274,7 +274,11 @@ function census() {
       return start.apply(this, a);
     };
   }
-  return { nodes, sources, now: () => ({ nodes: nodes.size, sources: sources.size }) };
+  // A sped-up night plays minutes of sound in seconds, more than the audio thread
+  // can render. A recording that does not loop always ends by itself, so ending it
+  // early changes nothing about what it leaves behind; loops and tones are left alone.
+  const ringing = () => [...sources].filter((s) => s.buffer && !s.loop);
+  return { nodes, sources, ringing, now: () => ({ nodes: nodes.size, sources: sources.size }) };
 }
 
 // Three nights in a row, so anything a night leaves behind shows three times over.
@@ -296,13 +300,15 @@ scenario('sound-full-night-no-leaks', async (t) => {
     g.night.startNight(4);
     g.hud.hideNightCard();
     t.keyDown('KeyW');
-    let most = 0;
+    let most = 0, old = [];
     for (let s = 0; s < g.night.clock.hourSecs * 6 - 5; s += 5) {
       const p = t.freeSpotIn(rooms[Math.floor(s / 5) % rooms.length]);
       if (p) t.place(p.x, p.z, s);
       t.step(5, 1 / 30);
       if (s % 40 === 0) { g.audio.gunshot(); g.phone.toggle(); g.audio.wardPulse(); g.audio.reload('pistol', 1); g.audio.phoneReboot(); g.audio.phoneRebootDone(); }
       most = Math.max(most, count.now().sources);
+      for (const src of old) src.stop();
+      old = count.ringing();
       await wait(60);
     }
     t.keyUp('KeyW');
@@ -315,13 +321,11 @@ scenario('sound-full-night-no-leaks', async (t) => {
     t.step(2);
     g.audio.setStatic(0.001);   // the phone's static is built the first time it is needed: make sure it was
 
-    // The longest things still ringing (a roll of thunder, five strikes of the clock)
-    // end by the audio clock, which falls behind the wall clock on a busy machine.
-    const from = ctx.currentTime;
-    for (let i = 0; i < 60 && ctx.currentTime - from < 25 && count.now().sources > base.sources + 1; i++) await wait(500);
+    for (const src of count.ringing()) src.stop();
+    for (let i = 0; i < 40 && count.now().sources > base.sources + 1; i++) await wait(250);
     await wait(700);        // stopped loops are taken apart half a second later
     const end = count.now();
-    t.info('night ' + night, { most, sources: end.sources, nodes: end.nodes, rangOutFor: +(ctx.currentTime - from).toFixed(1) });
+    t.info('night ' + night, { most, sources: end.sources, nodes: end.nodes });
     // that static is kept for good: one source and its gain, however many nights
     t.expect(end.sources, `live sources after night ${night}`).toBe(base.sources + 1);
     t.expect(end.nodes, `connected nodes after night ${night}`).toBe(base.nodes + 2);
