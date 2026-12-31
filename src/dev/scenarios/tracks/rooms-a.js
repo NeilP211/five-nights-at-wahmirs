@@ -382,13 +382,15 @@ scenario('rooms-a-cellar-mouth', async (t) => {
   t.expect(w.nav.isFree(topX - 0.5, zc, 0.5), 'the top of the stairs is free').toBe(true);
 
   // the cellar landing
-  const floor = cast([footX + 2.5, -drop + 1, zc + 1.0], [0, -1, 0], 3);
+  const floor = cast([footX + 1.8, -drop + 1, zc - 0.6], [0, -1, 0], 3);
   t.expect(!!floor && Math.abs(floor.point.y + drop) < 0.07, 'a floor on the cellar landing at the foot of the flight').toBe(true);
   const vault = cast([footX + 2.5, -drop + 0.5, zc], [0, 1, 0], 4);
   t.expect(!!vault && vault.point.y < -0.05, 'a vault over the cellar landing, below the ground').toBe(true);
   for (const dz of [-3, 3]) t.expect(!!cast([footX + 2.5, -drop + 1, zc], [0, 0, dz], 3), `a wall on the ${dz < 0 ? 'north' : 'south'} side of the cellar landing`).toBe(true);
-  const stored = w.dressing.rooms.stair.records.filter((r) => r.kit && r.y < -1);
-  t.expect(stored.length, 'things stored on the cellar landing').toBeGreaterThan(4);
+  // things are stored down there: casks stand out from the north wall, and there is glass on the racks
+  const cask = cast([footX + 3.64, -drop + 0.42, zc], [0, 0, -1], 3);
+  t.expect(!!cask && cask.distance < 1.6, 'the casks on the cellar landing stand out from its north wall').toBe(true);
+  t.expect(!!w.group.children.find((o) => o.name === 'cellar:glass'), 'bottles and jars on the cellar landing').toBe(true);
   const glow = w.group.children.find((o) => o.name === 'cellar:glow');
   t.expect(!!glow, 'the glowing grille and drain').toBe(true);
 

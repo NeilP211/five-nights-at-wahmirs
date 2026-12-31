@@ -19,9 +19,8 @@
 //                   upended on it): opts { width, depth, seed }
 //   vigil           burnt-down candle stubs in an arc on the floor, each in its
 //                   pool of wax: opts { count, radius, arc (degrees), seed }
-//   wineRack, cellarShelf, barrelStack, coalHeap, hangingChains, brokenCrates
-//                   the cellar kit's props (cellarkit.js); opts go to the builder.
-//                   hangingChains hangs from its origin, so give it a y.
+//   wineRack, cellarShelf
+//                   two of the cellar kit's props (cellarkit.js); opts go to the builder
 
 import * as THREE from 'three';
 import * as soft from '../softkit.js';
@@ -100,7 +99,7 @@ function vigil(item) {
 
 // the cellar kit names two masonry slots the dresser has no material for
 const CELLAR_USE = { mortarMoss: 'iron', wetStone: 'stone' };
-const fromCellar = (name, use, cast = true) => (item) => ({ slots: cellar[name](item.opts || {}), use: { ...CELLAR_USE, ...use }, cast });
+const fromCellar = (name, use) => (item) => ({ slots: cellar[name](item.opts || {}), use: { ...CELLAR_USE, ...use }, cast: true });
 
 export default {
   sheetedSettee,
@@ -108,8 +107,4 @@ export default {
   vigil,
   wineRack: fromCellar('wineRack'),
   cellarShelf: fromCellar('cellarShelf', { glass: 'jar' }),
-  barrelStack: fromCellar('barrelStack'),
-  coalHeap: fromCellar('coalHeap', {}, false),
-  hangingChains: fromCellar('hangingChains', {}, false),
-  brokenCrates: fromCellar('brokenCrates'),
 };

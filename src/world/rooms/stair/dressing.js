@@ -1,5 +1,4 @@
-// rooms/stair/dressing.js - the landing behind the cellar gate, and the cellar
-// landing at the foot of the stairs.
+// rooms/stair/dressing.js - the landing behind the cellar gate.
 //
 // The landing is a narrow brick vestibule (x 7 to 8.8, z 1 to 6) with the gate
 // on its west side and the arch of the stairs on its east. The gate's two leaves
@@ -7,12 +6,9 @@
 // the wine at the north end, the preserves and the lantern at the south.
 // Landmark: the shelf of sweet jars beside the way down.
 //
-// The cellar landing is 2.52 m below (y -2.52), east of the last tread (x 12.15
-// to 17.15, z 1.4 to 5.6; stairwell.js builds it). Nobody walks there: the game
-// is won on the last treads. It is dressed to be seen from the stairs.
+// The cellar landing at the foot of the stairs lies outside the floor plan, so
+// stairwell.js builds it and what is stored in it.
 // Format: see the top of world/dressing.js. Plain data, no imports.
-
-const CELLAR = -2.52;
 
 export default {
   room: 'stair',
@@ -31,14 +27,5 @@ export default {
     { kit: 'stain', kind: 'drag', at: [7.85, 3.5], rot: 90, size: [0.9, 1.7], seed: 14, opacity: 0.5 },
     { kit: 'cobweb', corner: 'nw', opts: { size: 0.9, seed: 91 } },
     { kit: 'cobweb', corner: 'sw', opts: { size: 1.0, seed: 92 } },
-
-    // ---- the cellar landing, north side
-    { kit: 'wineRack', at: [13.34, 1.69], y: CELLAR, opts: { seed: 31 } },
-    { kit: 'barrelStack', at: [15.79, 1.98], y: CELLAR, rot: -5 },
-    { kit: 'hangingChains', at: [14.65, 2.37], y: CELLAR + 2.02, face: 'e', rot: 7 },
-    // ---- south side
-    { kit: 'brokenCrates', at: [13.29, 5.15], y: CELLAR, face: 'n' },
-    { kit: 'coalHeap', at: [14.41, 4.89], y: CELLAR + 0.002, face: 'e', rot: 15 },
-    { kit: 'cellarShelf', at: [15.84, 5.31], y: CELLAR, face: 'n', opts: { seed: 44 } },
   ],
 };

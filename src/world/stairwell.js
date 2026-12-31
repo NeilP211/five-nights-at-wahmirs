@@ -6,8 +6,9 @@
 // height of the floor there, which the player's eyes follow down the treads.
 //
 // The game is won on the last treads, so nobody ever stands on the landing: it
-// is there to be seen from above, opening out as the player comes down. The
-// things stored in it (casks, racks, coal) are in rooms/stair/dressing.js.
+// is there to be seen from above, opening out as the player comes down. It lies
+// under the yard, outside the floor plan, so what is stored in it (casks, racks,
+// coal) is built here and not in a room table.
 
 import * as THREE from 'three';
 import * as cellar from './cellarkit.js';
@@ -52,11 +53,11 @@ export function buildStairwell(world) {
   const drop = steps * rise, length = steps * run;
   const local = frame(), foot = (x, y, z, yaw) => local(x, y - drop, z + length, yaw);
 
-  const shell = [], own = { emissive: [], water: [] };
-  const add = (slots, matrix) => {
+  const shell = [], own = { emissive: [], water: [], glass: [], gummy: [] };
+  const add = (slots, matrix, shade) => {
     for (const [slot, g] of Object.entries(place(slots, matrix))) {
       if (own[slot]) own[slot].push(g);
-      else if (SURFACE[slot]) shell.push([slot, g]);
+      else if (SURFACE[slot]) shell.push([slot, g, shade]);
       else throw new Error(`stairwell: no surface for the kit slot "${slot}"`);
     }
   };
@@ -73,12 +74,20 @@ export function buildStairwell(world) {
   add(door.frame, doorFrame);
   add(door.leaf, pivot);
   add(door.windowGlow, pivot);
+  // what was kept down here: wine and casks to the north, coal, crates and the
+  // preserves shelf to the south, chains from the vault
+  add(cellar.wineRack({ seed: 31 }), foot(1.81, 0, 1.19, -Math.PI / 2));
+  add(cellar.barrelStack(), foot(1.52, 0, 3.64, -Math.PI / 2 - 0.085));
+  add(cellar.hangingChains(), foot(1.13, 2.02, 2.5, 0.12));
+  add(cellar.brokenCrates(), foot(-1.65, 0, 1.14, Math.PI / 2));
+  add(cellar.coalHeap(), foot(-1.39, 0.002, 2.26, 0.26), 0x35353a);
+  add(cellar.cellarShelf({ seed: 44 }), foot(-1.81, 0, 3.69, Math.PI / 2));
   // its threshold, and a wall beyond it so the gap opens on something
   const sill = new THREE.BoxGeometry(2, 0.1, 1).applyMatrix4(foot(0, -0.056, LANDING.depth + 0.5));
   shell.push(['wetStone', sill]);
 
-  for (const [slot, g] of shell) {
-    const [surface, shade] = SURFACE[slot];
+  for (const [slot, g, dark] of shell) {
+    const [surface, shade = dark] = SURFACE[slot];
     if (g.attributes.color) g.deleteAttribute('color');
     addPart(world, surface, shade ? tint(g, shade) : g);
   }
@@ -86,13 +95,20 @@ export function buildStairwell(world) {
   // what glows and what shines: the grille in the door, the drain, the lit wall
   // behind the door, the standing water. Each is one mesh of its own.
   const mark = (mesh) => { mesh.userData.shell = true; world.group.add(mesh); return mesh; };
-  const merged = (list) => mergeSlots(list.map((g) => { g.deleteAttribute('color'); return { g }; })).g;
+  const merged = (list, keepColour) => mergeSlots(list.map((g) => { if (!keepColour) g.deleteAttribute('color'); return { g }; })).g;
   mark(new THREE.Mesh(merged(own.emissive), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 0.05, 0.012) }))).name = 'cellar:glow';
   const water = mark(new THREE.Mesh(merged(own.water), new THREE.MeshStandardMaterial({
     color: 0x0b0e0f, roughness: 0.06, metalness: 0.35, envMapIntensity: 1, transparent: true, opacity: 0.82, depthWrite: false,
   })));
   water.name = 'cellar:water';
   water.renderOrder = 1;
+  // bottles and jars, and the sweets in the jars
+  const glass = mark(new THREE.Mesh(merged(own.glass), new THREE.MeshStandardMaterial({
+    color: 0x566049, roughness: 0.24, metalness: 0.17, transparent: true, opacity: 0.55, depthWrite: false,
+  })));
+  glass.name = 'cellar:glass';
+  glass.renderOrder = 2;
+  mark(new THREE.Mesh(merged(own.gummy, true), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }))).name = 'cellar:sweets';
 
   const back = new THREE.PlaneGeometry(3.6, 3.3, 1, 8), heat = [];
   for (let i = 0; i < back.attributes.position.count; i++) {
