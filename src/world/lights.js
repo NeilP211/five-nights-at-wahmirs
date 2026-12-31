@@ -146,10 +146,22 @@ function inBeam(light, p) {
 }
 
 // ---------------------------------------------------------------- materials
+const BRASS_KNEE = '0.22', BRASS_SPAN = '0.3';
 function bodyMaterials() {
   const std = (color, roughness, metalness = 0) => new THREE.MeshStandardMaterial({ color, roughness, metalness });
   const metal = std(0x9a7444, 0.4, 0.72);
   metal.emissive.setHex(0x1c1209);
+  // A fixture's own lamp is a hand's width from its brass and would burn the hub of a
+  // chandelier out to a white blob: what the brass sends back is rolled off above KNEE
+  // and never passes KNEE + SPAN, so up close it stays lit metal with its shape in it.
+  metal.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+	{
+		float peak = max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) ), over = max( peak - ${BRASS_KNEE}, 0.0 );
+		outgoingLight *= ( peak - over + over * ${BRASS_SPAN} / ( ${BRASS_SPAN} + over ) ) / max( peak, 1e-5 );
+	}
+	#include <opaque_fragment>`);
+  };
   const glass = new THREE.MeshStandardMaterial({
     color: 0xa9b5bf, roughness: 0.16, transparent: true, opacity: 0.17, side: THREE.DoubleSide, depthWrite: false,
   });

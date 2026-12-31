@@ -16,7 +16,7 @@ export default {
     { kit: 'coalScuttle', at: [-3.45, -15.25], rot: 30 },
     { kit: 'wallClock', on: 'wall', wall: 'e', at: -10.9, y: 2.05, hour: 3, minute: 7 },
     { id: 'block', kit: 'butcherBlock', at: [-3.6, -11.15], rot: -6, collide: true },
-    { model: 'wooden_broom', wall: 's', at: -2.75, y: 0.12, tilt: [10, 0], collide: false },
+    { model: 'wooden_broom', wall: 's', at: -2.75, tilt: [10, 0], collide: false },
     { kit: 'servantBells', on: 'wall', wall: 's', at: -5.0, y: 2.4 },
     { model: 'wooden_crate_01', wall: 's', at: -5.6, rot: 4 },
     { model: 'wooden_crate_01', wall: 's', at: -5.5, y: 0.35, rot: -9, gap: 0.05, collide: false },

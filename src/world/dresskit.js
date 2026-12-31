@@ -276,7 +276,9 @@ const MAKERS = {
   enamel: () => std({ color: 0xd6d1c0, roughness: 0.3, metalness: 0.04 }),
   water: () => std({ color: 0x14241d, roughness: 0.08, metalness: 0.3, envMapIntensity: 1 }),
   glass: () => std({ color: 0x1a2227, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide }),
-  mirror: () => std({ color: 0x8f958f, roughness: 0.12, metalness: 1, envMapIntensity: 1.6 }),
+  // old silvered glass in an unlit room: it shows the lamps and the flashlight, and next to nothing of the
+  // night sky map, which has no walls in it and would make the pane the brightest thing in the house
+  mirror: () => std({ color: 0x8f958f, roughness: 0.16, metalness: 1, envMapIntensity: 0.025 }),
   books: () => std({ roughness: 0.85 }),
   paper: () => std({ color: 0x9a927c, roughness: 0.95, side: THREE.DoubleSide }),
   prop: () => std({ roughness: 0.55, metalness: 0.25 }),

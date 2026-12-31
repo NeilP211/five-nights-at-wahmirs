@@ -328,9 +328,9 @@ export function chandelierFixture({ arms=6, radius=.45, drop=.9 } = {}) {
   // A bent branch and a shorter returning scroll support each drip pan.
   const branch = fitting();
   branch.add('metal',arm([[0,-.216,0],[r*.31,-.177,0],[r*.56,-.224,0],
-    [r*.83,-.294,0],[r,-.261,0],[r,-.17,0]],.014,9));
+    [r*.83,-.294,0],[r,-.261,0],[r,-.17,0]],.014,18,8));
   branch.add('metal',arm([[r*.83,-.29,0],[r*.69,-.163,0],[r*.56,-.145,0],
-    [r*.59,-.093,0],[r*.65,-.125,0]],.008,6,4));
+    [r*.59,-.093,0],[r*.65,-.125,0]],.008,12,6));
   branch.turn('metal',[[.014,-.198],[.036,-.175],[.069,-.163],[.072,-.15],
     [.024,-.156],[.024,-.115]],7,r);
   taper(branch,r,-.124,0,.097);

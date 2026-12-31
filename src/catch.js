@@ -168,20 +168,22 @@ export const SCENES = {
   },
 
   // No blow at all. The light goes cold, and each time it comes back she is nearer.
+  // (She stays a ghost to the end and at arm's length: turned solid and held 40 cm from the lens for a
+  // second, the mesh was read as a grey lump. The lunge itself goes by under the flash.)
   peal: {
-    secs: 2.7, black: 2.3, from: 'front', turn: 0.55, clip: 'idle', cold: true,
-    near: [[0, 2.2], [0.8, 2.2], [0.86, 1.25, 'cut'], [1.4, 1.25], [1.46, 0.52, 'cut'], [2, 0.42], [2.3, 0.16, 'in']],
-    eye: [[0, null], [0.6, 1.5], [1.6, 1.02], [2.3, 0.98]],
+    secs: 2.45, black: 2.05, from: 'front', turn: 0.55, clip: 'idle', cold: true,
+    near: [[0, 2.2], [0.8, 2.2], [0.86, 1.25, 'cut'], [1.4, 1.25], [1.46, 0.78, 'cut'], [1.9, 0.7], [2.05, 0.3, 'in']],
+    eye: [[0, null], [0.6, 1.5], [1.6, 1.02], [2.05, 0.98]],
     aim: [[0, -0.05], [2, 0]],
-    lean: 0, cock: 0, roll: [[0, 0], [2.3, 0.05]],
-    fov: [[0, 74], [2.2, 52]],
+    lean: 0, cock: 0, roll: [[0, 0], [2.05, 0.05]],
+    fov: [[0, 74], [2, 60]],
     shake: [[0, 0], [2, 0.1]],
-    light: [[0, 0.7], [0.7, 0.35], [0.8, 0, 'cut'], [0.86, 0.3, 'cut'], [1.36, 0.25], [1.4, 0, 'cut'], [1.46, 0.22, 'cut'], [2.3, 0.1]], flick: 0.15,
+    light: [[0, 0.7], [0.7, 0.35], [0.8, 0, 'cut'], [0.86, 0.3, 'cut'], [1.36, 0.25], [1.4, 0, 'cut'], [1.46, 0.22, 'cut'], [2.05, 0.12]], flick: 0.15,
     dark: [[0, 0], [0.6, 0.3], [0.8, 0.98, 'cut'], [0.86, 0.25, 'cut'], [1.4, 0.98, 'cut'], [1.46, 0.2, 'cut']],
-    fade: [[0, 0.5], [0.86, 0.7], [1.46, 0.3, 'cut'], [2.3, 0.42]],
-    core: [[0, 0.12], [0.86, 0.35, 'cut'], [1.46, 1.4, 'cut']], rim: [[0, 1], [0.86, 0.3, 'cut'], [1.46, -0.7, 'cut']], feet: [[0, 0.07], [0.86, 0.3, 'cut'], [1.46, 0.52, 'cut']], solid: 1.46,
-    hit: { t: 2.2, secs: 0.1, color: '#c9dcee', alpha: 0.85 },
-    sounds: [[0.05, (a) => a.play('pealBell')], [0.86, (a) => a.play('pealBell')], [1.46, (a) => a.play('pealBell')], [1.9, (a) => a.catchSting('peal')]],
+    fade: [[0, 0.5], [0.86, 0.7], [1.46, 0.82, 'cut']],
+    core: [[0, 0.12], [0.86, 0.35, 'cut'], [1.46, 0.5, 'cut']], rim: [[0, 1], [0.86, 0.3, 'cut'], [1.46, 0.45, 'cut']], feet: [[0, 0.07], [0.86, 0.3, 'cut'], [1.46, 0.4, 'cut']],
+    hit: { t: 1.95, secs: 0.1, color: '#c9dcee', alpha: 0.85 },
+    sounds: [[0.05, (a) => a.play('pealBell')], [0.86, (a) => a.play('pealBell')], [1.46, (a) => a.play('pealBell')], [1.65, (a) => a.catchSting('peal')]],
   },
 
   // A figure that is not all there, and less so each time you look at it.

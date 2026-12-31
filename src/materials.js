@@ -1101,6 +1101,13 @@ function scanTexture(dir, slug, kind, repeat) {
   return t;
 }
 
+// Scans of a floor fresh from the polisher, laid in a house nobody has polished in
+// a century: the least roughness the scan may have here. As scanned (0.1) a lamp
+// overhead shows in the floor as a hard glowing ball, which reads as a lit thing
+// lying on it. The scan's own variation is kept above that level. (This one
+// material has its own shader for it.)
+const WORN = { herringbone_parquet: 0.42 };
+
 // A scanned PBR material whose UVs are in meters. opts: tile (meters per repeat,
 // a number or [u, v]), color, normalScale, roughness, metalness, envMapIntensity,
 // noMap (relief and roughness only, for surfaces coloured some other way).
@@ -1111,7 +1118,7 @@ export function makeScanMaterial(dir, slug, opts = {}) {
   const repeat = [1 / tile[0], 1 / tile[1]];
   const arm = scanTexture(dir, slug, 'arm', repeat);
   const n = opts.normalScale != null ? opts.normalScale : 1;
-  return new THREE.MeshStandardMaterial({
+  const m = new THREE.MeshStandardMaterial({
     map: opts.noMap ? null : scanTexture(dir, slug, 'diff', repeat),
     normalMap: scanTexture(dir, slug, 'nor_gl', repeat),
     roughnessMap: arm,
@@ -1121,4 +1128,13 @@ export function makeScanMaterial(dir, slug, opts = {}) {
     normalScale: new THREE.Vector2(n, n),
     envMapIntensity: opts.envMapIntensity != null ? opts.envMapIntensity : 0.25,
   });
+  const worn = WORN[slug];
+  if (worn) {
+    m.onBeforeCompile = (shader) => {
+      shader.fragmentShader = shader.fragmentShader.replace('#include <roughnessmap_fragment>',
+        `#include <roughnessmap_fragment>\n\troughnessFactor = mix( ${worn.toFixed(2)}, 1.0, roughnessFactor );`);
+    };
+    m.customProgramCacheKey = () => 'worn' + worn;
+  }
+  return m;
 }
