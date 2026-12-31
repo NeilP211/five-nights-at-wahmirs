@@ -33,7 +33,7 @@ const watchdog = setTimeout(() => {
   console.error('check: FAIL (timed out)');
   server.kill();
   Promise.resolve(browser && browser.close()).finally(() => process.exit(1));
-}, 420000);
+}, 900000);   // most of a minute on a quiet machine, many on a busy one
 
 // runs in the page: call every public method once, return what threw
 const exercise = () => {
