@@ -273,6 +273,10 @@ function tweak(name, template) {
       if (o.isMesh && /cloth/i.test(o.name)) { o.material = o.material.clone(); o.material.color.set(0x8c8679); }
     });
   }
+  if (name === 'hero_skull') {
+    // old bone is not chalk: as pale as modelled the flashlight burns it to a white square from across the desk
+    template.traverse((o) => { if (o.isMesh) o.material.color.set(0xa9a08e); });
+  }
   if (name === 'service_pistol') {
     // Blued steel gone dull: as modelled (bare bright metal) it has the tone of the cloth it lies on.
     template.traverse((o) => {
