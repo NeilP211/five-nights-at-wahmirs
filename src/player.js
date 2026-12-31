@@ -418,11 +418,8 @@ export class Player {
     if (this.stepTimer <= 0) {
       const interval = this.sprinting ? 0.32 : this.crouching ? 0.7 : 0.5;
       this.stepTimer = interval;
-      const room = this.world.roomAt(this.camera.position.x, this.camera.position.z);
-      const r = room && this.world.rooms[room];
-      const surf = r && r.floor === 'tile' ? 'concrete' : r && r.floor === 'concrete' ? 'concrete' : 'wood';
       const intensity = this.crouching ? 0.4 : this.sprinting ? 1.2 : 0.8;
-      this.audio && this.audio.footstep(surf, intensity);
+      this.audio && this.audio.footstep(this.audio.surfaceAt(this.camera.position.x, this.camera.position.z), intensity);   // SOUND
     }
   }
 

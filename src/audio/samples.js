@@ -24,7 +24,7 @@ export const BUS_DB = {
 };
 
 // name: { files, bus, gain (dB trim), pitch (plus or minus fraction),
-//         jitter (plus or minus dB), wet (reverb send, 0 to 1), loop }
+//         jitter (plus or minus dB), wet (reverb send, 0 to 1), loop, rate (playback) }
 const s = (bus, gain, files, extra) => Object.assign({ bus, gain, files, pitch: 0.04, jitter: 1.5, wet: 0.25 }, extra);
 const numbered = (stem, n) => Array.from({ length: n }, (_, i) => `${stem}_${i + 1}`);
 
@@ -32,6 +32,8 @@ export const SOUNDS = {
   // player foley
   stepWood: s('foley', 0, numbered('step_wood', 5), { pitch: 0.06, jitter: 2, wet: 0.12 }),
   stepTile: s('foley', 4, numbered('step_tile', 5), { pitch: 0.06, jitter: 2, wet: 0.2 }),
+  stepCarpet: s('foley', 1, numbered('step_carpet', 3), { pitch: 0.06, jitter: 2, wet: 0.05 }),
+  stepStone: s('foley', 3, numbered('step_stone', 4), { pitch: 0.06, jitter: 2, wet: 0.35 }),
   stepSoft: s('foley', 2, numbered('step_soft', 4), { pitch: 0.06, jitter: 2, wet: 0.08 }),
   doorOpen: s('foley', 2, numbered('door_open', 3)),
   doorClose: s('foley', 2, numbered('door_close', 3)),
@@ -79,6 +81,9 @@ export const SOUNDS = {
   // shamblers and the screamer
   shamblerGroan: s('creatures', 2, numbered('shambler_groan_loop', 3), { loop: true, wet: 0.35 }),
   shamblerAlert: s('creatures', 2, ['shambler_alert'], { wet: 0.4 }),
+  // a slow heavy tread, and the end of a moan as it loses interest: other cuts of recordings above
+  shamblerStep: s('creatures', -6, numbered('step_wood', 5), { rate: 0.76, pitch: 0.07, jitter: 3, wet: 0.3 }),
+  shamblerLost: s('creatures', -1, ['shambler_groan_loop_2'], { rate: 0.8, wet: 0.45 }),
   shamblerHit: s('creatures', 0, ['shambler_hit']),
   shamblerDeath: s('creatures', 2, ['shambler_death'], { wet: 0.4 }),
   wetStep: s('creatures', 6, numbered('wet_step', 3), { pitch: 0.06 }),
@@ -94,6 +99,10 @@ export const SOUNDS = {
   // the house
   roomTone: s('ambience', 6, ['room_tone_loop'], { loop: true, wet: 0 }),
   wind: s('ambience', 0, ['wind_loop'], { loop: true, wet: 0 }),
+  rain: s('ambience', 8, ['rain_loop'], { loop: true, wet: 0 }),
+  rainPane: s('ambience', 8, ['rain_pane_loop'], { loop: true, wet: 0 }),
+  thunderClap: s('ambience', 14, numbered('thunder_clap', 2), { pitch: 0.05, jitter: 1, wet: 0.25 }),
+  thunderRoll: s('ambience', 14, numbered('thunder_roll', 3), { pitch: 0.05, jitter: 1, wet: 0.25 }),
   creak: s('ambience', 7, numbered('creak', 6), { pitch: 0.08, jitter: 2, wet: 0.5 }),
   knock: s('ambience', 14, numbered('knock', 2), { pitch: 0.05, jitter: 2, wet: 0.6 }),
   scratch: s('ambience', 7, numbered('scratch', 2), { pitch: 0.05, jitter: 2, wet: 0.5 }),

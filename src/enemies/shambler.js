@@ -22,7 +22,9 @@ export class Shambler extends Enemy {
 
   behave(dt, ctx) {
     const b = this.brain;
-    if (this.sense(dt, ctx) === 'spotted') this.audio && this.audio.shriek && this.audio.shriek(this.pos.x, this.pos.z, 0.7); // it spots you
+    const event = this.sense(dt, ctx);
+    if (event === 'spotted') this.audio && this.audio.shriek && this.audio.shriek(this.pos.x, this.pos.z, 0.7); // it spots you
+    else if (event === 'gaveUp') this.audio && this.audio.lostYou(this.pos.x, this.pos.z, 'shambler');   // SOUND
     this.aggro = b.mode === 'hunt';
 
     // it groans from the moment it is on to the player until it gives up
