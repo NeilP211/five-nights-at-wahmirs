@@ -1,95 +1,150 @@
-// world/stairwell.js - the way down behind the foyer gate: a brick landing, one
-// straight wooden flight between two walls under a sloping ceiling, and the
-// cellar landing at the bottom with red light leaking round a shut door. The
-// numbers are layout.STAIR; world.floorY(x, z) is the height of the floor
-// there, which the player's eyes follow down the treads.
+// world/stairwell.js - the way down behind the foyer gate, built from the
+// cellar kit (cellarkit.js): a stone arch at the mouth of the stairs, one
+// straight flight between brick walls under a sloping brick ceiling with an
+// iron rail, and at its foot a vaulted cellar landing whose far door stands
+// ajar on red light. The numbers are layout.STAIR; world.floorY(x, z) is the
+// height of the floor there, which the player's eyes follow down the treads.
+//
+// The game is won on the last treads, so nobody ever stands on the landing: it
+// is there to be seen from above, opening out as the player comes down. It lies
+// under the yard, outside the floor plan, so what is stored in it (casks, racks,
+// coal) is built here and not in a room table.
 
 import * as THREE from 'three';
-import * as MAT from '../materials.js';
-import * as kit from './archkit.js';
+import * as cellar from './cellarkit.js';
+import { place, mergeSlots } from './archkit.js';
 import { STAIR, floorY, descentZone, stairColliders } from './layout.js';
-import { addPart, addSlots, at, box, quad } from './shell.js';
+import { addPart, at, tint } from './shell.js';
 
-const RED = 0xb3221a;
+const RED = 0xff2a12;
+const GLOW = 14;              // candela of the red light at the foot of the stairs
+const GLOW_DOOR = 9;          // and of the one before the last door, lit only for someone on the stairs
+const LANDING = { width: 4.2, depth: 5, height: 2.3 };
+const DOOR_AJAR = -0.405;     // radians the last door stands open
+const _m = new THREE.Matrix4();
 
-// a soft round pool of red for the surfaces the cellar door's light falls on
-function glowTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 128;
-  const ctx = c.getContext('2d');
-  const g = ctx.createRadialGradient(64, 64, 2, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.35, 'rgba(255,255,255,0.42)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+// the kit's slots as surfaces of the shell (finishes.js), some of them darkened
+const SURFACE = {
+  brick: ['brick'], stone: ['stone'], wetStone: ['stone', 0x8d8f8a], mortarMoss: ['stone', 0x3d4234],
+  iron: ['iron'], metal: ['metal'], trimWood: ['trimWood'],
+};
+
+// where the kit's own frame sits in the house: the kit looks down its flight
+// along +Z from the top nosing, the house's flight runs east
+function frame() {
+  const base = at(STAIR.topX, 0, STAIR.mouth.c, Math.PI / 2);
+  return (x, y, z, yaw = 0) => base.clone().multiply(new THREE.Matrix4().makeRotationY(yaw).setPosition(x, y, z));
+}
+
+// a soft red blur that hangs in the air in front of a light: [width, height, strength]
+function halo(matrix, w, h, power) {
+  const g = new THREE.PlaneGeometry(w, h, 12, 10), rgb = [];
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const k = power * Math.max(0, 1 - 4 * ((p.getX(i) / w) ** 2 + (p.getY(i) / h) ** 2)) ** 4;
+    rgb.push(k, k * 0.03, k * 0.01);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(rgb, 3));
+  return g.applyMatrix4(matrix);
 }
 
 export function buildStairwell(world) {
-  const { mouth, topX, steps, rise, run, landing } = STAIR;
-  const zc = mouth.c, z0 = zc - mouth.w / 2, z1 = zc + mouth.w / 2, head = mouth.h;
-  const drop = steps * rise, x1 = topX + steps * run, x2 = x1 + landing;
-  const under = 0.7;   // how far the side walls run on below the treads
+  const { mouth, topX, steps, rise, run } = STAIR;
+  const drop = steps * rise, length = steps * run;
+  const local = frame(), foot = (x, y, z, yaw) => local(x, y - drop, z + length, yaw);
 
-  // the flight: the kit looks down +Z from its top nosing, the house's runs east
-  // (the kit paints its risers; these are bare cellar stairs, wood all through)
-  addSlots(world, kit.place(kit.stairFlight({ width: mouth.w - 0.1, rise, run, steps, handrail: 'right' }), at(topX, 0, zc, Math.PI / 2)), { paintWood: 'trimWood' });
-
-  // side walls, cut to the slope: north faces south, south faces north
-  const wall = (z, flip) => {
-    const pts = [[topX, -under], [x1, -drop - under], [x2, -drop - under], [x2, -drop + head], [x1, -drop + head], [topX, head]];
-    const P = (i) => [pts[i][0], pts[i][1], z], uv = (...ids) => ids.flatMap((i) => pts[i]);
-    for (const ids of [[0, 1, 4, 5], [1, 2, 3, 4]]) {
-      const order = flip ? [ids[1], ids[0], ids[3], ids[2]] : ids;
-      addPart(world, 'brick', quad(...order.map(P), uv(...order)));
+  const shell = [], own = { emissive: [], water: [], glass: [], gummy: [] };
+  const add = (slots, matrix, shade) => {
+    for (const [slot, g] of Object.entries(place(slots, matrix))) {
+      if (own[slot]) own[slot].push(g);
+      else if (SURFACE[slot]) shell.push([slot, g, shade]);
+      else throw new Error(`stairwell: no surface for the kit slot "${slot}"`);
     }
   };
-  wall(z0, false);
-  wall(z1, true);
-  // the ceiling follows the stairs down, then runs flat over the cellar landing
-  addPart(world, 'cellar', quad([topX, head, z0], [x1, head - drop, z0], [x1, head - drop, z1], [topX, head, z1],
-    [0, z0, Math.hypot(x1 - topX, drop), z0, Math.hypot(x1 - topX, drop), z1, 0, z1]));
-  addPart(world, 'cellar', quad([x1, head - drop, z0], [x2, head - drop, z0], [x2, head - drop, z1], [x1, head - drop, z1], [x1, z0, x2, z0, x2, z1, x1, z1]));
-  // closed in under the treads, so the slits beside the strings show nothing
-  addPart(world, 'cellar', quad([topX, -under, z1], [x1, -drop - under, z1], [x1, -drop - under, z0], [topX, -under, z0],
-    [0, z1, Math.hypot(x1 - topX, drop), z1, Math.hypot(x1 - topX, drop), z0, 0, z0]));
-  // the cellar landing and the wall that ends it
-  addPart(world, 'concrete', quad([x1, -drop, z1], [x2, -drop, z1], [x2, -drop, z0], [x1, -drop, z0], [x1, z1, x2, z1, x2, z0, x1, z0]));
-  addPart(world, 'brick', quad([x2, -drop, z0], [x2, -drop, z1], [x2, -drop + head, z1], [x2, -drop + head, z0], [z0, -drop, z1, -drop, z1, -drop + head, z0, -drop + head]));
-  // a timber frame round the mouth of the stairs
-  const post = 0.14;
-  addPart(world, 'trimWood', box(topX - 0.04, head + post / 2, zc, 0.1, post, mouth.w + 2 * post));
-  for (const s of [-1, 1]) addPart(world, 'trimWood', box(topX - 0.04, head / 2, zc + s * (mouth.w / 2 + post / 2), 0.1, head, post));
 
-  // the cellar door, shut, and the red light that gets past it
-  const dw = 1.0, dh = 2.05, dx = x2 - 0.035;
-  addSlots(world, kit.place(kit.panelDoor({ width: dw, height: dh, panels: 6 }), at(dx, -drop + 0.03, zc - dw / 2, -Math.PI / 2)));
-  const slit = new THREE.Mesh(new THREE.PlaneGeometry(dw + 0.05, dh + 0.055), MAT.makeEmissiveMaterial(RED, 4.5));
-  slit.rotation.y = -Math.PI / 2;
-  slit.position.set(x2 - 0.005, -drop + dh / 2 + 0.03, zc);
-  const pools = new THREE.Group();
-  const poolMat = new THREE.MeshBasicMaterial({ map: glowTexture(), color: RED, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
-  const pool = (w, h, x, y, z, rx, ry, opacity) => {
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), poolMat.clone());
-    m.material.opacity = opacity;
-    m.rotation.set(rx, ry, 0);
-    m.position.set(x, y, z);
-    pools.add(m);
+  // the flight, its walls, ceiling, rail and the arch at its head
+  add(cellar.stairwell({ width: mouth.w, rise, run, steps }).slots, local(0, 0, 0));
+  // the landing at the foot: a brick vault over wet flags with a drain in them
+  const landing = cellar.cellarLanding({ ...LANDING, entryWidth: mouth.w });
+  add(landing.slots, foot(0, 0, 0));
+  // the last door, a hand's width open
+  const door = cellar.lastDoor();
+  const doorFrame = foot(0, 0, LANDING.depth + 0.15, Math.PI);
+  const pivot = doorFrame.clone().multiply(_m.makeRotationY(DOOR_AJAR).setPosition(...door.hinge));
+  add(door.frame, doorFrame);
+  add(door.leaf, pivot);
+  add(door.windowGlow, pivot);
+  // what was kept down here: wine and casks to the north, coal, crates and the
+  // preserves shelf to the south, chains from the vault
+  add(cellar.wineRack({ seed: 31 }), foot(1.81, 0, 1.19, -Math.PI / 2));
+  add(cellar.barrelStack(), foot(1.52, 0, 3.64, -Math.PI / 2 - 0.085));
+  add(cellar.hangingChains(), foot(1.13, 2.02, 2.5, 0.12));
+  add(cellar.brokenCrates(), foot(-1.65, 0, 1.14, Math.PI / 2));
+  add(cellar.coalHeap(), foot(-1.39, 0.002, 2.26, 0.26), 0x35353a);
+  add(cellar.cellarShelf({ seed: 44 }), foot(-1.81, 0, 3.69, Math.PI / 2));
+  // its threshold, and a wall beyond it so the gap opens on something
+  const sill = new THREE.BoxGeometry(2, 0.1, 1).applyMatrix4(foot(0, -0.056, LANDING.depth + 0.5));
+  shell.push(['wetStone', sill]);
+
+  for (const [slot, g, dark] of shell) {
+    const [surface, shade = dark] = SURFACE[slot];
+    if (g.attributes.color) g.deleteAttribute('color');
+    addPart(world, surface, shade ? tint(g, shade) : g);
+  }
+
+  // what glows and what shines: the grille in the door, the drain, the lit wall
+  // behind the door, the standing water. Each is one mesh of its own.
+  const mark = (mesh) => { mesh.userData.shell = true; world.group.add(mesh); return mesh; };
+  const merged = (list, keepColour) => mergeSlots(list.map((g) => { if (!keepColour) g.deleteAttribute('color'); return { g }; })).g;
+  mark(new THREE.Mesh(merged(own.emissive), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 0.05, 0.012) }))).name = 'cellar:glow';
+  const water = mark(new THREE.Mesh(merged(own.water), new THREE.MeshStandardMaterial({
+    color: 0x0b0e0f, roughness: 0.24, metalness: 0.35, envMapIntensity: 1, transparent: true, opacity: 0.82, depthWrite: false,
+  })));
+  water.name = 'cellar:water';
+  water.renderOrder = 1;
+  // bottles and jars, and the sweets in the jars
+  const glass = mark(new THREE.Mesh(merged(own.glass), new THREE.MeshStandardMaterial({
+    color: 0x566049, roughness: 0.24, metalness: 0.17, transparent: true, opacity: 0.55, depthWrite: false,
+  })));
+  glass.name = 'cellar:glass';
+  glass.renderOrder = 2;
+  mark(new THREE.Mesh(merged(own.gummy, true), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5 }))).name = 'cellar:sweets';
+
+  const back = new THREE.PlaneGeometry(3.6, 3.3, 1, 8), heat = [];
+  for (let i = 0; i < back.attributes.position.count; i++) {
+    const k = 0.012 + 1.5 * Math.exp(-((back.attributes.position.getY(i) + 0.21) ** 2) * 3.6);
+    heat.push(k, k * 0.012, k * 0.003);
+  }
+  back.setAttribute('color', new THREE.Float32BufferAttribute(heat, 3));
+  mark(new THREE.Mesh(back.applyMatrix4(foot(0, 1.35, LANDING.depth + 0.89, Math.PI)), new THREE.MeshBasicMaterial({ vertexColors: true }))).name = 'cellar:beyond';
+
+  // red hanging in the damp air: before the door, over the drain, and up the
+  // foot of the stairs, which is what shows from the gate
+  const drainZ = (LANDING.depth / 9) * 5.5;
+  const haze = mergeSlots([
+    { g: halo(pivot.clone().multiply(_m.makeTranslation(0.6, 1.42, 0.12)), 1.73, 1.45, 0.085) },
+    { g: halo(foot(0, 0.14, drainZ, Math.PI), 1.83, 0.95, 0.11) },
+    { g: halo(foot(0, 1.0, 0.35, Math.PI), 3.0, 2.6, 0.15) },
+  ]).g;
+  const hazeMesh = mark(new THREE.Mesh(haze, new THREE.MeshBasicMaterial({
+    vertexColors: true, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+  })));
+  hazeMesh.name = 'cellar:haze';
+  hazeMesh.renderOrder = 3;
+
+  // The two real lights down there (the light rig mirrors them through its
+  // fixed pool, see lights.js). They burn only while the player is in the foyer
+  // or on the stairs, so they never reach up through the floor of another room.
+  const light = (x, y, z, range) => {
+    const l = new THREE.PointLight(RED, 0, range, 2);
+    l.position.setFromMatrixPosition(foot(x, y, z));
+    l.visible = false;
+    world.group.add(l);
+    world.glowLights.push({ light: l, pos: l.position });
+    return l;
   };
-  pool(3.2, 2.2, x2 - 0.9, -drop + 0.012, zc, -Math.PI / 2, 0, 0.5);          // across the landing floor
-  pool(3.0, 2.8, x2 - 0.8, -drop + 0.9, z0 + 0.012, 0, 0, 0.3);               // up the north wall
-  pool(3.0, 2.8, x2 - 0.8, -drop + 0.9, z1 - 0.012, 0, Math.PI, 0.3);         // and the south
-  for (const o of [slit, pools]) { o.traverse((m) => { m.userData.shell = true; }); world.group.add(o); }
-  // a real light for the treads when the player is close (lights.js fades it in by distance)
-  const glow = new THREE.PointLight(0x9a1f18, 4, 9, 2);
-  glow.position.set(x2 - 0.5, -drop + 0.5, zc);
-  glow.visible = false;
-  world.group.add(glow);
-  world.glowLights.push({ light: glow, pos: glow.position });
-  world.cellarGlow = { x: glow.position.x, y: glow.position.y, z: zc, color: 0x9a1f18 };   // for the light rig
+  const glow = light(0, 1.05, 0.9, 10), doorGlow = light(0.1, 1.3, 3.9, 7);
+  world.cellarGlow = { x: glow.position.x, y: glow.position.y, z: glow.position.z, color: RED, light: glow, doorLight: doorGlow };
 
   for (const c of stairColliders()) world.colliders.push({ ...c, door: null });
   world.floorY = floorY;
@@ -97,7 +152,7 @@ export function buildStairwell(world) {
   // The walk down ends the game. main.js asks whether the player is in the stair
   // room and past world.stairTopZ + 1.2 in z; this flight runs east, not south,
   // so stairTopZ reads as passed exactly while the player stands in the descent
-  // zone (the last treads and the cellar landing) and as out of reach otherwise.
+  // zone (the last treads) and as out of reach otherwise.
   const zone = descentZone();
   world.descentZone = zone;
   world.triggers.push({ aabb: zone, yMax: -1.0, once: true, fired: false, kind: 'descend' });
@@ -109,4 +164,9 @@ export function buildStairwell(world) {
 export function updateStairwell(world, dt, ctx) {
   const p = ctx.cameraPos, z = world.descentZone;
   world._atDescent = !!p && p.x >= z.minX && p.x <= z.maxX && p.z >= z.minZ && p.z <= z.maxZ;
+  // the red breathes, slowly
+  const room = p ? world.roomAt(p.x, p.z) : null;
+  const breath = 0.86 + 0.14 * Math.sin((ctx.time || 0) * 1.3);
+  world.cellarGlow.light.intensity = room === 'foyer' || room === 'stair' ? GLOW * breath : 0;
+  world.cellarGlow.doorLight.intensity = room === 'stair' ? GLOW_DOOR * breath : 0;
 }
