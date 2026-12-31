@@ -140,7 +140,7 @@ export const LESSONS = [
   {
     id: 'taken', nights: [3], once: true,
     when: (f) => f.t > 2,
-    text: 'Not the painted wardrobe in the parlor. Something got in there before you. If E does not offer to hide you, keep away from it.',
+    text: 'Not the wardrobe beside the clock in the parlor. Something got in there before you. If E does not offer to hide you, keep away from it.',
   },
   {
     id: 'kitchen', nights: [2],

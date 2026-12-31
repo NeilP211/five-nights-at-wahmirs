@@ -42,7 +42,7 @@ const CAUGHT_BY = {
   },
   screamer: {
     title: 'A screamer caught you',
-    tip: 'It sprints, but it is frail: one shot or one swing of the axe stops it. It waits in the painted wardrobe in the parlor: leave that one alone.',
+    tip: 'It sprints, but it is frail: one shot or one swing of the axe stops it. It waits in the wardrobe beside the clock in the parlor: leave that one alone.',
   },
   stalker: {
     title: 'The tall one took you',
