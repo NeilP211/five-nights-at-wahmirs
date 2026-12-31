@@ -72,6 +72,10 @@ export default {
     { model: 'fancy_picture_frame_02', on: 'wall', wall: 'n', at: -4.6, y: 1.9, scale: 1.4 },
     { model: 'brass_vase_01', at: [-13.35, -9.05], collide: false },
 
+    // ---- north wall, east of the kitchen door: the armoire you can hide in
+    { id: 'armoire', model: 'hero_armoire', wall: 'n', at: -6.1 },
+    { hide: 'wardrobe', at: [-6.1, -9.25], enter: [-6.1, -8.1], yaw: 0 },
+
     // ---- decay
     { kit: 'stain', y: 0.006, kind: 'water', at: [-11.2, -7.6], size: [2.4, 2.2], seed: 7, opacity: 0.6 },
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 'n', at: -6.3, y: 1.9, size: [1.6, 2.2], seed: 2, opacity: 0.5 },

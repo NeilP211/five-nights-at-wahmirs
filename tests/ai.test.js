@@ -1,7 +1,7 @@
 // Tests for the AI levels and creature numbers in src/core/ai.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { levelAt, paramsFor, hauntsFor, roamsToPlayer, PARAMS, ROAM_ROLL_SECS } from '../src/core/ai.js';
+import { levelAt, paramsFor, hauntsFor, roamsToPlayer, PARAMS, ROAM_ROLL_SECS, LONG_HIDE, FOUND_HIDE, LOOKS_INSIDE } from '../src/core/ai.js';
 import { makeRng } from '../src/core/rng.js';
 
 const CREATURES = ['peal', 'sickle', 'jeyan', 'cumshas'];
@@ -13,7 +13,7 @@ const TABLE = {
   1: { peal: [2, 2, 3, 4, 5, 5], sickle: [0, 0, 0, 0, 0, 0], jeyan: [0, 0, 0, 0, 0, 0], cumshas: [0, 0, 0, 0, 0, 0] },
   2: { peal: [5, 5, 6, 7, 8, 8], sickle: [3, 3, 4, 5, 6, 6], jeyan: [0, 0, 0, 0, 0, 0], cumshas: [0, 0, 0, 0, 0, 0] },
   3: { peal: [6, 6, 7, 8, 9, 9], sickle: [5, 5, 6, 7, 8, 8], jeyan: [4, 4, 5, 6, 7, 7], cumshas: [0, 0, 0, 0, 0, 0] },
-  4: { peal: [8, 8, 9, 10, 11, 11], sickle: [7, 7, 8, 9, 10, 10], jeyan: [7, 7, 8, 9, 10, 10], cumshas: [0, 4, 5, 6, 7, 7] },
+  4: { peal: [8, 8, 9, 10, 11, 11], sickle: [7, 7, 8, 9, 10, 10], jeyan: [7, 7, 8, 9, 10, 10], cumshas: [0, 3, 4, 5, 6, 6] },
   5: { peal: [10, 10, 11, 12, 13, 20], sickle: [9, 9, 10, 11, 12, 20], jeyan: [10, 10, 11, 12, 13, 20], cumshas: [10, 10, 11, 12, 13, 20] },
 };
 
@@ -27,7 +27,7 @@ test('levels change on the hour, not before', () => {
   assert.equal(levelAt(1, 'peal'), 2);
   assert.equal(levelAt(1, 'peal', 1.999), 2);
   assert.equal(levelAt(4, 'cumshas', 0.999), 0);
-  assert.equal(levelAt(4, 'cumshas', 1), 4);
+  assert.equal(levelAt(4, 'cumshas', 1), 3);
   assert.equal(levelAt(5, 'cumshas', 4.999), 13);
   assert.equal(levelAt(5, 'cumshas', 6), 20);
 });
@@ -119,6 +119,12 @@ test('the lesser haunts of each night', () => {
   assert.deepEqual(hauntsFor(3), [{ type: 'shambler', count: 1 }, { type: 'screamer', count: 1, room: 'parlor' }, { type: 'shambler', count: 1, after: 'key' }]);
   assert.deepEqual(hauntsFor(4), []);
   assert.deepEqual(hauntsFor(5), []);
+});
+
+test('nobody looks inside a hiding place on Night 1, nor before the player had a roll to move', () => {
+  assert.equal(LOOKS_INSIDE[1], undefined);
+  assert.ok(FOUND_HIDE >= LONG_HIDE + ROAM_ROLL_SECS);
+  for (const { odds } of Object.values(LOOKS_INSIDE)) assert.ok(odds > 0 && odds < 0.5);
 });
 
 test('changing a haunt list does not change the table', () => {

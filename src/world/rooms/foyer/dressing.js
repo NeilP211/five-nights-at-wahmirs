@@ -55,6 +55,10 @@ export default {
     { kit: 'debris', at: [-5.2, 3.5], opts: { radius: 0.75, seed: 38 } },
     { kit: 'stain', kind: 'water', on: 'ceiling', at: [-4.6, 3.6], drop: 0.004, size: [3.0, 2.4], seed: 6, opacity: 0.8 },
 
+    // ---- the armoire you can hide in, in the corner past the bench
+    { id: 'armoire', model: 'hero_armoire', wall: 'w', at: 6.7 },
+    { hide: 'wardrobe', at: [-6.55, 6.7], enter: [-5.4, 6.7], yaw: -1.5708 },
+
     // ---- by the chained front door: the luggage that never left, years of post
     { model: 'vintage_suitcase', wall: 's', at: -2.6, rot: -6, gap: 0.1 },
     { id: 'trunk', model: 'treasure_chest', at: [-2.25, 6.8], face: 'n', rot: -12 },

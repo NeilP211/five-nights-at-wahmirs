@@ -86,7 +86,7 @@ test('every room has at least 10 placed objects, the foyer and the hall at least
   }
 });
 
-test('the story has all it needs: every note once, the keys, the weapons, both hiding spots', () => {
+test('the story has all it needs: every note once, the keys, the weapons, hiding spots of both kinds', () => {
   const notes = items.filter((e) => e.item.note).map((e) => e.item.note).sort();
   const story = readFileSync(root + 'src/story.js', 'utf8');
   const wanted = [...story.slice(story.indexOf('const NOTES'), story.indexOf('export class Story')).matchAll(/^  (\w+): \{/gm)].map((m) => m[1]).sort();
@@ -96,7 +96,12 @@ test('the story has all it needs: every note once, the keys, the weapons, both h
   for (const some of ['battery', 'ammo', 'pills', 'shells']) assert.ok(count(some) >= 1, some);
   assert.equal(items.find((e) => e.item.pickup === 'studyKey').room, 'master');
   assert.equal(items.find((e) => e.item.pickup === 'cellarKey').room, 'study');
-  assert.deepEqual(items.filter((e) => e.item.hide && !e.item.model).map((e) => e.item.hide).sort(), ['bed', 'wardrobe']);
+  const colliders = tableColliders(tables), hides = items.filter((e) => e.item.hide && !e.item.model);
+  assert.deepEqual([...new Set(hides.map((e) => e.item.hide))].sort(), ['bed', 'wardrobe']);
+  for (const { room, item } of hides) {          // each at a piece that looks the part, and never the painted wardrobe
+    const at = colliders.find((c) => c.dress === room && item.at[0] > c.minX && item.at[0] < c.maxX && item.at[1] > c.minZ && item.at[1] < c.maxZ);
+    assert.ok(at && ['bed', 'armoire'].includes(at.what), `the hiding spot in the ${room} is at ${at && at.what}`);
+  }
   for (const name of ['parlorWardrobe', 'axePickup']) assert.ok(items.some((e) => e.item.expose === name), name);
 });
 

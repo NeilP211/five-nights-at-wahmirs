@@ -8,7 +8,7 @@ export const AI_LEVELS = {
   1: { peal: 2,  sickle: 0, jeyan: 0,  cumshas: 0 },
   2: { peal: 5,  sickle: 3, jeyan: 0,  cumshas: 0 },
   3: { peal: 6,  sickle: 5, jeyan: 4,  cumshas: 0 },
-  4: { peal: 8,  sickle: 7, jeyan: 7,  cumshas: 4 },
+  4: { peal: 8,  sickle: 7, jeyan: 7,  cumshas: 3 },
   5: { peal: 10, sickle: 9, jeyan: 10, cumshas: 10 },
 };
 
@@ -73,6 +73,13 @@ export const ROAM_ROLL_SECS = 15;
 export function roamsToPlayer(level, d20) {
   return d20 <= level;
 }
+
+// Nobody sits out a night in one hiding place. After LONG_HIDE seconds in it one of
+// those who walk may come and stand about in that room, and from FOUND_HIDE on, once a
+// night, this likely at every roll, one of them looks inside. told: the player is
+// warned of it in words, on the nights that teach it.
+export const LONG_HIDE = 75, FOUND_HIDE = 95;
+export const LOOKS_INSIDE = { 2: { odds: 0.3, told: true }, 3: { odds: 0.3, told: true }, 5: { odds: 0.1, told: false } };
 
 // The lesser haunts of a night. `after` waits for a moment of the night: 'ward'
 // is the first ward that reached Peal, 'key' the key of tonight's errand, a number

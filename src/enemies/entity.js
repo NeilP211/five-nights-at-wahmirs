@@ -17,7 +17,7 @@ export class Entity extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
       type: 'cumshas', health: 999999, speed: 2.95, senseRange: 16,
-      attackRange: 1.9, attackDamage: 58, attackInterval: 1.05,
+      attackRange: 1.9, attackDamage: 48, attackInterval: 1.05,   // about half of what a player has
       radius: 0.5, scale: 1.7, color: 0x0a0c0d, eyeColor: 0xc41810, headY: 1.55,
     }, opts));
     this.baseSpeed = this.speed;

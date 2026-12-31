@@ -48,6 +48,10 @@ export default {
     { kit: 'dustSheetOver', wall: 'e', at: -16.4, opts: { seed: 12, drape: 0.3 }, collide: [1.35, 0.5],
       points: [[-0.6, 0.8, -0.18], [-0.6, 0.8, 0.18], [0.6, 0.8, -0.18], [0.6, 0.8, 0.18], [-0.28, 1.3, -0.02], [0.3, 1.02, 0.02]] },
 
+    // the armoire you can hide in, under the last lamp that works
+    { id: 'armoire', model: 'hero_armoire', wall: 'w', at: -18.55 },
+    { hide: 'wardrobe', at: [-1.55, -18.55], enter: [-0.4, -18.55], yaw: -1.5708 },
+
     // ---- the far end: the wheelchair and the sweets
     { model: 'dining_chair_02', wall: 'w', at: -23.6, rot: 14, gap: 0.03 },
     { kit: 'books', at: [-1.45, -24.6], rot: 30, opts: { count: 6, seed: 3 } },

@@ -204,7 +204,7 @@ export class Jeyan extends Enemy {
         this.walkAnim(dt, moving ? 1.0 : 0.15, 0.4);
         if (moving) this._step(1.0);
         this._smashDoors();
-        if (dist <= this.attackRange) this.tryAttack(dt, ctx);
+        if (dist <= this.attackRange && this.attackCd <= 0) this.tryAttack(dt, ctx);   // behave() counts attackCd down: tryAttack must not as well
       }
     } else {
       const x = this.pos.x, z = this.pos.z;

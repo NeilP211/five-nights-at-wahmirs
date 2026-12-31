@@ -48,6 +48,10 @@ export default {
     { kit: 'candle', on: 'cabinet', at: [-0.3, -0.05], opts: { height: 0.05, seed: 8 } },
     { model: 'jug_01', on: 'cabinet', at: [-0.1, 0.1], rot: 140 },
 
+    // ---- the armoire you can hide in, in the corner by the radiator
+    { id: 'armoire', model: 'hero_armoire', wall: 'e', at: -10.8 },
+    { hide: 'wardrobe', at: [10.55, -10.8], enter: [9.4, -11.1], yaw: 1.5708 },
+
     // ---- what the floor remembers: dragged in from the door, walked out wet
     { kit: 'stain', y: 0.006, kind: 'drag', at: [6.15, -11.6], rot: -4, size: [1.2, 3.2], seed: 21, tint: 0x8a1410, opacity: 0.85 },
     { kit: 'stain', y: 0.006, kind: 'water', at: [6.5, -13.7], size: [4.2, 3.2], seed: 16, tint: 0x30362c, opacity: 0.8 },
