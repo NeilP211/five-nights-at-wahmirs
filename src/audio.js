@@ -79,6 +79,7 @@ const STRIDES = {
 // a clap would cover these through a wall, so thunder drops to HUSHED while one is this near
 const WARNS = ['cumshas', 'jeyan', 'shambler', 'peal'];
 const HUSH_WITHIN = 12, HUSHED = 0.17;
+const STRIKE_GAP = 1.7;         // seconds between the strikes of the clock
 const PLAYS_ON = ['ambience', 'ui'];   // the buses the pause menu does not silence
 const ASLEEP = {};              // what _shot() returns for a sound it dropped
 
@@ -127,6 +128,7 @@ export class AudioEngine {
     this.roomKind = 'room';
     this.weather = { level: 0, near: 0, hz: 300 };   // the rain as it reaches the player
     this._paneAt = null;          // the window the near rain comes from
+    this._strikes = null;         // the hour being struck: { left, next, pos }
     this._houseNoise = null;      // the last kind of house noise
     this._strides = new WeakMap();
     this._warnedAt = -Infinity;   // when a creature with a warning was last near
@@ -210,7 +212,7 @@ export class AudioEngine {
       const dry = ctx.createGain(), wet = ctx.createGain();
       const b = { dry, wet, level: dB(BUS_DB[name]), volume: 1, lp: null, playsOn: PLAYS_ON.includes(name) };
       dry.gain.value = wet.gain.value = b.level;
-      if (name === 'ambience' || name === 'creatures' || name === 'foley') {
+      if (name === 'ambience' || name === 'clock' || name === 'creatures' || name === 'foley') {
         b.lp = [ctx.createBiquadFilter(), ctx.createBiquadFilter()];
         for (const f of b.lp) { f.type = 'lowpass'; f.frequency.value = 20000; f.Q.value = 0.5; }
         dry.connect(b.lp[0]); b.lp[0].connect(this.master);
@@ -270,7 +272,7 @@ export class AudioEngine {
     if (this.master) this.master.gain.setTargetAtTime(v, this.now(), 0.05);
   }
 
-  // Volume of one bus, 0 to 1 (or above): ambience, creatures, foley, body,
+  // Volume of one bus, 0 to 1 (or above): ambience, clock, creatures, foley, body,
   // weapons, ui, stingers. The bus level from the table still applies.
   setBusVolume(name, v) {
     const b = this.bus[name];
@@ -289,13 +291,15 @@ export class AudioEngine {
 
   // The pause menu: creatures, steps, the body, the weapons and every loop (the
   // clock's tick is one) go silent, and come back as they were. The bed plays on,
-  // turned down by flow.js. What was left of a reload waits for the game,
+  // turned down by flow.js. What was left of a reload, and of
+  // the hour the clock strikes, waits for the game,
   // unless the guns began or dropped one on the very frame it goes on.
   _hold(on) {
     this.held = on;
     for (const name in this.bus) if (!this.bus[name].playsOn) this._setBus(this.bus[name], 0.05);
     for (const h of this._loops) this._place(h.voice, false);
     const t = this.now();
+    if (this._strikes) this._strikes.next += on ? -t : t;   // under the menu: seconds still to go
     if (on) {
       const left = this._reloadParts.filter((p) => p.at > t);
       this.stopReload();
@@ -456,6 +460,7 @@ export class AudioEngine {
     const t = this.now();
     this._updateHeart(t);
     this._updateBreath(dt);
+    this._updateStrikes(t);
     if (this._duckUntil != null && t >= this._duckUntil) this.releaseDuck();
     this._occT -= dt;
     if (this._occT <= 0) {
@@ -601,6 +606,7 @@ export class AudioEngine {
   startAmbient() {
     if (!this.ready) return;
     this.ended = false;
+    this._strikes = null;         // a night started over: the old hour is done
     if (this._ambientOn) { this.releaseDuck(); return; }   // doubles as "back from an end screen"
     this._ambientOn = true;
     const ctx = this.ctx, t = this.now();
@@ -1808,18 +1814,23 @@ export class AudioEngine {
   }
 
   // The grandfather clock striking n times. With x and z it rings from the
-  // clock; without, from everywhere.
+  // clock; without, from everywhere. update() asks for each strike as it falls
+  // due, so the pause menu holds the rest and the count stays right.
   clockStrike(n = 1, x, z) {
-    if (!this.ready) return;
-    const t = this.now();
-    const pos = x != null && z != null ? this._within(x, 1.6, z) : null;
-    for (let i = 0; i < n; i++) {
-      const at = t + i * 1.7;
-      if (this._shot('clockStrike', { at, pos })) continue;
-      const out = pos ? this._voice(pos[0], pos[1], pos[2], 'ambience', 1, 0.5, SOUNDS.clockStrike.walls) : null;
-      this._synthBell(out ? out.input : this.bus.ambience.dry, at, 233, 2.6, 0.5);
-      if (out) setTimeout(() => this._dropVoice(out), (i * 1.7 + 3) * 1000);
-    }
+    if (!this.ready || this._asleep()) return;
+    this._strikes = { left: n, next: this.now(), pos: x != null && z != null ? this._within(x, 1.6, z) : null };
+    this._updateStrikes(this.now());
+  }
+
+  _updateStrikes(t) {
+    const s = this._strikes;
+    if (!s || this.held || t < s.next) return;
+    s.next += STRIKE_GAP;
+    if (--s.left <= 0) this._strikes = null;
+    if (this._shot('clockStrike', { pos: s.pos })) return;
+    const out = s.pos ? this._voice(s.pos[0], s.pos[1], s.pos[2], 'clock', 1, 0.5, SOUNDS.clockStrike.walls) : null;
+    this._synthBell(out ? out.input : this.bus.clock.dry, t, 233, 2.6, 0.5);
+    if (out) setTimeout(() => this._dropVoice(out), 3000);
   }
 
   // Six in the morning: birds outside, over whatever is left of the night.
@@ -1845,6 +1856,7 @@ export class AudioEngine {
   endScreen() {
     if (!this.ready) return;
     this.ended = true;
+    this._strikes = null;
     for (const h of [...this._loops]) h.stop();
     this._heart.intensity = 0;
     this._breath.intensity = 0;
