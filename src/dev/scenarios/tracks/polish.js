@@ -6,10 +6,16 @@
 //                               is matte wax with a hollow top and a dark wick,
 //                               stands on what it stands on, and a taper only
 //                               glows while its lamp is lit
+//   polish-books-are-books      a book has boards that overhang a paler block of
+//                               pages and a rounded spine, piles differ in size
+//                               and colour, and no pile lies in a wall or in the air
 
 import { scenario } from '../index.js';
 import { loading } from '../../../loading.js';
 import { candle } from '../../../world/kits/wax.js';
+import { book, bookPile } from '../../../world/kits/books.js';
+import { KITS } from '../../../world/dresskit.js';
+import { WT } from '../../../world/layout.js';
 
 // the house with everything in it and nobody else about
 async function dressedHouse(t, seed) {
@@ -98,4 +104,71 @@ scenario('polish-candles-are-wax', async (t) => {
     t.step(3);
     t.expect(wax.emissiveIntensity, 'lit again, it glows again').toBeGreaterThan(0.2);
   }
+});
+
+// the box of the vertices of a geometry that pass `keep(luma)`: { x0, x1, y0, y1, z0, z1, n }
+function extent(geo, keep = () => true) {
+  const p = geo.attributes.position, c = geo.attributes.color, b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity, z0: Infinity, z1: -Infinity, n: 0 };
+  for (let i = 0; i < p.count; i++) {
+    if (!keep(luma(c.getX(i), c.getY(i), c.getZ(i)))) continue;
+    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
+    b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); b.z0 = Math.min(b.z0, z); b.z1 = Math.max(b.z1, z); b.n++;
+  }
+  return b;
+}
+
+const PAGE = 0.25;      // paper is paler than this, every binding (cloth, calf, gilt) darker
+
+scenario('polish-books-are-books', async (t) => {
+  // one book by itself, twelve times: boards, pages, spine
+  const sizes = new Set();
+  for (let seed = 1; seed <= 12; seed++) {
+    const g = book(seed), all = extent(g), pages = extent(g, (l) => l > PAGE), cover = extent(g, (l) => l <= PAGE);
+    const what = `book ${seed}`;
+    t.expect(all.y0, `${what} lies on its back board`).toBeCloseTo(0, 1e-4);
+    t.expect(pages.n, `${what} has pages paler than its binding`).toBeGreaterThan(0);
+    t.expect(Math.min(pages.x0 - cover.x0, cover.x1 - pages.x1), `${what}: its boards overhang the pages at head and tail (meters)`).toBeGreaterThan(0.002);
+    t.expect(pages.z0 - cover.z0, `${what}: its boards overhang the pages at the fore-edge (meters)`).toBeGreaterThan(0.002);
+    t.expect(pages.y0, `${what}: the pages lie between the boards`).toBeGreaterThan(0.002);
+    t.expect(cover.y1 - pages.y1, `${what}: and under the upper board (meters)`).toBeGreaterThan(0.002);
+    t.expect(cover.z1 + cover.z0, `${what}: its spine is rounded, out past the boards (meters)`).toBeGreaterThan(0.003);
+    sizes.add(Math.round((all.x1 - all.x0) * 100) + 'x' + Math.round((all.y1 - all.y0) * 200));
+  }
+  t.info('sizes among twelve books (cm long x half cm thick)', [...sizes]);
+  t.expect(sizes.size, 'different sizes among twelve books').toBeGreaterThan(5);
+
+  const g = await dressedHouse(t, 52), w = g.world, T = g.THREE;
+  let piles = 0, rooms = 0;
+  const m = new T.Matrix4(), box = new T.Box3();
+  for (const [room, R] of Object.entries(w.dressing.rooms)) {
+    const mine = R.records.filter((r) => r.item.kit === 'books' || r.item.kit === 'bookRow');
+    if (!mine.length) continue;
+    rooms++; piles += mine.length;
+    const mesh = R.group.children.find((o) => o.isMesh && o.name === 'kit:books');
+    if (!t.expect(!!mesh, `the ${room} draws its books as books`).toBe(true)) continue;
+    t.expect(mesh.material.roughness, `cloth and paper in the ${room} are matte (roughness)`).toBeGreaterThan(0.7);
+    const rect = w.rooms[room];
+    for (const r of mine) {
+      // the pile as the dresser placed it: on its surface, and inside the walls of its room
+      const geo = KITS[r.item.kit](r.item).slots.books;
+      geo.applyMatrix4(m.makeRotationY(r.yaw).setPosition(r.x, r.y, r.z));
+      geo.computeBoundingBox(); box.copy(geo.boundingBox);
+      const where = `the ${r.item.kit} in the ${room} at ${r.x.toFixed(2)}, ${r.z.toFixed(2)}`;
+      t.expect(box.min.y, `${where} lies on what it was put on (y, meters)`).toBeCloseTo(r.y, 0.002);
+      const inWall = Math.max(rect.x0 + WT / 2 - box.min.x, box.max.x - (rect.x1 - WT / 2), rect.z0 + WT / 2 - box.min.z, box.max.z - (rect.z1 - WT / 2));
+      t.expect(inWall, `${where}: how far it reaches into a wall (meters)`).toBeLessThan(0.005);
+      geo.dispose();
+    }
+  }
+  t.info('piles and rows', { piles, rooms });
+  t.expect(piles, 'piles and rows of books in the house').toBeGreaterThan(12);
+
+  // no two piles alike: the colours of five piles of the study
+  const hues = new Set();
+  for (let seed = 1; seed <= 5; seed++) {
+    const c = bookPile({ count: 4, seed }, true).attributes.color;
+    for (let i = 0; i < c.count; i += 24) if (luma(c.getX(i), c.getY(i), c.getZ(i)) <= PAGE) hues.add([c.getX(i), c.getY(i), c.getZ(i)].map((v) => Math.round(v * 12)).join());
+  }
+  t.info('distinct binding colours in five piles', hues.size);
+  t.expect(hues.size, 'distinct binding colours in five piles of four').toBeGreaterThan(8);
 });

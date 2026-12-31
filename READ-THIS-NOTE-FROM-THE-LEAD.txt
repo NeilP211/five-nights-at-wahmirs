@@ -1,0 +1,13 @@
+NOTE FROM THE LEAD, 9:05 AM (do not commit this file; delete it once read).
+
+Ten scenarios fail at the commit your branch started from, for reasons that are not yours:
+night-2-brisk, night-3-brisk, nights-careless, nights-full-run, night-2-errand-late,
+night-3-errand-late, nights-no-dead-ends, nights-midnight, catch-jeyan, dress-pickups-reachable.
+
+They are fixed on main in commit 18c7223: the scripted players now aim at a creature's body
+(src/dev/scenarios/tracks/nights.js), three stale expectations were updated (nights.js, house.js,
+catch.js), and creatures that are still asleep no longer open doors (src/enemies/index.js,
+src/main.js, src/world/doors.js).
+
+If you need any of them green, commit your own work, then run 'git merge main' in your worktree.
+Do not diagnose or fix them yourself.

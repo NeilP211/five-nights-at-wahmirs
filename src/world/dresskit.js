@@ -23,6 +23,7 @@ import extraA from './kits/extra-a.js';
 import extraB from './kits/extra-b.js';
 import extraC from './kits/extra-c.js';
 import { candle as waxCandle, waxMaterial } from './kits/wax.js';
+import { bookPile } from './kits/books.js';
 
 const PI = Math.PI;
 
@@ -193,7 +194,7 @@ export const KITS = {
   debris: softPiece(soft.debrisPile),
   fallenPlaster: softPiece(soft.fallenPlaster),
   papers: (item) => ({ slots: soft.paperScatter(item.opts || {}), use: { paper: item.letters ? 'letter' : 'news' } }),
-  books: softPiece(soft.bookPile),
+  books: (item) => ({ slots: { books: bookPile(item.opts || {}, !item.on) } }),   // kits/books.js
   gummyJar: (item) => ({ slots: soft.gummyJar(item.opts || {}), use: { glass: 'jar', metal: 'lid' } }),
   portrait: (item) => {
     const w = item.width || 0.7, h = item.height || w * 1.29;

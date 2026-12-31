@@ -30,6 +30,7 @@ import * as soft from '../softkit.js';
 import { mergeSlots } from '../archkit.js';
 import { shotgunOnRack } from '../pickupkit.js';
 import { candle } from './wax.js';
+import { bookRow as standingBooks } from './books.js';
 
 const PI = Math.PI;
 
@@ -217,24 +218,7 @@ function decanter() {
 }
 
 // ---------------------------------------------------------------- bookRow
-function bookRow(item) {
-  const { count = 8, seed = 4 } = item.opts || {};
-  const rand = random(seed);
-  const cloth = [0x4a2420, 0x283229, 0x30291f, 0x212934, 0x574a32, 0x352428];
-  const parts = [];
-  let x = 0;
-  const widths = Array.from({ length: count }, () => 0.028 + rand() * 0.03);
-  const total = widths.reduce((a, b) => a + b, 0);
-  x = -total / 2;
-  widths.forEach((w, i) => {
-    const h = 0.19 + rand() * 0.08, d = 0.13 + rand() * 0.04;
-    const lean = i === count - 1 ? 0.22 : 0;
-    const g = new THREE.BoxGeometry(w - 0.003, h, d).translate(0, h / 2, 0).rotateZ(-lean).translate(x + w / 2 + lean * 0.1, 0, 0);
-    parts.push(tinted(g, cloth[Math.floor(rand() * cloth.length)]));
-    x += w;
-  });
-  return { slots: slot('books', ...parts) };
-}
+const bookRow = (item) => ({ slots: { books: standingBooks(item.opts || {}) } });   // kits/books.js
 
 const shotgun = () => ({ slots: shotgunOnRack({ wall: false }).slots, use: { metal: 'lid' }, cast: true });      // lid: plain steel
 
