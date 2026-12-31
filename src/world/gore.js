@@ -19,7 +19,7 @@ const quad = new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2);
 // lit like the floor it lies on, and wet: a flashlight glints off it, the dark hides it
 const wetBlood = (seed, spray, opacity) => new THREE.MeshStandardMaterial({
   map: MAT.makeStainTexture({ type: 'blood', seed, spray }),
-  color: 0xb4b4b4, roughness: 0.2, metalness: 0, envMapIntensity: 0.5,
+  color: 0xe0e0e0, roughness: 0.35, metalness: 0, envMapIntensity: 0.12,   // with more of the sky in it, a pool far down the hall shines pale as water
   transparent: true, depthWrite: false, opacity,
 });
 
