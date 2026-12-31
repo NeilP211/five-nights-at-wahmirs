@@ -88,6 +88,7 @@ export class NightManager {
     this.nightStart = makeSnapshot(st);
     if (this.save) this.save.startNight(this.nightStart);
 
+    this.player.story.hide();   // a restart from the pause menu can come with a note open
     this.hud.clearNotices();
     this.hud.showNightCard('NIGHT ' + n, def.sub);
     this.cumbert.startNight(n);
@@ -139,6 +140,7 @@ export class NightManager {
     const { player, state, hud } = this, tryInteract = player.tryInteract.bind(player);
     player.tryInteract = () => {
       const it = player.hidden ? null : player.nearInteract;
+      if (it && it.taken) return;   // E twice in one slow frame: it is in the pocket already
       tryInteract();
       if (!this.active || !it) return;
       if (it.type === 'note' && it.noteId === 'study') this.tonight.letterRead = true;
@@ -331,7 +333,7 @@ export class NightManager {
 
   _lampsBack() {
     this._lampsT = 0;
-    for (const [lamp, on] of this._lampsWere) lamp.on = on;
+    for (const [lamp, on] of this._lampsWere) lamp.on = on || lamp.on;   // one lit since, in a study just opened, stays lit
   }
 
   // shut the open doors that match, unless somebody stands in the doorway
