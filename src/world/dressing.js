@@ -266,6 +266,19 @@ function tweak(name, template) {
       if (o.isMesh && /flame/i.test(o.material.name)) { o.material.emissiveIntensity = 0; o.material.color.set(0x1a1410); }
     });
   }
+  if (name === 'dining_table') {
+    // The cloth is washed linen, not new: as pale as modelled it burns out under the chandelier,
+    // its checks go, and the glare off it swallows the small things lying on it (the pistol).
+    template.traverse((o) => {
+      if (o.isMesh && /cloth/i.test(o.name)) { o.material = o.material.clone(); o.material.color.set(0x8c8679); }
+    });
+  }
+  if (name === 'service_pistol') {
+    // Blued steel gone dull: as modelled (bare bright metal) it has the tone of the cloth it lies on.
+    template.traverse((o) => {
+      if (o.isMesh) { o.material.color.set(0x16171a); o.material.metalness = 0.2; o.material.envMapIntensity = 0.15; }
+    });
+  }
 }
 
 // one node of a model, re-centered so its foot is at the origin
