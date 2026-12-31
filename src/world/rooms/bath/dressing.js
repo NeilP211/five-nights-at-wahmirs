@@ -29,8 +29,8 @@ export default {
     // ---- west wall: the basin with its cabinet, the high-tank toilet behind its screen
     { id: 'sink', model: 'hero_pedestal_sink', wall: 'w', at: -11.3 },
     { kit: 'medicineCabinet', on: 'wall', wall: 'w', at: -11.3, y: 1.68 },
-    { model: 'hero_toilet', wall: 'w', at: -14.75 },
-    { kit: 'bathScreen', at: [3.0, -13.85], rot: 4, collide: true },
+    { model: 'hero_toilet', wall: 'w', at: -14.75, collide: [0.55, 0.45] },
+    { kit: 'bathScreen', at: [3.2, -13.85], rot: 4, collide: true },
     { model: 'wooden_bucket_02', at: [2.7, -12.75], collide: false },
     { kit: 'bathPipe', at: [0, 0], from: [2.2, 0.9, -11.62], via: [[2.2, 2.42, -11.62], [2.2, 2.42, -15.8], [4.7, 2.42, -15.8]], to: [4.7, 0, -15.8], opts: { r: 0.02 } },
 

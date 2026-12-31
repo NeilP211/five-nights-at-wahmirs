@@ -240,22 +240,34 @@ function kitchenHearth(item) {
   return { slots: b.slots(), cast: true };
 }
 
-// one sack: a full belly, square shoulders, the neck tied off in an ear
-function sack(b, x, z, r, h, color, lean, rand) {
-  const profile = [[0, 0], [r * 0.86, 0], [r * 1.04, h * 0.1], [r * 1.08, h * 0.4], [r * 1.0, h * 0.7], [r * 0.8, h * 0.84], [r * 0.26, h * 0.88], [r * 0.2, h * 0.91], [r * 0.34, h * 0.97], [r * 0.3, h], [0, h * 0.97]];
-  b.group(at(x, 0, z, rand() * TAU, lean, 0).multiply(new THREE.Matrix4().makeScale(1, 1, 0.72)), () => {
-    b.lathe('fabric', profile, 0, 0, 0, color, 12);
-    b.add('prop', new THREE.TorusGeometry(r * 0.23, 0.008, 4, 10).rotateX(PI / 2).translate(0, h * 0.9, 0), 0x3a2e22);   // the twine
-  });
+// one sack: a pillow of sewn cloth, square in plan, bellied in the middle, its
+// top stitched flat with an ear at each end
+function sack(b, x, z, w, h, color, lean, rand) {
+  const d = w * 0.62, nu = 16, nv = 9, pos = [], uv = [], idx = [];
+  const belly = [0.8, 0.97, 1.04, 1.06, 1.05, 1.02, 0.97, 0.9, 0.86, 0.9];
+  for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) {
+    const v = j / nv, a = (i / nu) * TAU, cs = Math.cos(a), sn = Math.sin(a), flat = Math.max(0, (v - 0.72) / 0.28) ** 1.5;
+    const px = Math.sign(cs) * Math.abs(cs) ** 0.55 * (w / 2) * belly[j] * (1 + 0.1 * flat);
+    const pz = Math.sign(sn) * Math.abs(sn) ** 0.55 * (d / 2) * belly[j] * (1 - 0.9 * flat);
+    pos.push(px, v * h + (j === nv ? 0.04 * Math.abs(cs) ** 4 * h : 0), pz);
+    uv.push((i / nu) * 2, v);
+    if (i < nu && j < nv) { const k = j * (nu + 1) + i, m = k + nu + 1; idx.push(k, k + 1, m, m, k + 1, m + 1); }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  b.group(at(x, 0, z, (rand() - 0.5) * 0.5, lean, 0), () => b.add('fabric', g, color));
 }
 
 function kitchenSacks(item) {
   const rand = rng((item.opts && item.opts.seed) || 4), b = new Bench();
-  sack(b, -0.31, -0.05, 0.25, 0.78, 0xf2dfb2, 0.04, rand);
-  sack(b, 0.27, -0.03, 0.26, 0.72, 0xe6d2a4, -0.05, rand);
+  sack(b, -0.3, -0.03, 0.52, 0.8, 0xf2dfb2, 0.05, rand);
+  sack(b, 0.29, -0.02, 0.5, 0.74, 0xe6d2a4, -0.06, rand);
   // one has gone over on its face and split: flour on the floor
-  b.group(at(0.02, 0.19, 0.4, 0.3, PI / 2 - 0.1, 0), () => sack(b, 0, 0, 0.24, 0.72, 0xecd8aa, 0, rand));
-  b.ball('fabric', 0.34, 0.012, 0.22, 0.12, 0.006, 1.0, 0xfff6e0, 10);
+  b.group(at(0.03, 0.17, 0.3, 0.25, PI / 2 - 0.06, 0), () => sack(b, 0, 0, 0.5, 0.76, 0xecd8aa, 0, rand));
+  b.ball('fabric', 0.36, 0.012, 0.24, 0.12, 0.006, 1.12, 0xfff6e0, 10);
   return { slots: b.slots(), cast: true };
 }
 

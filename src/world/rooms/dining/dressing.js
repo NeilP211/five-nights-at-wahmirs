@@ -36,12 +36,12 @@ export default {
     { pickup: 'pistol', on: 'table', at: [0.02, 0.47], rot: 200 },
 
     // ---- south wall: the fireplace, cold, and who hangs either side of it
-    { id: 'fireplace', model: 'hero_fireplace', wall: 's', at: -8.0 },
+    { id: 'fireplace', model: 'hero_fireplace', wall: 's', at: -8.0, collide: [2.47, 0.47] },   // its box stops short of the wall behind and the hearth stone in front
     { kit: 'fireIrons', at: [-9.55, -1.55], rot: 20 },
     { kit: 'coalScuttle', at: [-6.45, -1.6], rot: -30 },
     { kit: 'portrait', on: 'wall', wall: 's', at: -10.75, y: 1.98, width: 0.9, figure: 'man', gouged: true, seed: 14, style: 'gilt', askew: -0.03 },
     { kit: 'portrait', on: 'wall', wall: 's', at: -5.25, y: 1.98, width: 0.9, figure: 'woman', gouged: true, seed: 22, style: 'gilt', askew: 0.05 },
-    { kit: 'dustSheetOver', at: [-12.6, -2.1], rot: 205, points: [[-0.36, 1.08, -0.34], [0.36, 1.08, -0.34], [-0.4, 0.64, 0.3], [0.4, 0.64, 0.3], [0, 0.46, 0.38]], opts: { seed: 9, drape: 0.12 }, collide: [0.95, 0.95] },
+    { kit: 'dustSheetOver', at: [-12.1, -2.2], rot: 205, points: [[-0.36, 1.08, -0.34], [0.36, 1.08, -0.34], [-0.4, 0.64, 0.3], [0.4, 0.64, 0.3], [0, 0.46, 0.38]], opts: { seed: 9, drape: 0.12 }, collide: [0.95, 0.95] },
 
     // ---- west wall: the pier table and its glass between the windows
     { id: 'pier', model: 'classicconsole_01', wall: 'w', at: -5.35 },
@@ -65,7 +65,7 @@ export default {
     { kit: 'gummyJar', on: 'chest', at: [0.22, 0.02], rot: 30, opts: { fill: 0.15, seed: 12 } },
 
     // ---- north wall: the china cabinet, a spare chair, the vase on its stand
-    { id: 'hutch', model: 'vintage_cabinet_01', wall: 'n', at: -11.6 },
+    { id: 'hutch', model: 'vintage_cabinet_01', wall: 'n', at: -11.6, gap: -0.012 },
     { model: 'dining_chair_02', wall: 'n', at: -9.75, rot: -8 },
     { id: 'stand', model: 'side_table_tall_01', wall: 'n', at: -4.6 },
     { model: 'ceramic_vase_01', on: 'stand' },
@@ -75,8 +75,8 @@ export default {
     // ---- decay
     { kit: 'stain', kind: 'water', at: [-11.2, -7.6], size: [2.4, 2.2], seed: 7, opacity: 0.6 },
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 'n', at: -6.3, y: 1.9, size: [1.6, 2.2], seed: 2, opacity: 0.5 },
-    { kit: 'stain', kind: 'water', on: 'ceiling', at: [-11.6, -3.4], drop: 0.004, size: [2.6, 2.2], seed: 4, opacity: 0.7 },
-    { kit: 'fallenPlaster', at: [-11.7, -3.3], rot: 40, opts: { width: 1.2, height: 3.29, ceiling: true, seed: 17 } },
+    { kit: 'stain', kind: 'water', on: 'ceiling', at: [-11.4, -3.9], drop: 0.004, size: [2.6, 2.2], seed: 4, opacity: 0.7 },
+    { kit: 'fallenPlaster', at: [-11.4, -3.9], rot: 40, opts: { width: 1.2, height: 3.29, ceiling: true, seed: 17 } },
     { kit: 'debris', at: [-12.9, -8.6], opts: { radius: 0.45, seed: 3 } },
     { kit: 'papers', at: [-5.1, -3.3], opts: { count: 5, radius: 0.6, seed: 8 } },
     { kit: 'cobweb', corner: 'nw', opts: { size: 1.0, seed: 11 } },

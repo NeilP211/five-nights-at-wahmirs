@@ -128,6 +128,27 @@ scenario('rooms-b-nothing-in-the-way', async (t) => {
   }
   t.info('things checked', checked);
   t.info('deepest into a wall (m)', +worstWall.toFixed(3));
+
+  // A body that ends up inside a piece of furniture is pushed out of its nearest
+  // side. If that side is the back of a deep piece standing against a wall, the
+  // body lands inside the wall and comes out in the next room. So no collider
+  // here has a back within a body's reach of its wall and a middle a body can
+  // be behind: deep pieces carry a box that stops short of the wall.
+  const BODY = 0.42, NEAR = 0.35;               // the widest walker's radius; the nearest a body's middle is put to a wall face
+  for (const c of g.world.colliders) {
+    if (!MINE.includes(c.dress)) continue;
+    const rect = ROOMS[c.dress];
+    const sides = [
+      [c.minX - (rect.x0 + WT / 2), c.maxX - (rect.x0 + WT / 2), (c.maxZ - c.minZ) / 2],
+      [rect.x1 - WT / 2 - c.maxX, rect.x1 - WT / 2 - c.minX, (c.maxZ - c.minZ) / 2],
+      [c.minZ - (rect.z0 + WT / 2), c.maxZ - (rect.z0 + WT / 2), (c.maxX - c.minX) / 2],
+      [rect.z1 - WT / 2 - c.maxZ, rect.z1 - WT / 2 - c.minZ, (c.maxX - c.minX) / 2],
+    ];
+    for (const [back, front, half] of sides) {
+      const behind = (back + front) / 2 > NEAR + 0.001 && Math.max(NEAR, back) - back < half;
+      if (behind && back < BODY - WT / 2) t.fail(`${c.dress}: a body inside ${c.what} can be pushed out of its back, ${back.toFixed(2)} m from the wall, and through the wall`);
+    }
+  }
 });
 
 // Nothing floats and nothing sinks: floor pieces stand on the floor, things laid

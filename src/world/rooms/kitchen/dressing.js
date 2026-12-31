@@ -8,7 +8,7 @@ export default {
   room: 'kitchen',
   items: [
     // ---- east wall: the range in its chimney breast, and the cook's corner south of it
-    { id: 'hearth', kit: 'kitchenHearth', wall: 'e', at: -13.4, collide: true },
+    { id: 'hearth', kit: 'kitchenHearth', wall: 'e', at: -13.4, collide: [2.6, 0.47] },
     { id: 'range', kit: 'castIronRange', wall: 'e', at: -13.4 },
     { model: 'brass_pot_01', on: 'hearth', y: 2.1, at: [-0.85, 0.42] },
     { model: 'ceramic_pot', on: 'hearth', y: 2.1, at: [0.8, 0.42], rot: 15 },
@@ -24,7 +24,7 @@ export default {
 
     // ---- north wall, east of the door: the larder and the flour
     { id: 'larder', kit: 'larderShelves', wall: 'n', at: -4.0, collide: true },
-    { kit: 'kitchenSacks', wall: 'n', at: -5.75, collide: [1.0, 0.7] },
+    { kit: 'kitchenSacks', wall: 'n', at: -5.75, collide: [1.0, 0.6] },
     { kit: 'meatHooks', on: 'ceiling', at: [-5.3, -14.3], rot: 20 },
 
     // ---- what is under the sheet (gone on the last run, leaving a smear to the door)
@@ -61,7 +61,7 @@ export default {
     { kit: 'stain', kind: 'claw', on: 'wall', wall: 'w', at: -14.75, y: 1.25, size: [1.0, 1.3], seed: 9, opacity: 0.9 },
 
     // ---- south wall, west of the door: the tall cupboard, a shelf of crocks over the low one
-    { model: 'painted_wooden_cabinet_02', wall: 's', at: -13.2, scale: 0.85 },
+    { model: 'painted_wooden_cabinet_02', wall: 's', at: -13.12, scale: 0.85 },
     { id: 'cupboard', model: 'painted_wooden_cabinet', wall: 's', at: -11.0 },
     { model: 'wooden_bowl_01', on: 'cupboard', at: [0.3, 0.02] },
     { model: 'brass_pot_01', on: 'cupboard', at: [0.0, 0.05], scale: 0.9 },
@@ -75,8 +75,8 @@ export default {
     { model: 'metal_jug', at: [-9.75, -10.2], collide: false },
 
     // ---- north wall, west of the door: stores
-    { model: 'wine_barrel_01', wall: 'n', at: -13.25 },
-    { model: 'wine_barrel_01', at: [-12.3, -16.35], rot: 25 },
+    { model: 'wine_barrel_01', wall: 'n', at: -13.25, scale: 0.86 },
+    { model: 'wine_barrel_01', wall: 'n', at: -12.4, scale: 0.86 },
     { id: 'cratetop', model: 'wooden_crate_01', wall: 'n', at: -10.9, rot: 6 },
     { model: 'ceramic_pot', on: 'cratetop', at: [0.1, 0], rot: 40 },
     { model: 'wooden_bucket_02', at: [-9.8, -16.35], collide: false },
