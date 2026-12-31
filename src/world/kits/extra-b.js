@@ -25,6 +25,8 @@
 //                   lintel beam with a shelf and a sooted hood up to the ceiling.
 //                   Back against the wall. opts: width, depth, opening
 //   kitchenSacks    three sacks of flour, one slumped. opts: seed
+//   kitchenStrings  onions, garlic and herbs hung to dry from a wall rail
+//                   (origin: middle of the rail, on the wall). opts: width, seed
 //   kitchenShelf    a wall shelf on iron brackets (origin: top of the board, on
 //                   the wall). opts: width
 //   bathCable       a cloth-covered wire sagging from item.from through item.via
@@ -184,7 +186,7 @@ const diningPierGlass = (item) => ({ slots: mirror(item.opts || {}), use: { mirr
 // ---------------------------------------------------------------- kitchen
 function kitchenHearth(item) {
   const o = item.opts || {}, b = new Bench();
-  const W = o.width || 2.6, D = o.depth || 0.78, open = o.opening || 1.76, top = o.ceiling || 3.3;
+  const W = o.width || 2.6, D = o.depth || 0.95, open = o.opening || 1.76, top = o.ceiling || 3.3;
   const pier = (W - open) / 2, lintel = 1.86, SOOT = 0x5a5550, BRICK = 0x9a8f88;
   for (const s of [-1, 1]) {
     b.box('brick', pier, lintel, D, s * (open / 2 + pier / 2), lintel / 2, 0, BRICK);
@@ -213,6 +215,8 @@ function kitchenHearth(item) {
   }
   quad([-hw, y0, zb], [-hw, y0, zf], [-th, top, zt], [-th, top, zb], zf - zb, rise);    // left cheek
   quad([hw, y0, zf], [hw, y0, zb], [th, top, zb], [th, top, zt], zf - zb, rise);        // right cheek
+  quad([-hw, y0, zb], [hw, y0, zb], [hw, y0, zf], [-hw, y0, zf], W, zf - zb);          // the throat, black
+  for (let i = col.length - 12; i < col.length; i++) col[i] = 0.05;
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
@@ -220,28 +224,67 @@ function kitchenHearth(item) {
   g.setIndex(idx);
   g.computeVertexNormals();
   b.parts.push({ brick: g });
-  // a row of iron hooks under the beam, and the crane the kettle hung from
-  for (let i = -3; i <= 3; i++) b.tube('iron', [[i * 0.24, lintel, zf - 0.02], [i * 0.24, lintel - 0.07, zf - 0.02], [i * 0.24 + 0.025, lintel - 0.09, zf - 0.02]], 0.006, null, 5, false);
+  // iron hooks under the beam, copper pans on the outer ones
+  const zh = D / 2 + 0.02;
+  for (let i = -4; i <= 4; i++) {
+    const x = i * 0.27;
+    b.tube('iron', [[x, lintel, zh - 0.08], [x, lintel - 0.07, zh - 0.08], [x, lintel - 0.09, zh - 0.05]], 0.006, null, 5, false);
+    if (Math.abs(i) < 2) continue;
+    const r = [0.1, 0.13, 0.115, 0.15][(i + 4) % 4], len = 0.17 + ((i + 5) % 3) * 0.03, cy = lintel - 0.1 - len - r;
+    b.group(at(x, cy, zh - 0.05, 0, PI / 2, 0), () => {
+      b.drum('copper', r, r * 0.92, 0.05, 0, 0, 0, null, 14);
+      b.drum('copper', r * 0.9, r * 0.9, 0.004, 0, 0.046, 0, 0x8a7a6a, 14);
+    });
+    b.box('iron', 0.016, len, 0.006, x, cy + r + len / 2, zh - 0.03);
+  }
   return { slots: b.slots(), cast: true };
 }
 
+// one sack: a full belly, square shoulders, the neck tied off in an ear
 function sack(b, x, z, r, h, color, lean, rand) {
-  const profile = [[0, 0], [r * 0.82, 0], [r * 1.0, h * 0.18], [r * 0.96, h * 0.55], [r * 0.7, h * 0.8], [r * 0.22, h * 0.9], [r * 0.3, h * 0.96], [r * 0.2, h]];
-  b.group(at(x, 0, z, rand() * TAU, lean, 0).multiply(new THREE.Matrix4().makeScale(1, 1, 0.78)), () => b.lathe('fabric', profile, 0, 0, 0, color, 10));
+  const profile = [[0, 0], [r * 0.86, 0], [r * 1.04, h * 0.1], [r * 1.08, h * 0.4], [r * 1.0, h * 0.7], [r * 0.8, h * 0.84], [r * 0.26, h * 0.88], [r * 0.2, h * 0.91], [r * 0.34, h * 0.97], [r * 0.3, h], [0, h * 0.97]];
+  b.group(at(x, 0, z, rand() * TAU, lean, 0).multiply(new THREE.Matrix4().makeScale(1, 1, 0.72)), () => {
+    b.lathe('fabric', profile, 0, 0, 0, color, 12);
+    b.add('prop', new THREE.TorusGeometry(r * 0.23, 0.008, 4, 10).rotateX(PI / 2).translate(0, h * 0.9, 0), 0x3a2e22);   // the twine
+  });
 }
 
 function kitchenSacks(item) {
   const rand = rng((item.opts && item.opts.seed) || 4), b = new Bench();
-  sack(b, -0.3, -0.05, 0.25, 0.72, 0xd9c9a0, 0.04, rand);
-  sack(b, 0.28, -0.02, 0.27, 0.66, 0xc9b890, -0.05, rand);
-  // one has slumped forward and split: flour on the floor
-  b.group(at(0.02, 0.2, 0.42, 0.3, PI / 2 - 0.12, 0), () => sack(b, 0, 0, 0.24, 0.68, 0xd0c098, 0, rand));
-  b.ball('fabric', 0.3, 0.012, 0.2, 0.1, 0.006, 0.86, 0xfff6e0, 9);
+  sack(b, -0.31, -0.05, 0.25, 0.78, 0xf2dfb2, 0.04, rand);
+  sack(b, 0.27, -0.03, 0.26, 0.72, 0xe6d2a4, -0.05, rand);
+  // one has gone over on its face and split: flour on the floor
+  b.group(at(0.02, 0.19, 0.4, 0.3, PI / 2 - 0.1, 0), () => sack(b, 0, 0, 0.24, 0.72, 0xecd8aa, 0, rand));
+  b.ball('fabric', 0.34, 0.012, 0.22, 0.12, 0.006, 1.0, 0xfff6e0, 10);
   return { slots: b.slots(), cast: true };
 }
 
+// what hangs to dry from a rail: strings of onions and garlic, bunches of herbs
+// (origin: middle of the rail, on the wall)
+function kitchenStrings(item) {
+  const rand = rng((item.opts && item.opts.seed) || 6), b = new Bench(), w = (item.opts && item.opts.width) || 1.5;
+  b.tube('iron', [[-w / 2, 0, 0.09], [w / 2, 0, 0.09]], 0.008, null, 5, false);
+  for (const s of [-1, 1]) b.tube('iron', [[s * (w / 2 - 0.05), 0, 0], [s * (w / 2 - 0.05), 0, 0.09]], 0.008, null, 5, false);
+  const n = Math.max(3, Math.round(w / 0.28));
+  for (let i = 0; i < n; i++) {
+    const x = -w / 2 + 0.14 + (i * (w - 0.28)) / (n - 1), kind = i % 3, len = 0.35 + rand() * 0.3;
+    b.tube('prop', [[x, 0, 0.09], [x, -0.08, 0.1]], 0.004, 0x3a2e22, 4, false);
+    if (kind === 2) {                                             // a bunch of herbs, head down
+      b.group(at(x, -0.08 - len, 0.1, rand() * TAU), () => b.lathe('fabric', [[0.012, len], [0.02, len * 0.8], [0.06, len * 0.35], [0.075, 0.06], [0.03, 0]], 0, 0, 0, 0x4a5236, 7));
+      continue;
+    }
+    const count = kind ? 9 : 6, size = kind ? 0.026 : 0.045, tone = kind ? 0xe6dfc8 : [0xb9813a, 0x8a4a2a, 0xa86a34][i % 3];
+    b.tube('fabric', [[x, -0.08, 0.1], [x, -0.08 - len, 0.1]], 0.008, 0xcfc0a0, 5, false);
+    for (let k = 0; k < count; k++) {
+      const a = k * 2.4 + rand(), y = -0.12 - (len - 0.06) * (k / (count - 1));
+      b.ball('prop', size, size * (kind ? 0.9 : 0.82), size, x + Math.sin(a) * size * 0.8, y, 0.1 + Math.cos(a) * size * 0.8, tone, 7);
+    }
+  }
+  return { slots: b.slots() };
+}
+
 function kitchenShelf(item) {
-  const o = item.opts || {}, b = new Bench(), w = o.width || 1.6, d = 0.24;
+  const o = item.opts || {}, b = new Bench(), w = o.width || 1.6, d = 0.32;
   b.box('trimWood', w, 0.035, d, 0, -0.0175, d / 2, 0x9a8a78);
   b.box('trimWood', w, 0.07, 0.02, 0, -0.07, 0.01, 0x8a7a6a);
   const n = Math.max(2, Math.round(w / 0.7));
@@ -439,6 +482,6 @@ function bathPhone() {
 
 export default {
   diningSetting, diningPlatter, diningPierGlass,
-  kitchenHearth, kitchenSacks, kitchenShelf,
+  kitchenHearth, kitchenSacks, kitchenShelf, kitchenStrings,
   bathCable, bathPipe, bathFuseBox, bathRadiator, bathCurtain, bathCells, bathPhone,
 };
