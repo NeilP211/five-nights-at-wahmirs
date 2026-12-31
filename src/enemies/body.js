@@ -189,6 +189,7 @@ export function dropCatch({ actor: a }) {
 // where its face is in the world, or null when it has none to look at
 export function faceOf(enemy, out) {
   if (enemy.actor) return enemy.actor.face(out);
+  if (enemy.gone) return null;
   const head = enemy.parts.headPivot;
   if (!head) return null;
   head.updateWorldMatrix(true, false);
