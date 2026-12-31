@@ -13,7 +13,8 @@ const FOG_DENSITY = 0.06;
 // way) before the final pass brings it up to the canvas.
 // software is true when WebGL runs on the CPU (no GPU, or the headless
 // browser the tests use): shadows are left out and nothing is compiled ahead
-// of need there, because every shader costs seconds to build.
+// of need there, because every shader costs seconds to build. A GPU that only
+// speaks WebGL 1 is treated the same: the light shaders need WebGL 2.
 export const image = { brightness: 1, scale: 0.8, software: false };
 
 // returns { renderer, scene, camera, ambient, hemi, onResize }. Set onResize to
@@ -35,7 +36,7 @@ export function createGfx(canvas) {
   renderer.shadowMap.autoUpdate = true;
   const gl = renderer.getContext();
   const info = gl.getExtension('WEBGL_debug_renderer_info');
-  image.software = /swiftshader|llvmpipe|software/i.test(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '');
+  image.software = !renderer.capabilities.isWebGL2 || /swiftshader|llvmpipe|software/i.test(info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '');
   if (image.software) renderer.shadowMap.enabled = false;
 
   const scene = new THREE.Scene();
