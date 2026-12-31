@@ -329,8 +329,8 @@ export class HUD {
     }
     // only the buttons act: the backdrop and the labels do nothing
     $('btnResume').addEventListener('click', () => this.onResume && this.onResume());
-    this._confirming($('btnRestart'), 'Restart Night', 'Click again to restart', () => this.onRestart && this.onRestart());
-    this._confirming($('btnQuit'), 'Quit to Title', 'Click again to quit', () => this.onQuit && this.onQuit());
+    this._confirming($('btnRestart'), () => (this._nextNight ? 'Start Night ' + this._nextNight : 'Restart Night'), () => 'Click again to ' + (this._nextNight ? 'start' : 'restart'), () => this.onRestart && this.onRestart());
+    this._confirming($('btnQuit'), () => 'Quit to Title', () => 'Click again to quit', () => this.onQuit && this.onQuit());
     this.btnFullscreen = $('btnFullscreen');
     this.btnFullscreen.addEventListener('click', () => this.onFullscreen && this.onFullscreen());
     document.addEventListener('fullscreenchange', () => {
@@ -341,10 +341,10 @@ export class HUD {
   // a button that asks for a second click before it throws the night away
   _confirming(btn, label, ask, action) {
     let timer = 0;
-    const reset = () => { clearTimeout(timer); btn.textContent = label; btn.classList.remove('armed'); };
+    const reset = () => { clearTimeout(timer); btn.textContent = label(); btn.classList.remove('armed'); };
     btn.addEventListener('click', () => {
       if (btn.classList.contains('armed')) { reset(); action(); return; }
-      btn.textContent = ask; btn.classList.add('armed');
+      btn.textContent = ask(); btn.classList.add('armed');
       timer = setTimeout(reset, 3500);
     });
     (this._resets = this._resets || []).push(reset);
@@ -365,7 +365,9 @@ export class HUD {
     this._paintCrouch(s.crouchKey || 'c');
   }
 
-  showPause() {
+  // nextNight: the restart button starts that night instead (the dawn card is up)
+  showPause({ nextNight = 0 } = {}) {
+    this._nextNight = nextNight;
     for (const reset of this._resets || []) reset();
     document.getElementById('pauseObjective').textContent = this._objText || 'Survive the night';
     this.pauseScreen.classList.remove('hidden');

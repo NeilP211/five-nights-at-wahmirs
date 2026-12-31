@@ -105,8 +105,10 @@ export class NightManager {
 
   // RETRY NIGHT, RESTART NIGHT and a night the house keeps: the inventory and
   // the house go back to how this night began, and it starts again.
+  // Under the dawn card tonight is won and saved already: that begins the next one.
   retryNight() {
     if (!this.active || !this.nightStart) return false;
+    if (this.ending === 'dawn') { this.startNight(this.state.night + 1); return true; }
     applySnapshot(this.state, this.nightStart);
     this.state.dead = false; this.state.caught = false;
     if (this.onRestore) this.onRestore();

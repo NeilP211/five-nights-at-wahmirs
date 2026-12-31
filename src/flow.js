@@ -200,7 +200,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     pausedAt = Date.now();
     player.releaseAll();
     phone.lower();
-    hud.showPause();
+    hud.showPause({ nextNight: night.ending === 'dawn' ? state.night + 1 : 0 });   // tonight is won: nothing to restart
     audio.duckAmbient(0.12, 0.3, Infinity);
     persistTime();
     if (document.pointerLockElement) document.exitPointerLock();
