@@ -373,20 +373,21 @@ scenario('nights-full-run', (t) => {
   const setMessage = g.phone.setMessage.bind(g.phone);
   g.phone.setMessage = (text, corrupt) => { said.push(text); setMessage(text, corrupt); };
   const bot = new Bot(t, BRISK), t0 = g.sim.time;
-  let last = null;
+  let last = null, clean = 0;
   for (const n of [1, 2, 3, 4, 5]) {
     t.expect(g.state.night, 'the night that begins').toBe(n);
     const { how, tries } = playNight(t, bot, n);
-    nights[n] = { how, minutes: minutes(tries.reduce((a, x) => a + x.secs, 0)), catches: tries.length - 1 };
+    nights[n] = { how, minutes: minutes(tries.reduce((a, x) => a + x.secs, 0)), caught: tries.slice(0, -1).map((x) => `${x.by} at ${x.secs} s`) };
+    clean += tries[tries.length - 1].secs + 6;      // with the card it ends on
     last = how;
     if (how === 'caught') break;
     if (n < 5) t.step(6.1);
   }
-  t.info('nights', nights); t.info('minutes', minutes(g.sim.time - t0)); t.info('playMinutesOnTheSave', minutes(g.flow.playSeconds()));
+  t.info('nights', nights); t.info('minutes', minutes(clean)); t.info('minutesWithTheCatches', minutes(g.sim.time - t0));
   t.expect(last, 'how the run ends').toBe('won');
   t.step(0.1);
   t.expect(g.hud.cardKind(), 'the card at the end').toBe('escape');
-  const total = (g.sim.time - t0) / 60;
+  const total = clean / 60;
   t.expect(total > 24 && total < 40, `a full run takes 24 to 40 minutes (took ${total.toFixed(1)})`).toBe(true);
 
   // PLAY AGAIN: Night 1 from nothing, with the whole tutorial
