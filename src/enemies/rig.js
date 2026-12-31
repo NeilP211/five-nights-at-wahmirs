@@ -21,7 +21,13 @@ const SAMPLES = 24;          // poses measured per clip
 const FADE = 0.22;           // seconds one clip takes to give way to the next
 const STRIKE_LEAD = 0.14;    // a blow starts this long before it lands
 const AIRBORNE = ['run', 'sprint', 'lunge'];   // clips whose feet really leave the floor
+const ARMS = { l: ['upperarm_l', 'lowerarm_l', 'hand_l'], r: ['upperarm_r', 'lowerarm_r', 'hand_r'] };
 const ARM = /^(upperarm|lowerarm|hand|thumb|index|middle|ring|pinky)/;
+// clips only a catch scene plays (catch.js), on top of those in creature-cast.js
+const CATCH_CLIPS = {
+  shambler: { seize: 'reach_hold' }, shambler_b: { seize: 'reach_hold' }, shambler_c: { seize: 'reach_hold' },
+  screamer: { seize: 'idle_alert' }, jeyan: { seize: 'reach_hold' }, sickle: { seize: 'idle' },
+};
 const LOOK_YAW = 0.9, LOOK_PITCH = 0.6;   // how far a head turns, radians
 
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
@@ -32,6 +38,13 @@ const shelves = new Map();     // kind -> Actors nobody uses
 
 const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _m = new THREE.Matrix4();
 const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _q2 = new THREE.Quaternion();
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _axis = new THREE.Vector3(), _q3 = new THREE.Quaternion();
+// turn a bone by a rotation given in world space
+function turnBy(bone, turn) {
+  bone.parent.getWorldQuaternion(_q);
+  bone.quaternion.premultiply(_q3.copy(_q).invert().multiply(turn).multiply(_q));
+}
+const turnWorld = (bone, axis, angle) => turnBy(bone, _q2.setFromAxisAngle(axis, angle));
 const breathe = () => new Promise((r) => setTimeout(r));   // let a frame through
 
 // ---------------------------------------------------------------- templates
@@ -135,7 +148,7 @@ function measure(root, mixer, clip, points, lying) {
 }
 
 function buildTemplate(kind, files) {
-  const recipe = CAST[kind], model = files.get(recipe.file);
+  const recipe = { ...CAST[kind], clips: { ...CAST[kind].clips, ...CATCH_CLIPS[kind] } }, model = files.get(recipe.file);
   const anims = recipe.anims ? files.get(recipe.anims) : model;
   if (!model || !anims) return null;
   let skinned = false;
@@ -180,9 +193,11 @@ class Actor {
     if (this.bones.head) {
       this.model.updateMatrixWorld(true);
       this._face = new THREE.Vector3(0, 0, 1).applyQuaternion(this.bones.head.getWorldQuaternion(_q).invert());
+      this._up = new THREE.Vector3(0, 0.07, 0).applyQuaternion(_q);   // from the head's joint to the bridge of the nose
     }
+    this._top = this.bones.head ? 0 : new THREE.Box3().setFromObject(this.model).max.y / this.model.scale.y;
     this._bent = new Map();         // bones turned by hand after the clips -> how the clips left them
-    for (const n of ['neck', 'head', 'jaw', 'upper_jaw', 'upperarm_l', 'upperarm_r']) if (this.bones[n]) this._bent.set(this.bones[n], this.bones[n].quaternion.clone());
+    for (const n of ['neck', 'head', 'jaw', 'upper_jaw', ...ARMS.l, ...ARMS.r]) if (this.bones[n]) this._bent.set(this.bones[n], this.bones[n].quaternion.clone());
     this._look = new THREE.Quaternion();
     this.reset({});
   }
@@ -194,7 +209,10 @@ class Actor {
     this._look.identity(); this._jaw = 0; this._time = at * 10;
     this.lift = 0; this.model.position.set(0, 0, 0);
     this.root.visible = true;
-    this.root.position.set(0, 0, 0);
+    this.root.position.set(0, 0, 0); this.root.rotation.set(0, 0, 0);
+    this.gape = null;                       // a jaw held this far open, whatever the clip
+    this.crane = 1;                         // how many times as far as usual it bends its neck to stare up or down
+    this.grip = { k: 0, l: null, r: null }; // world points the hands are drawn to, k of the way
     for (const m of this.mats) {
       const u = m.userData.skin;
       if (u.uSeed) u.uSeed.value = seed != null ? seed : (this.recipe.skin.seed || 1);
@@ -202,7 +220,7 @@ class Actor {
       if (u.uBloodAmt) u.uBloodAmt.value = this.recipe.skin.blood;
       m.emissive.setHex(0);
     }
-    this.fade(1); this.eyes(1);
+    this.fade(1); this.eyes(1); this.shine();
   }
 
   // the name of the clip it is showing or fading to
@@ -280,6 +298,42 @@ class Actor {
     if (this.bones.jaw) this._openJaw(dt);
     if (this._face) this._turnHead(dt, lookAt, roll);
     if (this.shot && this.shot.state === 'death') this._restArms();
+    if (this.grip.k > 0) for (const side of ['l', 'r']) if (this.grip[side]) this._reach(side, this.grip[side], this.grip.k);
+  }
+
+  // Where its face is, in the world: between the eyes and the mouth, on the skin.
+  face(out) {
+    const { jaw, upper_jaw: upper, head } = this.bones;
+    this.root.updateWorldMatrix(true, true);
+    if (jaw) {
+      out.setFromMatrixPosition(jaw.matrixWorld).add(_v.setFromMatrixPosition(upper.matrixWorld)).multiplyScalar(0.5);
+      return out.addScaledVector(this.root.getWorldDirection(_v), 0.1);
+    }
+    if (head) return out.copy(this._face).multiplyScalar(0.1).add(this._up).applyMatrix4(head.matrixWorld);
+    return out.set(0, this._top * 0.87, 0.05).applyMatrix4(this.model.matrixWorld);
+  }
+
+  // Bend one arm so that its hand comes k of the way to a point in the world:
+  // the elbow opens or closes to the right reach, then the whole arm turns.
+  _reach(side, point, k) {
+    const [upper, lower, hand] = ARMS[side].map((n) => this.bones[n]);
+    if (!upper || !lower || !hand) return;
+    hand.updateWorldMatrix(true, false);
+    const a = _a.setFromMatrixPosition(upper.matrixWorld), b = _b.setFromMatrixPosition(lower.matrixWorld), c = _c.setFromMatrixPosition(hand.matrixWorld);
+    const to = _w.copy(c).lerp(point, k);
+    const ab = a.distanceTo(b), bc = b.distanceTo(c), far = THREE.MathUtils.clamp(a.distanceTo(to), Math.abs(ab - bc) + 0.02, ab + bc - 0.005);
+    // the elbow: about the axis it is bent on already
+    const angle = (x, y, z) => Math.acos(THREE.MathUtils.clamp((x * x + y * y - z * z) / (2 * x * y), -1, 1));
+    const now = angle(ab, bc, a.distanceTo(c)), want = angle(ab, bc, far);
+    _axis.subVectors(a, b).cross(_v.subVectors(c, b));
+    if (_axis.lengthSq() < 1e-8) return;
+    turnWorld(lower, _axis.normalize(), want - now);
+    // then the shoulder: from where the hand is now to where it should be
+    hand.updateWorldMatrix(true, false);
+    _c.setFromMatrixPosition(hand.matrixWorld).sub(a).normalize();
+    _v.copy(to).sub(a).normalize();
+    _q2.setFromUnitVectors(_c, _v);
+    turnBy(upper, _q2);
   }
 
   // What to add to the body's height so that its lowest point is on the floor, or
@@ -292,7 +346,7 @@ class Actor {
 
   // Cumshas has a jaw above and one below; the clips leave both nearly shut
   _openJaw(dt) {
-    const want = (this.recipe.jaw && this.recipe.jaw[this.shot ? this.shot.state : this.state]) || 0;
+    const want = this.gape != null ? this.gape : (this.recipe.jaw && this.recipe.jaw[this.shot ? this.shot.state : this.state]) || 0;
     this._jaw += (want - this._jaw) * Math.min(1, dt * 9);
     const open = this._jaw * (1 + 0.12 * Math.sin(this._time * 23));
     this.bones.jaw.rotateX(0.5 * open);
@@ -314,7 +368,7 @@ class Actor {
         // where the face points now, in the same space
         const now = _w.copy(this._face).transformDirection(head.matrixWorld).transformDirection(inv);
         yaw = THREE.MathUtils.clamp(yaw - Math.atan2(now.x, now.z), -LOOK_YAW, LOOK_YAW);
-        pitch = THREE.MathUtils.clamp(pitch - Math.asin(THREE.MathUtils.clamp(now.y, -1, 1)), -LOOK_PITCH, LOOK_PITCH);
+        pitch = THREE.MathUtils.clamp(pitch - Math.asin(THREE.MathUtils.clamp(now.y, -1, 1)), -LOOK_PITCH * this.crane, LOOK_PITCH * this.crane);
       }
     }
     // the turn is kept in body space (yaw about up, pitch about the side) and eased
@@ -355,6 +409,17 @@ class Actor {
   fade(k) {
     for (const m of this.mats) { const u = m.userData.skin; (u.uFade || u.uStrength).value = k; }
     if (this.solid) for (const o of this.model.children) o.traverse((c) => { if (c.isMesh && c.name !== 'eyes') c.castShadow = k > 0.5; });
+  }
+  // a ghost's own light: through the middle, at the edges, how torn it is and how
+  // high up it fades to nothing; none given, as it was made. solid: it hides what
+  // is behind it (a draw state, not a new shader)
+  shine({ core, rim, rimPower = 2.2, color = this.recipe.skin.color, tear = 0, feetFade, solid = false } = this.recipe.skin) {
+    for (const m of this.mats) {
+      const u = m.userData.skin;
+      if (!u.uCore) continue;
+      u.uCore.value = core; u.uRim.value = rim; u.uRimPower.value = rimPower; u.uGhost.value.setHex(color); u.uTear.value = tear; u.uFeet.value = feetFade;
+      m.blending = solid ? THREE.NormalBlending : THREE.AdditiveBlending; m.depthWrite = solid;
+    }
   }
   // the light in the eyes, 1 as authored
   eyes(k) {
@@ -423,7 +488,13 @@ export const rig = {
       stage.add(actor.root);
       for (const m of actor.mats) for (const t of new Set([m.map, m.normalMap, m.roughnessMap, m.aoMap])) if (t) renderer.initTexture(t);
     }
-    await renderer.compileAsync(stage, camera, scene);
+    // the game draws into a target of its own, and the shaders for that are not those for the canvas
+    const target = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType }), was = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    const built = renderer.compileAsync(stage, camera, scene);
+    renderer.setRenderTarget(was);
+    await built;
+    target.dispose();
     for (const actor of cast) this.release(actor);
   },
 };

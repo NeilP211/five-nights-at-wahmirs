@@ -8,7 +8,8 @@
 //   hud.setObjective({ text, target, room })   target: { x, z } in the world, or null
 //   hud.setClock(label)                        '2 AM'; '' hides it
 //   hud.showCard({ kind, over, title, sub, lines, stats, buttons, duration })
-//   hud.showDeathCard({ creature, title, tip, stats })
+//   hud.showDeathCard({ creature, title, tip, also, stats })
+//   hud.setCover(alpha, color) / setBlood(k)   what a catch scene draws over the picture
 //   hud.toast(text, seconds)                   a short notice, top centre
 //   hud.message(text, seconds)                 a subtitle, bottom centre
 //   hud.phonePip(on)                           Cumbert has sent a line not yet seen
@@ -40,11 +41,15 @@ const CAUGHT_BY = {
   },
   screamer: {
     title: 'A screamer caught you',
-    tip: 'It sprints, but it is frail: two pistol shots stop it. Give closed wardrobes a wide berth.',
+    tip: 'It sprints, but it is frail: one shot or one swing of the axe stops it. Give closed wardrobes a wide berth.',
   },
   stalker: {
     title: 'The tall one took you',
-    tip: 'It closes in while you look away. Turn and face it, and it is gone.',
+    tip: 'It closes in while you look away. Turn and face it, or put the light on it, and it is gone.',
+  },
+  sickle: {
+    title: 'Sickle got through',
+    tip: 'It lives in the phone and makes the radar lie. When the static climbs, raise the phone and press R: three blind seconds, then a clean signal.',
   },
   unknown: {
     title: 'The house took you',
@@ -127,6 +132,10 @@ export class HUD {
     this.onFullscreen = null;
     this.onGate = null;
     this.onDeathCard = null;     // (info) => stats; called as the death card goes up
+
+    this.cover = el('div');      // the flash and the blackout of a catch scene, under the cards
+    this.cover.id = 'catchCover';
+    document.body.append(this.cover);
 
     this._wireTitle($);
     this._wirePause($);
@@ -256,8 +265,8 @@ export class HUD {
   hideNightCard() { this.hideCard(); }
 
   // The death card names what caught you and how to beat it next time. Anything
-  // left out is filled in from the creature's type.
-  showDeathCard({ creature = 'unknown', title, tip, stats } = {}) {
+  // left out is filled in from the creature's type; also is a line under the tip.
+  showDeathCard({ creature = 'unknown', title, tip, also, stats } = {}) {
     const known = CAUGHT_BY[creature] || CAUGHT_BY.unknown;
     const info = { creature, title: title || known.title, tip: tip || known.tip, stats };
     const counted = this.onDeathCard ? this.onDeathCard(info) : null;
@@ -265,7 +274,7 @@ export class HUD {
     this.showCard({
       kind: 'death',
       title: info.title,
-      lines: [{ label: 'Next time', text: info.tip }],
+      lines: [{ label: 'Next time', text: info.tip }, ...(also ? [also] : [])],
       stats: stats || counted || {},
       buttons: [
         { label: 'Retry Night', primary: true, action: () => this.onRetry && this.onRetry() },
@@ -273,6 +282,16 @@ export class HUD {
       ],
     });
   }
+
+  // the sheet a catch scene draws over the picture: a css color and how much of
+  // it, 0 for none
+  setCover(alpha, color = '#000') {
+    this._set('coverColor', color, (v) => { this.cover.style.background = v; });
+    this._set('cover', +alpha.toFixed(3), (v) => { this.cover.style.opacity = v; this.cover.style.display = v > 0 ? 'block' : 'none'; });
+  }
+
+  // how much of the red edge of a hurt player shows, 0 to 1 (a catch scene turns it down)
+  setBlood(k) { this._set('bloodAlpha', k, (v) => { this.blood.style.opacity = v; }); }
 
   showEscapeCard({ title, sub, stats } = {}) {
     this._pendingCard = null;
