@@ -13,14 +13,18 @@
 //   audio.playAt(name, x,y,z, opts)    - positional one shot
 //   audio.stinger(name)                - 'jump','screamer','reveal','sting','drone'
 //   audio.gunshot() / shotgunBlast() / melee() / meleeHit() / reload(kind, seconds) / dryFire()
-//   audio.pickup(kind) / note() / door(open, kind) / click() / footstep(surface, intensity)
+//   audio.pickup(kind) / note() / door(open, kind) / click()
+//   audio.footstep(surface, intensity) - 'wood','tile','carpet','stone','water'; surfaceAt(x,z) names one
 //   audio.phoneRaise() / phoneLower() / phonePing() / wardPulse() / phoneReboot() / phoneRebootDone()
 //   audio.pealChime(x,y,z, near) / sickleScreech() / cumbertChime() / jeyanStep(x,z,i) / jeyanRoar(x,z)
 //   audio.shriek(x,z, vol)             - legacy: routed by vol to one of the three below
 // New:
-//   audio.spotted(x,z) / lostYou(x,z) / catchSting(kind) / ambientPunctuation(x,z)
+//   audio.spotted(x,z) / lostYou(x,z, who) / catchSting(kind) / ambientPunctuation(x,z)
+//   audio.thunder(delaySeconds)        - the flash was just now: near when the delay is short
+//   audio.stride(creature)             - once a frame per creature: its footsteps, from where it is
 //   audio.doorAt(x,z, kind) / clockStrike(n, x,z) / dawn() / endScreen()
 //   audio.muffle(0..1) / setBusVolume(bus, v) / setOcclusionTest(fn) / setRoom(kind)
+//   audio.setStorm(base, near, window) - how much of the rain reaches the player
 //   audio.setOutput('headphones' | 'speakers') / setStatic(0..1) / sickleGlitch()
 //   audio.play(name, volume) / preload() / whenLoaded() / sampleStatus()
 //
@@ -33,6 +37,12 @@
 // gain with a fixed one -> soft clipper with a 0.98 ceiling -> speakers. Positional voices go through
 // an occlusion low-pass and an HRTF panner (inverse distance), and send to
 // the room reverb before the panner, so far sounds get wetter, not just quieter.
+// The storm and the rest of the bed pass ambientGain, which a hunter near the
+// player pulls down. audio/house.js connects all this to the world.
+//
+// While the context is not running (a page nobody clicked, a browser that put
+// the sound to sleep) one-shots are dropped: queued up they would never end, and
+// would all sound at once when it wakes.
 
 import { SOUNDS, BUS_DB, SampleBank } from './audio/samples.js';
 
@@ -47,7 +57,27 @@ const CEILING = 0.98;           // no output sample can pass this
 const LIMIT_DB = -5;            // limiter threshold
 const LIMIT_RATIO = 20;
 const OUTPUT_DB = 3;            // gain after the limiter: held sound tops out near 0.8, where the clipper's knee begins
-const ROOMS = { small: 0.5, room: 0.85, hall: 1.3 };   // reverb RT60 in seconds
+// Reverbs: RT60 in seconds, how loud the room answers, the low-pass on its tail
+// (tile rings bright, cloth and books swallow the top), and late echoes in seconds.
+const ROOMS = {
+  soft: { rt60: 0.35, level: 0.85, hz: 2600 },
+  room: { rt60: 0.85, level: 1.4, hz: 4200 },
+  hall: { rt60: 1.3, level: 1.8, hz: 4200 },
+  tile: { rt60: 1.1, level: 4, hz: 8000 },
+  stone: { rt60: 2.2, level: 2.4, hz: 3400, echoes: [0.11, 0.23, 0.36] },
+};
+const WAKE_MS = 1000;           // after resume(), sounds may queue this long while the context starts
+const HEARD_WITHIN = 7;         // m: the house's own noises travel in its timbers and are never fainter than this
+const STEPS = { wood: 'stepWood', tile: 'stepTile', concrete: 'stepTile', carpet: 'stepCarpet', stone: 'stepStone' };
+// meters between the footfalls of the creatures that have no step cue of their own
+const STRIDES = {
+  cumshas: { length: 1.15, sound: 'cumshasStep', volume: 0.8 },
+  shambler: { length: 0.62, sound: 'shamblerStep', volume: 1 },
+};
+// a clap would cover these through a wall, so thunder drops to HUSHED while one is this near
+const WARNS = ['cumshas', 'jeyan', 'shambler', 'peal'];
+const HUSH_WITHIN = 12, HUSHED = 0.3;
+const ASLEEP = {};              // what _shot() returns for a sound it dropped
 
 const dB = (v) => Math.pow(10, v / 20);
 const rnd = (a) => (Math.random() * 2 - 1) * a;
@@ -65,7 +95,7 @@ const DOOR_KINDS = {
 const SYNTH_DB = {
   entityBreath: 13, entityDrag: 15, shamblerGroan: 13, jeyanGrowl: 12, whisper: 6, clockTick: 6,
   cumshasStep: 20, wetStep: 22, cumshasLost: 12, screamerShriek: -6, jeyanCrash: 14,
-  creak: 8, knock: 8, scratch: 8, doorOpen: 10, doorClose: 10, doorCreak: 8, doorSlam: 12, doorLocked: 8, gateOpen: 10, keyTurn: 6,
+  shamblerStep: 6, shamblerLost: 10, creak: 8, knock: 8, scratch: 8, doorOpen: 10, doorClose: 10, doorCreak: 8, doorSlam: 12, doorLocked: 8, gateOpen: 10, keyTurn: 6,
 };
 const CATCH_VOICE = { cumshas: 'cumshasCatch', jeyan: 'jeyanRoar', peal: 'pealCatch', shambler: 'shamblerAlert', screamer: 'screamerShriek' };
 
@@ -88,6 +118,16 @@ export class AudioEngine {
     this._noise = null;
     this._pinkNoise = null;
     this._lpos = { x: 0, y: 1.7, z: 0 };
+    this.house = null;            // audio/house.js, once the world is there
+    this.roomKind = 'room';
+    this.weather = { level: 0, near: 0, hz: 300 };   // the rain as it reaches the player
+    this._paneAt = null;          // the window the near rain comes from
+    this._houseNoise = null;      // the last kind of house noise
+    this._strides = new WeakMap();
+    this._warnedAt = -Infinity;   // when a creature with a warning was last near
+    this._wokeAt = -Infinity;
+    this._offline = false;
+    this.ended = false;           // an end screen is up: nothing new starts by itself
     this._heart = { rate: 0, last: 0, intensity: 0 };
     this._breath = { gain: null, intensity: 0, phase: 0, filter: null, shudder: 0, loop: null };
     this._loops = new Set();
@@ -110,7 +150,9 @@ export class AudioEngine {
   init(ctx) {
     if (this.ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
+    this._offline = !!ctx;
     this.ctx = ctx || new AC();
+    this._wokeAt = performance.now();
     ctx = this.ctx;
 
     // Master chain. The compressor adds makeup gain on its own (0.6 of what a
@@ -137,22 +179,22 @@ export class AudioEngine {
     clip.connect(ctx.destination);
     this._out = clip;
 
-    // Room reverb: three synthetic rooms behind one input, crossfaded by setRoom.
+    // Room reverb: synthetic rooms behind one input, crossfaded by setRoom.
     this.reverb = ctx.createGain();
     this.reverbGain = ctx.createGain();
     this.reverbGain.gain.value = 0.7;
-    const damp = ctx.createBiquadFilter();
-    damp.type = 'lowpass'; damp.frequency.value = 4200; damp.Q.value = 0.5;
     this._rooms = {};
     for (const kind in ROOMS) {
+      const r = ROOMS[kind];
       const conv = ctx.createConvolver();
-      conv.buffer = this._impulse(ROOMS[kind]);
+      conv.buffer = this._impulse(r.rt60, r.echoes);
+      const damp = ctx.createBiquadFilter();
+      damp.type = 'lowpass'; damp.frequency.value = r.hz; damp.Q.value = 0.5;
       const g = ctx.createGain();
-      g.gain.value = kind === 'room' ? 1 : 0;
-      this.reverb.connect(conv); conv.connect(g); g.connect(damp);
+      g.gain.value = kind === this.roomKind ? r.level : 0;
+      this.reverb.connect(conv); conv.connect(damp); damp.connect(g); g.connect(this.reverbGain);
       this._rooms[kind] = g;
     }
-    damp.connect(this.reverbGain);
     this.reverbGain.connect(this.master);
 
     // Buses: a dry input and a reverb send each, both scaled by the bus level
@@ -176,6 +218,9 @@ export class AudioEngine {
     this.ambientGain.gain.value = 0.0;
     this.ambientGain.connect(this.bus.ambience.dry);
 
+    this._thunder = ctx.createGain();
+    this._thunder.connect(this.ambientGain);
+
     this.bioGain = ctx.createGain();
     this.bioGain.gain.value = 0.9;
     this.bioGain.connect(this.bus.body.dry);
@@ -195,9 +240,16 @@ export class AudioEngine {
     this.bank.attach(ctx);
   }
 
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
+  resume() {
+    if (!this.ctx || this.ctx.state === 'running') return;
+    this._wokeAt = performance.now();
+    const p = this.ctx.resume();
+    if (p && p.catch) p.catch((e) => console.warn('[wahmirs] the browser kept the sound off', e));
+  }
   suspend() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); }
   now() { return this.ctx ? this.ctx.currentTime : 0; }
+  get ear() { return this._lpos; }
+  _asleep() { return !this._offline && this.ctx.state !== 'running' && performance.now() - this._wokeAt > WAKE_MS; }
 
   setMasterVolume(v) {
     this.masterVolume = v;
@@ -221,11 +273,12 @@ export class AudioEngine {
   }
   getBusVolume(name) { return this.bus[name] ? this.bus[name].volume : 0; }
 
-  // Which reverb the player stands in: 'small' (bath, kitchen), 'room', 'hall'.
+  // Which reverb the player stands in: 'soft', 'room', 'hall', 'tile', 'stone'.
   setRoom(kind) {
-    if (!this.ready || !this._rooms[kind]) return;
+    if (!this.ready || !this._rooms[kind] || kind === this.roomKind) return;
+    this.roomKind = kind;
     const t = this.now();
-    for (const k in this._rooms) this._rooms[k].gain.setTargetAtTime(k === kind ? 1 : 0, t, 0.25);
+    for (const k in this._rooms) this._rooms[k].gain.setTargetAtTime(k === kind ? ROOMS[k].level : 0, t, 0.25);
   }
 
   // 'headphones' pans with HRTF, 'speakers' with plain equal-power stereo.
@@ -234,8 +287,10 @@ export class AudioEngine {
     for (const h of this._loops) h.voice.panner.panningModel = this._panModel;
   }
 
-  // fn(x, z) -> true when a wall stands between the listener and (x, z).
+  // fn(x, z) -> how much stands between the listener and (x, z): false or 0 for
+  // nothing, true or 1 for a wall, anything between for a way round.
   setOcclusionTest(fn) { this._occlusionTest = typeof fn === 'function' ? fn : null; }
+  _occlusion(x, z) { return this._occlusionTest ? clamp01(+this._occlusionTest(x, z) || 0) : 0; }
 
   // Hiding: 0 is the open world, 1 closes the world down to a dull thud
   // through the cupboard door and brings the player's own breath close.
@@ -296,7 +351,7 @@ export class AudioEngine {
 
   // A room: noise under a true exponential decay (60 dB down at rt60), the
   // top end dying faster than the body, plus a few early wall reflections.
-  _impulse(rt60) {
+  _impulse(rt60, echoes = []) {
     const ctx = this.ctx;
     const len = Math.floor(ctx.sampleRate * rt60 * 1.25);
     const buf = ctx.createBuffer(2, len, ctx.sampleRate);
@@ -314,6 +369,11 @@ export class AudioEngine {
       for (const r of [0.007, 0.013, 0.021, 0.034]) {
         const idx = Math.floor(r * rt60 / 0.85 * ctx.sampleRate) + ch * 23;
         if (idx < len) d[idx] += (ch ? -1 : 1) * 0.3 * Math.exp(-k * idx);
+      }
+      // a stairwell throws the sound back from the bottom, a little duller each time
+      for (const at of echoes) {
+        const idx = Math.floor(at * ctx.sampleRate) + ch * 211, n = Math.floor(ctx.sampleRate * 0.006);
+        for (let i = 0; i < n && idx + i < len; i++) d[idx + i] += (Math.random() * 2 - 1) * 0.9 * Math.exp(-k * idx) * (1 - i / n);
       }
       // scale every room to the same energy so setRoom changes size, not level
       let e = 0;
@@ -370,7 +430,9 @@ export class AudioEngine {
     if (this._occT <= 0) {
       this._occT = 0.1;
       for (const h of this._loops) this._place(h.voice, false);
+      this._hushThunder(t);
     }
+    if (this.house) this.house.update(dt);
   }
 
   setListener(x, y, z, fx, fy, fz, ux = 0, uy = 1, uz = 0) {
@@ -401,7 +463,7 @@ export class AudioEngine {
   // ------------------------------------------------------------------ voices
   // A positional voice: input -> occlusion low-pass -> panner -> bus, with the
   // reverb send taken before the panner.
-  _voice(x, y, z, busName, volume, wet) {
+  _voice(x, y, z, busName, volume, wet, walls = 1) {
     const ctx = this.ctx, B = this.bus[busName] || this.bus.creatures;
     const input = ctx.createGain();
     const occ = ctx.createBiquadFilter();
@@ -411,7 +473,7 @@ export class AudioEngine {
     const send = ctx.createGain();
     input.connect(occ); occ.connect(panner); panner.connect(B.dry);
     occ.connect(send); send.connect(B.wet);
-    const v = { input, occ, panner, send, x, y, z, volume, wet };
+    const v = { input, occ, panner, send, x, y, z, volume, wet, walls };
     this._place(v, true);
     return v;
   }
@@ -422,11 +484,10 @@ export class AudioEngine {
     const dx = v.x - this._lpos.x, dy = v.y - this._lpos.y, dz = v.z - this._lpos.z;
     const d = Math.min(MAX_DIST, Math.max(REF_DIST, Math.sqrt(dx * dx + dy * dy + dz * dz)));
     const att = REF_DIST / (REF_DIST + ROLLOFF * (d - REF_DIST));
-    let blocked = false;
-    if (this._occlusionTest) { try { blocked = !!this._occlusionTest(v.x, v.z); } catch (e) { blocked = false; } }
-    const hz = blocked ? OCCLUDED_HZ : 20000;
-    const gain = v.volume * (blocked ? OCCLUDED_GAIN : 1);
-    const send = v.wet * Math.sqrt(att) * (blocked ? 0.7 : 1);
+    const behind = this._occlusion(v.x, v.z) * v.walls;
+    const hz = 20000 * Math.pow(OCCLUDED_HZ / 20000, behind);
+    const gain = v.volume * (1 - (1 - OCCLUDED_GAIN) * behind);
+    const send = v.wet * Math.sqrt(att) * (1 - 0.3 * behind);
     if (immediate) {
       v.occ.frequency.value = hz; v.input.gain.value = gain; v.send.gain.value = send;
     } else {
@@ -438,27 +499,29 @@ export class AudioEngine {
   }
 
   _dropVoice(v) {
-    try { v.input.disconnect(); v.occ.disconnect(); v.panner.disconnect(); v.send.disconnect(); } catch (e) {}
+    v.input.disconnect(); v.occ.disconnect(); v.panner.disconnect(); v.send.disconnect();
   }
 
   // Play one recorded sound. Returns null when its files are not loaded, and
-  // the caller then plays the synthesizer instead.
+  // the caller then plays the synthesizer instead; while the context sleeps it
+  // plays nothing and says it did.
   //   o.pos [x,y,z] positional, o.volume linear, o.rate, o.at start time,
   //   o.bus other bus, o.wet reverb send, o.through other destination node
   _shot(sound, o = {}) {
     if (!this.ready) return null;
+    if (this._asleep()) return ASLEEP;
     const def = SOUNDS[sound];
     const pick = def && this.bank.pick(sound);
     if (!pick) { this._count(sound, 'synth'); return null; }
     const ctx = this.ctx;
     const src = ctx.createBufferSource();
     src.buffer = pick.buffer;
-    src.playbackRate.value = (o.rate || 1) * (1 + rnd(def.pitch));
+    src.playbackRate.value = (o.rate || 1) * (def.rate || 1) * (1 + rnd(def.pitch));
     const gain = dB(def.gain + rnd(def.jitter)) * (o.volume != null ? o.volume : 1);
     const wet = o.wet != null ? o.wet : def.wet;
     const busName = o.bus || def.bus;
     if (o.pos) {
-      const v = this._voice(o.pos[0], o.pos[1], o.pos[2], busName, gain, wet);
+      const v = this._voice(o.pos[0], o.pos[1], o.pos[2], busName, gain, wet, def.walls);
       src.connect(v.input);
       src.onended = () => this._dropVoice(v);
     } else {
@@ -469,7 +532,7 @@ export class AudioEngine {
       g.connect(o.through || B.dry);
       let sg = null;
       if (wet > 0) { sg = ctx.createGain(); sg.gain.value = wet; g.connect(sg); sg.connect(B.wet); }
-      src.onended = () => { try { g.disconnect(); if (sg) sg.disconnect(); } catch (e) {} };
+      src.onended = () => { g.disconnect(); if (sg) sg.disconnect(); };
     }
     src.start(o.at != null ? o.at : this.now());
     this._count(sound, 'sample');
@@ -506,6 +569,7 @@ export class AudioEngine {
   // ------------------------------------------------------------------ ambient
   startAmbient() {
     if (!this.ready) return;
+    this.ended = false;
     if (this._ambientOn) { this.releaseDuck(); return; }   // doubles as "back from an end screen"
     this._ambientOn = true;
     const ctx = this.ctx, t = this.now();
@@ -601,6 +665,76 @@ export class AudioEngine {
         this._count('wind', 'sample');
       }
     }
+    if (!this._beds.rain) {
+      // the storm on the roof and the walls: everywhere, dull, louder by a window
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = this.weather.hz; lp.Q.value = 0.4;
+      lp.connect(this.ambientGain);
+      const bed = this._rainSource('rain', lp);
+      bed.extra = [lp]; bed.lp = lp;
+      this._beds.rain = bed;
+      // and on the panes of the nearest window, from where that window is
+      const p = this._panner();
+      p.connect(this.ambientGain);
+      const pane = this._rainSource('rainPane', p);
+      pane.extra = [p]; pane.panner = p;
+      this._beds.pane = pane;
+    }
+  }
+
+  // a rain loop, silent until setStorm says how much of it is heard
+  _rainSource(sound, dest) {
+    const bed = this._loopSource(sound, dest, 0);
+    this._count(sound, bed ? 'sample' : 'synth');
+    if (bed) return bed;
+    const src = this._pinkSource(), gain = this.ctx.createGain();
+    gain.gain.value = 0;
+    src.connect(gain); gain.connect(dest); src.start();
+    return { src, gain, base: 0.3 };
+  }
+
+  // The storm as it reaches the player: `base` comes through roof and walls, `near`
+  // (0 to 1) is how close and open the nearest window is, `win` is that window.
+  // Called a few times a second by audio/house.js.
+  setStorm(base, near, win) {
+    const w = this.weather;
+    w.level = base + (1 - base) * near;
+    w.near = near;
+    w.hz = 280 * Math.pow(16, near);
+    if (!this.ready || !this._beds.rain) return;
+    const t = this.now(), { rain, pane } = this._beds;
+    rain.gain.gain.setTargetAtTime(rain.base * w.level, t, 0.4);
+    rain.lp.frequency.setTargetAtTime(w.hz, t, 0.4);
+    // moving to another window: this one fades first, so nothing jumps across the room
+    const moved = win && this._paneAt !== win;
+    if (moved && (!this._paneAt || pane.gain.gain.value < pane.base * 0.05)) {
+      this._paneAt = win;
+      pane.panner.positionX.value = win.x; pane.panner.positionY.value = win.sill + win.height / 2; pane.panner.positionZ.value = win.z;
+    }
+    pane.gain.gain.setTargetAtTime(win && this._paneAt === win ? pane.base * Math.sqrt(near) : 0, t, moved ? 0.12 : 0.3);
+  }
+
+  _hushThunder(t) { this._thunder.gain.setTargetAtTime(t - this._warnedAt < 0.5 ? HUSHED : 1, t, 0.3); }
+
+  // Thunder, `delay` seconds after a flash. A short delay is a near strike: a
+  // clap, and it gets more of itself through the walls. A long one is a roll.
+  // It is always the other side of a wall or a window, so it is always muffled.
+  thunder(delay = 1.5) {
+    if (!this.ready || !this._ambientOn || this._asleep()) return;
+    const ctx = this.ctx, at = this.now() + Math.max(0, delay);
+    const far = smooth(0.4, 2.7, delay), near = this.weather.near;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.5;
+    lp.frequency.value = (320 + 900 * near) * (1 - 0.4 * far);
+    lp.connect(this._thunder);
+    const volume = (0.7 + 0.5 * near) * (1 - 0.45 * far);
+    const src = this._shot(delay < 1.3 ? 'thunderClap' : 'thunderRoll', { through: lp, at, volume, rate: 1 - 0.08 * far });
+    if (src) { src.addEventListener('ended', () => lp.disconnect()); return; }
+    // synth: a burst of low noise that rolls away in three waves
+    const n = this._pinkSource(), g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, at);
+    for (const [k, peak] of [[0.05, 1.6], [0.9, 0.5], [1.4, 0.9], [2.4, 0.3], [3, 0.5], [5.5, 0.0001]]) g.gain.exponentialRampToValueAtTime(peak * volume, at + k);
+    n.connect(g); g.connect(lp);
+    n.onended = () => { g.disconnect(); lp.disconnect(); };
+    n.start(at); n.stop(at + 5.6);
   }
 
   stopAmbient() {
@@ -614,9 +748,10 @@ export class AudioEngine {
     const nodes = this._ambientNodes.splice(0);
     for (const k in this._beds) { const b = this._beds[k]; nodes.push(b.src, b.gain, ...(b.extra || [])); }
     this._beds = {};
+    this._paneAt = null;
     this._synthTone = null;
     setTimeout(() => {
-      for (const n of nodes) { try { n.stop && n.stop(); n.disconnect && n.disconnect(); } catch (e) {} }
+      for (const n of nodes) { if (n.stop) n.stop(); n.disconnect(); }
     }, 1700);
   }
 
@@ -777,6 +912,7 @@ export class AudioEngine {
         v.panner.positionZ.setTargetAtTime(nz, tt, 0.03);
       },
       setVolume: (vol) => { if (this._loops.has(h)) { v.volume = Math.max(0, vol); this._place(v, false); } },
+      playing: () => this._loops.has(h),
       stop: () => {
         if (!this._loops.delete(h)) return;
         v.input.gain.cancelScheduledValues(ctx.currentTime);
@@ -815,8 +951,8 @@ export class AudioEngine {
 
   _endPart(part) {
     if (!part) return;
-    for (const n of part.nodes) { try { n.stop && n.stop(); n.disconnect(); } catch (e) {} }
-    try { part.pg.disconnect(); } catch (e) {}
+    for (const n of part.nodes) { if (n.stop) n.stop(); n.disconnect(); }
+    part.pg.disconnect();
   }
 
   // The synthesized loops (fallbacks). Each builds into `out`, returns its nodes.
@@ -926,7 +1062,7 @@ export class AudioEngine {
   }
 
   playAt(name, x, y, z, opts = {}) {
-    if (!this.ready) return;
+    if (!this.ready || this._asleep()) return;
     const volume = opts.volume != null ? opts.volume : 0.9;
     if (SOUNDS[name] && this._shot(name, { pos: [x, y, z], volume, bus: opts.bus })) return;
     const v = this._voice(x, y, z, opts.bus || (SOUNDS[name] ? SOUNDS[name].bus : 'creatures'), volume * dB(SYNTH_DB[name] || 0), 0.3);
@@ -1032,6 +1168,10 @@ export class AudioEngine {
     o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.32);
     return 0.6;
   }
+
+  // when a synth source ends, let go of the nodes it fed: the sounds that are
+  // always synthesized are used all night
+  _free(src, ...nodes) { src.onended = () => { for (const n of nodes) n.disconnect(); }; }
 
   // ------------------------------------------------------------------ stingers / sfx (non positional)
   _env(node, at, peak, dur, attack = 0.005) {
@@ -1249,7 +1389,7 @@ export class AudioEngine {
     const send = this.ctx.createGain(); send.gain.value = 0.5;
     mixIn.connect(send); send.connect(B.wet);
     this._synthDoor(mixIn, open, this.now());
-    setTimeout(() => { try { mixIn.disconnect(); send.disconnect(); } catch (e) {} }, 1600);
+    setTimeout(() => { mixIn.disconnect(); send.disconnect(); }, 1600);
   }
 
   // A door somewhere in the house, heard from where it is. kind: 'open',
@@ -1283,10 +1423,14 @@ export class AudioEngine {
     return 1.3;
   }
 
-  // Steps by surface ('wood', 'concrete' for tile and stone, 'water') and by
-  // how hard the foot lands: a crouch (under 0.55) uses the soft set.
+  // the floor at (x, z), as footstep() wants it
+  surfaceAt(x, z) { return this.house ? this.house.surfaceAt(x, z) : 'wood'; }
+
+  // Steps by surface ('wood', 'tile', 'carpet', 'stone', 'water') and by how hard
+  // the foot lands: a crouch (under 0.55) has its own soft set on wood and is
+  // turned well down on the rest.
   footstep(surface = 'wood', intensity = 1) {
-    if (!this.ready) return;
+    if (!this.ready || this._asleep()) return;
     const ctx = this.ctx, t = this.now(), B = this.bus.foley;
     const jitter = 0.85 + Math.random() * 0.3;
 
@@ -1300,27 +1444,27 @@ export class AudioEngine {
       const g = ctx.createGain(); this._env(g, t, 0.16 * intensity * jitter, 0.13, 0.003);
       n.connect(f); f.connect(g); g.connect(B.dry);
       const wetTail = ctx.createGain(); wetTail.gain.value = 0.25; g.connect(wetTail); wetTail.connect(B.wet);
-      n.start(t); n.stop(t + 0.15);
+      this._free(n, f, g, wetTail); n.start(t); n.stop(t + 0.15);
       return;
     }
 
-    const soft = intensity < 0.55;
-    const sound = soft ? 'stepSoft' : surface === 'concrete' ? 'stepTile' : 'stepWood';
+    const soft = intensity < 0.55, own = soft && surface === 'wood';
     // the soft set is recorded quiet already: do not also scale it down
-    if (this._shot(sound, { volume: soft ? 1 : 0.55 + intensity * 0.45 })) return;
+    if (this._shot(own ? 'stepSoft' : STEPS[surface] || 'stepWood', { volume: own ? 1 : soft ? 0.35 : 0.55 + intensity * 0.45 })) return;
+    const hard = surface !== 'wood' && surface !== 'carpet';
 
     // synth: a filtered noise tap plus a body knock
     const n = this._noiseSource();
     const f = ctx.createBiquadFilter();
     f.type = 'lowpass';
-    const base = surface === 'concrete' ? 1900 : 1100;
+    const base = hard ? 1900 : 1100;
     f.frequency.value = base * jitter;
-    f.Q.value = surface === 'concrete' ? 0.8 : 1.2;
-    const g = ctx.createGain(); this._env(g, t, 0.5 * intensity * jitter, surface === 'concrete' ? 0.07 : 0.1, 0.002);
+    f.Q.value = hard ? 0.8 : 1.2;
+    const g = ctx.createGain(); this._env(g, t, 0.5 * intensity * jitter, hard ? 0.07 : 0.1, 0.002);
     n.connect(f); f.connect(g); g.connect(B.dry);
     n.start(t); n.stop(t + 0.12);
     const o = ctx.createOscillator(); o.type = 'sine';
-    const knock = (surface === 'concrete' ? 240 : 170) * jitter;
+    const knock = (hard ? 240 : 170) * jitter;
     o.frequency.setValueAtTime(knock, t);
     o.frequency.exponentialRampToValueAtTime(knock * 0.55, t + 0.06);
     const og = ctx.createGain(); this._env(og, t, 0.4 * intensity, 0.08, 0.002);
@@ -1363,34 +1507,34 @@ export class AudioEngine {
 
   // a sonar-like ward pulse that pushes Peal back (the phone makes it: synth)
   wardPulse() {
-    if (!this.ready) return;
+    if (!this.ready || this._asleep()) return;
     const ctx = this.ctx, t = this.now(), B = this.bus.ui;
     const o = ctx.createOscillator(); o.type = 'sine';
     o.frequency.setValueAtTime(1400, t); o.frequency.exponentialRampToValueAtTime(220, t + 0.5);
     const g = ctx.createGain(); this._env(g, t, 0.45, 0.6, 0.004);
     o.connect(g); g.connect(B.dry); g.connect(B.wet);
-    o.start(t); o.stop(t + 0.62);
+    this._free(o, g); o.start(t); o.stop(t + 0.62);
     const n = this._noiseSource(); const nf = ctx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 900; nf.Q.value = 0.7;
     const ng = ctx.createGain(); this._env(ng, t, 0.22, 0.4, 0.003);
-    n.connect(nf); nf.connect(ng); ng.connect(B.dry); n.start(t); n.stop(t + 0.42);
+    n.connect(nf); nf.connect(ng); ng.connect(B.dry); this._free(n, nf, ng); n.start(t); n.stop(t + 0.42);
   }
 
   phoneReboot() {
-    if (!this.ready) return;
+    if (!this.ready || this._asleep()) return;
     const ctx = this.ctx, t = this.now();
     const o = ctx.createOscillator(); o.type = 'square';
     o.frequency.setValueAtTime(1200, t); o.frequency.exponentialRampToValueAtTime(180, t + 0.4);
     const g = ctx.createGain(); this._env(g, t, 0.45, 0.45, 0.004);
-    o.connect(g); g.connect(this.bus.ui.dry); o.start(t); o.stop(t + 0.48);
+    o.connect(g); g.connect(this.bus.ui.dry); this._free(o, g); o.start(t); o.stop(t + 0.48);
   }
 
   phoneRebootDone() {
-    if (!this.ready) return;
+    if (!this.ready || this._asleep()) return;
     const ctx = this.ctx, t = this.now();
     for (let i = 0; i < 2; i++) {
       const o = ctx.createOscillator(); o.type = 'sine'; o.frequency.value = 700 + i * 500;
       const g = ctx.createGain(); this._env(g, t + i * 0.09, 0.7, 0.14, 0.004);
-      o.connect(g); g.connect(this.bus.ui.dry); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.16);
+      o.connect(g); g.connect(this.bus.ui.dry); this._free(o, g); o.start(t + i * 0.09); o.stop(t + i * 0.09 + 0.16);
     }
   }
 
@@ -1417,7 +1561,7 @@ export class AudioEngine {
     if (!this.ready) return;
     const volume = 0.55 + near * 0.45;
     if (this._shot('pealBell', { pos: [x, y, z], volume, rate: 0.98 + near * 0.04 })) return;
-    const v = this._voice(x, y, z, 'creatures', volume, 0.5);
+    const v = this._voice(x, y, z, 'creatures', volume, 0.5, SOUNDS.pealBell.walls);
     this._synthBell(v.input, this.now(), 988 * (0.98 + near * 0.04), 1.4, 0.5);
     setTimeout(() => this._dropVoice(v), 1700);
   }
@@ -1556,10 +1700,28 @@ export class AudioEngine {
     if (!this._shot('cumshasSpotted', { pos: [x, 1.5, z] })) this._synthShriek(x, z, 1, 1);
   }
 
-  // The hunter gives up: a long exhale from where it stands.
-  lostYou(x, z) {
+  // The hunter gives up: a long exhale from where it stands. A shambler moans.
+  lostYou(x, z, who = 'cumshas') {
     if (!this.ready) return;
-    this.playAt('cumshasLost', x, 1.5, z, { volume: 1 });
+    this.playAt(who === 'shambler' ? 'shamblerLost' : 'cumshasLost', x, 1.5, z, { volume: 1 });
+  }
+
+  // Once a frame for each creature: a footfall every stride it has really walked,
+  // from where its feet are. Jeyan stomps on his own (jeyanStep).
+  stride(creature) {
+    if (!this.ready) return;
+    const how = STRIDES[creature.type], { x, y, z } = creature.pos;
+    if (WARNS.includes(creature.type) && Math.hypot(x - this._lpos.x, z - this._lpos.z) < HUSH_WITHIN) this._warnedAt = this.now();
+    if (!how) return;
+    let s = this._strides.get(creature);
+    if (!s) this._strides.set(creature, s = { x, z, d: 0 });
+    const d = Math.hypot(x - s.x, z - s.z);
+    s.x = x; s.z = z;
+    if (d > 1) return;            // put somewhere else, not walked
+    s.d += d;
+    if (s.d < how.length) return;
+    s.d %= how.length;
+    this.playAt(how.sound, x, y + 0.1, z, { volume: how.volume });
   }
 
   // A catch: the controlled jumpscare hit plus the catcher's own voice.
@@ -1573,11 +1735,23 @@ export class AudioEngine {
     this._shot(sound, { bus: 'stingers', at: this.now() + 0.06 });
   }
 
-  // The house, not a creature: a creak, a knock or a scratch from (x, z).
+  // [x, y, z], pulled in along its own direction to where it is still heard
+  _within(x, y, z) {
+    const L = this._lpos, dx = x - L.x, dz = z - L.z, k = Math.min(1, HEARD_WITHIN / (Math.hypot(dx, dz) || 1));
+    return [L.x + dx * k, y, L.z + dz * k];
+  }
+
+  // The house, not a creature: a creak, a knock or a scratch from the side of
+  // (x, z). Creaks may follow each other (never the same one), knocks and
+  // scratches do not.
   ambientPunctuation(x, z) {
     if (!this.ready) return;
     const r = Math.random();
-    this.playAt(r < 0.5 ? 'creak' : r < 0.78 ? 'knock' : 'scratch', x, 1.2, z, { volume: 1 });
+    let kind = r < 0.5 ? 'creak' : r < 0.78 ? 'knock' : 'scratch';
+    if (kind === this._houseNoise) kind = 'creak';
+    this._houseNoise = kind;
+    const at = this._within(x, 1.2, z);
+    this.playAt(kind, at[0], at[1], at[2], { volume: 1 });
   }
 
   // The grandfather clock striking n times. With x and z it rings from the
@@ -1585,11 +1759,11 @@ export class AudioEngine {
   clockStrike(n = 1, x, z) {
     if (!this.ready) return;
     const t = this.now();
-    const pos = x != null && z != null ? [x, 1.6, z] : null;
+    const pos = x != null && z != null ? this._within(x, 1.6, z) : null;
     for (let i = 0; i < n; i++) {
       const at = t + i * 1.7;
       if (this._shot('clockStrike', { at, pos })) continue;
-      const out = pos ? this._voice(pos[0], pos[1], pos[2], 'ambience', 1, 0.5) : null;
+      const out = pos ? this._voice(pos[0], pos[1], pos[2], 'ambience', 1, 0.5, SOUNDS.clockStrike.walls) : null;
       this._synthBell(out ? out.input : this.bus.ambience.dry, at, 233, 2.6, 0.5);
       if (out) setTimeout(() => this._dropVoice(out), (i * 1.7 + 3) * 1000);
     }
@@ -1617,6 +1791,7 @@ export class AudioEngine {
   // back for the next night.
   endScreen() {
     if (!this.ready) return;
+    this.ended = true;
     for (const h of [...this._loops]) h.stop();
     this._heart.intensity = 0;
     this._breath.intensity = 0;

@@ -2,12 +2,14 @@
 
 Every sound in this folder is cut from recordings released under CC0 1.0 (public domain
 dedication). No credit is required; this list is here so each file can be traced.
-Licenses were last checked on the source pages on 2026-12-30. Built by tools/audio/build_samples.py.
+Licenses were last checked on the source pages on 2026-12-30, or later for sources added since. Built by tools/audio/build_samples.py.
 
 - acarney2019, "Paper Rustling.wav" (Freesound, CC0 1.0): https://freesound.org/people/acarney2019/sounds/489437/
   used in: paper_1, paper_2
 - acidsnowflake, "Small pistol gunshot indoors" (Freesound, CC0 1.0): https://freesound.org/people/acidsnowflake/sounds/402789/
   used in: pistol_shot_1, pistol_shot_2
+- BlueDelta, "THUNDER long rumbling - no Rain - 4-CHANNEL-44kHz.wav" (Freesound, CC0 1.0): https://freesound.org/people/BlueDelta/sounds/367702/
+  used in: thunder_roll_3
 - Breviceps, "Jumpscare Scream" (Freesound, CC0 1.0): https://freesound.org/people/Breviceps/sounds/587354/
   used in: sting_jump
 - casiba842, "Scared Male Heavy Breathing" (Freesound, CC0 1.0): https://freesound.org/people/casiba842/sounds/554307/
@@ -16,10 +18,14 @@ Licenses were last checked on the source pages on 2026-12-30. Built by tools/aud
   used in: door_locked_2
 - fattirewhitey, "SFX - Scratches on Wood.wav" (Freesound, CC0 1.0): https://freesound.org/people/fattirewhitey/sounds/397127/
   used in: cumshas_drag_loop, scratch_1, scratch_2
+- Fission9, "Thunderclap" (Freesound, CC0 1.0): https://freesound.org/people/Fission9/sounds/534023/
+  used in: thunder_clap_2
 - HowardV, "short creaks creek creaky door open close.wav" (Freesound, CC0 1.0): https://freesound.org/people/HowardV/sounds/393800/
   used in: door_creak_1, door_creak_2, door_creak_3, door_slam
 - JavierSerrat, "Microphone feedback.wav" (Freesound, CC0 1.0): https://freesound.org/people/JavierSerrat/sounds/470111/
   used in: sickle_screech
+- KaleidacousticsAudio, "Rain (Heavy)_From open window.wav" (Freesound, CC0 1.0): https://freesound.org/people/KaleidacousticsAudio/sounds/630424/
+  used in: rain_loop
 - Karma-Ron, "SFX - Dragon Low Growls Breathing.wav" (Freesound, CC0 1.0): https://freesound.org/people/Karma-Ron/sounds/486596/
   used in: cumshas_breath_loop, cumshas_lost
 - khenshom, "Angry door knocks - Wooden door.wav" (Freesound, CC0 1.0): https://freesound.org/people/khenshom/sounds/479333/
@@ -30,6 +36,8 @@ Licenses were last checked on the source pages on 2026-12-30. Built by tools/aud
   used in: room_tone_loop
 - nick121087, "Demonic Woman Scream.wav" (Freesound, CC0 1.0): https://freesound.org/people/nick121087/sounds/333832/
   used in: cumshas_spotted
+- nicoproson, "RAIN on glass window.wav" (Freesound, CC0 1.0): https://freesound.org/people/nicoproson/sounds/648529/
+  used in: rain_pane_loop
 - Project_Trident, "Wooden Floor Body Slams" (Freesound, CC0 1.0): https://freesound.org/people/Project_Trident/sounds/128103/
   used in: body_fall, sting_jump
 - qubodup, "Door Smash 1" (Freesound, CC0 1.0): https://freesound.org/people/qubodup/sounds/218890/
@@ -46,6 +54,10 @@ Licenses were last checked on the source pages on 2026-12-30. Built by tools/aud
   used in: step_tile_1, step_tile_2, step_tile_3, step_tile_4, step_tile_5
 - SamsterBirdies, "Scary horror terror shriek" (Freesound, CC0 1.0): https://freesound.org/people/SamsterBirdies/sounds/580320/
   used in: screamer_shriek
+- sarson, "Distant Thunder.wav" (Freesound, CC0 1.0): https://freesound.org/people/sarson/sounds/195522/
+  used in: thunder_roll_2
+- seth-m, "big thunder clap" (Freesound, CC0 1.0): https://freesound.org/people/seth-m/sounds/458015/
+  used in: thunder_clap_1
 - Smice_6, "Chop Off Head With Axe.wav" (Freesound, CC0 1.0): https://freesound.org/people/Smice_6/sounds/536528/
   used in: axe_hit_1, axe_hit_2
 - Sojan, "Ship Bell Single Ring" (Freesound, CC0 1.0): https://freesound.org/people/Sojan/sounds/353233/
@@ -60,6 +72,8 @@ Licenses were last checked on the source pages on 2026-12-30. Built by tools/aud
   used in: cumshas_step_1, cumshas_step_2, cumshas_step_3, cumshas_step_4, jeyan_step_1, jeyan_step_2, jeyan_step_3, jeyan_step_4, wet_step_1, wet_step_2, wet_step_3
 - Thimblerig, "Interference Static.wav" (Freesound, CC0 1.0): https://freesound.org/people/Thimblerig/sounds/620124/
   used in: sickle_glitch_1, sickle_glitch_2, sickle_glitch_3, sickle_screech, sickle_static_loop
+- Videoguy64, "Thunder clap.mp3" (Freesound, CC0 1.0): https://freesound.org/people/Videoguy64/sounds/690039/
+  used in: thunder_roll_1
 - Vrymaa, "Bell - Japanese, small" (Freesound, CC0 1.0): https://freesound.org/people/Vrymaa/sounds/739753/
   used in: peal_bell_1, peal_bell_2, peal_bell_3, peal_catch
 - WeeJee_vdH, "Picking Up Keys" (Freesound, CC0 1.0): https://freesound.org/people/WeeJee_vdH/sounds/267711/
@@ -67,7 +81,7 @@ Licenses were last checked on the source pages on 2026-12-30. Built by tools/aud
 - ZHRØ, "heartbeat.mp3" (Freesound, CC0 1.0): https://freesound.org/people/ZHR%C3%98/sounds/551437/
   used in: heartbeat
 - Kenney, "Impact Sounds" (Kenney, CC0 1.0): https://kenney.nl/assets/impact-sounds
-  used in: clock_strike, clock_tick_loop, hurt_1, hurt_2, jeyan_step_1, jeyan_step_2, jeyan_step_3, jeyan_step_4, sting_jump, sting_reveal, sting_spotted
+  used in: clock_strike, clock_tick_loop, hurt_1, hurt_2, jeyan_step_1, jeyan_step_2, jeyan_step_3, jeyan_step_4, step_carpet_1, step_carpet_2, step_carpet_3, step_stone_1, step_stone_2, step_stone_3, step_stone_4, sting_jump, sting_reveal, sting_spotted
 - Kenney, "Interface Sounds" (Kenney, CC0 1.0): https://kenney.nl/assets/interface-sounds
   used in: clock_tick_loop, cumbert_chime, phone_lower, phone_ping, phone_raise, sickle_glitch_1, sickle_glitch_2, sickle_glitch_3, ui_click_1, ui_click_2
 - Kenney, "RPG Audio" (Kenney, CC0 1.0): https://kenney.nl/assets/rpg-audio

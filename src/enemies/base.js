@@ -366,6 +366,7 @@ export class Enemy {
     this.behave(dt, ctx);
     this._watchHiding(ctx);
     this._stand(dt);
+    if (this.audio) this.audio.stride(this);   // SOUND: its footfalls
   }
 
   // feet on the floor under it: only the cellar stairs are not level

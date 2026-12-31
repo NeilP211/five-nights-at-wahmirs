@@ -19,6 +19,7 @@ import { NightManager } from './night.js';
 import { canDescend } from './core/nights.js';
 import { DevMode } from './dev.js';
 import { audio } from './audio.js';
+import { wireSound } from './audio/house.js';
 import { rig } from './enemies/rig.js';
 import { state } from './state.js';
 
@@ -28,6 +29,7 @@ const { renderer, scene, camera } = gfx;
 
 // systems
 const world = new World(scene);
+wireSound(audio, world);   // SOUND: rooms, walls and windows as the player hears them
 const hud = new HUD();
 const story = new Story();
 const player = new Player(camera, world, canvas, { state, audio, hud, story });
