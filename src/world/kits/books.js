@@ -13,6 +13,8 @@
 //   bookRow(opts)             the same books standing in a row (the kit `bookRow`)
 //   book(seed)                one closed book: length along X, spine toward +Z,
 //                             its back board on y = 0
+//   newspaper(opts)           a newspaper lying open, for the slot `paper` in the
+//                             print `news` (the kit `newspaper`)
 //
 // Pure three.js: no DOM.
 
@@ -204,6 +206,27 @@ export function bookRow({ count = 8, seed = 4 } = {}) {
   });
   const g = mergeGeometries(out, false);
   for (const p of out) p.dispose();
+  return g;
+}
+
+// A newspaper left lying open, two pages across (the kit `newspaper`, drawn
+// with the print of the loose sheets): the fold stands up a little down its
+// middle and one corner has lifted. Its UVs are in meters, a page to 0.22 by
+// 0.29, as the print expects. opts: { seed }.
+export function newspaper({ seed = 1 } = {}) {
+  const rand = random(seed * 733 + 9), W = 0.42, D = 0.28, nx = 12, nz = 4;
+  const corner = [rand() < 0.5 ? -1 : 1, rand() < 0.5 ? -1 : 1], lift = 0.006 + rand() * 0.008;
+  const g = new THREE.PlaneGeometry(W, D, nx, nz).rotateX(-PI / 2), p = g.attributes.position, uv = g.attributes.uv, shade = [];
+  for (let i = 0; i < p.count; i++) {
+    const x = p.getX(i), z = p.getZ(i), fold = Math.exp(-((x / 0.014) ** 2));
+    const curl = Math.max(0, corner[0] * x / (W / 2)) ** 5 * Math.max(0, corner[1] * z / (D / 2)) ** 3;
+    p.setY(i, 0.004 + 0.0035 * fold + lift * curl + 0.0007 * Math.sin(x * 60 + z * 35));
+    uv.setXY(i, (x + W / 2) * 0.44 / W, (z + D / 2) * 0.29 / D);
+    const k = 1 - 0.22 * fold;                                           // the gutter has gone grey with handling
+    shade.push(k, k * 0.98, k * 0.94);
+  }
+  g.setAttribute('color', new THREE.Float32BufferAttribute(shade, 3));
+  g.computeVertexNormals();
   return g;
 }
 
