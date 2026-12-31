@@ -22,6 +22,7 @@ const GLOW_DOOR = 9;          // and of the one before the last door, lit only f
 const LANDING = { width: 4.2, depth: 5, height: 2.3 };
 const DOOR_AJAR = -0.405;     // radians the last door stands open
 const _m = new THREE.Matrix4();
+const STONE_GRAIN = 3.2;      // how many times finer the stone's scan runs on the kit's blocks than on the shell
 
 // the kit's slots as surfaces of the shell (finishes.js), some of them darkened
 const SURFACE = {
@@ -89,6 +90,10 @@ export function buildStairwell(world) {
   for (const [slot, g, dark] of shell) {
     const [surface, shade = dark] = SURFACE[slot];
     if (g.attributes.color) g.deleteAttribute('color');
+    if (surface === 'stone') {          // the grain at the size of a block, not of a floor: else a dressed stone is one flat grey
+      const uv = g.attributes.uv;
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * STONE_GRAIN, uv.getY(i) * STONE_GRAIN);
+    }
     addPart(world, surface, shade ? tint(g, shade) : g);
   }
 
