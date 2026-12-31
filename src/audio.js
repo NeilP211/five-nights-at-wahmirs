@@ -291,9 +291,9 @@ export class AudioEngine {
 
   // The pause menu: creatures, steps, the body, the weapons and every loop (the
   // clock's tick is one) go silent, and come back as they were. The bed plays on,
-  // turned down by flow.js. What was left of a reload, and of
-  // the hour the clock strikes, waits for the game,
-  // unless the guns began or dropped one on the very frame it goes on.
+  // turned down by flow.js. What was left of a reload, and of the hour the clock
+  // was striking, waits for the game. The guns run first on the frame it goes on:
+  // a reload they started there has no `wait` and is left alone.
   _hold(on) {
     this.held = on;
     for (const name in this.bus) if (!this.bus[name].playsOn) this._setBus(this.bus[name], 0.05);
