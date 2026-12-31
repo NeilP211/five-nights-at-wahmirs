@@ -51,16 +51,19 @@ export default {
     { model: 'brass_candleholders', pick: 'brass_candleholder_02', on: 'piano', at: [0.42, 0.25] },
     { kit: 'papers', at: [5.9, -4.6], letters: true, opts: { count: 6, radius: 0.55, seed: 12 } },
 
-    // ---- west wall: the writing cabinet, the stand by the door
-    { model: 'hero_secretary', wall: 'w', at: -8.4 },
-    { model: 'greenchair_01', at: [3.4, -8.3], face: 'w', rot: 14 },
+    // ---- west wall: the pier table under its glass, the stand by the door
+    { id: 'pier', model: 'classicconsole_01', wall: 'w', at: -8.2 },
+    { model: 'brass_candleholders', pick: 'brass_candleholder_03', on: 'pier', at: [-0.48, 0.0] },
+    { model: 'lion_head', on: 'pier', at: [0.4, -0.02], rot: 12 },
+    { kit: 'mirror', on: 'wall', wall: 'w', at: -8.2, y: 1.22, opts: { width: 0.72, height: 1.05, cracked: true, seed: 5 } },
+    { model: 'greenchair_01', at: [2.85, -6.95], face: 'e', rot: -8 },
     { id: 'stand', model: 'side_table_tall_01', wall: 'w', at: -2.5 },
     { model: 'antique_ceramic_vase_01', on: 'stand' },
     { model: 'hanging_picture_frame_03', on: 'wall', wall: 'w', at: -2.2, y: 1.85, rot: 0, tilt: [0, 4] },
     { model: 'hanging_picture_frame_03', on: 'wall', wall: 'w', at: -2.85, y: 1.62, tilt: [0, -7] },
 
-    // ---- south wall: the china cabinet, the settee under its picture, the gramophone
-    { model: 'vintage_cabinet_01', wall: 's', at: 7.3 },
+    // ---- south wall: the writing cabinet, the settee under its picture, the gramophone
+    { model: 'hero_secretary', wall: 's', at: 7.3 },
     { id: 'settee', model: 'sofa_01', wall: 's', at: 9.5 },
     { kit: 'throwOver', with: 'settee', at: [9.5, -1.53], face: 'n', cloth: 'velvet', points: [[-0.6, 0.8, -0.24], [0.05, 0.8, -0.24], [-0.6, 0.45, 0.0], [0.05, 0.45, 0.0], [-0.6, 0.43, 0.22], [0.05, 0.43, 0.22]], size: [0.85, 0.74], center: [-0.3, 0.02], low: 0.2, opts: { seed: 11 } },
     { kit: 'books', on: 'settee', at: [0.42, 0.02], rot: 20, opts: { count: 3, seed: 3 } },

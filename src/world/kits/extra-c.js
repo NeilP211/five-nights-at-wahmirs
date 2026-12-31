@@ -15,7 +15,7 @@
 // The pieces (master bedroom, parlor, study, nursery):
 //   bedPosts   the four posts and top rails of a tester bed; opts { width, length, height }
 //   throwOver  a blanket lying over something; points: [[x, y, z]] it rests on,
-//              size: [w, d], center: [x, z], low, cloth: 'velvet' | 'fabric' | 'shroud'
+//              size: [w, d], center: [x, z], low, tint, cloth: 'velvet' | 'fabric' | 'shroud'
 //   globe      a library globe on a turned stand; opts { seed }
 //   toyBlocks  a child's wooden blocks, tumbled; opts { count, radius, seed }
 //   mobile     a nursery mobile, origin at the ceiling hook; opts { drop, seed }
@@ -77,7 +77,7 @@ function throwOver(item) {
   const [cx, cz] = item.center || [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
   const [w, d] = item.size || [Math.max(...xs) - Math.min(...xs) + 0.3, Math.max(...zs) - Math.min(...zs) + 0.3];
   const rand = random((item.opts && item.opts.seed) || 1), p1 = rand() * 6, p2 = rand() * 6;
-  const fall = 1.15;                              // how steeply it drops away from a support
+  const fall = 1.0;                               // how steeply it drops away from a support
   const height = (x, z) => {
     let h = low;
     for (const [a, b, c] of pts) h = Math.max(h, b - fall * Math.hypot(x - a, z - c));
@@ -98,11 +98,12 @@ function throwOver(item) {
     // a ragged, slightly drawn-in edge
     const pull = 1 - 0.05 * Math.max(Math.abs(ex), Math.abs(ez)) ** 2 * (1 + Math.sin(ex * 5 + p1) * Math.cos(ez * 6 + p2));
     const x = cx + pos.getX(i) * pull, z = cz + pos.getZ(i) * pull;
-    const wrinkle = 0.008 * Math.sin(x * 19 + p1 + z * 7) * Math.cos(z * 17 + p2) + 0.005 * Math.sin((x - z) * 31 + p2);
+    const wrinkle = 0.014 * Math.sin(x * 13 + p1 + z * 5) * Math.cos(z * 11 + p2) + 0.007 * Math.sin((x - z) * 29 + p2);
     pos.setXYZ(i, x, height(x, z) + 0.012 + wrinkle, z);
     uv.setXY(i, x, z);
   }
   g.computeVertexNormals();
+  tinted(g, item.tint != null ? item.tint : 0x8a7470);      // old cloth: the dye has gone dull
   return { slots: { fabric: g }, use: { fabric: item.cloth || 'velvet' }, cast: true };
 }
 

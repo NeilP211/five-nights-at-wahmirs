@@ -25,7 +25,7 @@ export default {
     // ---- dead ahead of the door: his portrait, the settee he slept on, the bottles
     { kit: 'portrait', on: 'wall', wall: 's', at: 4.5, y: 2.0, width: 0.95, height: 1.2, figure: 'man', gouged: true, seed: 5, style: 'gilt', askew: -0.03 },
     { id: 'cot', model: 'sofa_01', wall: 's', at: 4.5 },
-    { kit: 'throwOver', with: 'cot', at: [4.5, -18.53], face: 'n', cloth: 'velvet', points: [[-0.6, 0.8, -0.24], [0.05, 0.8, -0.24], [-0.6, 0.45, 0.0], [0.05, 0.45, 0.0], [-0.6, 0.43, 0.22], [0.05, 0.43, 0.22]], size: [0.85, 0.74], center: [-0.3, 0.02], low: 0.2, opts: { seed: 4 } },
+    { kit: 'throwOver', with: 'cot', at: [4.5, -18.53], face: 'n', cloth: 'velvet', tint: 0x6f6a5c, points: [[-0.6, 0.8, -0.24], [0.05, 0.8, -0.24], [-0.6, 0.45, 0.0], [0.05, 0.45, 0.0], [-0.6, 0.43, 0.22], [0.05, 0.43, 0.22]], size: [0.85, 0.74], center: [-0.3, 0.02], low: 0.2, opts: { seed: 4 } },
     { id: 'rtable', model: 'round_wooden_table_02', at: [5.95, -18.8] },
     { kit: 'decanter', on: 'rtable', at: [-0.06, 0.02], rot: 30 },
     { model: 'wooden_candlestick', on: 'rtable', at: [0.22, -0.18] },
@@ -52,11 +52,13 @@ export default {
     { model: 'hero_deer_head', on: 'wall', wall: 'n', at: 10.4, y: 2.25 },
     { model: 'wooden_stool_01', at: [10.15, -24.55], rot: 15 },
 
-    // ---- south wall: a bookcase emptied onto the floor, the steps for the top shelves
-    { id: 'shelves', model: 'wooden_bookshelf_worn', wall: 's', at: 9.7 },
-    { kit: 'books', at: [9.2, -19.1], rot: 35, opts: { count: 6, seed: 21 } },
-    { kit: 'books', at: [10.25, -19.0], rot: 100, opts: { count: 5, seed: 23 } },
-    { kit: 'bookRow', on: 'shelves', at: [-0.2, 0.0], opts: { count: 6, seed: 9 } },
+    // ---- south wall: the stove and the chair drawn up to it, the steps for the top shelves
+    { id: 'stove', model: 'hero_potbelly_stove', wall: 's', at: 9.7 },
+    { kit: 'coalScuttle', at: [10.55, -18.7], rot: 20 },
+    { kit: 'fireIrons', at: [8.9, -18.55], rot: 10 },
+    { id: 'wing', model: 'armchair_01', at: [9.0, -19.85], face: 's', rot: -24 },
+    { kit: 'throwOver', with: 'wing', at: [9.0, -19.85], face: 's', rot: -24, cloth: 'velvet', tint: 0x6f6a5c, points: [[-0.3, 1.07, -0.3], [0.3, 1.07, -0.3], [-0.3, 0.5, 0.1], [0.3, 0.5, 0.1]], size: [0.8, 0.86], center: [0, -0.08], low: 0.42, opts: { seed: 7 } },
+    { kit: 'books', at: [9.75, -20.05], rot: 35, opts: { count: 5, seed: 21 } },
     { model: 'wooden_ladder_02', at: [12.55, -19.5], rot: 25 },
     { model: 'vintage_suitcase', at: [11.75, -18.42], face: 'n', rot: 4 },
 
