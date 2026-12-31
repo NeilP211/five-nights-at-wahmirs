@@ -70,7 +70,7 @@ export const SOUNDS = {
   phonePing: s('ui', 10, ['phone_ping'], { wet: 0 }),
   cumbertChime: s('ui', 1, ['cumbert_chime'], { pitch: 0, jitter: 0, wet: 0.3 }),
   // Cumshas
-  cumshasBreath: s('creatures', 4, ['cumshas_breath_loop'], { loop: true, wet: 0.35 }),
+  cumshasBreath: s('creatures', 7, ['cumshas_breath_loop'], { loop: true, wet: 0.35 }),
   cumshasDrag: s('creatures', 3, ['cumshas_drag_loop'], { loop: true, wet: 0.3 }),
   cumshasStep: s('creatures', 4, numbered('cumshas_step', 4), { pitch: 0.05, wet: 0.3 }),
   cumshasSpotted: s('creatures', 3, ['cumshas_spotted'], { pitch: 0.02, jitter: 0.5, wet: 0.5 }),
@@ -82,7 +82,7 @@ export const SOUNDS = {
   jeyanRoar: s('creatures', 5, ['jeyan_roar'], { pitch: 0.03, jitter: 0.5, wet: 0.5 }),
   jeyanCrash: s('creatures', 5, ['jeyan_crash'], { wet: 0.5 }),
   // shamblers and the screamer
-  shamblerGroan: s('creatures', 2, numbered('shambler_groan_loop', 3), { loop: true, wet: 0.35 }),
+  shamblerGroan: s('creatures', 5.5, numbered('shambler_groan_loop', 3), { loop: true, wet: 0.35 }),
   shamblerAlert: s('creatures', 2, ['shambler_alert'], { wet: 0.4 }),
   // a slow heavy tread, and the end of a moan as it loses interest: other cuts of recordings above
   shamblerStep: s('creatures', -6, numbered('step_wood', 5), { rate: 0.76, pitch: 0.07, jitter: 3, wet: 0.3 }),

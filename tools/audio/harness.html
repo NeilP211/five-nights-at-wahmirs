@@ -6,6 +6,7 @@
      Nothing here reaches the speakers: every render is an OfflineAudioContext. -->
 <script type="module">
 import { AudioEngine } from '../../src/audio.js';
+import { SOUNDS } from '../../src/audio/samples.js';
 
 const SR = 48000;
 const EAR = 1.7;
@@ -216,6 +217,53 @@ function wavFloat(buf) {
   return btoa(bin);
 }
 
+// Which recordings each warning, the clap and the rain can draw.
+const DRAWS = {
+  mix_warning_cumshas: ['cumshasBreath', 'cumshasDrag'],
+  mix_warning_jeyan: ['jeyanStep'],
+  mix_warning_jeyan_growl: ['jeyanGrowl'],
+  mix_warning_shambler: ['shamblerGroan'],
+  mix_warning_peal: ['pealBell'],
+  mix_warning_spotted: ['stingSpotted', 'cumshasSpotted'],
+  mix_storm_worst: ['thunderClap', 'rain', 'rainPane'],
+  mix_rain_window: ['rain', 'rainPane'],
+};
+const PHASES = [0, 0.25, 0.5, 0.75];   // where in a loop it starts
+
+// Every way the dice can fall for a spec: each file of each sound, each loop from
+// four places. The level is not a draw but a bound: a warning at the quiet end of
+// its jitter, the storm at the loud end. Returns one { sound: { file, phase } } each.
+function takes(name) {
+  let all = [{}];
+  const storm = !name.startsWith('mix_warning_');
+  for (const sound of DRAWS[name]) {
+    const def = SOUNDS[sound], ways = [];
+    // the two rains are steady noise: one start for both is enough
+    if (sound === 'rainPane') { for (const t of all) t.rainPane = { ...t.rain, file: def.files[0] }; continue; }
+    for (const file of def.files) for (const phase of def.loop ? PHASES : [0]) ways.push({ file, phase, side: storm ? 1 : -1 });
+    all = all.flatMap((t) => ways.map((w) => ({ ...t, [sound]: w })));
+  }
+  return all;
+}
+
+// The third-octave levels of one take of a spec. Changes the page for good: one page, one take.
+async function levelsOfTake(name, i) {
+  const take = takes(name)[i], loopSource = AudioEngine.prototype._loopSource, start = AudioBufferSourceNode.prototype.start;
+  for (const sound in take) {
+    const def = SOUNDS[sound], w = take[sound];
+    if (!def.loop) def.gain += w.side * def.jitter;
+    Object.assign(def, { files: [w.file], pitch: 0, jitter: 0 });
+  }
+  let phase = 0;
+  AudioEngine.prototype._loopSource = function (sound, ...a) { phase = take[sound] ? take[sound].phase : 0; return loopSource.call(this, sound, ...a); };
+  AudioBufferSourceNode.prototype.start = function (when, offset) {
+    if (offset == null) return start.call(this, when);
+    return start.call(this, when, this.loopStart + phase * (this.loopEnd - this.loopStart));
+  };
+  const { buf, skip } = await run(name, true);
+  return { take: Object.values(take).map((w) => w.file + (w.phase ? ' from ' + w.phase : '')).join(' + '), bands: bands(buf, skip) };
+}
+
 async function run(name, raw = false) {
   const s = specs[name];
   if (!s) return { error: 'no spec ' + name };
@@ -323,6 +371,6 @@ async function levels(name) {
   };
 }
 
-window.__measure = { run, levels, names: Object.keys(specs) };
+window.__measure = { run, levels, levelsOfTake, takes, names: Object.keys(specs) };
 document.title = 'ready';
 </script>

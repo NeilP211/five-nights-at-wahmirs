@@ -77,7 +77,7 @@ const STRIDES = {
 };
 // a clap would cover these through a wall, so thunder drops to HUSHED while one is this near
 const WARNS = ['cumshas', 'jeyan', 'shambler', 'peal'];
-const HUSH_WITHIN = 12, HUSHED = 0.3;
+const HUSH_WITHIN = 12, HUSHED = 0.17;
 const ASLEEP = {};              // what _shot() returns for a sound it dropped
 
 const dB = (v) => Math.pow(10, v / 20);
@@ -94,7 +94,7 @@ const DOOR_KINDS = {
 // The synthesizer fallbacks, trimmed (dB) to sit where the recordings sit, so
 // a file that fails to load changes the timbre of a cue, not its place in the mix.
 const SYNTH_DB = {
-  entityBreath: 13, entityDrag: 15, shamblerGroan: 13, jeyanGrowl: 12, whisper: 6, clockTick: 6,
+  entityBreath: 16, entityDrag: 15, shamblerGroan: 16.5, jeyanGrowl: 12, whisper: 6, clockTick: 6,
   cumshasStep: 20, wetStep: 22, cumshasLost: 12, screamerShriek: -6, jeyanCrash: 14,
   shamblerStep: 6, shamblerLost: 10, creak: 8, knock: 8, scratch: 8, doorOpen: 10, doorClose: 10, doorCreak: 8, doorSlam: 12, doorLocked: 8, gateOpen: 10, keyTurn: 6,
 };

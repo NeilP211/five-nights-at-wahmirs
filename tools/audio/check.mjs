@@ -33,7 +33,7 @@ const watchdog = setTimeout(() => {
   console.error('check: FAIL (timed out)');
   server.kill();
   Promise.resolve(browser && browser.close()).finally(() => process.exit(1));
-}, 900000);   // most of a minute on a quiet machine, many on a busy one
+}, 1800000);   // a few minutes on a quiet machine, many on a busy one
 
 // runs in the page: call every public method once, return what threw
 const exercise = () => {
@@ -195,12 +195,25 @@ try {
     await page.close();
   }
 
+  // An offline render now and then stalls for good in Chrome when the machine
+  // is busy, so each one has a page of its own and is asked for again, with more
+  // patience each time.
+  const inHarness = async (fn, arg) => {
+    for (const patience of [25, 50, 90, 90, 90]) {
+      const page = await browser.newPage();
+      const job = page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`, { timeout: 120000 })
+        .then(() => page.waitForFunction(() => document.title === 'ready', null, { timeout: 120000 }))
+        .then(() => page.evaluate(fn, arg)).catch(() => null);   // the page was closed on it, or never loaded: try again
+      const r = await Promise.race([job, sleep(patience * 1000)]);
+      await page.close();
+      if (r) return r;
+    }
+    throw new Error(`${arg || 'the harness'} did not render in five tries`);
+  };
+
   // ---- 4. B89: Jeyan's synth roar goes through its envelope and ends clean
   {
-    const page = await browser.newPage();
-    await page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`, { timeout: 120000 });
-    await page.waitForFunction(() => document.title === 'ready', null, { timeout: 120000 });
-    const r = await page.evaluate(async () => {
+    const r = await inHarness(async () => {
       const m = await window.__measure.run('synth_jeyan_roar_3m');
       const bin = atob(m.wav), n = (bin.length - 44) / 8;
       const dv = new DataView(Uint8Array.from(bin, (c) => c.charCodeAt(0)).buffer);
@@ -214,25 +227,10 @@ try {
       return { peak, jump, last };
     });
     check("Jeyan's synth roar ends in a release, not a cut", r.jump < r.peak * 0.08 && r.peak > 0.02, `peak ${r.peak.toFixed(3)}, largest step near the end ${r.jump.toFixed(4)}`);
-    await page.close();
   }
 
   // ---- 5. the mix, in dB: levels are A-weighted after a laptop-speaker high-pass
   {
-    // An offline render now and then stalls for good in Chrome when the machine
-    // is busy, so each one has a page of its own and is asked for again.
-    const inHarness = async (fn, arg) => {
-      for (let i = 0; i < 4; i++) {
-        const page = await browser.newPage();
-        const job = page.goto(`http://127.0.0.1:${port}/tools/audio/harness.html`, { timeout: 120000 })
-          .then(() => page.waitForFunction(() => document.title === 'ready', null, { timeout: 120000 }))
-          .then(() => page.evaluate(fn, arg)).catch(() => null);   // the page was closed on it, or never loaded: try again
-        const r = await Promise.race([job, sleep(90000)]);
-        await page.close();
-        if (r) return r;
-      }
-      throw new Error(`${arg || 'the harness'} did not render in four tries`);
-    };
     const m = {};
     for (const name of await inHarness(() => window.__measure.names.filter((n) => n.startsWith('mix_')))) {
       const r = m[name.slice(4)] = await inHarness((n) => window.__measure.levels(n), name);
@@ -248,9 +246,22 @@ try {
     check('thunder stands over the rain', m.thunder_window.loudest > m.rain_window.loudest + 2, `${f(m.thunder_window.loudest)} over ${f(m.rain_window.loudest)}`);
     // heard as soon as one third-octave band clears what else is there
     const over = (a, b) => Math.max(...a.bands.map((v, i) => v - b.bands[i]));
-    for (const [n, r] of all.filter(([k]) => k.startsWith('warning_'))) {
-      const rain = over(r, m.rain_window), clap = over(r, m.storm_worst);
-      check(`${n.slice(8)}, 6 m off behind a wall, is heard over rain at the window and a near clap`, rain >= 6 && clap >= 3, `${f(rain)} dB over the rain, ${f(clap)} dB over the clap`);
+    // the dice pick the recordings and where a loop starts, so every way they can fall is tried
+    const every = async (name) => {
+      const n = await inHarness((s) => window.__measure.takes(s).length, 'mix_' + name), out = [];
+      for (let i = 0; i < n; i++) out.push(await inHarness(([s, k]) => window.__measure.levelsOfTake(s, k), ['mix_' + name, i]));
+      return out;
+    };
+    const rains = await every('rain_window'), claps = await every('storm_worst');
+    const worst = (warns, storms) => {
+      let low = { by: Infinity };
+      for (const w of warns) for (const s of storms) { const by = over(w, s); if (by < low.by) low = { by, take: `${w.take} against ${s.take}` }; }
+      return low;
+    };
+    for (const n of Object.keys(m).filter((k) => k.startsWith('warning_'))) {
+      const warns = await every(n), rain = worst(warns, rains), clap = worst(warns, claps);
+      check(`${n.slice(8)}, 6 m off behind a wall, is heard over rain at the window and a near clap, whatever plays`, rain.by >= 6 && clap.by >= 3,
+        `at worst ${f(rain.by)} dB over the rain, ${f(clap.by)} dB over the clap (${clap.take}); ${warns.length} by ${rains.length + claps.length} takes`);
     }
     check('the next room sounds like the next room', m.growl_clear.loudest - m.warning_jeyan_growl.loudest > 4, `growl ${f(m.growl_clear.loudest)} here, ${f(m.warning_jeyan_growl.loudest)} there`);
     const ring = (k) => m['step_' + k].after[3] - m['step_' + k].after[0];
