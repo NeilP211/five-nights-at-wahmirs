@@ -346,6 +346,7 @@ export class Director {
       e.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 8);
       if (left <= 0) e.removeMe = true;
     };
+    e.takeDamage = () => { t = Math.max(t, fadeIn + hold + fadeOut * (1 - e.opacity / 0.8)); };   // shot, it goes at once
     this.appeared.stalker = this.appeared.stalker ?? this.hour;
     return e;
   }
