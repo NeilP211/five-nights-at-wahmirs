@@ -377,6 +377,7 @@ export class NightManager {
   // CONTINUE: before or after it changed, what was not taken in its place, the
   // doors shut, every lamp and the gate's chain back.
   _setHouse(changed) {
+    this.world.tidy();
     restoreWorld(this.world, this.state);
     for (const d of this.world.doors) if (!d.sealed) d.rattle = Math.max(d.rattle, 1e-3);   // a door that was put back is only drawn again once it moves
     this.world.changed = changed;

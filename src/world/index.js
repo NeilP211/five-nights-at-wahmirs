@@ -95,7 +95,16 @@ export class World {
 
   // ---------------------------------------------------------------- gore
   bloodSpatter(x, z, size) { gore.bloodSpatter(this, x, z, size); }
-  _floorDecal(type, x, z, size, seed) { return gore.floorDecal(this, type, x, z, size, seed); }
+  _floorDecal(type, x, z, size, seed) { return gore.bloodPool(this, x, z, size, seed); }
+  bulletMark(point, normal, size) { gore.bulletMark(this, point, normal, size); }
+
+  // What a night leaves lying about is gone when the next one starts: the blood,
+  // the bullet holes and the doors of the wardrobe something burst out of.
+  tidy() {
+    gore.clearBlood(this);
+    const w = this.parlorWardrobe;
+    for (const d of (w && w.userData.doors) || []) d.node.rotation.y = d.shut;
+  }
 
   // ---------------------------------------------------------------- collision / nav
   collide(x, z, r, opts) { return nav.collide(this, x, z, r, opts); }
