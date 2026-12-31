@@ -277,48 +277,55 @@ function census() {
   return { nodes, sources, now: () => ({ nodes: nodes.size, sources: sources.size }) };
 }
 
+// Three nights in a row, so anything a night leaves behind shows three times over.
 scenario('sound-full-night-no-leaks', async (t) => {
   const count = census();
   const g = await begin(t, { seed: 21 });
+  const ctx = g.audio.ctx, direct = g.enemies.director.update, begun = performance.now(), awake = ctx.currentTime;
   t.clearEnemies();
   t.place(0, 6, 0); t.step(1);
   await wait(4000);
   const base = count.now();
-  let most = 0;
-
-  // a whole Night 4 with everything in it, twenty times as fast
-  g.night.startNight(4);
-  g.hud.hideNightCard();
-  const secs = g.night.clock.hourSecs * 6, rooms = Object.keys(g.world.rooms).filter((r) => r !== 'stair');
+  const rooms = Object.keys(g.world.rooms).filter((r) => r !== 'stair');
   g.night.errandDone = () => true;
   g.player.locked = true;
-  t.keyDown('KeyW');
-  for (let s = 0; s < secs - 5; s += 5) {
-    const p = t.freeSpotIn(rooms[Math.floor(s / 5) % rooms.length]);
-    if (p) t.place(p.x, p.z, s);
-    t.step(5, 1 / 30);
-    if (s % 40 === 0) { g.audio.gunshot(); g.phone.toggle(); g.audio.wardPulse(); g.audio.reload('pistol', 1); g.audio.phoneReboot(); g.audio.phoneRebootDone(); }
-    most = Math.max(most, count.now().sources);
-    await wait(60);
+
+  for (let night = 1; night <= 3; night++) {
+    // a whole Night 4 with everything in it, many times as fast
+    g.enemies.director.update = direct;
+    g.night.startNight(4);
+    g.hud.hideNightCard();
+    t.keyDown('KeyW');
+    let most = 0;
+    for (let s = 0; s < g.night.clock.hourSecs * 6 - 5; s += 5) {
+      const p = t.freeSpotIn(rooms[Math.floor(s / 5) % rooms.length]);
+      if (p) t.place(p.x, p.z, s);
+      t.step(5, 1 / 30);
+      if (s % 40 === 0) { g.audio.gunshot(); g.phone.toggle(); g.audio.wardPulse(); g.audio.reload('pistol', 1); g.audio.phoneReboot(); g.audio.phoneRebootDone(); }
+      most = Math.max(most, count.now().sources);
+      await wait(60);
+    }
+    t.keyUp('KeyW');
+    t.expect(g.night.clock.hour, 'the hour it got to').toBeGreaterThan(5);
+    g.enemies.clearAll();
+    g.enemies.director.update = () => {};
+    g.state.phoneSabotage = 0;
+    t.clearEnemies();   // whoever is still about keeps its own loop: that is not a leak
+    t.place(0, 6, 0);
+    t.step(2);
+    g.audio.setStatic(0.001);   // the phone's static is built the first time it is needed: make sure it was
+
+    // The longest things still ringing (a roll of thunder, five strikes of the clock)
+    // end by the audio clock, which falls behind the wall clock on a busy machine.
+    const from = ctx.currentTime;
+    for (let i = 0; i < 60 && ctx.currentTime - from < 25 && count.now().sources > base.sources + 1; i++) await wait(500);
+    await wait(700);        // stopped loops are taken apart half a second later
+    const end = count.now();
+    t.info('night ' + night, { most, sources: end.sources, nodes: end.nodes, rangOutFor: +(ctx.currentTime - from).toFixed(1) });
+    // that static is kept for good: one source and its gain, however many nights
+    t.expect(end.sources, `live sources after night ${night}`).toBe(base.sources + 1);
+    t.expect(end.nodes, `connected nodes after night ${night}`).toBe(base.nodes + 2);
   }
-  t.keyUp('KeyW');
-  t.expect(g.night.clock.hour, 'the hour it got to').toBeGreaterThan(5);
-  g.enemies.clearAll();
-  g.enemies.director.update = () => {};
-  g.state.phoneSabotage = 0;
-  t.freezeNight();
-  t.clearEnemies();   // whoever is still about keeps its own loop: that is not a leak
-  t.place(0, 6, 0);
-  t.step(2);
-  // the longest things still ringing: a strike of the clock, a roll of thunder
-  for (let i = 0; i < 60 && count.now().sources > base.sources; i++) await wait(500);
-  await wait(1500);
-  const end = count.now();
-  t.info('sources', { base: base.sources, most, end: end.sources }); t.info('nodes', { base: base.nodes, end: end.nodes });
-  const kinds = {};
-  for (const n of count.nodes) kinds[n.constructor.name] = (kinds[n.constructor.name] || 0) + 1;
-  t.info('kinds', kinds);
-  // the phone's static bed is built the first time it is needed and kept: one source, one gain
-  t.expect(end.sources, 'live sources after the night').toBeLessThan(base.sources + 2);
-  t.expect(end.nodes, 'connected nodes after the night').toBeLessThan(base.nodes + 3);
+  t.info('base', base);
+  t.info('audio clock behind the wall clock, seconds', +((performance.now() - begun) / 1000 - (ctx.currentTime - awake)).toFixed(1));
 });
