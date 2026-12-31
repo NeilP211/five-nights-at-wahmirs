@@ -28,7 +28,7 @@ export default {
     // from z -12.3 to -10.1: creatures charge down the hall and the player must
     // be able to step a full two meters aside.
     // by the foyer
-    { model: 'dining_chair_02', wall: 'w', at: -3.3, rot: -8 },
+    { model: 'dining_chair_02', wall: 'w', at: -3.3, rot: -8, gap: 0.01 },
     // outside the dining room
     { id: 'commode', model: 'gothiccommode_01', wall: 'w', at: -8.75 },
     { model: 'mantel_clock_01', on: 'commode', at: [0.05, -0.05] },
@@ -41,7 +41,7 @@ export default {
     // halfway: the console with the lamp still burning on it
     { id: 'console', model: 'classicconsole_01', wall: 'w', at: -13.7 },
     { kit: 'photo', on: 'console', at: [-0.1, -0.02], rot: -14, figure: 'group5', seed: 8, gouged: true },
-    { kit: 'books', on: 'console', at: [-0.5, -0.02], rot: 12, opts: { count: 3, seed: 7 } },
+    { kit: 'books', on: 'console', at: [0.5, -0.04], rot: 12, opts: { count: 1, seed: 7 } },
     { model: 'carved_wooden_plate', on: 'console', at: [0.05, 0.12] },
     { kit: 'matchbox', on: 'console', at: [0.28, 0.14], rot: 70 },
     // a side table under a sheet, with whatever stood on it still standing on it
@@ -49,7 +49,7 @@ export default {
       points: [[-0.6, 0.8, -0.18], [-0.6, 0.8, 0.18], [0.6, 0.8, -0.18], [0.6, 0.8, 0.18], [-0.28, 1.3, -0.02], [0.3, 1.02, 0.02]] },
 
     // ---- the far end: the wheelchair and the sweets
-    { model: 'dining_chair_02', wall: 'w', at: -23.6, rot: 14 },
+    { model: 'dining_chair_02', wall: 'w', at: -23.6, rot: 14, gap: 0.03 },
     { kit: 'books', at: [-1.45, -24.6], rot: 30, opts: { count: 6, seed: 3 } },
     { model: 'brass_vase_01', at: [1.55, -25.4], collide: false },
     { id: 'wheelchair', model: 'hero_wheelchair', at: [1.05, -21.9], rot: 22 },
