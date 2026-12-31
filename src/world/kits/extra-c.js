@@ -144,10 +144,16 @@ function toyBlocks(item) {
   const { count = 9, radius = 0.4, seed = 5 } = item.opts || {};
   const rand = random(seed), size = 0.075;
   const paint = [0xff8a76, 0x8fb4d8, 0xe6c66a, 0x9cc79a, 0xe9e2cf, 0xd99a5c];
-  const parts = [];
+  const parts = [], laid = [];
   for (let i = 0; i < count; i++) {
-    const a = rand() * PI * 2, d = Math.sqrt(rand()) * radius;
-    const x = Math.cos(a) * d, z = Math.sin(a) * d, yaw = rand() * PI;
+    let x, z;
+    for (let tries = 0; tries < 40; tries++) {      // no two in the same place
+      const a = rand() * PI * 2, d = Math.sqrt(rand()) * radius;
+      x = Math.cos(a) * d; z = Math.sin(a) * d;
+      if (laid.every((p) => Math.hypot(p[0] - x, p[1] - z) > size * 1.5)) break;
+    }
+    laid.push([x, z]);
+    const yaw = rand() * PI;
     const g = new THREE.BoxGeometry(size, size, size);
     parts.push(tinted(g.rotateY(yaw).translate(x, size / 2, z), paint[i % paint.length]));
     if (i % 4 === 0) parts.push(tinted(new THREE.BoxGeometry(size, size, size).rotateY(yaw + 0.5).translate(x + 0.006, size * 1.5, z - 0.004), paint[(i + 3) % paint.length]));
