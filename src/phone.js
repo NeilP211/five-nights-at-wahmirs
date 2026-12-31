@@ -108,7 +108,7 @@ export class Phone {
   // start a reboot to clear Sickle's sabotage. The phone is dead for ~3 tense
   // seconds while it runs (no radar, no ward) - a real cost when threats close in.
   startReboot() {
-    if (!this.up || this.rebooting) return;
+    if (!this.up || this.rebooting || this.state.phoneBattery <= 0) return;
     if ((this.state.phoneSabotage || 0) < 0.05) return;
     this.rebooting = true; this.rebootT = 3.0;
     this.audio && this.audio.phoneReboot && this.audio.phoneReboot();
@@ -119,7 +119,7 @@ export class Phone {
   // reach (onWard says if it was). Returns true if the ward went off.
   ward() {
     if (!this.up || this.rebooting) return false;
-    if (this.upT < WARD_ARM || this.state.wardCharge < 25) { this.audio && this.audio.dryFire && this.audio.dryFire(); return false; }
+    if (this.state.phoneBattery <= 0 || this.upT < WARD_ARM || this.state.wardCharge < 25) { this.audio && this.audio.dryFire && this.audio.dryFire(); return false; }
     this.state.wardCharge = Math.max(0, this.state.wardCharge - 35);
     if (this.onWard && this.onWard()) {
       this._wardFlash = 0.4;

@@ -314,6 +314,11 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
     audio.pickup();
   }
 
+  // a phone at zero does nothing at all: say why, and what to do about it
+  function phoneDead() {
+    if (state.phoneBattery <= 0) hud.toast('No power. Put the phone away to charge it.');
+  }
+
   function act(action) {
     switch (action) {
       case 'interact': player.tryInteract(); break;
@@ -321,10 +326,10 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
       case 'pills': usePills(); break;
       case 'phone': phone.toggle(); break;
       case 'reload': weapons.reload(); break;
-      case 'reboot': phone.startReboot(); break;
+      case 'reboot': phoneDead(); phone.startReboot(); break;
       case 'pistol': case 'melee': case 'shotgun': weapons.select(action); break;
       case 'fire': if (!player.hidden && !player.hiding.phase) weapons.fire(); break;   // no shot while hidden or climbing in or out
-      case 'ward': phone.ward(); break;
+      case 'ward': phoneDead(); phone.ward(); break;
       case 'close': story.hide(); break;
       case 'pause': pause(); break;
       case 'resume': if (Date.now() - pausedAt > ESC_ECHO_MS) resume(); break;
