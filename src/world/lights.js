@@ -33,7 +33,7 @@ import {
 import { place, mergeSlots } from './archkit.js';
 import { H, WT, ROOMS, LINKS, DOOR_H, doorSpecs, doorHang } from './layout.js';
 import { image } from '../gfx.js';
-import { clip, WAYS, patched, patchLightShaders } from './lightshader.js';
+import { clip, WAYS, MOON_DECAY, patched, patchLightShaders } from './lightshader.js';
 import { audio } from '../audio.js';
 import foyer from './rooms/foyer/lights.js';
 import hall from './rooms/hall/lights.js';
@@ -544,6 +544,7 @@ function afterRig(world, L) {
     const near = (def && def.near) || 0.08;
     if (cam.near !== near) { cam.near = near; cam.updateProjectionMatrix(); }
     slot.light.penumbra = (def && def.penumbra) || 0.38;
+    if (patched.beam) slot.light.decay = def && def.kind === 'moon' ? MOON_DECAY : 2;
     // A fixture does not move: its shadow map is redrawn every frame only while
     // the slot changes hands or a creature is in its beam, otherwise on every
     // third frame (for a door on the swing), the two slots on different frames.

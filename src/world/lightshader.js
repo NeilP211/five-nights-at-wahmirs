@@ -22,7 +22,7 @@
 // 4. A shoulder. What a surface sends back from the flashlight's beam is
 //    rolled off instead of clipped: pale tile, paper and porcelain keep their
 //    grain in the hot core, and a glossy one shows a highlight, not a white disc.
-//    The highlight of every other spot is held under the bloom the same way.
+//    The highlight of moonlight is held under the bloom the same way.
 // 5. Speed, with no change to a lit pixel. A light that cannot reach a pixel (out
 //    of range, behind the surface, outside its cone or its room, or an idle pool
 //    light at zero) skips everything after the range check: with a fixed pool
@@ -99,10 +99,11 @@ const NEAR_FLOOR = 0.32, NEAR_REACH = 2.7;
 // The shoulder: up to KNEE a surface's light is untouched, past it the rest is
 // squeezed into SPAN. Diffuse and highlight each have their own.
 const KNEE = 0.28, SPAN = 0.32, GLOSS_KNEE = 0.1, GLOSS_SPAN = 0.3;
-// The highlight of the other spots (the chandeliers, the moon, five times as
-// strong in a lightning flash) stays under the bloom's threshold, so a polished
-// floor shows a reflection and not a glowing blob.
-const LAMP_KNEE = 0.35, LAMP_SPAN = 0.5;
+// The highlight of moonlight, five times as strong in a lightning flash, stays
+// under the bloom's threshold: a polished floor shows a reflection of the window
+// and not a glowing blob. lights.js marks those spots with the decay MOON_DECAY.
+export const MOON_DECAY = 1;
+const MOON_KNEE = 0.35, MOON_SPAN = 0.5;
 const SHOULDER_GLSL = `
 	vec3 beamShoulder( const in vec3 c, const in float knee, const in float span ) {
 		float peak = max( c.r, max( c.g, c.b ) ), over = max( peak - knee, 0.0 );
@@ -163,8 +164,8 @@ export function patchLightShaders() {
 			if ( spotLight.decay > 2.0 ) {
 				reflectedLight.directDiffuse = beamShoulder( reflectedLight.directDiffuse, ${KNEE.toFixed(2)}, ${SPAN.toFixed(2)} );
 				reflectedLight.directSpecular = beamShoulder( reflectedLight.directSpecular, ${GLOSS_KNEE.toFixed(2)}, ${GLOSS_SPAN.toFixed(2)} );
-			} else {
-				reflectedLight.directSpecular = beamShoulder( reflectedLight.directSpecular, ${LAMP_KNEE.toFixed(2)}, ${LAMP_SPAN.toFixed(2)} );
+			} else if ( spotLight.decay < 1.5 ) {
+				reflectedLight.directSpecular = beamShoulder( reflectedLight.directSpecular, ${MOON_KNEE.toFixed(2)}, ${MOON_SPAN.toFixed(2)} );
 			}
 			reflectedLight.directDiffuse += diffuseSoFar;
 			reflectedLight.directSpecular += glossSoFar;
