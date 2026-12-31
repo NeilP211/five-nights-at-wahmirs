@@ -70,8 +70,8 @@ export const NIGHTS = {
     hourSecs: 60,
     spawn: { room: 'master', yaw: Math.PI },
     sub: 'Read my letter. Try the key in the gate.',
-    intro: 'Night four. Cumshas wakes at one. When the cold comes, kill your light, crouch and hide. My last letter is in the study. Read it, then try your key in the gate.',
-    dawn: 'So it turns, but the gate holds. It gives at five in the morning, once. Tomorrow, then.',
+    intro: 'Night four. Cumshas wakes at one. When your heart starts to pound, kill your light, crouch and hide. My last letter is in the study. Read it, then try your key in the gate.',
+    dawn: 'Still here. It stood at my door until the light came. So the key turns, but the gate gives only at five. Tomorrow, then.',
     errand: [
       { id: 'letter', line: "Read Cumbert's last letter in the study", target: 'note:study', done: (f) => !!f.letterRead },
       { id: 'tryGate', line: 'Try the cellar key in the gate in the foyer', target: 'gate', done: (f) => !!f.gateTried && !!f.items?.cellarKey },
@@ -81,9 +81,9 @@ export const NIGHTS = {
     hourSecs: 60,
     spawn: { room: 'foyer', yaw: -Math.PI / 2 },
     sub: 'The gate opens at 5 AM. Go down.',
-    intro: 'Night five. All of them are awake. The cellar gate will give at five and not before. Open it and go down. Do not still be here at six.',
+    intro: 'Night five. All of them are awake. The cellar gate gives at five and not before. Hide until I call you, then go down. Do not still be here at six.',
     errand: [
-      { id: 'wait', line: 'Survive until 5 AM, when the cellar gate gives', target: 'gate', done: (f) => f.hour >= GATE_HOUR },
+      { id: 'wait', line: 'Survive until 5 AM, when the cellar gate gives', target: null, done: (f) => f.hour >= GATE_HOUR },
       { id: 'openGate', line: 'Open the cellar gate in the foyer', target: 'gate', done: (f) => has(f.doorsUnlocked, 'gate') },
       { id: 'descend', line: 'Go down the cellar stairs', target: 'stair', done: (f) => !!f.descended },
     ],
