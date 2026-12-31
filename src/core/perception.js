@@ -45,18 +45,19 @@ export function inSight(eye, player, { range, coneDeg }, los) {
 
 // Is the point in the flashlight's beam? A light is { x, z, dx, dz, range, cos }:
 // where it is held, which way it points, how far it reaches, and the cosine of
-// half its angle.
-export function inBeam(light, point, los) {
+// half its angle. low: whoever holds it is crouched.
+export function inBeam(light, point, los, low = false) {
   const dx = point.x - light.x, dz = point.z - light.z, d = Math.hypot(dx, dz);
   if (d > light.range || dx * light.dx + dz * light.dz < light.cos * d) return false;
-  return los(light.x, light.z, point.x, point.z);
+  return los(light.x, light.z, point.x, point.z, low);
 }
 
 // Where the light leads a creature: to whoever holds it when it stands in the
 // beam, to light.spot (the lit patch of wall) when it can see that, else null.
-export function lightLead(light, eye, { range, coneDeg }, los) {
+// low: the holder is crouched, and furniture that hides them hides the lamp too.
+export function lightLead(light, eye, { range, coneDeg }, los, low = false) {
   if (!light) return null;
-  if (inBeam(light, eye, los)) return { x: light.x, z: light.z };
+  if (inBeam(light, eye, los, low)) return { x: light.x, z: light.z };
   const spot = light.spot;
   return spot && inCone(eye, spot, range, coneDeg) && los(eye.x, eye.z, spot.x, spot.z) ? spot : null;
 }
@@ -100,7 +101,7 @@ export class Hunter {
       if (clear && distance(n, eye) <= CLOSE) this._follow('hunt', n);
       else this._investigate(n);
     }
-    const lead = lightLead(light, eye, this, los);
+    const lead = lightLead(light, eye, this, los, !!player.crouched);
     if (lead) this._investigate(lead);
 
     if (this.mode === 'search') {
