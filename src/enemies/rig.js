@@ -250,13 +250,13 @@ class Actor {
   }
 
   // Play the clip of a state once over whatever loops, in at most `secs`, from
-  // just before its blow when strike is set. hold keeps the last frame.
-  once(state, { secs = Infinity, strike = false, hold = false } = {}) {
+  // `lead` seconds before its blow when strike is set. hold keeps the last frame.
+  once(state, { secs = Infinity, strike = false, lead = STRIKE_LEAD, hold = false } = {}) {
     if (!this.mixer || !this.clips.has(state)) return false;
     const e = this._entry(state), { duration } = e.info.clip;
     if (e === this._base) return false;
     const rate = (this.recipe.rate && this.recipe.rate[state]) || 1;
-    const from = strike ? Math.max(0, e.info.strikeAt - STRIKE_LEAD * rate) : 0;
+    const from = strike ? Math.max(0, e.info.strikeAt - lead * rate) : 0;
     e.action.reset().setLoop(THREE.LoopOnce).play();
     e.action.clampWhenFinished = true;
     e.action.time = from;

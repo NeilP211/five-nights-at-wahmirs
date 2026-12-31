@@ -16,6 +16,7 @@ const EYE_CROUCH = 1.05;
 const RADIUS = 0.34;
 const WALK = 2.7, SPRINT = 4.7, CROUCH_SPD = 1.45;
 const SPAWN_YAW = 0;         // from the front door, looking down the hall
+const FOUND_SECS = 8;        // this long after a blow in a hiding place the death card still blames the hiding
 const HIDE_REACH = 1.6;      // meters from a hiding spot's way in
 const AIMED = 0.3;           // meters off the line of sight within which an item counts as aimed at
 const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
@@ -59,6 +60,8 @@ export class Player {
     this.hiding = new Hiding(camera, world);
     this.hidden = false;
     this.hideSpot = null;
+    this.foundT = 0; this.foundHow = '';   // seconds left of FOUND_SECS, and why they were found: 'seen' going in, or 'looked' for
+    this.lookedIn = null;        // the hiding spot somebody has just looked inside (enemies/director.js)
     this.closeBy = 0;            // 0 to 1: how near the nearest creature is to the hiding place (enemies/base.js)
     this._lightWas = null;       // the flashlight, on or off, before it was put out to hide
     this.nearInteract = null;
@@ -116,6 +119,7 @@ export class Player {
     const st = this.state;
     if (st.dead || this.invuln > 0 || this.godMode) return;
     st.damage(amount);
+    if (this.hidden) { this.foundT = FOUND_SECS; this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
     this.lastHurt = fromPos ? { x: fromPos.x, z: fromPos.z } : null;   // the death card names what stood there
     this.damageFlash = Math.min(1, this.damageFlash + amount / 35);
     this.invuln = 0.55;
@@ -293,6 +297,7 @@ export class Player {
 
   // a night (re)start: out of any hiding spot, standing still, facing yaw
   respawn(x, z, yaw) {
+    this.foundT = 0; this.lookedIn = null;
     this.hidden = false;   // also gives up the hiding place
     this.eyeY = EYE_STAND;
     this.camera.position.set(x, EYE_STAND, z);
@@ -354,6 +359,7 @@ export class Player {
 
     if (this.invuln > 0) this.invuln -= dt;
     if (this.hurtSlow > 0) this.hurtSlow -= dt;
+    if (this.foundT > 0) this.foundT -= dt;
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 1.6);
 
     if (this._updateHiding(dt)) return;

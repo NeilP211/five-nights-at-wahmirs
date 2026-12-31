@@ -1658,10 +1658,10 @@ export class AudioEngine {
     setTimeout(() => this._dropVoice(v), 700);
   }
 
-  // Jeyan's roar before a charge (positional)
-  jeyanRoar(x, z) {
+  // Jeyan's roar before a charge, or cut to a grunt before a swing (positional)
+  jeyanRoar(x, z, { volume = 1, rate = 1 } = {}) {
     if (!this.ready) return;
-    if (this._shot('jeyanRoar', { pos: [x, 1.6, z] })) return;
+    if (this._shot('jeyanRoar', { pos: [x, 1.6, z], volume, rate })) return;
     const ctx = this.ctx, t = this.now();
     const v = this._voice(x, 1.6, z, 'creatures', dB(5), 0.4);
     // every saw goes through the filter and then ONE envelope with a release

@@ -85,6 +85,7 @@ export function dispose(enemy) {
 // The state whose clip an enemy should show (see creature-cast.js), from the
 // fields its behavior keeps. moving: it really covers ground.
 export function stateOf(enemy, moving) {
+  if (enemy.animState === 'swing') return 'idle';   // under the clip of the blow itself
   if (enemy.animState) return enemy.animState === 'walk' && !moving ? 'idle' : enemy.animState;   // Jeyan says it himself
   if (enemy.startled > 0) return 'windup';
   if (enemy.stagger > 0) return 'stunned';
@@ -108,11 +109,14 @@ export function animate(enemy, dt, ctx) {
   } else enemy._at = { x, z };
 
   a.play(stateOf(enemy, enemy._v > STILL), enemy._v);
-  // a blow landed: its cooldown just jumped up
-  if (enemy.attackCd > enemy._cd + 0.05) {
+  // a blow that is shown coming: the clip lands with it
+  if (enemy.swingT > 0 && !enemy._swung) a.once('attack', { strike: true, lead: enemy.swingT });
+  // any other landed just now: its cooldown jumped up
+  else if (enemy.attackCd > enemy._cd + 0.05 && !enemy._swung) {
     const twist = a.clips.has('catch') && enemy._blow++ % 2 ? 'catch' : 'attack';
     a.once(twist, { secs: enemy.attackInterval * 0.95, strike: true });
   }
+  enemy._swung = enemy.swingT > 0;
   enemy._cd = enemy.attackCd;
   // hit: a wince, unless it is busy striking or charging
   const flash = enemy.hitFlash > 0 ? 1 : 0;
