@@ -1,8 +1,7 @@
-// enemies/index.js - the EnemyManager and the director that paces the threats.
-// The first stretch has almost no combat: dread, sound, one scripted scare.
-// Then shamblers, then the wardrobe screamer, with the stalker haunting the
-// edges throughout, and finally the unkillable Entity once the player takes the
-// cellar key and has to run the whole house back to the stairs.
+// enemies/index.js - the EnemyManager: spawns the creatures, updates them,
+// carries noises and the flashlight to them, resolves shots, blows and wards, and
+// keeps their bodies apart. Who comes on which night, when, and how dangerous
+// they are is up to its director (director.js).
 
 import * as THREE from 'three';
 import { Shambler } from './shambler.js';
@@ -15,6 +14,7 @@ import { Jeyan } from './jeyan.js';
 import { separateCircles } from '../core/geom.js';
 import { NOISE } from '../core/perception.js';
 import { warn } from './base.js';
+import { Director } from './director.js';
 
 const BODILESS = ['peal', 'sickle'];   // these pass through others and through the player
 const PLAYER_GAP = 0.45;               // a creature's edge stays this far from the player's center
@@ -27,15 +27,13 @@ export class EnemyManager {
     this.world = world;
     this.audio = audio;
     this.enemies = [];
-    this.flags = {};
     this.t = 0;
     this.entity = null;
-    this.stalker = null;
-    this.kitchenShamblers = [];
+    this.wards = 0;                // wards that reached a Peal, ever
     this._posCache = [];
     this._noises = [];             // heard by every creature on the next update
     this._fwd = new THREE.Vector3();
-    this.directorEnabled = true;   // NightManager sets false and drives spawns itself
+    this.director = new Director(this, world);
   }
 
   clearAll() {
@@ -43,7 +41,6 @@ export class EnemyManager {
     this.enemies.length = 0;
     this._noises.length = 0;
     this.entity = null;
-    this.kitchenShamblers = [];
   }
 
   spawn(EnemyClass, x, z, opts) {
@@ -59,7 +56,9 @@ export class EnemyManager {
 
   spawnType(name, x, z, opts) {
     const C = { shambler: Shambler, screamer: Screamer, stalker: Stalker, entity: Entity, cumshas: Entity, peal: Peal, sickle: Sickle, jeyan: Jeyan }[name];
-    return C ? this.spawn(C, x, z, opts) : null;
+    const e = C ? this.spawn(C, x, z, opts) : null;
+    if (e && e.type === 'cumshas') this.entity = e;   // flow.js silences it behind an end screen
+    return e;
   }
 
   // the phone's ward: throws back every Peal it reaches, true if it reached one
@@ -72,6 +71,7 @@ export class EnemyManager {
       e.pushBack(p.x, p.z);
       warded = true;
     }
+    if (warded) this.wards++;
     return warded;
   }
 
@@ -147,63 +147,6 @@ export class EnemyManager {
     return hit;
   }
 
-  // ----------------------------------------------------------- director
-  _director(dt, ctx) {
-    const st = ctx.state, w = this.world;
-    const room = w.roomAt(ctx.playerPos.x, ctx.playerPos.z);
-    const f = this.flags;
-
-    // first scripted scare: a figure at the end of the hall + a far door
-    if (!f.scare1 && room === 'hall' && (this.t > 6 || ctx.playerPos.z < -7)) {
-      f.scare1 = true;
-      this.audio.duckAmbient(0.06, 0.2);
-      this.audio.door(false);
-      setTimeout(() => this.audio.stinger('sting'), 400);
-      setTimeout(() => this.audio.duckAmbient(0.4, 1.5), 1800);
-      // the stalker takes up residence at the far end, then haunts the edges
-      this.stalker = this.spawn(Stalker, 0, -24, {});
-      this.stalker.lurkDist = 13;
-      this.stalker.targetOpacity = 0.7;
-    }
-
-    // kitchen: a knot of shamblers. Gated behind the scripted scare and the
-    // deeper kitchen room so dread always precedes the first real combat.
-    if (!f.kitchen && f.scare1 && room === 'kitchen') {
-      f.kitchen = true;
-      this.kitchenShamblers.push(this.spawn(Shambler, -11, -14, {}));
-      this.kitchenShamblers.push(this.spawn(Shambler, -5, -15, {}));
-      this.kitchenShamblers.push(this.spawn(Shambler, -10, -6, {}));
-      this.audio.stinger('reveal');
-    }
-    if (f.kitchen && !f.axeFreed && this.kitchenShamblers.length && this.kitchenShamblers.every(e => !e.alive)) {
-      f.axeFreed = true;
-      if (w.axePickup) w.axePickup.locked = false;
-      ctx.hud && ctx.hud.message('Something gives. The fire axe comes loose from the wall.');
-      this.audio.stinger('reveal');
-    }
-
-    // parlor wardrobe screamer: bursts out when the player gets close
-    if (!f.parlorPlaced && room === 'parlor') {
-      f.parlorPlaced = true;
-      this.spawn(Screamer, 12.4, -8.2, {}).hideIn(w.parlorWardrobe);
-    }
-
-    // THE ENTITY: armed once the player takes the cellar key and must run back.
-    if (!f.entity && st.items.cellarKey) {
-      f.entity = true;
-      this.world.applyChange();
-      ctx.hud && ctx.hud.message('The house exhales. Something heavy shifts in the dark behind you.');
-      this.audio.duckAmbient(0.0, 0.8);
-      setTimeout(() => this.audio.stinger('drone'), 300);
-      // spawn it deep in the back hall, between the player and nothing good
-      this.entity = this.spawn(Entity, 4.5, -28, {});
-      this.entity.activate();
-      // a couple of wanderers join the run home
-      this.spawn(Shambler, 0, -18, {});
-      this.spawn(Shambler, -3, -4, {});
-    }
-  }
-
   // Push apart the bodies that overlap, and out of the player's space, then out
   // of the walls. A bigger one gives less ground, and nothing bends a charge or
   // moves one that sleeps.
@@ -219,6 +162,7 @@ export class EnemyManager {
   }
 
   update(dt, ctx) {
+    if (ctx.state.reading) return;   // a note is open: everything in the house waits
     this.t += dt;
     ctx.playerPos = ctx.camera.position;
     ctx.time = this.t;
@@ -228,8 +172,6 @@ export class EnemyManager {
     // decay entity proximity; the entity (if any) re-raises it
     ctx.state.entityNear *= 0.92;
     if (ctx.state.entityNear < 0.01) ctx.state.entityNear = 0;
-
-    if (this.directorEnabled) this._director(dt, ctx);
 
     this._playerNoise(ctx);
     ctx.noises = this._noises;

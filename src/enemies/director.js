@@ -1,0 +1,232 @@
+// enemies/director.js - who is in the house tonight, when they come and how
+// dangerous they are. night.js begins it at 12 AM, tells it every hour and
+// updates it every frame; the numbers come from core/ai.js.
+//
+// It only sets what the creatures already read (speed, sleepT, the hunter's
+// brain, attackCd, interfereT) and hands each one its numbers for tonight's hour
+// as `tune` (paramsFor in core/ai.js), for whatever a creature reads itself.
+
+import { AI_LEVELS, ROAM_ROLL_SECS, levelAt, paramsFor, hauntsFor, roamsToPlayer } from '../core/ai.js';
+import { LINKS } from '../world/layout.js';
+
+// No creature starts a night in the player's face.
+const START_GAP = 12;        // meters from the player, and out of sight, for every one of them
+const PEAL_GAP = 18;         // Peal comes straight through the walls
+const HUNTER_WALK = 18;      // meters Cumshas would have to walk: two rooms away or more
+const START_SLEEP = 15;      // seconds before they stir
+const HUNTER_SLEEP = 20;
+const WAKE_CLOSE = 9;        // a player this near when Cumshas wakes gets
+const WAKE_GRACE = 5;        // this many seconds to be gone
+const SPAWN_TRIES = 200;
+
+const PEAL_AWAY = 15;        // meters Peal keeps while a ward holds it off
+const LESSON_GAP = 4;        // until the first ward of Night 1 it waits this near, and does not strike
+const PATROL = 0.7;          // how much of its speed Cumshas patrols at (enemies/entity.js)
+
+// rooms the four of them like to start in
+const HOMES = {
+  peal: ['study'],
+  sickle: ['kitchen', 'study', 'master', 'bath', 'parlor'],
+  jeyan: ['kitchen'],
+  cumshas: ['backhall'],
+  stalker: ['hall', 'backhall'],
+  screamer: ['parlor'],
+  shambler: ['kitchen', 'parlor', 'bath', 'master'],
+};
+
+const d20 = () => 1 + Math.floor(Math.random() * 20);
+const isHunter = (e) => e.type === 'cumshas';
+export const isAfterPlayer = (e) => !!(e.aggro || e.hunting || e.mode === 'rush' || e.mode === 'windup' || e.mode === 'charge');
+
+export class Director {
+  constructor(enemies, world) {
+    this.enemies = enemies;
+    this.world = world;
+    this.night = 0;
+    this.hour = 0;
+    this.params = {};
+    this.appeared = {};      // type -> the hour it first moved about tonight
+    this._waiting = [];      // haunts that wait for a moment of the night
+    this._rollT = 0;
+  }
+
+  // 12 AM: clear the house and put tonight's cast in it. player is { x, z }.
+  begin(n, player) {
+    this.enemies.clearAll();
+    this.night = n;
+    this.appeared = {};
+    this._rollT = 0;
+    this._player = player;
+    this._setLevels(0);
+    for (const type of ['peal', 'sickle', 'jeyan', 'cumshas']) if (AI_LEVELS[n][type]) this._add(type);
+    this._waiting = hauntsFor(n);
+    this._haunts(null);
+  }
+
+  // the clock struck: everybody gets worse, and who slept until now wakes
+  setHour(hour) {
+    this._setLevels(hour);
+    const asleep = this.enemies.enemies.find((e) => isHunter(e) && e.sleepT === Infinity);
+    if (asleep && this.params.cumshas) {
+      asleep.sleepT = asleep.distToPlayerXZ({ playerPos: this._player }) < WAKE_CLOSE ? WAKE_GRACE : 0;
+      asleep.activate();
+      this._rollT = 0;
+    }
+  }
+
+  // a moment of the night came: 'ward' or 'key'
+  moment(name) { this._haunts(name); }
+
+  _setLevels(hour) {
+    this.hour = hour;
+    for (const type of ['peal', 'sickle', 'jeyan', 'cumshas']) this.params[type] = paramsFor(type, levelAt(this.night, type, hour));
+    for (const e of this.enemies.enemies) this._tune(e);
+  }
+
+  // hand a creature its numbers for this hour
+  _tune(e) {
+    const p = this.params[e.type];
+    if (!p) return;
+    e.tune = p;
+    if (e.type === 'peal') e.speed = p.driftSpeed;
+    else if (e.type === 'jeyan') e.speed = p.walkSpeed;
+    else if (isHunter(e)) {
+      e.setNight(this.night);
+      Object.assign(e.brain, { range: p.sightRange, coneDeg: p.sightConeDeg, confirmSecs: p.confirmSecs, searchPatience: p.searchSecs });
+      e.senseRange = p.sightRange;
+    }
+  }
+
+  // ---------------------------------------------------------------- arrivals
+  _add(type, { room = null, sleep = START_SLEEP } = {}) {
+    const reach = type === 'peal' ? { gap: PEAL_GAP } : type === 'cumshas' ? { walk: HUNTER_WALK } : {};
+    const at = this._startSpot(room ? [room] : HOMES[type], reach);
+    const e = this.enemies.spawnType(type, at.x, at.z);
+    e.sleepT = sleep;
+    if (type === 'peal') {
+      // thrown back by a ward or by its own strike, it stays gone for a while
+      const pushBack = e.pushBack.bind(e);
+      e.pushBack = (x, z) => { pushBack(x, z); e.sleepT = this.params.peal.awaySecs; };
+    }
+    if (type === 'sickle') { e.sleepT = 0; e.interfereT = this._sickleGap(); }   // it never touches the player
+    if (isHunter(e)) {
+      // with no level yet it stands asleep in the house until its hour
+      e.sleepT = this.params.cumshas ? HUNTER_SLEEP : Infinity;
+      if (this.params.cumshas) e.activate();
+    }
+    this._tune(e);
+    return e;
+  }
+
+  _haunts(moment) {
+    const due = this._waiting.filter((h) => (h.after || null) === moment);
+    this._waiting = this._waiting.filter((h) => !due.includes(h));
+    for (const h of due) for (let i = 0; i < h.count; i++) {
+      if (h.type === 'screamer') {
+        const { x, z } = this.world.parlorWardrobe.position, e = this.enemies.spawnType('screamer', x, z);
+        e.hideIn(this.world.parlorWardrobe);
+        e.sleepT = START_SLEEP;
+      } else this._add(h.type, { room: h.room });
+    }
+  }
+
+  // A free spot for a creature: at least `gap` meters from the player, out of
+  // their sight, and a walk of at least `walk` meters away. In one of `rooms`
+  // when they have one, else anywhere it can walk to the player from.
+  _startSpot(rooms, { gap = START_GAP, walk = 0 } = {}) {
+    const { world } = this, { x, z } = this._player, R = 0.6;   // room for the biggest of them
+    const all = Object.keys(world.rooms), door = world.nav.nearestFree(x, z, 0.3) || { x, z };   // the player may be in a wardrobe
+    let best = null, most = -1;
+    for (let i = 0; i < SPAWN_TRIES; i++) {
+      const from = i < SPAWN_TRIES / 4 ? rooms : all;
+      const p = world.spawnPoint(from[Math.floor(Math.random() * from.length)], R);
+      if (!p) continue;
+      const d = Math.hypot(p.x - x, p.z - z);
+      if (d > most) { most = d; best = p; }
+      if (d < gap || world.los(p.x, p.z, x, z)) continue;
+      const path = world.pathDistance(p.x, p.z, door.x, door.z, 0.3);
+      if (path >= walk && (path < Infinity || from === rooms)) return p;
+    }
+    return best;
+  }
+
+  // ---------------------------------------------------------------- every frame
+  // facts: { wards } this night. ctx is the frame's context.
+  update(dt, ctx, facts) {
+    this._player = ctx.playerPos;
+    for (const e of this.enemies.enemies) {
+      if (e.type === 'peal') this._peal(e, ctx.playerPos, facts);
+      else if (e.type === 'sickle') this._sickle(e);
+      else if (isHunter(e) && this.params.cumshas) e.speed = e.hunting ? this.params.cumshas.huntSpeed : this.params.cumshas.patrolSpeed / PATROL;
+      if (!(e.sleepT > 0) && !(e.type in this.appeared) && e.type !== 'sickle' && !e.doorstep) this.appeared[e.type] = this.hour;
+    }
+    this._roam(dt, ctx.playerPos);
+  }
+
+  // Peal keeps its distance while it is thrown off, needs a moment in reach
+  // before it strikes, and before the first ward of Night 1 only waits close by.
+  _peal(e, p, { wards }) {
+    const q = this.params.peal, away = () => Math.hypot(e.pos.x - p.x, e.pos.z - p.z);
+    const lesson = this.night === 1 && !wards;
+    const least = e.sleepT > 0 ? PEAL_AWAY : lesson ? LESSON_GAP : 0, d = away();
+    if (d < least && d > 0.01) {
+      e.pos.x = p.x + (e.pos.x - p.x) / d * least;
+      e.pos.z = p.z + (e.pos.z - p.z) / d * least;
+    }
+    if (lesson || away() > e.attackRange + 0.5) e.attackCd = q.strikeSecs;
+  }
+
+  _sickleGap() { return this.params.sickle.gapSecs * (0.8 + Math.random() * 0.2); }
+
+  // the calm between two of Sickle's bursts
+  _sickle(e) {
+    if (e.interfering && !('sickle' in this.appeared)) this.appeared.sickle = this.hour;
+    if (e._burst && !e.interfering) e.interfereT = this._sickleGap();
+    e._burst = e.interfering;
+  }
+
+  // While Cumshas patrols, a d20 at or under its level sends it to a room next
+  // to the player's. It is never told where in it, or that it is right.
+  _roam(dt, p) {
+    this._rollT += dt;
+    if (this._rollT < ROAM_ROLL_SECS) return;
+    this._rollT = 0;
+    const e = this.enemies.enemies.find(isHunter);
+    if (!e || e.sleepT > 0 || e.fleeT > 0 || e.brain.mode !== 'patrol') return;
+    if (!roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) return;
+    const spot = this.nextTo(this.world.roomAt(p.x, p.z), e);
+    if (spot) { e._patrol = spot; e._restT = 0; }
+  }
+
+  // a free spot in one of the rooms beside `room` that this creature can walk to
+  nextTo(room, e) {
+    const doors = LINKS.filter((l) => l[0] === room || l[1] === room).map((l) => (l[0] === room ? l[1] : l[0]));
+    for (let i = doors.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [doors[i], doors[k]] = [doors[k], doors[i]]; }
+    for (const name of doors) {
+      const p = this.world.spawnPoint(name, e.radius);
+      if (p && this.world.pathDistance(e.pos.x, e.pos.z, p.x, p.z, e.radius) < Infinity) return p;
+    }
+    return null;
+  }
+
+  // ---------------------------------------------------------------- the figure
+  // Someone stands at (x, z), looks at the player and is gone again. It cannot
+  // touch anybody.
+  figure(x, z, { fadeIn = 0.5, hold = 1.5, fadeOut = 0.5 } = {}) {
+    const e = this.enemies.spawnType('stalker', x, z);
+    let t = 0;
+    e.behave = (dt, ctx) => {
+      t += dt;
+      const left = fadeIn + hold + fadeOut - t;
+      e.opacity = 0.8 * Math.max(0, Math.min(1, t / fadeIn, left / fadeOut));
+      e.mat.opacity = e.opacity;
+      for (const m of e.faceMats) m.opacity = e.opacity;
+      if (e.hairMat) e.hairMat.opacity = e.opacity;
+      e.group.visible = e.opacity > 0.02;
+      e.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 8);
+      if (left <= 0) e.removeMe = true;
+    };
+    this.appeared.stalker = this.appeared.stalker ?? this.hour;
+    return e;
+  }
+}
