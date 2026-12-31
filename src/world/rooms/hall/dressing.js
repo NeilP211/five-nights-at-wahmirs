@@ -37,7 +37,7 @@ export default {
     { model: 'wooden_candlestick', on: 'commode', at: [-0.2, 0.12] },
     { id: 'stand', model: 'side_table_tall_01', wall: 'e', at: -7.6 },
     { model: 'ceramic_vase_01', on: 'stand' },
-    { kit: 'mirror', wall: 'w', at: -10.45, gap: 0.13, opts: { width: 0.8, height: 1.9, cracked: true, seed: 4 }, tilt: [-4, 0] },
+    { kit: 'wallClock', on: 'wall', wall: 'w', at: -10.9, y: 2.0, hour: 3, minute: 7 },
     // halfway: the console with the lamp still burning on it
     { id: 'console', model: 'classicconsole_01', wall: 'w', at: -13.7 },
     { kit: 'photo', on: 'console', at: [-0.1, -0.02], rot: -14, figure: 'group5', seed: 8, gouged: true },

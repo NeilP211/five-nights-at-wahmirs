@@ -310,8 +310,8 @@ scenario('rooms-a-hall-rhythm', async (t) => {
 // ---------------------------------------------------------------------------
 // B113 for these rooms. The foyer's sheeted settee shows the furniture under
 // the sheet (a back higher than the arms, arms higher than the seat) instead of
-// a draped box; no mirror or glass panel hangs within 2.5 m of a lit fitting,
-// where it turned into a pale glowing panel; every room has its landmark.
+// a draped box; no mirror hangs within 6 m of a lit fitting, where the mirror
+// material turns into a pale glowing panel; every room has its landmark.
 scenario('rooms-a-pieces-read', async (t) => {
   const g = await dressedHouse(t, 46), w = g.world, T = g.THREE;
   const foyer = w.dressing.rooms.foyer.records;
@@ -334,7 +334,7 @@ scenario('rooms-a-pieces-read', async (t) => {
       if (r.kit !== 'mirror' && r.model !== 'ornate_mirror_01') continue;
       mirrors++;
       const near = Math.min(...lamps.map((e) => Math.hypot(e.pos.x - r.x, e.pos.z - r.z)));
-      t.expect(near, `meters from the ${name} mirror to the nearest lit fitting`).toBeGreaterThan(2.5);
+      t.expect(near, `meters from the ${name} mirror to the nearest lit fitting`).toBeGreaterThan(6);
     }
   }
   t.info('mirrors', mirrors);
