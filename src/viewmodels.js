@@ -8,7 +8,7 @@ import { mergeSlots, place } from './world/archkit.js';
 const pi = Math.PI, sides = [-1, 1];
 const origin = () => [0,0,0];
 const steel = 'gunMetal', worn = 'wornMetal', wood = 'wood', dark = 'rubber';
-const blue = 0x46515e, iron = 0x282e36, nickel = 0xb0a899, brass = 0xd29949;
+const blue = 0x50545b, iron = 0x2c2f35, nickel = 0xb0a899, brass = 0xd29949;
 const walnut = 0x894926, black = 0x17191c;
 const meters = v => v.map(n => n * .001);
 const translate = (x,y,z) => new THREE.Matrix4().makeTranslation(...meters([x,y,z]));
@@ -450,12 +450,12 @@ const pulse = (t,a,b,c,d) => ramp(t,a,b)-ramp(t,c,d);
 // radians, offsets are local [x,y,z] translations. Bounds are at rest.
 export function restPose(name) {
   switch (name) {
-    case 'pistol': return pose([.102,-.119,-.176],[.035,.245,-.09]);
-    case 'shotgun': return pose([.154,-.159,-.323],[.046,.135,-.07]);
+    case 'pistol': return pose([.148,-.168,-.295],[.045,.2,-.07]);
+    case 'shotgun': return pose([.172,-.186,-.33],[.05,.13,-.07]);
     case 'axe':
-    case 'fireAxe': return pose([.232,-.356,-.285],[-.56,.87,-.19]);
+    case 'fireAxe': return pose([.29,-.47,-.36],[-.56,.8,-.16]);
     case 'phone': return pose([.315,-.325,-.49],[-.37,-.32,-.14]);
-    case 'flashlight': return pose([-.128,-.125,-.196],[.04,-.335,.18]);
+    case 'flashlight': return pose([-.2,-.19,-.3],[.06,-.3,.18]);
     default: throw new RangeError('Unknown viewmodel ' + name);
   }
 }
@@ -472,7 +472,7 @@ export function pistolFire(t) {
 export function pistolReload(t) {
   const hold=pulse(t,0,.23,.76,1), drop=pulse(t,.16,.4,.49,.68);
   const rack=pulse(t,.7,.81,.81,.9);
-  return pose([-.04*hold,.164*hold-.01*rack,-.094*hold],[.2*hold,.98*hold,-.57*hold],{
+  return pose([-.03*hold,.115*hold-.01*rack,-.06*hold],[.2*hold,.98*hold,-.57*hold],{
     magazine:{offset:times([0,-.117,.0363],drop)},slide:{offset:[0,0,.031*rack]},
     hammer:{angle:1.22*rack},
   });
@@ -525,4 +525,213 @@ export function idleSway(time,moving=false) {
   const step=moving?Math.sin(time*4.7):0, bob=moving?Math.cos(time*9.4):0;
   return pose([.002*Math.sin(time*1.28)+.006*step,.003*Math.sin(time*1.65)-.005*bob,.002*bob],
     [.005*bob,.006*Math.cos(time*1.28),-.012*step]);
+}
+
+// ------------------------------------------------------------- in the game
+// mount(name) builds an item once as meshes to hang on the camera, and set()
+// poses it: the rest pose plus any number of the deltas above.
+
+const BUILD = { pistol, shotgun, axe:fireAxe, phone, flashlight };
+const AMBIENT = .13, SPILL = .7;  // of the lamplight they mirror, in the dark and by the flashlight
+const REPEAT = 3.8, GRAIN = 2.6, CHECKS = 275;   // texture repeats per meter
+
+// A canvas that starts plain and is painted once the photograph is in, so a
+// material has its map (and its shader) from the first frame.
+function painted(size,repeat,url,paint) {
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=size;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  ctx.fillStyle='#ddd';
+  ctx.fillRect(0,0,size,size);
+  const t=new THREE.CanvasTexture(canvas);
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.repeat.setScalar(repeat);
+  t.anisotropy=8;
+  if (url) new THREE.ImageLoader().load(url,img=>{ ctx.drawImage(img,0,0,size,size); paint(ctx,size); t.needsUpdate=true; });
+  else paint(ctx,size);
+  return t;
+}
+
+// What the metal in the player's hands mirrors: a dark room with lamplight along
+// the walls. The night sky the house uses would turn it green.
+function lamplight() {
+  const w=512, h=256, canvas=document.createElement('canvas');
+  canvas.width=w;
+  canvas.height=h;
+  const c=canvas.getContext('2d'), walls=c.createLinearGradient(0,0,0,h);
+  for (const [at,color] of [[0,'#16181d'],[.3,'#3c3833'],[.47,'#a8967f'],[.56,'#6d5a48'],[.75,'#2a201a'],[1,'#120e0c']]) walls.addColorStop(at,color);
+  c.fillStyle=walls;
+  c.fillRect(0,0,w,h);
+  for (let i=0; i<8; i++) {   // uneven: lamps, and the gaps between them
+    const x=(i+.5)*w/8, lit=i%2===0, g=c.createRadialGradient(x,h*.42,0,x,h*.42,lit?26:44);
+    g.addColorStop(0,lit?'rgba(255,238,212,1)':'rgba(8,8,10,.85)');
+    g.addColorStop(1,lit?'rgba(255,214,160,0)':'rgba(8,8,10,0)');
+    c.fillStyle=g;
+    c.fillRect(0,0,w,h);
+  }
+  const t=new THREE.CanvasTexture(canvas);
+  t.colorSpace=THREE.SRGBColorSpace;
+  t.mapping=THREE.EquirectangularReflectionMapping;
+  return t;
+}
+
+// A thing in the hand can be a hand's breadth from a lamp: ease its brightest
+// parts off, so it is lit and never a white hole in the picture.
+function soften(shader) {
+  shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',
+    'outgoingLight /= 1.0 + 0.9 * max( outgoingLight.r, max( outgoingLight.g, outgoingLight.b ) );\n#include <opaque_fragment>');
+}
+
+let finishes;
+function materials() {
+  if (finishes) return finishes;
+  const patina=painted(512,REPEAT,'./textures/metal/rusty_metal_02/rusty_metal_02_diff_1k.jpg',(c,n)=>{
+    const pixels=c.getImageData(0,0,n,n), data=pixels.data;   // wear without the rust's color, which would turn blued steel green
+    for (let i=0; i<data.length; i+=4) data[i]=data[i+1]=data[i+2]=160+.6*data[i];
+    c.putImageData(pixels,0,0);
+  });
+  const relief=new THREE.TextureLoader().load('./textures/metal/rusty_metal_02/rusty_metal_02_nor_gl_1k.jpg');
+  relief.wrapS=relief.wrapT=THREE.RepeatWrapping;
+  relief.repeat.setScalar(REPEAT);
+  // the photographed grain lifted to a pale grey: the vertex colors tint it
+  const grain=painted(1024,GRAIN,'./textures/wood/dark_wood/dark_wood_diff_1k.jpg',(c,n)=>{
+    const pixels=c.getImageData(0,0,n,n), data=pixels.data;
+    for (let i=0; i<data.length; i+=4) data[i]=data[i+1]=data[i+2]=60+1.12*data[i]+.66*data[i+1];
+    c.putImageData(pixels,0,0);
+  });
+  const checks=painted(64,CHECKS,null,(c,n)=>{
+    c.fillStyle='#f9ebd0';
+    c.fillRect(0,0,n,n);
+    c.strokeStyle='#a58a70';
+    c.lineWidth=9;
+    for (let i=-1; i<2; i++) for (const s of sides) {
+      c.beginPath(); c.moveTo(i*n,0); c.lineTo((i+s)*n,n); c.stroke();
+    }
+  });
+  const envMap=lamplight();
+  const standard=opts=>new THREE.MeshStandardMaterial({vertexColors:true,envMap,envMapIntensity:AMBIENT,...opts});
+  const metal=(metalness,roughness,k)=>standard({metalness,roughness,map:patina,normalMap:relief,
+    normalScale:new THREE.Vector2(k,k)});
+  finishes={
+    gunMetal:metal(.8,.4,.28),wornMetal:metal(.8,.36,.18),
+    rubber:metal(.08,.54,.13),blade:metal(.6,.34,.19),
+    grip:standard({map:checks,roughness:.67}),wood:standard({map:grain,roughness:.56}),
+    glassDark:standard({roughness:.3,transparent:true,opacity:.49,depthWrite:false}),
+    emissive:new THREE.MeshBasicMaterial({vertexColors:true}),
+  };
+  for (const m of Object.values(finishes)) if (m.isMeshStandardMaterial) m.onBeforeCompile=soften;
+  return finishes;
+}
+
+// The room gives back some of a flashlight's beam, and that is what shows the
+// player their own hands: k is how much of the beam there is, 0 to 1.
+export function spill(k) {
+  for (const m of Object.values(materials())) if ('envMapIntensity' in m) m.envMapIntensity=AMBIENT+SPILL*k;
+}
+
+// Held things are drawn into the nearest sliver of the depth buffer: they hide
+// each other as usual, but no wall, door or creature can cut into them however
+// close it is.
+const SLIVER = .06;
+export function inFront(mesh) {
+  mesh.onBeforeRender=renderer=>renderer.getContext().depthRange(0,SLIVER);
+  mesh.onAfterRender=renderer=>renderer.getContext().depthRange(0,1);
+  mesh.renderOrder=20;
+  mesh.frustumCulled=false;
+  return mesh;
+}
+
+// own holds materials for slots that are not the kit's (the phone's screen).
+export function mount(name,own={}) {
+  const model=BUILD[name](), rest=restPose(name), mats={...materials(),...own};
+  const root=new THREE.Group(), joints={}, meshes={};
+  function attach(parent,slots,pivot=origin()) {
+    for (const [slot,g] of Object.entries(slots)) {
+      const mesh=inFront(new THREE.Mesh(g,mats[slot]));
+      mesh.position.fromArray(pivot).negate();
+      parent.add(mesh);
+      meshes[slot]??=mesh;
+    }
+  }
+  attach(root,model.slots);
+  for (const [key,{slots,pivot,axis}] of Object.entries(model.parts)) {
+    const joint=new THREE.Group();
+    joint.position.fromArray(pivot);
+    root.add(joint);
+    attach(joint,slots,pivot);
+    joints[key]={joint,pivot,axis:new THREE.Vector3(...axis)};
+  }
+  if (joints.barrels) {   // the shells ride in the barrels
+    const chambers=new THREE.Group();
+    chambers.position.fromArray(joints.barrels.pivot).negate();
+    chambers.add(joints.shellLeft.joint,joints.shellRight.joint);
+    joints.barrels.joint.add(chambers);
+  }
+  function set(...deltas) {
+    const p=[...rest.position], r=[...rest.rotation];
+    for (const d of deltas) for (let i=0; i<3; i++) { p[i]+=d.position[i]; r[i]+=d.rotation[i]; }
+    root.position.fromArray(p);
+    root.rotation.set(...r);
+    for (const [key,{joint,pivot,axis}] of Object.entries(joints)) {
+      const at=[...pivot];
+      let angle=0;
+      for (const d of deltas) {
+        const move=d.parts?.[key];
+        if (!move) continue;
+        if (move.offset) for (let i=0; i<3; i++) at[i]+=move.offset[i];
+        angle+=move.angle??0;
+      }
+      joint.position.fromArray(at);
+      joint.quaternion.setFromAxisAngle(axis,angle);
+    }
+  }
+  set();
+  return {root,meshes,muzzle:model.muzzle,set};
+}
+
+// A spent pistol case, long axis along Z.
+export function spentCase() {
+  const {wornMetal:g}=turn(worn,brass,0,0,[[-10,0],[-10,5],[8,5],[9,4.4],[9,0]],8);
+  return inFront(new THREE.Mesh(g,materials().wornMetal));
+}
+
+// The burst at a muzzle: two crossed sheets along the barrel and one across it,
+// additive, so it lights nothing and needs no light of its own.
+export function muzzleFlash() {
+  const n=128, canvas=document.createElement('canvas');
+  canvas.width=canvas.height=n;
+  const c=canvas.getContext('2d'), rand=random(7);
+  c.translate(n/2,n/2);
+  c.globalCompositeOperation='lighter';
+  function glow(r,stops) {
+    const g=c.createRadialGradient(0,0,0,0,0,r);
+    stops.forEach(([at,color])=>g.addColorStop(at,color));
+    c.fillStyle=g;
+  }
+  glow(n*.3,[[0,'rgba(255,240,205,1)'],[.35,'rgba(255,190,95,.6)'],[1,'rgba(255,90,20,0)']]);
+  c.fillRect(-n/2,-n/2,n,n);
+  for (let i=0; i<9; i++) {   // ragged tongues, no two the same
+    const a=i/9*2*pi+rand()*.5, long=n*(.26+.23*rand()), wide=.09+.13*rand();
+    glow(long,[[0,'rgba(255,225,165,.9)'],[.5,'rgba(255,150,55,.45)'],[1,'rgba(255,80,10,0)']]);
+    c.beginPath();
+    c.moveTo(0,0);
+    c.quadraticCurveTo(Math.cos(a-wide)*long*.6,Math.sin(a-wide)*long*.6,Math.cos(a)*long,Math.sin(a)*long);
+    c.quadraticCurveTo(Math.cos(a+wide)*long*.6,Math.sin(a+wide)*long*.6,0,0);
+    c.fill();
+  }
+  const map=new THREE.CanvasTexture(canvas);
+  map.colorSpace=THREE.SRGBColorSpace;
+  const material=new THREE.MeshBasicMaterial({map,color:new THREE.Color(5,4.2,3.2),transparent:true,
+    blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide,fog:false});
+  const across=new THREE.PlaneGeometry(.15,.15), along=new THREE.PlaneGeometry(.24,.1);
+  const group=new THREE.Group();
+  group.add(inFront(new THREE.Mesh(across,material)));
+  for (let i=0; i<2; i++) {
+    const sheet=inFront(new THREE.Mesh(along,material));
+    sheet.rotation.set(i*pi/2,pi/2,0,'ZYX');
+    sheet.position.z=-.07;
+    group.add(sheet);
+  }
+  return group;
 }
