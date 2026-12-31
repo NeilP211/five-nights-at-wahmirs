@@ -14,8 +14,8 @@
 //
 // The pieces (master bedroom, parlor, study, nursery):
 //   bedPosts   the four posts and top rails of a tester bed; opts { width, length, height }
-//   throwOver  a blanket thrown over something; points as for dustSheetOver,
-//              cloth: 'velvet' | 'fabric' | 'shroud'
+//   throwOver  a blanket lying over something; points: [[x, y, z]] it rests on,
+//              size: [w, d], center: [x, z], low, cloth: 'velvet' | 'fabric' | 'shroud'
 //   globe      a library globe on a turned stand; opts { seed }
 //   toyBlocks  a child's wooden blocks, tumbled; opts { count, radius, seed }
 //   mobile     a nursery mobile, origin at the ceiling hook; opts { drop, seed }
@@ -66,8 +66,44 @@ function bedPosts(item) {
 }
 
 // ---------------------------------------------------------------- throwOver
+// A blanket lying over whatever holds it up. points are [x, y, z] it rests on
+// (the top of a chair back, the edge of a seat); between them it sags, past
+// them it falls away, and it never hangs lower than `low`. size is the cloth's
+// [width, depth] and center where its middle lies; unlike a dust sheet it has
+// no skirt to the floor, so it can lie on a settee that stands against a wall.
 function throwOver(item) {
-  return { slots: soft.dustSheetOver(item.points, item.opts || {}), use: { fabric: item.cloth || 'velvet' }, cast: true };
+  const pts = item.points, low = item.low != null ? item.low : 0.02;
+  const xs = pts.map((p) => p[0]), zs = pts.map((p) => p[2]);
+  const [cx, cz] = item.center || [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...zs) + Math.max(...zs)) / 2];
+  const [w, d] = item.size || [Math.max(...xs) - Math.min(...xs) + 0.3, Math.max(...zs) - Math.min(...zs) + 0.3];
+  const rand = random((item.opts && item.opts.seed) || 1), p1 = rand() * 6, p2 = rand() * 6;
+  const fall = 1.15;                              // how steeply it drops away from a support
+  const height = (x, z) => {
+    let h = low;
+    for (const [a, b, c] of pts) h = Math.max(h, b - fall * Math.hypot(x - a, z - c));
+    for (let i = 0; i < pts.length; i++) for (let j = i + 1; j < pts.length; j++) {
+      const [a, b, c] = pts[i], [u, v, q] = pts[j];
+      const dx = u - a, dz = q - c, span = Math.hypot(dx, dz);
+      if (span < 0.001) continue;
+      const t = Math.max(0, Math.min(1, ((x - a) * dx + (z - c) * dz) / (span * span)));
+      h = Math.max(h, b + (v - b) * t - 0.05 * span * Math.sin(PI * t) - fall * Math.hypot(x - a - t * dx, z - c - t * dz));
+    }
+    return h;
+  };
+  const n = 18, m = 16;
+  const g = new THREE.PlaneGeometry(w, d, n, m).rotateX(-PI / 2);
+  const pos = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < pos.count; i++) {
+    const ex = pos.getX(i) / (w / 2), ez = pos.getZ(i) / (d / 2);
+    // a ragged, slightly drawn-in edge
+    const pull = 1 - 0.05 * Math.max(Math.abs(ex), Math.abs(ez)) ** 2 * (1 + Math.sin(ex * 5 + p1) * Math.cos(ez * 6 + p2));
+    const x = cx + pos.getX(i) * pull, z = cz + pos.getZ(i) * pull;
+    const wrinkle = 0.008 * Math.sin(x * 19 + p1 + z * 7) * Math.cos(z * 17 + p2) + 0.005 * Math.sin((x - z) * 31 + p2);
+    pos.setXYZ(i, x, height(x, z) + 0.012 + wrinkle, z);
+    uv.setXY(i, x, z);
+  }
+  g.computeVertexNormals();
+  return { slots: { fabric: g }, use: { fabric: item.cloth || 'velvet' }, cast: true };
 }
 
 // ---------------------------------------------------------------- globe
@@ -105,7 +141,7 @@ function globe(item) {
 // ---------------------------------------------------------------- toyBlocks
 function toyBlocks(item) {
   const { count = 9, radius = 0.4, seed = 5 } = item.opts || {};
-  const rand = random(seed), size = 0.058;
+  const rand = random(seed), size = 0.075;
   const paint = [0xff8a76, 0x8fb4d8, 0xe6c66a, 0x9cc79a, 0xe9e2cf, 0xd99a5c];
   const parts = [];
   for (let i = 0; i < count; i++) {
@@ -121,22 +157,22 @@ function toyBlocks(item) {
 // ---------------------------------------------------------------- mobile
 function mobile(item) {
   const { drop = 1.25, seed = 2 } = item.opts || {};
-  const rand = random(seed), wire = 0x6a6258, arm = 0.26;
+  const rand = random(seed), wire = 0x6a6258, arm = 0.36;
   const iron = [rod(0.004, [0, 0, 0], [0, -drop, 0], wire, 5)];
   const shapes = [];
   const pale = [0xe9e2cf, 0xb9c9d8, 0xe6d6a0, 0xd8b0a6];
   let k = 0;
   for (const yaw of [0.3, 0.3 + PI / 2]) {
     const dx = Math.cos(yaw) * arm, dz = Math.sin(yaw) * arm, sag = 0.03;
-    iron.push(rod(0.004, [-dx, -drop - sag, -dz], [dx, -drop + sag, dz], wire, 5));
+    iron.push(rod(0.006, [-dx, -drop - sag, -dz], [dx, -drop + sag, dz], wire, 5));
     for (const s of [-1, 1]) {
       const x = s * dx, z = s * dz, top = -drop + s * sag, len = 0.16 + rand() * 0.16;
       iron.push(rod(0.002, [x, top, z], [x, top - len, z], wire, 4));
       const turn = rand() * PI;
       let g;
-      if (k % 2) g = new THREE.TorusGeometry(0.045, 0.012, 5, 12, PI * 1.15).rotateZ(1.2);          // a moon
-      else g = new THREE.OctahedronGeometry(0.05).scale(1, 1, 0.3);                                 // a star
-      shapes.push(tinted(g.rotateY(turn).translate(x, top - len - 0.045, z), pale[k % pale.length]));
+      if (k % 2) g = new THREE.TorusGeometry(0.07, 0.018, 5, 12, PI * 1.15).rotateZ(1.2);          // a moon
+      else g = new THREE.OctahedronGeometry(0.08).scale(1, 1, 0.3);                                 // a star
+      shapes.push(tinted(g.rotateY(turn).translate(x, top - len - 0.07, z), pale[k % pale.length]));
       k++;
     }
   }

@@ -13,8 +13,8 @@ export default {
     // ---- the bed, its posts and hangings, the tables either side
     { kit: 'rug', at: [-7.26, -22.55], opts: { width: 3.0, length: 3.1, rumple: 0.4, seed: 8 }, rug: { palette: 'blue', seed: 14, decay: 0.75 } },
     { id: 'bed', model: 'gothicbed_01', wall: 'n', at: -7.3, scale: 1.15, gap: 0.14 },
-    { kit: 'bedPosts', with: 'bed', at: [-7.26, -24.52], opts: { width: 1.86, length: 2.4, height: 2.28 } },
-    { kit: 'bedCanopy', with: 'bed', at: [-7.26, -24.52], opts: { width: 1.86, length: 2.4, height: 2.28, seed: 6 } },
+    { kit: 'bedPosts', with: 'bed', at: [-7.26, -24.5], opts: { width: 1.86, length: 2.28, height: 2.28 } },
+    { kit: 'bedCanopy', with: 'bed', at: [-7.26, -24.5], opts: { width: 1.86, length: 2.28, height: 2.28, seed: 6 } },
     { hide: 'bed', at: [-7.26, -24.5], enter: [-7.26, -22.45], yaw: 0 },
     { id: 'ns1', model: 'classicnightstand_01', wall: 'n', at: -8.72 },
     { note: 'master', on: 'ns1', at: [0.13, 0.07], rot: 15 },
@@ -22,7 +22,7 @@ export default {
     { pickup: 'pills', on: 'ns2', at: [0.1, 0.05] },
     { kit: 'photo', on: 'ns2', at: [-0.12, -0.08], rot: 20, figure: 'group5', seed: 12, gouged: true },
     { kit: 'candle', on: 'ns2', at: [0.17, -0.12], opts: { height: 0.05, seed: 5 } },
-    { kit: 'cobwebStrands', at: [0, 0], from: [-8.19, 2.3, -23.34], to: [-6.33, 2.22, -23.3], count: 5, seed: 5 },
+    { kit: 'cobwebStrands', at: [0, 0], from: [-8.19, 2.3, -23.36], to: [-6.33, 2.22, -23.36], count: 5, seed: 5 },
 
     // ---- the north window: the form that stands in it, the chair and the cradle in its light
     { model: 'hero_dress_form', at: [-10.35, -24.8], rot: 12, byWindow: true },
@@ -53,7 +53,8 @@ export default {
 
     // ---- the corner by the armoire: a chair to read in
     { kit: 'rug', at: [-3.75, -18.95], rot: 8, opts: { width: 2.3, length: 2.6, rumple: 0.5, seed: 21 }, rug: { palette: 'red', seed: 5, decay: 0.8 } },
-    { model: 'armchair_01', at: [-2.95, -18.4], face: 'w', rot: -32 },
+    { id: 'chair', model: 'armchair_01', at: [-2.95, -18.4], face: 'w', rot: -32 },
+    { kit: 'throwOver', with: 'chair', at: [-2.95, -18.4], face: 'w', rot: -32, cloth: 'velvet', points: [[-0.3, 1.07, -0.3], [0.3, 1.07, -0.3], [-0.3, 0.5, 0.1], [0.3, 0.5, 0.1]], size: [0.8, 0.86], center: [0, -0.08], low: 0.42, opts: { seed: 2 } },
     { model: 'ottoman_01', at: [-3.7, -19.45], rot: 24 },
     { id: 'tea', model: 'round_wooden_table_02', at: [-4.25, -18.1] },
     { model: 'binder_notebook', on: 'tea', at: [-0.12, 0.08], rot: 35 },
@@ -68,8 +69,9 @@ export default {
 
     // ---- the middle of the floor: they were packing
     { model: 'vintage_suitcase', at: [-9.3, -20.35], rot: 32 },
+    { model: 'greenchair_01', at: [-8.3, -21.3], face: 'w', rot: 34 },
     { id: 'trunk', model: 'treasure_chest', at: [-10.75, -21.1], rot: -18 },
-    { kit: 'throwOver', with: 'trunk', at: [-10.75, -21.1], rot: -18, cloth: 'velvet', points: [[-0.42, 0.64, -0.2], [0.1, 0.64, -0.22], [-0.4, 0.64, 0.22], [0.1, 0.63, 0.24]], opts: { seed: 9, drape: 0.22 } },
+    { kit: 'throwOver', with: 'trunk', at: [-10.75, -21.1], rot: -18, cloth: 'velvet', points: [[-0.44, 0.63, -0.22], [0.1, 0.63, -0.22], [-0.44, 0.63, 0.22], [0.1, 0.63, 0.22]], size: [0.95, 1.0], center: [-0.25, 0.14], low: 0.02, opts: { seed: 9 } },
     { kit: 'papers', at: [-9.2, -21.5], letters: true, opts: { count: 6, radius: 0.7, seed: 11 } },
     { kit: 'books', at: [-8.6, -19.9], rot: 50, opts: { count: 4, seed: 9 } },
 
