@@ -231,7 +231,7 @@ export class Player {
         } else {
           this.world.toggleDoor(d);   // a locked door only rattles in its frame
           this.audio && this.audio.door(false, 'locked');
-          this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? `Locked. It needs the ${ITEM_NAMES[d.lockedBy] || 'right key'}.` : d.sealed ? 'Nailed shut. It will not open.' : 'It will not open.'));
+          this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? `Locked. It needs the ${ITEM_NAMES[d.lockedBy] || 'right key'}.` : d.sealed ? 'Nailed shut. It will not open.' : 'It will not open.'), undefined, { answer: true });
         }
       } else {
         const opening = d.closed;   // E shuts an open door again
@@ -250,7 +250,7 @@ export class Player {
       } else {
         this.world.toggleDoor(d);   // the bars shake in their chain
         this.audio && this.audio.door(false, 'locked');
-        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? 'The key turns, but the gate holds. It gives at five.' : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.');
+        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? 'The key turns, but the gate holds. It gives at five.' : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.', undefined, { answer: true });
       }
     } else if (it.type === 'hide') {
       this._enterHide(it.spot);
@@ -291,7 +291,7 @@ export class Player {
     this._lightWas = this.state.flashlightOn;
     this.state.flashlightOn = false;
     const { low } = this.hiding.place;
-    this.hud && this.hud.message(low ? 'You slide underneath. Hold your breath.' : 'You pull the doors to. A crack of the room is left.');
+    this.hud && this.hud.message(low ? 'You slide underneath. Hold your breath.' : 'You pull the doors to. A crack of the room is left.', undefined, { answer: true });
     if (!this.audio) return;
     if (low) this.audio.footstep('wood', 0.5); else this.audio.door(false);
     this.audio.muffle(low ? 0.55 : 1);
