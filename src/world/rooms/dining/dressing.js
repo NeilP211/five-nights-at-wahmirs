@@ -26,10 +26,10 @@ export default {
     { note: 'dining', on: 'table', at: [1.16, 0.46], rot: 70 },
 
     // ---- down the middle of the cloth
-    { kit: 'diningPlatter', on: 'table', at: [-0.05, -0.02], rot: 12, opts: { seed: 3 } },
+    { kit: 'diningPlatter', on: 'table', at: [-0.15, -0.02], rot: 12, opts: { seed: 3 } },
     { model: 'brass_candleholders', pick: 'brass_candleholder_03', on: 'table', at: [-0.62, 0.0], scale: 0.6 },
     { kit: 'gummyJar', on: 'table', at: [0.3, 0.2], rot: 140, opts: { fill: 0.45, open: true, seed: 9 } },
-    { model: 'wine_bottles_01', pick: 'wine_bottles_01_bordeaux', on: 'table', at: [0.34, -0.14] },
+    { model: 'wine_bottles_01', pick: 'wine_bottles_01_bordeaux', on: 'table', at: [0.5, -0.27] },
     { model: 'wine_bottles_01', pick: 'wine_bottles_01_champagne', on: 'table', at: [-0.38, 0.2], tilt: [90, 0], rot: 70, lift: 0.045 },
     { model: 'tea_set_01', on: 'table', at: [1.3, -0.02], rot: 82, scale: 0.85 },
     { model: 'street_rat', on: 'table', at: [-1.1, 0.33], rot: 250 },
@@ -41,7 +41,7 @@ export default {
     { kit: 'coalScuttle', at: [-6.45, -1.6], rot: -30 },
     { kit: 'portrait', on: 'wall', wall: 's', at: -10.75, y: 1.98, width: 0.9, figure: 'man', gouged: true, seed: 14, style: 'gilt', askew: -0.03 },
     { kit: 'portrait', on: 'wall', wall: 's', at: -5.25, y: 1.98, width: 0.9, figure: 'woman', gouged: true, seed: 22, style: 'gilt', askew: 0.05 },
-    { kit: 'dustSheetOver', at: [-12.7, -2.15], rot: 205, points: [[-0.36, 1.08, -0.34], [0.36, 1.08, -0.34], [-0.4, 0.64, 0.3], [0.4, 0.64, 0.3], [0, 0.46, 0.38]], opts: { seed: 9 }, collide: [0.95, 0.95] },
+    { kit: 'dustSheetOver', at: [-12.6, -2.1], rot: 205, points: [[-0.36, 1.08, -0.34], [0.36, 1.08, -0.34], [-0.4, 0.64, 0.3], [0.4, 0.64, 0.3], [0, 0.46, 0.38]], opts: { seed: 9, drape: 0.12 }, collide: [0.95, 0.95] },
 
     // ---- west wall: the pier table and its glass between the windows
     { id: 'pier', model: 'classicconsole_01', wall: 'w', at: -5.35 },

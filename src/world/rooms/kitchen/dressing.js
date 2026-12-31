@@ -31,7 +31,7 @@ export default {
     { kit: 'sheetedBody', at: [-5.3, -14.3], rot: 20, seed: 5, when: 'unchanged', expose: 'kitchenBody' },
     { kit: 'stain', kind: 'water', at: [-5.75, -13.95], size: [2.7, 2.3], seed: 13, tint: 0x8a1410, opacity: 0.9 },
     { pickup: 'ammo', amount: 6, at: [-6.55, -13.55], rot: 80 },
-    { kit: 'stain', kind: 'drag', at: [-6.7, -15.5], rot: 50, size: [1.2, 3.0], seed: 99, tint: 0xa01810, opacity: 0.95, when: 'changed' },
+    { kit: 'stain', kind: 'drag', at: [-6.7, -15.3], rot: 48, size: [1.2, 2.7], seed: 99, tint: 0xa01810, opacity: 0.95, when: 'changed' },
 
     // ---- the long table in the west half, under the pot rack
     { id: 'worktable', model: 'painted_wooden_table', at: [-10.6, -13.3], scale: 0.9 },
@@ -64,6 +64,7 @@ export default {
     { model: 'painted_wooden_cabinet_02', wall: 's', at: -13.2, scale: 0.85 },
     { id: 'cupboard', model: 'painted_wooden_cabinet', wall: 's', at: -11.0 },
     { model: 'wooden_bowl_01', on: 'cupboard', at: [0.3, 0.02] },
+    { model: 'brass_pot_01', on: 'cupboard', at: [0.0, 0.05], scale: 0.9 },
     { kit: 'candle', on: 'cupboard', at: [-0.3, -0.05], opts: { height: 0.06, seed: 4 } },
     { id: 'shelf', kit: 'kitchenShelf', on: 'wall', wall: 's', at: -11.0, y: 1.82, opts: { width: 2.0 } },
     { model: 'brass_pot_01', on: 'shelf', at: [-0.75, 0.17], scale: 0.8 },
@@ -76,7 +77,8 @@ export default {
     // ---- north wall, west of the door: stores
     { model: 'wine_barrel_01', wall: 'n', at: -13.25 },
     { model: 'wine_barrel_01', at: [-12.3, -16.35], rot: 25 },
-    { model: 'wooden_crate_01', wall: 'n', at: -10.9, rot: 6 },
+    { id: 'cratetop', model: 'wooden_crate_01', wall: 'n', at: -10.9, rot: 6 },
+    { model: 'ceramic_pot', on: 'cratetop', at: [0.1, 0], rot: 40 },
     { model: 'wooden_bucket_02', at: [-9.8, -16.35], collide: false },
     { kit: 'kitchenStrings', on: 'wall', wall: 'n', at: -11.9, y: 2.25, opts: { width: 2.4, seed: 6 } },
 
@@ -85,6 +87,7 @@ export default {
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 'n', at: -11.6, y: 1.5, size: [2.0, 2.4], seed: 6, opacity: 0.6 },
     { kit: 'stain', kind: 'water', on: 'ceiling', at: [-7.0, -11.6], drop: 0.004, size: [2.4, 2.0], seed: 15, opacity: 0.7 },
     { model: 'street_rat', at: [-3.0, -16.3], rot: 300 },
+    { model: 'street_rat', at: [-5.15, -15.6], rot: 200 },
     { kit: 'cobweb', corner: 'nw', opts: { size: 1.0, seed: 21 } },
     { kit: 'cobweb', corner: 'ne', opts: { size: 0.9, seed: 22 } },
     { kit: 'cobweb', corner: 'sw', opts: { size: 0.8, seed: 23 } },

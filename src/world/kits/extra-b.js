@@ -118,7 +118,7 @@ const at = (x, y, z, ry = 0, rx = 0, rz = 0) => new THREE.Matrix4().makeRotation
 
 // ---------------------------------------------------------------- dining room
 const SWEETS = [0xff142c, 0xff8607, 0xffed12, 0x44f833, 0x07d6ff, 0xff28a6];
-const CHINA = 0xcfc8b4, GILT = 0xa8853c, SILVER = 0xc9c6bc;
+const CHINA = 0xcfc8b4, GILT = 0xa8853c, SILVER = 0x9f9c92;
 const PLATE = { silver: 'brass' };      // the white metal of the keys, coloured by its vertices
 
 function gummy(b, x, y, z, color, rand) {
@@ -354,9 +354,9 @@ function bathFuseBox(item) {
   for (const s of [-1, 1]) {
     b.box('metal', 0.03, 0.05, 0.05, sx + s * 0.06, 0.24, 0.09);
     b.box('metal', 0.03, 0.05, 0.05, sx + s * 0.06, -0.04, 0.09);
-    b.group(at(sx + s * 0.06, -0.04, 0.1, 0, -1.15), () => b.box('metal', 0.008, 0.3, 0.03, 0, 0.15, 0));
+    b.group(at(sx + s * 0.06, -0.04, 0.1, 0, 1.15), () => b.box('metal', 0.008, 0.3, 0.03, 0, 0.15, 0));
   }
-  b.group(at(sx, -0.04, 0.1, 0, -1.15), () => {
+  b.group(at(sx, -0.04, 0.1, 0, 1.15), () => {
     b.box('trimWood', 0.16, 0.03, 0.03, 0, 0.3, 0, 0x3a2a22);
     b.tube('trimWood', [[0, 0.3, 0], [0, 0.4, 0]], 0.016, 0x3a2a22, 8, false);
   });
@@ -369,23 +369,23 @@ function bathFuseBox(item) {
 }
 
 function bathRadiator(item) {
-  const o = item.opts || {}, b = new Bench(), n = o.sections || 10, pitch = 0.062, PAINT = 0x8f8b7c;
-  const w = n * pitch;
+  const o = item.opts || {}, b = new Bench(), n = o.sections || 14, pitch = 0.07, PAINT = 0x8f8b7c;
+  const w = n * pitch, h = o.height || 0.86, foot = 0.1;
   for (let i = 0; i < n; i++) {
     const x = -w / 2 + pitch * (i + 0.5);
-    for (const z of [-0.045, 0.045]) b.drum('enamel', 0.024, 0.024, 0.58, x, 0.12, z, PAINT, 8);
-    for (const y of [0.13, 0.69]) b.group(at(x, y, 0, 0, PI / 2), () => b.drum('enamel', 0.034, 0.034, 0.15, 0, -0.075, 0, PAINT, 8));
-    b.box('enamel', 0.012, 0.5, 0.06, x, 0.41, 0, PAINT);
+    for (const z of [-0.055, 0.055]) b.drum('enamel', 0.027, 0.027, h - foot - 0.08, x, foot + 0.04, z, PAINT, 8);
+    for (const y of [foot + 0.045, h - 0.045]) b.group(at(x, y, 0, 0, PI / 2), () => b.drum('enamel', 0.04, 0.04, 0.19, 0, -0.095, 0, PAINT, 8));
+    b.box('enamel', 0.014, h - foot - 0.16, 0.07, x, (h + foot) / 2, 0, PAINT);
   }
   for (const s of [-1, 1]) {
     const x = s * (w / 2 - pitch / 2);
-    for (const z of [-0.045, 0.045]) b.drum('enamel', 0.03, 0.022, 0.12, x, 0, z, PAINT, 8);
+    for (const z of [-0.055, 0.055]) b.drum('enamel', 0.034, 0.024, foot + 0.02, x, 0, z, PAINT, 8);
   }
   // the valve and its pipe down into the floor, the return pipe at the other end
-  b.tube('rust', [[w / 2, 0.13, 0], [w / 2 + 0.1, 0.13, 0], [w / 2 + 0.1, 0, 0]], 0.017, null, 7, false);
-  b.drum('metal', 0.024, 0.02, 0.05, w / 2 + 0.1, 0.13, 0, null, 8);
-  b.drum('trimWood', 0.03, 0.03, 0.02, w / 2 + 0.1, 0.18, 0, 0x2a2420, 8);
-  b.tube('rust', [[-w / 2, 0.69, 0], [-w / 2 - 0.08, 0.69, 0], [-w / 2 - 0.08, 0, 0]], 0.017, null, 7, false);
+  b.tube('rust', [[w / 2, foot + 0.045, 0], [w / 2 + 0.1, foot + 0.045, 0], [w / 2 + 0.1, 0, 0]], 0.018, null, 7, false);
+  b.drum('metal', 0.026, 0.022, 0.05, w / 2 + 0.1, foot + 0.045, 0, null, 8);
+  b.drum('trimWood', 0.032, 0.032, 0.02, w / 2 + 0.1, foot + 0.095, 0, 0x2a2420, 8);
+  b.tube('rust', [[-w / 2, h - 0.045, 0], [-w / 2 - 0.08, h - 0.045, 0], [-w / 2 - 0.08, 0, 0]], 0.018, null, 7, false);
   return { slots: b.slots(), cast: true };
 }
 
