@@ -41,11 +41,11 @@ class Bot {
   }
   face(x, z) { this.g.camera.rotation.set(0, Math.atan2(this.pos.x - x, this.pos.z - z), 0, 'YXZ'); }
   // the night is over for this player: caught, a card, or another night
-  over(n) { return this.st.dead || this.st.won || this.st.night !== n || this.g.night.transitioning; }
+  over(n) { return this.st.dead || this.st.caught || this.st.won || this.st.night !== n || this.g.night.transitioning; }
 
   tick() {
     this.g.sim.step(DT);
-    if (this.st.dead) this.hold();
+    if (this.st.dead || this.st.caught) this.hold();
   }
 
   dist(e) { return Math.hypot(e.pos.x - this.pos.x, e.pos.z - this.pos.z); }
@@ -179,7 +179,8 @@ class Bot {
       const text = $('objectiveText').textContent, step = NIGHTS[n].errand.find((s) => s.line === text);
       if (!step) { this.t.fail(`night ${n}: the objective reads "${text}"`); return; }
       if (step.id === 'phone') { if (!g.phone.up) this.t.pressKey('Tab'); for (let k = 0; k < 24; k++) this.tick(); }
-      else if (step.id === 'ward') this.rest(2, true);
+      else if (step.id === 'ward') this.rest(2, { ward: true });
+      else if (step.id === 'reboot') this.rest(2, { reboot: true });
       else if (step.id === 'wait') return;
       else if (step.id === 'descend') { const { target } = resolveTarget(g.world, 'stair'); this.goTo(n, target.x, target.z, { secs: 20 }); }
       else {
@@ -192,10 +193,11 @@ class Bot {
     }
   }
 
-  // stand still (and answer what comes)
-  rest(secs, ward = false) {
+  // stand still (and answer what comes, with a ward or a reboot in `asked`
+  // because the errand asks for it, whatever the style)
+  rest(secs, asked = {}) {
     const n = this.st.night, style = this.style;
-    if (ward) this.style = { ...style, ward: true };   // Night 1 asks for one, and says how
+    this.style = { ...style, ...asked };
     for (let s = 0; s < secs && !this.over(n); s += DT) { if (this.react()) continue; this.hold(); this.tick(); }
     this.style = style;
   }
@@ -254,7 +256,7 @@ class Bot {
     const spend = () => (this.style.after === 'hide' ? this.hide(n, until) : this.loiter(n, until));
     if (n === 5) { this.waitForFive(until); this.errand(n); } else spend();
     this.hold();
-    const how = this.st.won ? 'won' : this.st.dead ? 'caught' : g.night.ending;
+    const how = this.st.won ? 'won' : this.st.dead || this.st.caught ? 'caught' : g.night.ending;
     this.last = { how, where: g.world.roomAt(this.pos.x, this.pos.z), note: this.doing, secs: +(g.sim.time - t0).toFixed(1), errandHour: doneAt === null ? null : +doneAt.toFixed(1), appeared: { ...g.enemies.director.appeared }, health: Math.round(this.st.health) };
     if (how === 'caught') { this.catches++; this.last.by = null; }
     return how;
@@ -271,12 +273,28 @@ class Bot {
 
   // the death card, then RETRY NIGHT
   retry() {
-    this.tick();
+    toDeathCard(this.t);
     const by = $('cardTitle').textContent, b = cardButton('retry night');
     if (!b) { this.t.fail('no RETRY NIGHT on the death card'); return by; }
     b.click();
     return by;
   }
+}
+
+// the catch scene plays first, where there is one
+function toDeathCard(t) {
+  for (let i = 0; i < 6 / DT && t.game().hud.cardKind() !== 'death'; i++) t.step(DT, DT);
+}
+
+// what the house does to the player in the middle of the very next frame
+function struckNextFrame(g) {
+  const update = g.enemies.update;
+  g.enemies.update = (dt, ctx) => {
+    g.enemies.update = update;
+    update.call(g.enemies, dt, ctx);
+    g.player.godMode = false; g.player.invuln = 0;
+    g.player.takeDamage(1000, g.camera.position);
+  };
 }
 
 const minutes = (secs) => +(secs / 60).toFixed(1);
@@ -499,7 +517,15 @@ scenario('nights-no-dead-ends', (t) => {
   startAt(g, 2); card();
   at('pickup:studyKey');
   t.expect(st.items.studyKey, 'the study key on Night 2').toBe(true);
-  t.expect($('objectiveText').textContent, 'the objective with the key in hand').toBe('Survive until 6 AM');
+  t.expect($('objectiveText').textContent, 'the objective with the key in hand').toBe(NIGHTS[2].errand[1].line);
+  t.expect(g.night.errandDone(), 'Night 2 is done with the key alone').toBe(false);
+  // the reboot counts only with static to clear, and a retry takes it back
+  const reboot = () => { if (!g.phone.up) t.pressKey('Tab'); t.step(1, DT); t.pressKey('KeyR'); t.step(3.5, DT); if (g.phone.up) t.pressKey('Tab'); t.step(DT, DT); };
+  const static_ = () => { g.enemies.enemies.find((e) => e.type === 'sickle').interfereT = 0; t.step(2, DT); };
+  reboot();
+  t.expect(g.night.errandDone(), 'R with nothing to clear is the errand').toBe(false);
+  static_(); reboot();
+  t.expect($('objectiveText').textContent, 'the objective after the reboot').toBe('Survive until 6 AM');
   at('door:study');
   t.expect(door('study').locked && /not tonight/i.test(says()), `the study on Night 2 is locked and says so ("${says()}")`).toBe(true);
   g.flow.retry(); card();
@@ -507,11 +533,13 @@ scenario('nights-no-dead-ends', (t) => {
 
   // dawn at the moment a note is open, and a death on the stroke of six
   at('pickup:studyKey');
-  g.night.clock.skipTo(5.999);
+  g.night.clock.skipTo(5.9999);
   g.story.showNote('intro'); t.step(3, DT);
   t.expect(g.night.transitioning || g.hud.cardUp(), 'dawn waits for the open note').toBe(false);
   t.pressKey('KeyE');
-  st.dead = true; t.step(1, DT);
+  struckNextFrame(g); t.step(DT, DT);
+  t.expect(g.night.clock.done, 'six struck in the frame of the blow').toBe(true);
+  toDeathCard(t);
   t.expect(g.hud.cardKind(), 'caught on the stroke of six').toBe('death');
   t.expect(g.night.transitioning, 'the night does not end under the death card').toBe(false);
   cardButton('retry night').click(); card();
@@ -519,7 +547,9 @@ scenario('nights-no-dead-ends', (t) => {
   t.expect(st.items.studyKey, 'the key after it').toBe(false);
 
   // RESTART NIGHT under the dawn card plays the same night again, whole
-  at('pickup:studyKey');
+  g.player.godMode = true;
+  t.expect(g.night.errandDone() || g.night.tonight.rebooted, 'the reboot of the last try still counts').toBe(false);
+  at('pickup:studyKey'); static_(); reboot();
   g.night.clock.skipTo(5.99); t.step(2, DT);
   t.expect(g.hud.cardKind(), 'the card at six').toBe('dawn');
   g.flow.pause(); t.step(1, DT);
@@ -543,7 +573,9 @@ scenario('nights-no-dead-ends', (t) => {
   // Night 4: the gate takes the key and holds
   startAt(g, 4); card();
   t.expect(g.night.errandDone(), 'Night 4 starts undone').toBe(false);
-  at('gate:'); t.expect(gate.locked && g.night.errandDone(), 'trying the gate on Night 4 is the errand, and it holds').toBe(true);
+  at('gate:'); t.expect(gate.locked && !g.night.errandDone(), 'the gate on Night 4 holds, and the letter is still to be read').toBe(true);
+  t.expect($('objectiveText').textContent, 'the objective with the gate tried first').toBe(NIGHTS[4].errand[0].line);
+  at('note:study'); t.expect(g.night.errandDone(), 'and with the letter read it is done').toBe(true);
 
   // Night 5: not before five, then at once; at six with the player on the stairs the way down stays open
   startAt(g, 5); card();
@@ -554,18 +586,94 @@ scenario('nights-no-dead-ends', (t) => {
   at('gate:'); t.expect(gate.locked, 'the gate after five is locked').toBe(false);
   t.place(7.9, 3.5, -Math.PI / 2);
   g.night.clock.skipTo(6); t.step(1, DT);
-  t.expect(g.night.transitioning, 'six strikes with the player on the landing: the house keeps them').toBe(false);
+  t.expect(g.night.transitioning, 'six strikes with the player on the landing: the house keeps them at once').toBe(false);
   t.keyDown('KeyW'); t.step(8, DT); t.keyUp('KeyW');
   t.expect(st.won, 'the walk down still wins').toBe(true);
 
-  // and Night 5 slept through is played again
+  // but only for a moment: nobody waits on the landing for ever
   cardButton('play again').click();
   startAt(g, 5); card();
+  g.night.clock.skipTo(5); t.step(DT, DT); at('gate:');
+  t.place(7.9, 3.5, -Math.PI / 2);
+  g.night.clock.skipTo(6); t.step(9, DT);
+  t.expect($('cardTitle').textContent, 'nine seconds past six on the landing').toBe('The house keeps you');
+  t.step(6, DT); card();
+
+  // struck down in the very frame that reaches the bottom: a death, and only that
+  g.night.clock.skipTo(5); t.step(DT, DT); at('gate:');
+  const { aabb } = w.triggers.find((x) => x.kind === 'descend');
+  t.place((aabb.minX + aabb.maxX) / 2, (aabb.minZ + aabb.maxZ) / 2, -Math.PI / 2);
+  struckNextFrame(g); t.step(DT, DT);
+  t.expect(st.won, 'the run is won by somebody just killed').toBe(false);
+  toDeathCard(t);
+  t.expect(g.hud.cardKind(), 'the card for them').toBe('death');
+  cardButton('retry night').click(); card();
+  const from = g.night.clock.elapsed; t.step(2, DT);
+  t.expect(g.night.clock.elapsed - from, 'seconds the clock runs in 2 s after that retry').toBeCloseTo(2, 0.1);
+  g.player.godMode = true;
+
+  // and Night 5 slept through is played again
   g.night.clock.skipTo(6); t.step(1, DT);
   t.expect($('cardTitle').textContent, 'Night 5 at six, still inside').toBe('The house keeps you');
   t.step(6, DT); card();
   t.expect(st.night === 5 && st.items.cellarKey && gate.locked, 'Night 5 again, key in hand and the gate locked').toBe(true);
   t.expect(gate.chain.every((m) => m.visible), 'with its chain on').toBe(true);
+});
+
+// ------------------------------------------------ 12 AM, however it was reached
+
+// A dawn, a retry and PLAY AGAIN all find the house the same way: doors shut and
+// drawn shut, lamps at their first strength, nothing old on the phone.
+scenario('nights-midnight', (t) => {
+  const g = t.start({ seed: 57, god: true }), st = g.state, w = g.world, bot = new Bot(t, BRISK);
+  const card = () => { for (let i = 0; i < 400 && g.hud.cardUp(); i++) bot.tick(); };
+  const doors = w.doors.filter((d) => !d.sealed && d.id !== 'study');
+  const yaws = () => doors.map((d) => d.leaves.map((l) => +(l.meshes[0].rotation.y).toFixed(3)).join()).join(' ');
+  const night = () => w.nurseryLight.def.strength;
+  card();
+  const shut = yaws(), glow = night();
+  const check = (how) => {
+    t.step(0.5, DT);
+    t.expect(doors.filter((d) => !d.closed).map((d) => d.id).join(), `doors open at 12 AM after ${how}`).toBe('');
+    t.expect(yaws(), `where the leaves hang at 12 AM after ${how}`).toBe(shut);
+    t.expect(night(), `the nursery's light after ${how}`).toBe(glow);
+  };
+  const mess = () => {
+    for (const d of doors) if (!d.isGate) w.openDoor(d);
+    w.applyChange();
+    for (let i = 0; i < 3; i++) g.cumbert.say('stale');
+    t.step(2, DT);
+    t.expect(yaws() !== shut && night() > glow, 'the doors stand open and the light is up').toBe(true);
+  };
+
+  mess(); g.phone.setMessage('stale'); g.flow.retry();
+  t.expect(g.phone.messages.length, 'messages on the phone after a retry').toBe(0);
+  t.expect($('phonePip').classList.contains('show'), 'the unread mark after a retry').toBe(false);
+  check('a retry'); card();
+
+  mess();
+  g.night.tonight.phoneRaised = true; g.enemies.wards++; st.notesRead.add('dining');
+  g.night.clock.skipTo(5.999); t.step(6.2, DT);
+  t.expect(st.night, 'the night after the dawn').toBe(2);
+  check('a dawn'); card();
+
+  mess(); t.step(DT, DT);
+  g.flow.descend(); t.step(1, DT);
+  cardButton('play again').click();
+  check('PLAY AGAIN');
+  t.expect(w.studyLight.on, "the study's lamp is lit on Night 1").toBe(false);
+});
+
+// creatures of a later night, brought in by the dev keys, find no level tonight
+scenario('nights-dev-spawns', (t) => {
+  const g = t.start({ seed: 58, god: true });
+  g.hud.hideCard();
+  const j = t.spawn('jeyan', 0, -20), s = t.spawn('sickle', 0, -20), c = t.spawn('cumshas', 0, -20);
+  j.mode = 'recover'; j.recoverT = 1;
+  s.interfereNow(); t.step(1, DT);
+  g.state.phoneSabotage = 0; t.step(1, DT);
+  c.attackCd = 3; t.step(1, DT);
+  t.expect(g.night.clock.elapsed, 'seconds the night ran').toBeGreaterThan(2.9);
 });
 
 // ----------------------------------------------------------- Night 1 as a lesson
@@ -729,8 +837,16 @@ scenario('nights-beats', (t) => {
   t.expect(of('shambler').length, 'shamblers before the key').toBe(0);
   const key = bot.find('pickup:studyKey'), p = t.standNear(key);
   t.place(p.x, p.z, p.yaw); t.step(0.1, DT); t.pressKey('KeyE'); t.step(0.1, DT);
-  t.expect(of('shambler').length, 'shamblers after it').toBe(2);
-  t.expect(Math.min(...of('shambler').map((e) => bot.dist(e))), 'meters to the nearest').toBeGreaterThan(11.9);
+  t.expect(of('shambler').map((e) => w.roomAt(e.pos.x, e.pos.z)).join(), 'where the shamblers are after it').toBe('kitchen,kitchen');
+  t.expect(Math.min(...of('shambler').map((e) => bot.dist(e))), 'meters to the nearest').toBeGreaterThan(5.9);
+  // from the corner of the bedroom nearest the kitchen as well, where no spot in it is far away
+  for (let i = 0; i < 20; i++) {
+    g.enemies.clearAll();
+    const d = g.enemies.director;
+    d._player = { x: -11.6, z: -18.2 };
+    const e = d._add('shambler', { room: 'kitchen' });
+    if (w.roomAt(e.pos.x, e.pos.z) !== 'kitchen' || w.los(e.pos.x, e.pos.z, -11.6, -18.2)) t.fail(`a shambler for the kitchen stands in the ${w.roomAt(e.pos.x, e.pos.z)}, in sight`);
+  }
 
   // Night 3: the house changes when the cellar key is taken, and a retry undoes it
   startAt(g, 3); card();

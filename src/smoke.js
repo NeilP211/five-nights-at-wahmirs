@@ -94,7 +94,7 @@ export async function runSmoke(g) {
     peal.sleepT = 0;
     peal.pos.set(p.x, 0, p.z - 5);
     await until('the ward to arm', () => g.phone.upT > 1.1, 5);
-    g.phone.ward();
+    document.getElementById('game').dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }));   // the ward, by the mouse
     press('Tab');
     await until('the objective to point at the note', () => /note/.test(objective()), 5);
     await use("Cumbert's note", (i) => i.type === 'note' && i.noteId === 'dining');
@@ -106,9 +106,17 @@ export async function runSmoke(g) {
     await until('the note to close', () => !g.story.isOpen(), 5);
     await surviveTo(2);
 
-    step('night 2: take the study key');
+    step('night 2: take the study key, reboot the phone');
     await use('the study key', (i) => i.type === 'pickup' && i.item === 'studyKey');
     await until('the study key', () => g.state.items.studyKey, 5);
+    if (g.night.errandDone()) throw new Error('night 2 is done with the key alone');
+    g.enemies.enemies.find((e) => e.type === 'sickle').interfereT = 0;
+    await until('the static', () => g.state.phoneSabotage > 0.5, 10);
+    press('Tab');
+    await until('the phone', () => g.state.phoneUp, 5);
+    press('KeyR');
+    await until('the reboot', () => g.state.phoneSabotage === 0, 10);
+    press('Tab');
     await surviveTo(3);
 
     step('night 3: unlock the study, take the cellar key');
@@ -137,7 +145,11 @@ export async function runSmoke(g) {
     if (hunter.pos.distanceTo(stood) > 0.01) throw new Error('the hunter moved under the night card');
     await nightIs(4);
 
-    step('night 4: try the cellar key in the gate');
+    step('night 4: read the letter, try the cellar key in the gate');
+    await use("Cumbert's letter", (i) => i.type === 'note' && i.noteId === 'study');
+    await until('the letter to open', () => g.story.isOpen(), 5);
+    press('KeyE');
+    await until('the letter to close', () => !g.story.isOpen(), 5);
     const gate = g.world.doors.find((d) => d.isGate);
     await use('the gate', (i) => i.type === 'gate');
     if (!gate.locked) throw new Error('the gate opened on night 4');
