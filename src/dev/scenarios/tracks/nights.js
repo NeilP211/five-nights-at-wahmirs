@@ -398,6 +398,8 @@ scenario('nights-full-run', (t) => {
   t.expect(g.night.clock.label, 'the clock after PLAY AGAIN').toBe('12 AM');
   t.expect(said.some((s) => s.startsWith('You should not have come in here')), 'Cumbert introduces himself again').toBe(true);
   t.expect(said.some((s) => s.startsWith('Raise your phone')), 'and teaches the phone again').toBe(true);
+  t.pressKey('Tab'); t.step(14);
+  t.expect(said.some((s) => s.startsWith('Good. That map')), 'and what he says only once a run').toBe(true);
   t.expect(g.world.changed, 'the house is as it was').toBe(false);
   t.expect(g.state.notesRead.size + g.state.pickupsTaken.size + g.state.doorsUnlocked.size, 'notes, pickups and doors carried over').toBe(0);
   t.expect(g.world.doors.find((d) => d.isGate).locked, 'the gate is locked again').toBe(true);
@@ -925,6 +927,10 @@ scenario('nights-odd-moments', (t) => {
   card();
   t.expect(g.night.errandDone(), 'and it counts for the new try').toBe(false);
 
+  // nor does having read it on Night 3, where the study is open as well
+  startAt(g, 4); st.notesRead.add('study'); card(); t.step(DT, DT);
+  t.expect($('objectiveText').textContent, 'the first step of Night 4 for somebody who has read the letter before').toBe(NIGHTS[4].errand[0].line);
+
   // E twice before the next frame, as on a slow machine: one thing is taken once
   startAt(g, 1); card();
   for (const [item, count] of [['pills', () => st.pills], ['battery', () => st.spareBatteries], ['pistol', () => st.reserve.pistol]]) {
@@ -969,6 +975,7 @@ scenario('nights-odd-moments', (t) => {
   g.night.clock.skipTo(5.9999);
   t.pressKey('KeyE'); t.step(DT, DT);
   t.expect(g.hud.cardKind(), 'the key taken on the stroke of six').toBe('dawn');
+  t.expect(g.flow.save.continueNight().n, 'the night CONTINUE starts for somebody who quits under that card').toBe(3);
   t.expect($('cardStats').textContent.includes('5 AM'), `and the card says when ("${$('cardStats').textContent}")`).toBe(true);
 });
 
