@@ -9,6 +9,9 @@
 //   polish-books-are-books      a book has boards that overhang a paler block of
 //                               pages and a rounded spine, piles differ in size
 //                               and colour, and no pile lies in a wall or in the air
+//   polish-stair-stone          the arches, piers and flags of the cellar stair are
+//                               stone: a grain, a tone to every block and dark
+//                               joints, by the flashlight and by the red from below
 
 import { scenario } from '../index.js';
 import { loading } from '../../../loading.js';
@@ -171,4 +174,93 @@ scenario('polish-books-are-books', async (t) => {
   }
   t.info('distinct binding colours in five piles', hues.size);
   t.expect(hues.size, 'distinct binding colours in five piles of four').toBeGreaterThan(8);
+});
+
+// draw a frame now and read it back small: (x, y) -> luma, 0 to 255
+const W = 320, H = 180;
+function picture(g) {
+  g.postfx.update(0, { ca: 0, vignette: 0, grain: 0, damage: 0 });
+  g.postfx.render(0, {});
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(g.renderer.domElement, 0, 0, W, H);   // same task: the canvas still holds the frame
+  const px = ctx.getImageData(0, 0, W, H).data;
+  return (x, y) => { const o = 4 * (y * W + x); return luma(px[o], px[o + 1], px[o + 2]); };
+}
+
+// The runner's window is 320 by 180, where a grain is smaller than a pixel: draw
+// at the size a player sees (the picture is still read back small) while fn runs.
+function atPlaySize(g, fn) {
+  const was = g.renderer.getSize(new g.THREE.Vector2());
+  const set = (w, h) => { g.renderer.setSize(w, h, false); g.postfx.setSize(w, h); };
+  set(1280, 720);
+  try { return fn(); } finally { set(was.x, was.y); }
+}
+
+// The grain of `mesh` as the picture shows it within `reach` meters: over every
+// point of it whose four neighbours two pixels off are on it too, how far the
+// point is from their mean, as a share of that mean. A surface in one flat tone
+// scores next to nothing however the light falls off across it.
+function grainOf(g, mesh, reach) {
+  const T = g.THREE, ray = new T.Raycaster(), at = picture(g), on = new Uint8Array(W * H), v = new T.Vector2();
+  g.camera.updateMatrixWorld(true);
+  ray.far = reach;
+  for (let y = 0; y < H; y += 2) for (let x = 0; x < W; x += 2) {
+    ray.setFromCamera(v.set((x + 0.5) / W * 2 - 1, 1 - (y + 0.5) / H * 2), g.camera);
+    if (ray.intersectObject(mesh, false).length) on[y * W + x] = 1;
+  }
+  let sum = 0, n = 0, light = 0;
+  for (let y = 2; y < H - 2; y += 2) for (let x = 2; x < W - 2; x += 2) {
+    if (!(on[y * W + x] && on[y * W + x - 2] && on[y * W + x + 2] && on[(y - 2) * W + x] && on[(y + 2) * W + x])) continue;
+    const round = (at(x - 2, y) + at(x + 2, y) + at(x, y - 2) + at(x, y + 2)) / 4;
+    sum += Math.abs(at(x, y) - round) / (round + 4); light += at(x, y); n++;
+  }
+  return { pixels: n, mean: +(light / (n || 1)).toFixed(1), grain: +(sum / (n || 1)).toFixed(3) };
+}
+
+// The stone as it was, a smooth slab in one grey, scored 0.08 by the flashlight and
+// 0.156 in the red light; dressed blocks score 0.208 and 0.233.
+const GRAIN_LIT = 0.14, GRAIN_RED = 0.19;
+
+scenario('polish-stair-stone', async (t) => {
+  const g = await dressedHouse(t, 53), w = g.world;
+  const stone = w.group.children.find((o) => o.name === 'cellar:stone');
+  if (!t.expect(!!stone, 'the cellar stair has its stone').toBe(true)) return;
+  const m = stone.material, c = stone.geometry.attributes.color;
+  t.expect(!!(m.map && m.normalMap), 'the stone has a grain: a colour map and a relief').toBe(true);
+  // a tone to every block, and joints darker than any block
+  const tones = new Set();
+  let dark = 0;
+  for (let i = 0; i < c.count; i++) {
+    const l = luma(c.getX(i), c.getY(i), c.getZ(i));
+    tones.add(Math.round(l * 40));
+    if (l < 0.2) dark++;
+  }
+  t.info('stone', { vertices: c.count, tones: tones.size, 'vertices down in a joint': dark });
+  t.expect(tones.size, 'different tones among the blocks').toBeGreaterThan(12);
+  t.expect(dark, 'vertices at the bottom of a joint').toBeGreaterThan(200);
+  if (g.postfx.image.software) { t.info('note', 'software renderer: the pixels were not read'); return; }
+
+  for (const d of w.doors) { if (d.sealed) continue; d.locked = false; d.lockedBy = null; w.openDoor(d); }
+  t.step(1.5);
+  // by the flashlight, from the vestibule, where the piers of the mouth stand either side
+  t.place(7.6, 3.5, -Math.PI / 2);
+  g.state.battery = 100; g.state.flashlightOn = true;
+  t.step(1);
+  const lit = atPlaySize(g, () => grainOf(g, stone, 2.2));
+  t.info('by the flashlight, from the vestibule', lit);
+  t.expect(lit.pixels, 'points of stone in the picture from the vestibule').toBeGreaterThan(150);
+  t.expect(lit.grain, 'the grain of the stone by the flashlight (one flat grey scored 0.08)').toBeGreaterThan(GRAIN_LIT);
+  // by the red from below alone, a third of the way down: the rib overhead
+  t.place(9.8, 3.5, -Math.PI / 2);
+  g.camera.position.y = 1.7 + w.floorY(9.8, 3.5);
+  g.camera.rotation.x = 0.1;
+  g.state.flashlightOn = false;
+  t.step(1);
+  g.camera.position.y = 1.7 + w.floorY(9.8, 3.5);
+  const red = atPlaySize(g, () => grainOf(g, stone, 4.5));
+  t.info('by the red from below, on the flight', red);
+  t.expect(red.pixels, 'points of stone in the picture from the flight').toBeGreaterThan(40);
+  t.expect(red.grain, 'the grain of the stone in the red light (one flat grey scored 0.156)').toBeGreaterThan(GRAIN_RED);
 });
