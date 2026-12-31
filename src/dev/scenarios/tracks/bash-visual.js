@@ -123,6 +123,33 @@ scenario('visual-master-mirror', async (t) => {
   }
 });
 
+// The dining room seen from its two doors with the flashlight off: the chandelier
+// showed in the parquet as a hard white ball that read as a lit thing lying on the
+// floor. Nothing in the lower part of the picture (floor, rug, chair legs) is a
+// lamp, so nothing there may be burnt out.
+scenario('visual-dining-floor-sheen', async (t) => {
+  const g = await dressedHouse(t, 34), w = g.world;
+  if (g.postfx.image.software) { t.info('note', 'software renderer: the pixels were not read'); return; }
+  for (const d of w.doors) { if (d.sealed) continue; d.locked = false; d.lockedBy = null; w.openDoor(d); }
+  t.step(1.5);
+  const views = { 'from the hall door': [-2.7, -5.25, Math.PI / 2], 'from the kitchen door': [-8, -11.4, Math.PI] };
+  for (const [name, [x, z, yaw]] of Object.entries(views)) {
+    t.place(x, z, yaw);
+    g.state.flashlightOn = false;
+    g.camera.rotation.x = -0.25;
+    t.step(0.5);
+    const p = picture(g);
+    let most = 0, white = 0;
+    for (let y = Math.round(H * 0.6); y < H; y++) for (let x = 0; x < W; x++) {
+      const low = Math.min(...p.at(x, y));
+      most = Math.max(most, low);
+      if (low > 235) white++;
+    }
+    t.info(name, { 'brightest point of the floor (255 is white)': most, 'white points': white });
+    t.expect(most, `${name}: the brightest point of the floor (255 is burnt out)`).toBeLessThan(215);
+  }
+});
+
 // Everything that is a model of its own stands on something: the floor, a
 // table top, a shelf. Rays go down from just above its lowest level; it floats
 // if nothing is within 2 cm under any of them, and it is sunk if its lowest
