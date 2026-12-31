@@ -115,7 +115,7 @@ function tick(dt) {
 
   state.damageFlash = player.damageFlash;   // mirror for the HUD blood vignette
   phone.update(dt);
-  if (audio.ready) audio.update(dt, camera);
+  if (audio.ready) audio.update(dt, camera, state.paused);
   hud.update(dt, state, camera);
 }
 

@@ -329,3 +329,82 @@ scenario('sound-full-night-no-leaks', async (t) => {
   t.info('base', base);
   t.info('audio clock behind the wall clock, seconds', +((performance.now() - begun) / 1000 - (ctx.currentTime - awake)).toFixed(1));
 });
+
+// ---------------------------------------------------------------- what must stop
+// the level, 0 to 1, coming out of a node right now (the page is muted, not the graph)
+function meter(g, node) {
+  const an = g.audio.ctx.createAnalyser(), data = new Float32Array(an.fftSize = 2048);
+  node.connect(an);
+  return async (ms) => {
+    let peak = 0;
+    for (const until = performance.now() + ms; performance.now() < until; await wait(20)) {
+      an.getFloatTimeDomainData(data);
+      for (const v of data) peak = Math.max(peak, Math.abs(v));
+    }
+    return peak;
+  };
+}
+
+scenario('sound-pause-menu', async (t) => {
+  const g = await begin(t, { seed: 23 });
+  t.freezeNight(); t.clearEnemies();
+  t.place(0, 6, 0); t.step(0.5);
+  const growl = g.audio.loopAt('jeyanGrowl', 0, 1.7, 3), breath = g.audio.loopAt('entityBreath', 1, 1.6, 4);
+  g.audio.setHeartbeat(0.9);
+  t.step(0.5);
+  const tick = [...g.audio._loops].find((h) => h.name === 'clockTick');
+  const creatures = meter(g, g.audio.bus.creatures.dry), clock = meter(g, tick.voice.panner), body = meter(g, g.audio.bus.body.dry), bed = meter(g, g.audio.ambientGain), all = [creatures, clock, body, bed];
+  const levels = async () => { const r = await Promise.all(all.map((m) => m(1500))); return { creatures: r[0], clock: r[1], body: r[2], bed: r[3] }; };
+  g.audio.reload('pistol', 3);   // its last two sounds are still to come
+
+  const before = await levels();
+  g.flow.togglePause(true);
+  t.step(0.1);
+  await wait(600);
+  t.step(0.1);
+  const waiting = g.audio._reloadParts.length;
+  const paused = await levels();
+  t.info('playing', before); t.info('paused', paused);
+  t.expect(before.creatures, 'a growl and a breath before the pause').toBeGreaterThan(0.01);
+  t.expect(before.clock, 'the clock before the pause').toBeGreaterThan(0.0001);
+  t.expect(paused.creatures, 'creatures under the pause menu').toBeLessThan(before.creatures / 1000);
+  t.expect(paused.clock, 'the clock under the pause menu').toBeLessThan(before.clock / 1000);
+  t.expect(paused.body, 'heart and breath under the pause menu').toBeLessThan(0.0001);
+  t.expect(paused.bed, 'the quiet bed under the pause menu').toBeGreaterThan(0.0001);
+  t.expect(waiting, 'reload sounds that wait for the game').toBeGreaterThan(0);
+
+  g.state.paused = false; g.hud.hidePause();   // RESUME needs the mouse, which a headless page has not got
+  t.step(0.1);
+  const after = await levels();
+  t.info('playing again', after);
+  t.expect(after.creatures, 'creatures after the pause').toBeGreaterThan(before.creatures / 4);
+  t.expect(after.clock, 'the clock after the pause').toBeGreaterThan(before.clock / 4);
+  t.expect(g.audio._reloadParts.filter((p) => p.src).length, 'reload sounds that play on').toBe(waiting);
+  growl.stop(); breath.stop();
+});
+
+scenario('sound-reload-cancelled', async (t) => {
+  const count = census();
+  const g = await begin(t, { seed: 25 });
+  t.freezeNight(); t.clearEnemies();
+  await wait(1500);
+  const base = count.now(), level = meter(g, g.audio._reloadOut), nodes = count.now().nodes;
+
+  for (const kind of ['pistol', 'shotgun']) {
+    g.audio.reload(kind, 1);
+    const whole = await level(1700);
+    g.audio.reload(kind, 1);
+    await wait(200);         // the first sound is out, two are to come
+    g.audio.stopReload();
+    await wait(150);
+    const cut = await level(1500);
+    t.info(kind, { whole, cut });
+    t.expect(whole, `a ${kind} reload that runs its course`).toBeGreaterThan(0.01);
+    t.expect(cut, `a ${kind} reload after it was dropped`).toBeLessThan(0.0001);
+  }
+  g.audio.reload('pistol', 1);
+  t.expect(await level(1700), 'the next reload').toBeGreaterThan(0.01);
+  await wait(500);
+  t.expect(count.now().sources, 'live sources').toBe(base.sources);
+  t.expect(count.now().nodes, 'connected nodes').toBe(nodes);
+});
