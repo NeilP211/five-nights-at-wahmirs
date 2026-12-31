@@ -49,7 +49,7 @@ export const PARAMS = {
   // Hunts by sight and sound.
   cumshas: {
     patrolSpeed: [1.5, 2.3],
-    huntSpeed: [3.2, 4.2],      // faster than a walk, slower than a sprint
+    huntSpeed: [2.5, 4.2],      // about a walk on the night it wakes, never quite a sprint
     sightRange: [11, 18],       // meters
     sightConeDeg: [80, 120],    // the full cone, not the half angle
     confirmSecs: [1.2, 0.6],    // in the cone before it commits to a hunt

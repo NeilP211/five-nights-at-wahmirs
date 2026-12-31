@@ -206,11 +206,17 @@ class Bot {
     if (gun && !this.st.weapons.pistol && this.style.fight) this.use(n, gun);
   }
 
-  // into the nearest hiding spot, and stay there until something else is due
+  // nobody who walks within d meters: the phone's map shows them
+  clear(d) { return !this.g.enemies.enemies.some((e) => e.alive && !(e.sleepT > 0) && !e.doorstep && !['peal', 'sickle', 'stalker'].includes(e.type) && this.dist(e) < d); }
+
+  // into the nearest hiding spot, and stay there until something else is due and
+  // the map is clear (or it has waited half a minute for that)
   hide(n, until) {
+    let waited = 0;
     const spots = this.g.world.hidingSpots.slice().sort((a, b) => Math.hypot(a.enter.x - this.pos.x, a.enter.z - this.pos.z) - Math.hypot(b.enter.x - this.pos.x, b.enter.z - this.pos.z));
     const spot = spots[0];
-    while (!this.over(n) && !until()) {
+    while (!this.over(n)) {
+      if (until() && (!this.st.hidden || this.clear(10) || (waited += DT) > 30)) break;
       if (!this.st.hidden) {
         if (!this.goTo(n, spot.enter.x, spot.enter.z)) return;
         this.face(spot.pos.x, spot.pos.z); this.tick();
@@ -257,8 +263,7 @@ class Bot {
   waitForFive(until) {
     if (this.style.after !== 'hide') { this.loiter(5, until); return; }
     // hide, then start for the foyer a little before five
-    const hour = () => this.g.night.clock.hour, far = () => this.dist(this.g.enemies.enemies.find((e) => e.type === 'cumshas')) > 14;   // the map shows it
-    this.hide(5, () => hour() >= 4.8 || (hour() >= 4.55 && far()));
+    this.hide(5, () => this.g.night.clock.hour >= 4.55);
     const c = this.g.world.playerStart.pos;
     this.goTo(5, 4.5, c.z - 2.5, { secs: 60 });
     while (!this.over(5) && !until()) { if (this.react()) continue; this.hold(); this.tick(); }

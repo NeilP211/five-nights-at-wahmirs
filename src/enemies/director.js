@@ -6,7 +6,7 @@
 // brain, attackCd, interfereT) and hands each one its numbers for tonight's hour
 // as `tune` (paramsFor in core/ai.js), for whatever a creature reads itself.
 
-import { AI_LEVELS, ROAM_ROLL_SECS, levelAt, paramsFor, hauntsFor, roamsToPlayer } from '../core/ai.js';
+import { AI_LEVELS, FRENZY, ROAM_ROLL_SECS, levelAt, paramsFor, hauntsFor, roamsToPlayer } from '../core/ai.js';
 import { LINKS } from '../world/layout.js';
 
 // No creature starts a night in the player's face.
@@ -17,12 +17,13 @@ const START_SLEEP = 15;      // seconds before they stir
 const HUNTER_SLEEP = 20;
 const WAKE_CLOSE = 9;        // a player this near when Cumshas wakes gets
 const WAKE_GRACE = 5;        // this many seconds to be gone
+const RECOIL = 2;            // seconds Cumshas roars over somebody it has just struck, who gets a second wind
 const SPAWN_TRIES = 200;
 
 const PEAL_AWAY = 15;        // meters Peal keeps while a ward holds it off
 const LESSON_GAP = 4;        // until the first ward of Night 1 it waits this near, and does not strike
-const LONG_HIDE = 40;        // seconds in one hiding spot before somebody may come and look around that room,
-const VISIT_ODDS = 0.4;      // this likely at every roll,
+const LONG_HIDE = 60;        // seconds in one hiding spot before somebody may come and look around that room,
+const VISIT_ODDS = 0.3;      // this likely at every roll,
 const VISITORS = ['cumshas', 'jeyan', 'shambler'];   // and who it can be
 const PATROL = 0.7;          // how much of its speed Cumshas patrols at (enemies/entity.js)
 
@@ -31,7 +32,7 @@ const HOMES = {
   peal: ['study'],
   sickle: ['kitchen', 'study', 'master', 'bath', 'parlor'],
   jeyan: ['kitchen'],
-  cumshas: ['backhall'],
+  cumshas: ['study', 'backhall', 'bath'],   // the far end of the house from the gate
   stalker: ['hall', 'backhall'],
   screamer: ['parlor'],
   shambler: ['kitchen', 'parlor', 'bath', 'master'],
@@ -163,7 +164,7 @@ export class Director {
       if (e.type === 'peal') this._peal(e, ctx.playerPos, facts);
       else if (e.type === 'sickle') this._sickle(e);
       else if (e.type === 'jeyan') this._jeyan(e);
-      else if (isHunter(e) && this.params.cumshas) e.speed = e.hunting ? this.params.cumshas.huntSpeed : this.params.cumshas.patrolSpeed / PATROL;
+      else if (isHunter(e) && this.params.cumshas) this._hunter(e, ctx.state);
       if (!(e.sleepT > 0) && !(e.type in this.appeared) && e.type !== 'sickle' && !e.doorstep) this.appeared[e.type] = this.hour;
     }
     this._hiddenT = ctx.state.hidden ? this._hiddenT + dt : 0;
@@ -189,6 +190,14 @@ export class Director {
     e._lastMode = e.mode;
   }
 
+  // Cumshas: its pace, and one chance to run for somebody who lived through a blow
+  _hunter(e, state) {
+    const { huntSpeed, patrolSpeed } = this.params.cumshas;
+    e.speed = e.hunting ? huntSpeed : patrolSpeed / PATROL;
+    if (e.attackCd > (e._lastCd || 0)) { e.stagger = RECOIL; state.stamina = 100; }
+    e._lastCd = e.attackCd;
+  }
+
   _sickleGap() { return this.params.sickle.gapSecs * (0.8 + Math.random() * 0.2); }
 
   // the calm between two of Sickle's bursts
@@ -211,15 +220,16 @@ export class Director {
 
     const hunter = this.enemies.enemies.find((e) => isHunter(e) && idle(e));
     if (hunter && roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) send(hunter, this.nextTo(room, hunter));
-    if (this._hiddenT < LONG_HIDE || Math.random() > VISIT_ODDS) return;
+    const lastHour = this.night === FRENZY.night && this.hour >= FRENZY.hour - 1;   // the player has to come out then
+    if (this._hiddenT < LONG_HIDE || lastHour || Math.random() > VISIT_ODDS) return;
     const walkers = this.enemies.enemies.filter((e) => VISITORS.includes(e.type) && idle(e));
     const e = walkers[Math.floor(Math.random() * walkers.length)];
     if (e) send(e, this.world.spawnPoint(room, e.radius));
   }
 
-  // Something calls them away: whoever is not on the player's heels goes to the
-  // room farthest from the player and from (x, z), and Cumshas forgets the player
-  // for `secs`. Returns where the noise was.
+  // Something calls them away: whoever does not have the player in front of them
+  // this moment goes to the room farthest from the player and from (x, z), and
+  // Cumshas is not sent back for `secs`. Returns where the noise was.
   lure(x, z, secs) {
     const { world } = this, p = this._player, R = 0.6;
     let spot = null, most = -1;
@@ -231,7 +241,8 @@ export class Director {
     }
     if (!spot) return null;
     for (const e of this.enemies.enemies) {
-      if (e.sleepT > 0 || isAfterPlayer(e) || (e.type !== 'jeyan' && !isHunter(e))) continue;
+      const busy = e.brain ? e.brain.sees : isAfterPlayer(e);
+      if (e.sleepT > 0 || busy || (e.type !== 'jeyan' && !isHunter(e))) continue;
       e._patrol = { ...spot }; e._restT = 0;
       if (e.brain) e.brain.reset();
     }
