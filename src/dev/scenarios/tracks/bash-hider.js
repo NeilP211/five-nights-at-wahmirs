@@ -113,11 +113,13 @@ scenario('hider-jeyan-sees-behind-him', (t) => {
 // The Step out prompt sits over the phone: over the middle of the map, where the
 // player and the nearest dots are, and over the reboot line.
 scenario('hider-prompt-over-the-phone', (t) => {
-  const g = quiet(t, 6), prompt = document.getElementById('interactPrompt');
+  const g = quiet(t, 6);
   for (const spot of g.world.hidingSpots) {
     hideIn(t, spot); t.pressKey('Tab'); t.step(5);
     t.expect(g.state.phoneUp, `${spot.type}: the phone is up`).toBe(true);
-    t.expect(prompt.classList.contains('show'), `${spot.type}: a prompt drawn over the phone`).toBe(false);
+    const p = t.promptOverPhone();
+    t.expect(p.shown, `${spot.type}: the prompt is still there`).toBe(true);
+    t.expect(p.over, `${spot.type}: the prompt lies over the phone`).toBe(false);
     t.pressKey('Tab'); t.step(1); t.pressKey('KeyE'); t.step(1);
   }
 });

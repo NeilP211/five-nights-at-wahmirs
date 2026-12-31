@@ -33,7 +33,7 @@ const CAUGHT_BY = {
   },
   jeyanSwing: {
     title: 'Jeyan beat you down',
-    tip: 'Up close it swings. When it grunts and the arm goes up, get out of its reach before the arm comes down.',
+    tip: 'Up close it swings. When it grunts and winds up, get out of its reach before the arm comes round.',
   },
   peal: {
     title: 'Peal reached you',

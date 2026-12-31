@@ -268,20 +268,10 @@ scenario('shooter-prompt-clear-of-the-radar', async (t) => {
   t.step(0.5);
   g.phone.raise(); t.step(1);
   await new Promise((r) => setTimeout(r, 600));   // the prompt fades on the wall clock
-  const el = document.getElementById('interactPrompt'), css = getComputedStyle(el), r = el.getBoundingClientRect();
-  const c = new g.THREE.Vector3();
-  g.camera.updateMatrixWorld(true);
-  const box = new g.THREE.Box3().setFromObject(g.phone.screen);
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
-    c.set(x, y, z).project(g.camera);
-    const px = (c.x + 1) / 2 * innerWidth, py = (1 - c.y) / 2 * innerHeight;
-    x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
-  }
-  const shown = css.display !== 'none' && css.visibility !== 'hidden' && +css.opacity > 0.1;
-  const over = r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0;
-  t.info('prompt', { text: el.innerText, cls: el.className, shown, over });
-  t.expect(shown && over, 'the prompt covers the phone screen').toBe(false);
+  const p = t.promptOverPhone();
+  t.info('prompt', p);
+  t.expect(p.shown, 'the prompt is still there').toBe(true);
+  t.expect(p.over, 'the prompt lies over the phone').toBe(false);
 });
 
 // Pellets spread: a blast does less from across the hall than from close by, and

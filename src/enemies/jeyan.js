@@ -3,7 +3,7 @@
 // slow, but its telegraphed charge is devastating. It rears back (windup), stomps
 // (from here its line is fixed), then charges straight down that line - freeze and
 // it crushes you, sidestep and it overshoots. A charge into a wall stuns it.
-// Up close it swings an arm instead, raised with a grunt half a second before it lands.
+// Up close it swings an arm instead, drawn back with a grunt half a second before it lands.
 // Ground-shaking footsteps are its audio signature; it batters through closed doors.
 
 import { Enemy } from './base.js';
@@ -12,7 +12,7 @@ import * as THREE from 'three';
 
 const WINDUP = 0.95;        // seconds from rearing back to the charge (tonight's level sets its own: tune, from core/ai.js)
 const LOCK_AT = 0.5;        // seconds into the windup when it stomps and its line is set
-const SWING = 0.5;          // seconds from raising the arm to the blow
+const SWING = 0.5;          // seconds from drawing back the arm to the blow
 const CHARGE_SPEED = 7.6;
 const CHARGE_REACH = 1.2;   // it hits a player this close to the line it runs
 const OVERSHOOT = 3;        // it runs this far past where the player stood
@@ -116,10 +116,10 @@ export class Jeyan extends Enemy {
   _startSwing(ctx) {
     this.mode = this.blow = 'swing'; this.swingT = SWING;
     this.audio && this.audio.jeyanRoar && this.audio.jeyanRoar(this.pos.x, this.pos.z, { volume: 0.7, rate: 1.5 });
-    this._swing(0, ctx);         // the arm goes up this very frame
+    this._swing(0, ctx);         // winds up this very frame
   }
 
-  // it stands and turns with the player; whoever is out of its reach when the arm comes down is missed
+  // it stands and turns with the player; whoever is out of its reach when the arm comes round is missed
   _swing(dt, ctx) {
     this.animState = 'swing';
     this.swingT -= dt;
@@ -201,7 +201,7 @@ export class Jeyan extends Enemy {
     const t = this.recoverT;
     if (this.mode === 'stunned') this._pose(0.15 + 0.1 * Math.sin(t * 3), 0.85, 0.25, -0.35, 0.45 * Math.sin(t * 4));   // doubled over, head lolling
     else this._pose(0.2, 0.35 + 0.08 * Math.sin(t * 7), 0.15, -0.15, 0.1);   // heaving for breath
-    if (this.recoverT <= (this.blow === 'swing' ? SWING : 0)) this.mode = 'idle';   // the rest after a swing includes raising the arm again
+    if (this.recoverT <= (this.blow === 'swing' ? SWING : 0)) this.mode = 'idle';   // the rest after a swing includes winding up again
   }
 
   // did it really move from (x, z) this frame? names the walk or the idle pose

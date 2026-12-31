@@ -177,3 +177,22 @@ export function expect(actual, what = 'value') {
     toBeCloseTo: (v, eps = 1e-3) => check(Math.abs(actual - v) <= eps, `${show(v)} (within ${eps})`),
   };
 }
+
+// Does the [E] prompt, as it is drawn now, lie over any part of the raised phone?
+// The one rule for it: with the phone up it is still there, and clear of the phone.
+export function promptOverPhone() {
+  const { phone, camera, THREE } = game(), v = new THREE.Vector3();
+  const el = document.getElementById('interactPrompt'), r = el.getBoundingClientRect();
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  camera.updateMatrixWorld(true);
+  phone.group.traverse((o) => {
+    const p = o.isMesh && o.visible && o.geometry.attributes.position;
+    for (let i = 0; p && i < p.count; i++) {
+      v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).project(camera);
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+  });
+  const px = (x) => (x + 1) / 2 * innerWidth, py = (y) => (1 - y) / 2 * innerHeight;
+  const over = r.left < px(x1) && r.right > px(x0) && r.top < py(y0) && r.bottom > py(y1);
+  return { shown: el.classList.contains('show'), over, inside: r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, prompt: [r.left, r.right, r.top].map(Math.round), phone: [px(x0), px(x1), py(y1), py(y0)].map(Math.round) };
+}
