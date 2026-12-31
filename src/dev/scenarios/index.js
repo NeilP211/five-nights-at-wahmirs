@@ -37,6 +37,12 @@ const TRACKS = [
   ['catch', () => import('./tracks/catch.js')],
   ['hide', () => import('./tracks/hide.js')],
   ['hands', () => import('./tracks/hands.js')],
+  ['sound', () => import('./tracks/sound.js')],
+  ['bash-careful', () => import('./tracks/bash-careful.js')],
+  ['bash-reckless', () => import('./tracks/bash-reckless.js')],
+  ['bash-hider', () => import('./tracks/bash-hider.js')],
+  ['bash-shooter', () => import('./tracks/bash-shooter.js')],
+  ['bash-visual', () => import('./tracks/bash-visual.js')],
 ];
 
 export const LIST = '__list';   // the reserved name that lists scenarios instead of running one
