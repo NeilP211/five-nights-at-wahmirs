@@ -1,13 +1,15 @@
 // player.js - first person controls, stamina, audible breathing, crouch,
 // collision, interaction, hiding, and damage response. Owns the Flashlight
-// (flashlight.js). It binds no keys of its own: flow.js turns key presses into
-// actions (core/input.js) and calls setHeld(), tryInteract() and
-// toggleFlashlight().
+// (flashlight.js) and the way in and out of a hiding place (hide.js). It binds
+// no keys of its own: flow.js turns key presses into actions (core/input.js)
+// and calls setHeld(), tryInteract() and toggleFlashlight().
 
 import * as THREE from 'three';
 import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
 import { canTake, gateOpens } from './core/nights.js';
 import { Flashlight } from './flashlight.js';
+import { Hiding } from './hide.js';
+import { inDoorway, leafFaced } from './world/doors.js';
 
 const EYE_STAND = 1.7;
 const EYE_CROUCH = 1.05;
@@ -53,8 +55,11 @@ export class Player {
     this.moving = false;
     this.stepTimer = 0;
     this.damageFlash = 0;
+    this.hiding = new Hiding(camera, world);
     this.hidden = false;
     this.hideSpot = null;
+    this.closeBy = 0;            // 0 to 1: how near the nearest creature is to the hiding place (enemies/base.js)
+    this._lightWas = null;       // the flashlight, on or off, before it was put out to hide
     this.nearInteract = null;
     this.lastInteractHeld = false;
     this.invuln = 0;
@@ -71,6 +76,19 @@ export class Player {
     this.flashlight = this.flash.light;
     this.flashTarget = this.flash.target;
 
+    // a door a creature opens is heard from where it is
+    world.onDoorOpened = (door, x, z) => { this.audio && this.audio.doorAt(x, z, 'open'); };
+  }
+
+  // Out of sight in a hiding place. Setting it to false from outside (a catch
+  // scene, a tool) gives the place up at once and leaves the camera alone.
+  get hidden() { return this._hidden; }
+  set hidden(on) {
+    this._hidden = !!on;
+    if (on) return;
+    this.hiding.drop();
+    this._uncover();
+    this.closeBy = 0;
   }
 
   // a movement action went down or came up
@@ -83,6 +101,7 @@ export class Player {
   unlock() { this.controls.unlock(); }
 
   toggleFlashlight() {
+    if (this.hiding.phase) { this.hud && this.hud.toast('A light in here would give you away'); return; }
     const st = this.state, spares = st.spareBatteries, wasOn = st.flashlightOn;
     this.flash.toggle();
     if (!this.hud) return;
@@ -99,12 +118,18 @@ export class Player {
     this.invuln = 0.55;
     this.hurtSlow = 0.5;
     this.audio && this.audio.heartSpike();
+    if (st.dead) {
+      if (this.hiding.phase === 'out') { this.hiding.finish(); this._uncover(); }   // no longer in there: it ends on the floor in front
+      else if (this.hiding.phase) this.audio && this.audio.muffle(0);
+    } else if (this.hidden && this.hiding.phase) this._dragOut();
   }
 
   // ------------------------------------------------------------- interaction
   // What E would act on: the thing the player is facing. Everything in reach is
   // scored by how squarely it is faced first and how near it is second, so a
-  // wardrobe behind the player never takes a door's prompt.
+  // wardrobe behind the player never takes a door's prompt. An open door is the
+  // last choice: E shuts the one in front of the player when nothing else is
+  // there, but it only gets a prompt when its leaf is faced (_promptFor).
   _scanInteract() {
     const camPos = this.camera.position;
     this.camera.getWorldDirection(this._fwd);
@@ -114,6 +139,7 @@ export class Player {
       return d < 1e-3 ? 1 : (dx * fx + dz * fz) / (d * fl);
     };
     let best = null, bestScore = -Infinity;
+    this._facesLeaf = null;
     const offer = (candidate, dist, range, face) => {
       if (dist > range) return;
       if (face < FACING && dist > 0.9) return;   // must be faced, unless the player stands on it
@@ -126,7 +152,17 @@ export class Player {
       if (it.locked) continue; // not yet available (e.g. axe before clear)
       if (it.type === 'pickup' && !canTake(it.item, this.state.night)) continue; // a key is inert before its night
       if (it.type === 'gate' && it.door && !it.door.closed) continue; // already open, no prompt (an open door can be shut again)
-      offer(it, Math.hypot(it.pos.x - camPos.x, it.pos.z - camPos.z), it.range, facing(it.pos.x, it.pos.z));
+      const dist = Math.hypot(it.pos.x - camPos.x, it.pos.z - camPos.z), face = facing(it.pos.x, it.pos.z);
+      if (it.type === 'door' && !it.door.closed) {
+        if (inDoorway(it.door, camPos.x, camPos.z)) continue;
+        const d = leafFaced(it.door, camPos, this._fwd, it.range);
+        if (d < Infinity && this.world.los(camPos.x, camPos.z, camPos.x + fx / fl * d * 0.95, camPos.z + fz / fl * d * 0.95)) {
+          this._facesLeaf = it.door;
+          offer(it, d, it.range, 1);
+        } else if (!best && dist <= it.range && face >= FACING) best = it;
+        continue;
+      }
+      offer(it, dist, it.range, face);
     }
     // hiding spots: reached from their way in, faced where they are
     for (const hs of this.world.hidingSpots) {
@@ -144,7 +180,7 @@ export class Player {
       case 'pickup': return 'Take the ' + (ITEM_NAMES[it.item] || it.item);
       case 'door': {
         const d = it.door;
-        if (!d.locked) return d.closed ? 'Open door' : 'Close door';
+        if (!d.locked) return d.closed ? 'Open door' : this._facesLeaf === d ? 'Close door' : '';
         return d.lockedBy && st.items[d.lockedBy] ? 'Unlock the door' : 'Try the door';
       }
       case 'gate': return gateOpens(st.night, st.items) ? 'Open the cellar gate' : 'Try the cellar gate';
@@ -155,6 +191,7 @@ export class Player {
 
   tryInteract() {
     if (this.hidden) { this._exitHide(); return; }
+    if (this.hiding.phase) return;   // still climbing out
     const it = this.nearInteract;
     if (!it) return;
     const st = this.state;
@@ -176,7 +213,7 @@ export class Player {
           if (it.id === 'study') this.world.enterStudy();
         } else {
           this.world.toggleDoor(d);   // a locked door only rattles in its frame
-          this.audio && this.audio.click();
+          this.audio && this.audio.door(false, 'locked');
           this.hud && this.hud.message(d.lockedLine || (d.lockedBy ? `Locked. It needs the ${ITEM_NAMES[d.lockedBy] || 'right key'}.` : d.sealed ? 'Nailed shut. It will not open.' : 'It will not open.'));
         }
       } else {
@@ -191,14 +228,12 @@ export class Player {
         this.world.unlock('gate');
         st.doorsUnlocked.add('gate');
         this.onNoise && this.onNoise(this.camera.position.x, this.camera.position.z, 8, 'door');   // creatures within earshot hear a door
-        this.audio && this.audio.door(true);
+        this.audio && this.audio.door(true, 'gate');
         this.hud && this.hud.message('The gate swings wide. The stairs fall away into the dark.');
-      } else if (st.items.cellarKey) {
-        this.audio && this.audio.click();
-        this.hud && this.hud.message('The cellar key turns, but the gate will not give. Not tonight.');
       } else {
-        this.audio && this.audio.click();
-        this.hud && this.hud.message('The gate is chained and locked. It needs the cellar key.');
+        this.world.toggleDoor(d);   // the bars shake in their chain
+        this.audio && this.audio.door(false, 'locked');
+        this.hud && this.hud.message(st.items.cellarKey ? 'The cellar key turns, but the gate will not give. Not tonight.' : 'The gate is chained and locked. It needs the cellar key.');
       }
     } else if (it.type === 'hide') {
       this._enterHide(it.spot);
@@ -231,30 +266,73 @@ export class Player {
   }
 
   _enterHide(spot) {
+    if (!this.hiding.enter(spot)) return;
     this.hidden = true; this.hideSpot = spot;
     this.state.hidden = true;
-    this._savedPos = this.camera.position.clone();
-    this.camera.position.set(spot.pos.x, spot.pos.y, spot.pos.z);
-    this.hud && this.hud.message(spot.type === 'bed' ? 'You slide beneath the bed. Hold your breath.' : 'You pull the door shut. Slats of dark.');
-    this.audio && this.audio.door(false);
+    this.vel.set(0, 0, 0);
+    this.moving = this.sprinting = false;
+    this._lightWas = this.state.flashlightOn;
+    this.state.flashlightOn = false;
+    const { low } = this.hiding.place;
+    this.hud && this.hud.message(low ? 'You slide underneath. Hold your breath.' : 'You pull the doors to. A crack of the room is left.');
+    if (!this.audio) return;
+    if (low) this.audio.footstep('wood', 0.5); else this.audio.door(false);
+    this.audio.muffle(low ? 0.55 : 1);
   }
 
   // a night (re)start: out of any hiding spot, standing still, facing yaw
   respawn(x, z, yaw) {
-    this.hidden = false; this.hideSpot = null; this.state.hidden = false;
+    this.hidden = false; this.hideSpot = null; this.state.hidden = false;   // hidden = false also gives up the hiding place
     this.eyeY = EYE_STAND;
     this.camera.position.set(x, EYE_STAND, z);
     this.camera.rotation.set(0, yaw, 0, 'YXZ');
     this.vel.set(0, 0, 0);
   }
 
+  // Climb out: in plain view from the first moment. Safe to call at any time.
   _exitHide() {
     if (!this.hidden) return;
-    const spot = this.hideSpot;
-    this.hidden = false; this.state.hidden = false; this.hideSpot = null;
-    if (!spot) return;   // marked hidden with no spot to step out of
-    this.camera.position.set(spot.enter.x, EYE_STAND, spot.enter.z);
-    this.audio && this.audio.door(true);
+    const { place } = this.hiding;
+    this._hidden = false; this.state.hidden = false; this.hideSpot = null;
+    if (!this.hiding.phase) return;   // marked hidden with no spot to step out of
+    this.hiding.leave();
+    if (!this.audio) return;
+    this.audio.muffle(0);
+    if (place.low) this.audio.footstep('wood', 0.5); else this.audio.door(true);
+  }
+
+  // whoever saw the player go in has got to them
+  _dragOut() {
+    const { low } = this.hiding.place;
+    this._exitHide();
+    this.audio && this.audio.door(true, 'slam');
+    this.hud && this.hud.message(low ? 'It saw you go under. It drags you out.' : 'It saw you go in. The doors are torn open.');
+  }
+
+  // The light and the sound as they were before hiding. The light is out in
+  // there, so if it is on now somebody else has just decided that (a retry).
+  _uncover() {
+    if (this._lightWas === null) return;
+    this.state.flashlightOn = this.state.flashlightOn || this._lightWas;
+    this._lightWas = null;
+    this.audio && this.audio.muffle(0);
+  }
+
+  // One frame of hiding, or of the way in or out. False when not hiding.
+  _updateHiding(dt) {
+    const { hiding, state: st } = this;
+    if (!hiding.phase && !this.hidden) return false;
+    if (hiding.phase && st.flashlightOn) { this._lightWas = true; st.flashlightOn = false; }   // a night that starts in here turns it on
+    if (hiding.update(dt, st.phoneUp)) this._uncover();
+    this.nearInteract = this.hidden ? { type: 'hide' } : null;
+    // the way out, but not across the gap while something stands in front of it
+    const say = this.hidden && (this.closeBy <= 0 || hiding.t < 3);
+    this.hud && this.hud.setPrompt(hiding.place && hiding.place.low ? 'Crawl out' : 'Step out', say);
+    this._updateStamina(dt);
+    this._updateBio(dt, false);
+    this._updateFlashlight(dt);
+    this.closeBy = 0;   // the creatures say again each frame
+    return true;
   }
 
   // ------------------------------------------------------------- update
@@ -266,14 +344,7 @@ export class Player {
     if (this.hurtSlow > 0) this.hurtSlow -= dt;
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 1.6);
 
-    if (this.hidden) {
-      // breathing rises while hidden if threatened, but you cannot move
-      this.nearInteract = { type: 'hide' };
-      this.hud && this.hud.setPrompt('Come out', true);
-      this._updateBio(dt, false);
-      this._updateFlashlight(dt);
-      return;
-    }
+    if (this._updateHiding(dt)) return;
 
     const blockMove = (this.story && this.story.isOpen()) || st.paused;
     let speed = 0, inputX = 0, inputZ = 0;
@@ -373,6 +444,7 @@ export class Player {
       st.threatNear * 0.6,
       (1 - st.stamina / st.maxStamina) * 0.5,
       (1 - st.healthFrac()) * 0.6,
+      this.closeBy * 0.9,
     );
     st.fear += (fearTarget - st.fear) * Math.min(1, dt * 2);
     const breath = Math.min(1, (sprinting ? 0.6 : 0.12) + (1 - st.stamina / st.maxStamina) * 0.5 + st.fear * 0.7);

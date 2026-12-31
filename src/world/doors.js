@@ -21,6 +21,7 @@ const SWING_RATE = 6;
 const RATTLE_SECS = 0.4;
 const LEAF = { width: 1.42, height: 2.4 };   // the panel door for a 1.5 m doorway
 const JAMB = 0.04;                // hinge line to the edge of the rough opening
+const SILL = 0.5;                 // a player this near the middle of the wall stands in the doorway
 const HALF_T = 0.18;              // half the thickness of a shut door's collider
 
 const LINES = {
@@ -42,8 +43,9 @@ function leafMeshes(world, slots) {
   });
 }
 
-// put every leaf of a door where its angle says
+// put every leaf of a door where its angle says; a wobble shakes the chain too
 function pose(door, wobble = 0) {
+  if (door.chain) for (const mesh of door.chain) mesh.position.y = Math.abs(wobble) * 0.8;
   for (const leaf of door.leaves) {
     for (const mesh of leaf.meshes) {
       mesh.position.set(leaf.x, leaf.y, leaf.z);
@@ -173,9 +175,11 @@ export function toggleDoor(door) {
   return true;
 }
 
+// a creature opens it: world.onDoorOpened hears of it on the next update
 export function openDoor(door) {
   if (door.locked || door.sealed || !door.closed) return;
   door.closed = false;
+  door.opened = true;
 }
 
 export function closeDoor(door) {
@@ -192,9 +196,36 @@ export function unlock(world, id) {
   if (door.chain) for (const mesh of door.chain) mesh.visible = false;
 }
 
+// Is (x, z) in the opening of a door, on or just off its sill?
+export function inDoorway(door, x, z) {
+  const across = door.isH ? z - door.fixed : x - door.fixed, along = door.isH ? x - door.c : z - door.c;
+  return Math.abs(across) < SILL && Math.abs(along) < door.w / 2;
+}
+
+// How far along the way the player looks (eye and dir are 3D) the leaf of an
+// open door is, or Infinity when they are not looking at it within reach.
+export function leafFaced(door, eye, dir, reach) {
+  let first = Infinity;
+  const flat = Math.hypot(dir.x, dir.z) || 1, dx = dir.x / flat, dz = dir.z / flat;
+  for (const leaf of door.leaves) {
+    const a = leaf.yaw + leaf.swing * door.angle, lx = Math.cos(a), lz = -Math.sin(a);   // from the hinge to the free edge
+    const det = lx * dz - lz * dx;
+    if (Math.abs(det) < 1e-3) continue;
+    const ox = leaf.x - eye.x, oz = leaf.z - eye.z;
+    const d = (lx * oz - lz * ox) / det, along = (dx * oz - dz * ox) / det;
+    const y = eye.y + dir.y / flat * d;
+    if (d > 0 && d <= reach && along > 0 && along < LEAF.width + 0.05 && y > 0 && y < LEAF.height) first = Math.min(first, d);
+  }
+  return first;
+}
+
 // the door part of World.update
 export function updateDoors(world, dt, ctx) {
   for (const d of world.doors) {
+    if (d.opened) {
+      d.opened = false;
+      if (world.onDoorOpened) world.onDoorOpened(d, d.isH ? d.c : d.fixed, d.isH ? d.fixed : d.c);
+    }
     const want = d.closed ? 0 : 1;
     d.target = want;
     if (d.angle === want && d.rattle <= 0) continue;
