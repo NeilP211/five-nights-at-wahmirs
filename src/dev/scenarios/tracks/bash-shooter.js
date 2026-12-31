@@ -200,3 +200,61 @@ scenario('shooter-no-shot-before-the-gun-is-up', (t) => {
   g.weapons.fire();
   t.expect(was - g.state.ammo.pistol, 'rounds fired by a pistol that is not in the hand yet').toBe(0);
 });
+
+// what audio.playAt is asked for while fn runs
+function soundsDuring(g, fn) {
+  const names = [], was = g.audio.playAt;
+  g.audio.playAt = function (name, ...a) { names.push(name); return was.call(this, name, ...a); };
+  fn();
+  g.audio.playAt = was;
+  return names;
+}
+
+// Something that dies can be heard to die: more than the wet tick every hit makes.
+scenario('shooter-deaths-are-heard', (t) => {
+  const g = armed(t, 910), heard = {};
+  for (const type of ['shambler', 'screamer', 'jeyan']) {
+    t.clearEnemies();
+    const e = still(t, type, 0, -7);
+    e.health = 1;
+    g.state.ammo.pistol = 9; t.step(0.5);
+    heard[type] = soundsDuring(g, () => { shootAt(g, e.pos.x, 1.3, e.pos.z); t.step(2.5); });
+    t.expect(e.alive, `${type} alive`).toBe(false);
+    t.expect(heard[type].some((n) => n !== 'wetStep'), `${type}: a death cry or a body hitting the floor among ${JSON.stringify(heard[type])}`).toBe(true);
+  }
+  t.info('heard', heard);
+});
+
+// A bullet in a wall leaves a mark or at least makes a sound where it lands.
+scenario('shooter-bullets-land-somewhere', (t) => {
+  const g = armed(t, 911);
+  t.place(-1.2, -12, Math.PI / 2); t.step(1);
+  const count = () => { let n = 0; g.scene.traverseVisible((o) => { if (o.isMesh || o.isPoints || o.isSprite) n++; }); return n; };
+  const before = count();
+  const sounds = soundsDuring(g, () => { g.weapons.fire(); t.step(1.2); });
+  t.info('left', { things: count() - before, sounds });
+  t.expect(count() > before || sounds.length > 0, 'a mark on the wall or an impact sound').toBe(true);
+});
+
+// The E prompt does not lie over the middle of the raised phone, where the radar is.
+scenario('shooter-prompt-clear-of-the-radar', (t) => {
+  const g = armed(t, 912);
+  const it = g.world.interactables.find((i) => i.item === 'pills'), s = t.standNear(it);
+  t.place(s.x, s.z, s.yaw);
+  t.step(0.5);
+  g.phone.raise(); t.step(1);
+  const el = document.getElementById('interactPrompt'), css = getComputedStyle(el), r = el.getBoundingClientRect();
+  const c = new g.THREE.Vector3();
+  g.camera.updateMatrixWorld(true);
+  const box = new g.THREE.Box3().setFromObject(g.phone.screen);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    c.set(x, y, z).project(g.camera);
+    const px = (c.x + 1) / 2 * innerWidth, py = (1 - c.y) / 2 * innerHeight;
+    x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+  }
+  const shown = css.display !== 'none' && css.visibility !== 'hidden' && /show|on/.test(el.className);
+  const over = r.left < x1 && r.right > x0 && r.top < y1 && r.bottom > y0;
+  t.info('prompt', { text: el.innerText, cls: el.className, shown, over });
+  t.expect(shown && over, 'the prompt covers the phone screen').toBe(false);
+});
