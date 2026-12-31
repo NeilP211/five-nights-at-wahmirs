@@ -317,7 +317,8 @@ scenario('picture-nothing-built-late', async (t) => {
   for (const w of ['pistol', 'shotgun', 'melee']) {
     g.state.giveWeapon(w);
     weapons.select(w);
-    t.expect(weapons.models[weapons._modelKey()].visible, `the ${w} is in hand`).toBe(true);
+    t.step(0.8);   // the old one goes down, the new one comes up
+    t.expect(weapons.models[w === 'melee' ? 'axe' : w].visible, `the ${w} is in hand`).toBe(true);
     look('the ' + w);
   }
   for (const type of ['shambler', 'screamer', 'stalker', 'jeyan', 'cumshas', 'peal', 'sickle']) {

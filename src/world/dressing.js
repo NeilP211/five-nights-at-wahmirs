@@ -169,6 +169,7 @@ export function buildDressing(world) {
       if (r.kind === 'pickup') {
         const it = { object: r.group, type: 'pickup', item: item.pickup, amount: item.amount || 1, pos: r.group.position.clone(), range: item.range || PICKUP_RANGE };
         if (item.locked) it.locked = true;
+        if (item.saveId) it.id = item.saveId;   // a moved pickup keeps the name older saves know it by
         world.interactables.push(it);
         r.interact = it;
         if (item.expose) world[item.expose] = it;

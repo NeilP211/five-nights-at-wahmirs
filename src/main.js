@@ -179,7 +179,7 @@ async function loadGate() {
   const fonts = document.fonts ? document.fonts.ready : Promise.resolve();
   // the creatures too: one of each is compiled and uploaded behind the loading
   // screen, so the first one met in the house costs no hitch
-  const cast = rig.prewarm(renderer, scene, camera).catch((e) => { if (DEV_MODE) console.warn('[wahmirs] creature warm-up failed', e); });
+  const cast = rig.prewarm(postfx.stage, scene, camera).catch((e) => { if (DEV_MODE) console.warn('[wahmirs] creature warm-up failed', e); });
   await Promise.race([Promise.all([ready, fonts, audio.whenLoaded(), cast]), sleep(LOAD_CAP_MS)]);
   if (postfx.warm) postfx.warm();
   // a few frames with everything in, so shaders compile behind the loading screen

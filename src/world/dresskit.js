@@ -225,7 +225,7 @@ export const KITS = {
   },
 
   // things the player takes and reads
-  noteSheet: () => ({ slots: plane('paper', 0.21, 0.29, 'floor'), use: { paper: 'letter1' } }),
+  noteSheet: () => { const slots = plane('paper', 0.21, 0.29, 'floor'); slots.paper.translate(0, 0.004, 0); return { slots, use: { paper: 'letter1' } }; },   // 4 mm up, so a page never flickers against the top it lies on
   battery: () => ({ slots: battery() }),
   ammo: () => ({ slots: ammoBox() }),
   shells: () => ({ slots: shellBox() }),
