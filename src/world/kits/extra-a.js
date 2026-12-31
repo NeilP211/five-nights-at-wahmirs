@@ -87,15 +87,15 @@ function vigil(item) {
   for (let i = 0; i < n; i++) {
     const a = -arc / 2 + arc * (n > 1 ? i / (n - 1) : 0.5) + (rand() - 0.5) * 0.12;
     const x = Math.sin(a) * r * (0.92 + rand() * 0.16), z = Math.cos(a) * r * (0.92 + rand() * 0.16);
-    const h = 0.012 + rand() * rand() * 0.11;
+    const h = 0.025 + rand() * 0.1;
     const m = new THREE.Matrix4().makeRotationY(rand() * 6.28).setPosition(x, 0.004, z);
     parts.push(place(soft.candleStub({ height: h, seed: 1 + Math.floor(rand() * 90) }), m));
     // the wax that ran off it
-    const pool = new THREE.CylinderGeometry(0.05 + rand() * 0.05, 0.06 + rand() * 0.06, 0.006, 11);
+    const pool = new THREE.CylinderGeometry(0.04 + rand() * 0.025, 0.05 + rand() * 0.03, 0.006, 11);
     pool.scale(1, 1, 0.75 + rand() * 0.4).rotateY(rand() * 3).translate(x + (rand() - 0.5) * 0.03, 0.003, z + (rand() - 0.5) * 0.03);
     parts.push({ fabric: tinted(pool, 0xd8bd8a) });
   }
-  return { slots: mergeSlots(parts) };
+  return { slots: mergeSlots(parts), use: { fabric: 'plaster' } };   // wax, not cloth
 }
 
 // the cellar kit names two masonry slots the dresser has no material for
