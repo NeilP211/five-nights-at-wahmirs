@@ -39,6 +39,7 @@ const enemies = new EnemyManager(world, audio);
 const weapons = new Weapons({ camera, state, audio, hud, world, enemies, player });
 const phone = new Phone(camera, { state, audio, enemies, world });
 phone.onWard = () => enemies.wardPeal();   // ward pulse flings Peal back
+phone.onRebootCut = () => hud.toast('The power died before the reboot was done. Put the phone away to charge it, then press R again.', 7);
 const cumbert = new Cumbert(scene, camera, { phone, audio, state, world });
 const night = new NightManager({ state, world, enemies, hud, cumbert, phone, player, camera, audio });
 
