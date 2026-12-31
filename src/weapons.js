@@ -128,7 +128,7 @@ export class Weapons {
       const hint = w === 'melee' ? 'No melee yet. The fire axe is in the kitchen.'
         : w === 'shotgun' ? 'No shotgun yet. It is behind the study door.'
         : 'No pistol yet. Find one in the house.';
-      this.hud && this.hud.message(hint, 2.5);
+      this.hud && this.hud.message(hint, 2.5, { answer: true });
       return;
     }
     this.state.currentWeapon = w;
@@ -167,7 +167,7 @@ export class Weapons {
     if (this.away > UP) { this._clicked = !this.state.phoneUp; return; }   // not up yet: update() fires it when it is, and ready
     if (this.cd > 0) return;
     const w = this.state.currentWeapon;
-    if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6); this.cd = 0.3; return; }
+    if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6, { answer: true }); this.cd = 0.3; return; }
     this.camera.getWorldDirection(this._dir);
     if (w === 'melee') return this._melee();
 
