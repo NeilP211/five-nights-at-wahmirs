@@ -44,8 +44,8 @@ export default {
     { kit: 'portrait', on: 'wall', wall: 'n', at: 4.75, y: 2.02, width: 1.0, height: 1.32, figure: 'man', gouged: true, seed: 9, style: 'dark', askew: -0.04 },
     { model: 'antique_ceramic_vase_01', on: 'console', at: [0.5, -0.04] },
     { model: 'brass_candleholders', pick: 'brass_candleholder_01', on: 'console', at: [-0.5, -0.08], scale: 0.6 },
-    { model: 'mantel_clock_01', on: 'console', at: [-0.05, -0.1], rot: -6 },
-    { pickup: 'battery', on: 'console', at: [0.14, 0.1], rot: 25 },
+    { model: 'mantel_clock_01', on: 'console', at: [0.17, -0.1], rot: -6 },
+    { pickup: 'battery', on: 'console', at: [-0.05, 0.1], rot: 25 },   // saved games know it by where it lies: x 4.7, z 1.1
 
     // ---- west wall: the press, the bench under a painting, and the ceiling come down beside it
     { model: 'gothiccabinet_01', wall: 'w', at: 2.25, scale: 0.85 },
@@ -70,7 +70,10 @@ export default {
     // back, and the marks of something dragged to the gate
     { kit: 'sheetedSettee', wall: 'e', at: 6.45, opts: { width: 1.7, seed: 37 }, collide: [1.7, 0.8] },
     { kit: 'portrait', on: 'wall', wall: 'e', at: 6.45, y: 2.05, width: 0.62, figure: 'woman', gouged: true, seed: 19, style: 'oval', askew: -0.05 },
-    { model: 'dining_chair_02', at: [4.45, 2.6], rot: 140, tilt: [-90, 0], y: 0.335, collide: [0.5, 1.0] },
+    { model: 'dining_chair_02', at: [4.62, 2.6], rot: 140, tilt: [-90, 0], y: 0.335, collide: false },
+    // what blocks the way is the rubble under it: a collider takes its height
+    // from the piece as it stands, and upright the chair would hide a creature
+    { kit: 'rubble', at: [4.3, 2.98], rot: 140, opts: { radius: 0.6, seed: 23 }, collide: [0.5, 1.05] },
     { kit: 'stain', kind: 'drag', at: [5.3, 3.3], rot: 76, size: [1.1, 3.0], seed: 8, opacity: 0.6 },
     { kit: 'sheetedSettee', at: [4.95, 6.05], face: 'n', rot: -38, opts: { width: 0.92, seed: 12 }, collide: [0.9, 0.8] },
     { model: 'brass_vase_01', at: [6.2, 1.1], collide: false },

@@ -19,6 +19,8 @@
 //                   upended on it): opts { width, depth, seed }
 //   vigil           burnt-down candle stubs in an arc on the floor, each in its
 //                   pool of wax: opts { count, radius, arc (degrees), seed }
+//   rubble          the soft kit's debris heaped higher, for something to lie on:
+//                   opts { radius, seed }
 //   wineRack, cellarShelf
 //                   two of the cellar kit's props (cellarkit.js); opts go to the builder
 
@@ -97,6 +99,12 @@ function vigil(item) {
   return { slots: mergeSlots(parts), use: { fabric: 'plaster' } };   // wax, not cloth
 }
 
+function rubble(item) {
+  const slots = soft.debrisPile(item.opts || {});
+  for (const g of Object.values(slots)) g.scale(1, 1.8, 1).computeVertexNormals();
+  return { slots };
+}
+
 // the cellar kit names two masonry slots the dresser has no material for
 const CELLAR_USE = { mortarMoss: 'iron', wetStone: 'stone' };
 const fromCellar = (name, use) => (item) => ({ slots: cellar[name](item.opts || {}), use: { ...CELLAR_USE, ...use }, cast: true });
@@ -105,6 +113,7 @@ export default {
   sheetedSettee,
   sheetedStack,
   vigil,
+  rubble,
   wineRack: fromCellar('wineRack'),
   cellarShelf: fromCellar('cellarShelf', { glass: 'jar' }),
 };
