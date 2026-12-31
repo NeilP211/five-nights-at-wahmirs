@@ -194,7 +194,7 @@ function decanter() {
 function bookRow(item) {
   const { count = 8, seed = 4 } = item.opts || {};
   const rand = random(seed);
-  const cloth = [0x5a2a22, 0x2f3d33, 0x3a3226, 0x26303f, 0x6a5a3c, 0x402a30];
+  const cloth = [0x4a2420, 0x283229, 0x30291f, 0x212934, 0x574a32, 0x352428];
   const parts = [];
   let x = 0;
   const widths = Array.from({ length: count }, () => 0.028 + rand() * 0.03);
