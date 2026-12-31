@@ -123,10 +123,10 @@ export class EnemyManager {
   // in the first creature, wall, closed door, floor or ceiling it meets. Returns
   // the creatures hit; each of them is heard once, however many pellets it took.
   volley(origin, dirs, damage, maxDist, ctx, mark = 0.09) {
-    const hit = new Set();
+    const hit = new Set(), there = this.enemies.filter((e) => this._solid(e));   // one moment: who falls to a pellet still stops the rest
     let thud = null;
     for (const dir of dirs) {
-      const end = this._stop(origin, dir, maxDist), e = this._inTheWay(origin, dir, end.t);
+      const end = this._stop(origin, dir, maxDist), e = this._inTheWay(origin, dir, end.t, there);
       if (e) { e.takeDamage(damage, ctx); hit.add(e); continue; }
       if (end.t >= maxDist) continue;
       const p = this._near.copy(origin).addScaledVector(dir, end.t);
@@ -158,13 +158,12 @@ export class EnemyManager {
     return { t: up, normal: sunk ? null : n.set(0, -Math.sign(dir.y), 0) };
   }
 
-  // The nearest creature within `most` meters along the ray. A body is an upright
+  // The nearest of `bodies` within `most` meters along the ray. A body is an upright
   // capsule from its feet to the top of its head, wherever its pose has put that.
-  _inTheWay(origin, dir, most) {
+  _inTheWay(origin, dir, most, bodies) {
     const ray = this._ray.set(origin, dir), { start, end } = this._body, near = this._near, on = this._onBody;
     let best = null, bestT = Infinity;
-    for (const e of this.enemies) {
-      if (!this._solid(e)) continue;
+    for (const e of bodies) {
       const r = e.radius + SKIN, floor = e.pos.y;
       if (e.actor) e.actor.face(end); else end.set(e.pos.x, floor + 1.35 * e.scale, e.pos.z);   // the stand-in worn until its model is loaded
       end.y = Math.max(end.y + CROWN - r, floor + r);
