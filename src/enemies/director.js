@@ -187,8 +187,11 @@ export class Director {
     if (lesson || away() > e.attackRange + 0.5) e.attackCd = q.strikeSecs;
   }
 
-  // Jeyan gets its breath back after a charge before it can rear up again
+  // Jeyan gets its breath back after a charge before it can rear up again, and
+  // after a swing that landed: the next one would kill before anybody could move
   _jeyan(e) {
+    if (e.mode === 'idle' && e.attackCd > (e._lastCd || 0)) { e.mode = 'recover'; e.recoverT = 0; }
+    e._lastCd = e.attackCd;
     if (e.mode === 'recover' && e._lastMode !== 'recover') e.recoverT = Math.max(e.recoverT, this.params.jeyan.restSecs);
     e._lastMode = e.mode;
   }

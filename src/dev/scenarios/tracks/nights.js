@@ -78,13 +78,15 @@ class Bot {
       const j = list.find((e) => e.type === 'jeyan' && (e.mode === 'windup' || e.mode === 'charge') && this.dist(e) < 14);
       if (j && j.locked) {
         this.face(j.pos.x, j.pos.z);
-        // the side with more floor
+        // the side with more floor, and no second thoughts
         const { x, z } = this.pos, dx = j.chargeDir.x, dz = j.chargeDir.z;
         const room = (s) => g.world.firstHit(x, z, x - dz * s * 4, z + dx * s * 4);
-        this.hold(room(1) > room(-1) ? 'KeyA' : 'KeyD');
+        this.side ??= room(1) > room(-1) ? 'KeyA' : 'KeyD';
+        this.hold(this.side);
         this.tick();
         return true;
       }
+      if (!j) this.side = null;
     }
     if (style.flee && this._flee(list)) return true;
     if (style.fight && st.weapons.pistol) {
