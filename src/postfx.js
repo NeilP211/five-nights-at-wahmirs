@@ -170,7 +170,7 @@ export function createPostFX(renderer, scene, camera) {
   // the scene target: HDR, 4x MSAA, resolved by three when the scene is drawn
   // (a software renderer gets neither MSAA nor bloom: both are pure cost there)
   const sceneTarget = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples: image.software ? 0 : MSAA_SAMPLES });
-  if (!image.software) {
+  if (!image.software && renderer.extensions.has('EXT_color_buffer_float')) {
     // 32 bits a sample in place of 64: nothing reads the target's alpha, and
     // four samples a pixel make this the widest thing the GPU writes. (three
     // passes a string format straight to WebGL.)
