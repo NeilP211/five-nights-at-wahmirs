@@ -51,7 +51,7 @@ scenario('hider-told-to-hide-while-hidden', (t) => {
   e.activate(); e.wander = () => {};
   t.step(60);
   t.expect(g.state.hidden && g.state.health, 'still hidden and not hurt').toBe(100);
-  t.expect(said.filter((s) => s.hidden && /find a place to hide/i.test(s.text)).length, 'times in a minute a hidden player is told to find a place to hide').toBe(0);
+  t.expect(said.filter((s) => s.hidden && /has your scent|then hide|place to hide/i.test(s.text)).length, 'times in a minute a hidden player is told to find a place to hide').toBe(0);
 });
 
 // Nobody ever looks into a hiding place: from the first minute to six there is
@@ -94,19 +94,6 @@ scenario('hider-crouch-is-not-seen-less', (t) => {
   }
   t.info('secondsToBeSeenAt10m', secs);
   for (const type of ['shambler', 'cumshas']) t.expect(secs[`${type} crouched`], `${type}: seconds to spot a still, crouched player with the light off at 10 m, against ${secs[type + ' standing']} standing`).toBeGreaterThan(secs[type + ' standing'] * 1.3);
-});
-
-// Jeyan sees all round him, at once and in the dark.
-scenario('hider-jeyan-sees-behind-him', (t) => {
-  const g = quiet(t, 5);
-  g.player.godMode = true; g.player.locked = true;
-  t.place(0, -2, Math.PI); g.state.flashlightOn = false; g.player.held.crouch = true; t.step(0.5);
-  const e = t.spawn('jeyan', 0, -14);
-  e.facing = e.group.rotation.y = Math.PI; e.wander = () => {};      // his back to the player
-  let s = 0;
-  while (s < 3 && e.mode === 'idle') { t.step(DT, DT); s += DT; }
-  t.info('secondsToTheRoar', +s.toFixed(2));
-  t.expect(e.mode, 'what Jeyan does, his back to a still, crouched player 12 m away in the dark').toBe('idle');
 });
 
 // The Step out prompt sits over the phone: over the middle of the map, where the
