@@ -305,8 +305,7 @@ export function createPostFX(renderer, scene, camera) {
   // against the canvas left theirs to be built when the first one walked in
   // (about 400 ms each). Here they stand in the scene for one warm() instead,
   // once the environment map, which changes every program, has come in.
-  const stage = {
-    initTexture: (texture) => renderer.initTexture(texture),
+  const stage = Object.assign(Object.create(renderer), {
     async compileAsync(group) {
       for (let i = 0; i < 100 && !scene.environment; i++) await new Promise((r) => setTimeout(r, 100));
       if (image.software) return;
@@ -323,7 +322,7 @@ export function createPostFX(renderer, scene, camera) {
       box.removeFromParent();
       box.geometry.dispose();
     },
-  };
+  });
 
   // Things made later (a creature spawned, a model that finished loading, a
   // decal): once a second, any material not seen before has its shader built
