@@ -16,10 +16,10 @@ export default {
     { pickup: 'shells', amount: 6, on: 'desk', at: [-0.3, -0.16], rot: 20 },
     { pickup: 'cellarKey', on: 'desk', at: [0.42, -0.16], rot: -30 },
     { note: 'study', on: 'desk', at: [0.02, -0.14], rot: 8 },
-    { model: 'hero_skull', on: 'desk', at: [0.7, 0.14], rot: -35 },
+    { model: 'hero_skull', on: 'desk', at: [0.62, 0.02], rot: -35 },
     { model: 'dining_chair_02', at: [7.5, -22.65], face: 'e', rot: 18 },
     { kit: 'papers', at: [7.8, -21.0], letters: true, opts: { count: 7, radius: 0.8, seed: 3 } },
-    { kit: 'globe', at: [10.6, -20.5], rot: 30, opts: { seed: 3 }, collide: [0.44, 0.44] },
+    { kit: 'globe', at: [10.65, -20.55], rot: 30, opts: { seed: 3 }, collide: [0.44, 0.44] },
     { model: 'wooden_bucket_01', at: [10.35, -23.2] },
 
     // ---- dead ahead of the door: his portrait, the settee he slept on, the bottles
@@ -50,7 +50,7 @@ export default {
     { model: 'binder_notebook', on: 'bench', at: [-0.05, 0.1], rot: 15 },
     { kit: 'bookRow', on: 'bench', at: [0.36, -0.12], opts: { count: 7, seed: 4 } },
     { model: 'hero_deer_head', on: 'wall', wall: 'n', at: 10.4, y: 2.25 },
-    { model: 'wooden_stool_01', at: [10.15, -24.55], rot: 15 },
+    { model: 'wooden_stool_01', at: [10.1, -24.5], rot: 15 },
 
     // ---- south wall: the stove and the chair drawn up to it, the steps for the top shelves
     { id: 'stove', model: 'hero_potbelly_stove', wall: 's', at: 9.7 },

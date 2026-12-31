@@ -19,9 +19,8 @@ export default {
     { id: 'ns1', model: 'classicnightstand_01', wall: 'n', at: -8.72 },
     { note: 'master', on: 'ns1', at: [0.13, 0.07], rot: 15 },
     { id: 'ns2', model: 'classicnightstand_01', wall: 'n', at: -5.83 },
-    { pickup: 'pills', on: 'ns2', at: [0.1, 0.05] },
     { kit: 'photo', on: 'ns2', at: [-0.12, -0.08], rot: 20, figure: 'group5', seed: 12, gouged: true },
-    { kit: 'candle', on: 'ns2', at: [0.17, -0.12], opts: { height: 0.05, seed: 5 } },
+    { kit: 'candle', on: 'ns2', at: [0.14, 0.02], opts: { height: 0.05, seed: 5 } },
     { kit: 'cobwebStrands', at: [0, 0], from: [-8.19, 2.3, -23.36], to: [-6.33, 2.22, -23.36], count: 5, seed: 5 },
 
     // ---- the north window: the form that stands in it, the chair and the cradle in its light
@@ -59,6 +58,7 @@ export default {
     { id: 'tea', model: 'round_wooden_table_02', at: [-4.25, -18.1] },
     { model: 'binder_notebook', on: 'tea', at: [-0.12, 0.08], rot: 35 },
     { model: 'brass_goblets', pick: 'brass_goblet_01', on: 'tea', at: [0.14, -0.1] },
+    { pickup: 'pills', on: 'tea', at: [-0.05, -0.2] },
     { id: 'stand', model: 'side_table_tall_01', wall: 'e', at: -19.45 },
     { model: 'ceramic_vase_01', on: 'stand' },
     { model: 'fancy_picture_frame_01', on: 'wall', wall: 'e', at: -19.45, y: 1.9, scale: 1.5, tilt: [0, 3] },
@@ -69,9 +69,9 @@ export default {
 
     // ---- the middle of the floor: they were packing
     { model: 'vintage_suitcase', at: [-9.3, -20.35], rot: 32 },
-    { model: 'greenchair_01', at: [-8.3, -21.3], face: 'w', rot: 34 },
-    { id: 'trunk', model: 'treasure_chest', at: [-10.75, -21.1], rot: -18 },
-    { kit: 'throwOver', with: 'trunk', at: [-10.75, -21.1], rot: -18, cloth: 'velvet', points: [[-0.44, 0.63, -0.22], [0.1, 0.63, -0.22], [-0.44, 0.63, 0.22], [0.1, 0.63, 0.22]], size: [0.95, 1.0], center: [-0.25, 0.14], low: 0.02, opts: { seed: 9 } },
+    { model: 'greenchair_01', at: [-8.25, -21.35], face: 'w', rot: 34 },
+    { id: 'trunk', model: 'treasure_chest', at: [-10.8, -21.15], rot: -18 },
+    { kit: 'throwOver', with: 'trunk', at: [-10.8, -21.15], rot: -18, cloth: 'velvet', points: [[-0.44, 0.63, -0.22], [0.1, 0.63, -0.22], [-0.44, 0.63, 0.22], [0.1, 0.63, 0.22]], size: [0.95, 1.0], center: [-0.25, 0.14], low: 0.02, opts: { seed: 9 } },
     { kit: 'papers', at: [-9.2, -21.5], letters: true, opts: { count: 6, radius: 0.7, seed: 11 } },
     { kit: 'books', at: [-8.6, -19.9], rot: 50, opts: { count: 4, seed: 9 } },
 
