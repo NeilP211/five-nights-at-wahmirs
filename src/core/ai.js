@@ -8,7 +8,7 @@ export const AI_LEVELS = {
   1: { peal: 2,  sickle: 0, jeyan: 0,  cumshas: 0 },
   2: { peal: 5,  sickle: 3, jeyan: 0,  cumshas: 0 },
   3: { peal: 6,  sickle: 5, jeyan: 4,  cumshas: 0 },
-  4: { peal: 8,  sickle: 7, jeyan: 7,  cumshas: 4 },
+  4: { peal: 8,  sickle: 7, jeyan: 7,  cumshas: 2 },
   5: { peal: 10, sickle: 9, jeyan: 10, cumshas: 10 },
 };
 

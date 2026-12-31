@@ -89,7 +89,7 @@ function standWith(t, g, { room, yaw, light, turn = null, secs = 120 }) {
   return run;
 }
 
-const PLACES = [['dining', 0], ['hall', Math.PI / 2], ['master', 2], ['foyer', Math.PI]];
+const PLACES = [['dining', Math.PI], ['hall', Math.PI / 2], ['master', 2], ['foyer', Math.PI]];
 
 for (const [i, [room, yaw]] of PLACES.entries()) scenario(`stalker-takes-who-never-turns-${room}`, (t) => {
   const g = quietHouse(t, 810 + i), run = standWith(t, g, { room, yaw, light: i % 2 === 0 });
@@ -191,6 +191,7 @@ scenario('hide-too-long', (t) => {
     t.place(spot.enter.x, spot.enter.z, Math.atan2(spot.enter.x - spot.pos.x, spot.enter.z - spot.pos.z));
     t.step(0.1); t.pressKey('KeyE'); t.step(0.5);
   };
+  const away = () => { for (const e of g.enemies.enemies) { const p = w.spawnPoint('foyer', 0.6); e.pos.set(p.x, 0, p.z); e.sleepT = 0; e.attackCd = 5; if (e.brain) e.brain.reset(); } };
   const begin = (n, seed) => {
     if (state.hidden) player.hidden = false;
     t.seedRandom(seed);
@@ -198,7 +199,7 @@ scenario('hide-too-long', (t) => {
     g.night.clock.update = () => {};                    // 12 AM for as long as it takes
     for (const e of g.enemies.enemies) if (e.type !== 'jeyan' && e.type !== 'shambler') e.removeMe = true;
     if (!g.enemies.enemies.some((e) => e.type === 'shambler')) t.spawn('shambler', 0, -20);
-    for (const e of g.enemies.enemies) e.sleepT = 0;
+    away();
     player.godMode = false;
   };
   const said = [], message = g.hud.message.bind(g.hud);
@@ -213,8 +214,8 @@ scenario('hide-too-long', (t) => {
       t.step(DT, DT);
       const here = player.hideSpot;
       at = here && g.enemies.enemies.some((e) => Math.hypot(e.pos.x - here.enter.x, e.pos.z - here.enter.z) < 2.3) ? at + DT : 0;
-      if (run.told === null && said.some((x) => x.startsWith('You have been in here too long'))) { run.told = +s.toFixed(1); if (move) { get(spots[(spots.indexOf(spot) + 1) % spots.length]); } }
-      if (run.struck.length && !state.hidden) { for (const e of g.enemies.enemies) { if (e.brain) e.brain.reset(); e.attackCd = 5; const far = w.spawnPoint('foyer', 0.6); e.pos.set(far.x, 0, far.z); } get(spot); }
+      if (run.told === null && said.some((x) => x.startsWith('You have been in here too long'))) { run.told = +s.toFixed(1); if (move) { away(); get(spots[(spots.indexOf(spot) + 1) % spots.length]); } }
+      if (run.struck.length && !state.hidden) { away(); get(spot); }
     }
     player.takeDamage = hurt;
     return run;
