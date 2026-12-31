@@ -1086,7 +1086,7 @@ export function makeEmissiveMaterial(color = PALETTE.amberGlow, intensity = 2.0)
 }
 
 export function disposeAll() {
-  for (const t of _disposables) { try { t.dispose(); } catch (e) {} }
+  for (const t of _disposables) t.dispose();
   _disposables.length = 0;
   _texCache.clear();
 }
