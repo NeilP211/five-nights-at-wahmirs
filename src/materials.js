@@ -1109,7 +1109,7 @@ function scanTexture(dir, slug, kind, repeat) {
 // overhead shows in the floor as a hard glowing ball, which reads as a lit thing
 // lying on it. The scan's own variation is kept above that level. (This one
 // material has its own shader for it.)
-const WORN = { herringbone_parquet: 0.34 };
+const WORN = { herringbone_parquet: 0.42 };
 
 // A scanned PBR material whose UVs are in meters. opts: tile (meters per repeat,
 // a number or [u, v]), color, normalScale, roughness, metalness, envMapIntensity,
