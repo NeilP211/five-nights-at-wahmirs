@@ -7,7 +7,12 @@
 
 import * as THREE from 'three';
 import { losClear } from './core/geom.js';
+import { Teacher } from './core/lessons.js';
+import { isAfterPlayer } from './enemies/director.js';
 import { rig } from './enemies/rig.js';
+
+const APPEARS_AFTER = 2.5;   // seconds into Night 1 before he first shows himself
+const HUNTED_NEAR = 14;      // meters: something after the player counts as near
 
 // where he may first appear, best first: meters ahead, radians off the view
 const SPOTS = [];
@@ -49,9 +54,9 @@ export class Cumbert {
     // message queue (so beats do not stomp each other)
     this._queue = [];
     this._cooldown = 0;
-    this._tutStep = 0;
-    this._tutT = 0;
-    this._started = false;
+    this.teacher = new Teacher();
+    this._nightT = 0;         // seconds of this night the player has been free to act
+    this._appearT = 0;
     this._warnT = 0;
     this._appear = false;     // his first apparition is due, waiting for a spot in view
     this._unseen = false;     // a line came while the phone was down
@@ -66,6 +71,7 @@ export class Cumbert {
     this._queue.length = 0;
     this._cooldown = 0;
     this._warnT = 0;
+    this._appearT = 0; this._appear = false;
     this.holdT = 0; this.targetOpacity = 0;
   }
 
@@ -96,18 +102,42 @@ export class Cumbert {
     this.group.visible = true;
   }
 
-  // Night 1 tutorial: teach the phone, paced out
-  startTutorial() {
-    if (this._started) return;
-    this._started = true;
-    this._tut = [
-      'You should not have come in here. I am Cumbert. I will help you get out, if I can.',
-      'Raise your phone. TAB, or the right mouse. It is how you see them coming when the dark will not.',
-      'The pale blip on the line is Peal. You cannot kill it. When it closes, ward it: left mouse, phone up.',
-      'If the screen turns to static, that is Sickle, in the signal. Reboot it. Press R with the phone up.',
-      'Your light draws Cumshas, the eldest. When you feel the cold and your heart in your ears, put the light away and hide.',
-    ];
-    this._tutStep = 0; this._tutT = 2.5;
+  // a new game, a continue or PLAY AGAIN: he teaches everything again
+  newRun() {
+    this.teacher.reset();
+    this.phone.messages.length = 0;
+    this._newRun = true;
+  }
+
+  // 12 AM, also of a night played again (core/lessons.js says what is repeated)
+  startNight(n) {
+    this.flush();
+    this.teacher.beginNight();
+    this._nightT = 0;
+    if (n === 1 && this._newRun) this.startTutorial();
+    this._newRun = false;
+  }
+
+  // he shows himself once, a moment into the first night
+  startTutorial() { this._appearT = APPEARS_AFTER; }
+
+  // the night as the lessons in core/lessons.js want to know it
+  _facts(ctx) {
+    const { state, world } = this, p = this.camera.position, night = ctx.night.facts(), near = ctx.player.nearInteract;
+    let peal = Infinity, jeyan = Infinity, hunted = false;
+    for (const e of ctx.enemies.enemies) {
+      if (!e.alive || e.sleepT > 0) continue;
+      const d = Math.hypot(e.pos.x - p.x, e.pos.z - p.z);
+      if (e.type === 'peal') peal = Math.min(peal, d);
+      else if (e.type === 'jeyan' && world.los(e.pos.x, e.pos.z, p.x, p.z)) jeyan = Math.min(jeyan, d);
+      if (d < HUNTED_NEAR && isAfterPlayer(e)) hunted = true;
+    }
+    return {
+      t: this._nightT, hour: night.hour, phoneRaised: night.phoneRaised, wards: night.pealWards,
+      peal, jeyan, hunted, hidden: !!state.hidden, sabotage: state.phoneSabotage || 0,
+      door: !!near && near.type === 'door' && near.door.closed && !near.door.locked && !near.door.sealed,
+      light: state.flashlightOn ? state.battery : 0, errandDone: ctx.night.errandDone(),
+    };
   }
 
   update(dt, ctx) {
@@ -129,11 +159,11 @@ export class Cumbert {
       if (ctx.hud.phonePip) ctx.hud.phonePip(false);
     }
 
-    // his messages wait while a note or a night card is up (only the dawn line
-    // speaks under its card)
-    if (this.state.reading) return;
-    const dawn = !!(ctx.night && ctx.night.transitioning);
-    if (ctx.hud.nightCardUp() && !dawn) return;
+    // his messages wait while a note or a card is up
+    if (this.state.reading || ctx.hud.cardUp()) return;
+    this._nightT += dt;
+
+    if (this._appearT > 0) { this._appearT -= dt; if (this._appearT <= 0) this._appear = true; }
 
     if (this._appear && !this.phone.up && !this.state.hidden) {
       const spot = this._manifestSpot();
@@ -142,9 +172,9 @@ export class Cumbert {
 
     this._cooldown -= dt;
 
-    // Cumshas close by: this cannot wait its turn
+    // Cumshas close by: this cannot wait its turn (unless his line is dead)
     this._warnT -= dt;
-    if (this._warnT <= 0 && ctx.enemies) {
+    if (this._warnT <= 0 && ctx.enemies && !this.teacher.cut) {
       const near = ctx.enemies.enemies.find(e => e.alive && (e.type === 'cumshas' || e.type === 'entity') && e.distToPlayerXZ && e.distToPlayerXZ(ctx) < 9);
       if (near && this.state.entityNear > 0.4) {
         this._deliver('Cumshas has your scent. Light off. Find a place to hide, now.', ctx);
@@ -154,14 +184,10 @@ export class Cumbert {
 
     if (this._cooldown <= 0 && this._queue.length) this._deliver(this._queue.shift(), ctx);
 
-    // the tutorial speaks only when nothing else is waiting
-    if (this._started && !dawn && this._tutStep < this._tut.length) {
-      this._tutT -= dt;
-      if (this._tutT <= 0 && this._cooldown <= 0 && !this._queue.length) {
-        if (this._tutStep === 0) this._appear = true;
-        this._deliver(this._tut[this._tutStep++], ctx);
-        this._tutT = 8.5;
-      }
+    // he teaches only when nothing else is waiting to be said
+    if (this._cooldown <= 0 && !this._queue.length && ctx.night.active && !ctx.night.transitioning) {
+      const lesson = this.teacher.next(this.state.night, this._facts(ctx));
+      if (lesson) this._deliver(lesson.text, ctx);
     }
   }
 
