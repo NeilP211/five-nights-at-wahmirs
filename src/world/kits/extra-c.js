@@ -19,12 +19,16 @@
 //   globe      a library globe on a turned stand; opts { seed }
 //   toyBlocks  a child's wooden blocks, tumbled; opts { count, radius, seed }
 //   mobile     a nursery mobile, origin at the ceiling hook; opts { drop, seed }
+//   candleHuddle  candles burned down side by side in one pool of wax; opts { count, seed }
 //   decanter   a decanter and two glasses on a tray (lies on a table)
 //   bookRow    books standing in a row between two ends; opts { count, seed }
+//   shotgun    the pickup on the study desk: the full side-by-side from pickupkit.js,
+//              lying flat, in place of the plain one in dresskit.js
 
 import * as THREE from 'three';
 import * as soft from '../softkit.js';
 import { mergeSlots } from '../archkit.js';
+import { shotgunOnRack } from '../pickupkit.js';
 
 const PI = Math.PI;
 
@@ -186,6 +190,25 @@ function mobile(item) {
   return { slots: mergeSlots([slot('iron', ...iron), slot('paintWood', ...shapes)]) };
 }
 
+// ---------------------------------------------------------------- candleHuddle
+function candleHuddle(item) {
+  const { count = 4, seed = 1 } = item.opts || {};
+  const rand = random(seed), wax = [0xb9a67c, 0xa8946c, 0xc4b48e], parts = [];
+  const spin = rand() * PI * 2;
+  for (let i = 0; i < count; i++) {
+    const a = spin + i * PI * 2 / count + rand() * 0.5, d = count > 1 ? 0.055 + rand() * 0.035 : 0;
+    const x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const r = 0.026 + rand() * 0.012, h = 0.05 + rand() * rand() * 0.2;
+    const c = wax[i % wax.length];
+    // the wax it stood in, the stub with its hollow top, a run down one side, the wick
+    parts.push(lathe([[r * 2.1, 0.002], [r * 1.9, 0.014], [r * 1.25, 0.022], [r, 0.04], [r * 0.96, h], [r * 0.78, h + 0.005], [r * 0.5, h - 0.012], [0, h - 0.016]], x, z, c, 12));
+    const b = rand() * PI * 2, dx = Math.cos(b) * r, dz = Math.sin(b) * r;
+    parts.push(rod(0.007, [x + dx * 1.3, 0.012, z + dz * 1.3], [x + dx * 0.95, h * (0.75 + rand() * 0.2), z + dz * 0.95], c, 5));
+    parts.push(rod(0.0022, [x, h - 0.016, z], [x + 0.004, h + 0.012, z + 0.002], 0x15110d, 4));
+  }
+  return { slots: slot('ceramic', ...parts) };
+}
+
 // ---------------------------------------------------------------- decanter
 function decanter() {
   const glass = 0x57422a, silver = 0x9a958c;
@@ -216,4 +239,6 @@ function bookRow(item) {
   return { slots: slot('books', ...parts) };
 }
 
-export default { bedPosts, throwOver, globe, toyBlocks, mobile, decanter, bookRow };
+const shotgun = () => ({ slots: shotgunOnRack({ wall: false }).slots, use: { metal: 'lid' }, cast: true });      // lid: plain steel
+
+export default { shotgun, bedPosts, throwOver, globe, toyBlocks, mobile, candleHuddle, decanter, bookRow };
