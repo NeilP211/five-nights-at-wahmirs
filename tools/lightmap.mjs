@@ -10,7 +10,8 @@
 //
 // Each room is sampled eight times over three seconds and the median is
 // reported, so a lamp caught mid-flicker does not decide the result. The study
-// is measured as the player finds it: entered, with its lamp lit. --out saves
+// is measured as the player finds it: entered, with its lamp lit. The flicker
+// starts from the same moment every run, so two builds compare. --out saves
 // one top-down picture per room and a sheet of them all.
 //
 // Needs python3 and Playwright with its Chromium, installed once:
@@ -64,16 +65,16 @@ try {
   const page = await browser.newPage({ viewport: { width: 960, height: 720 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message || e)));
-  await page.goto(`http://127.0.0.1:${port}/?dev=1`);
-  await page.waitForFunction(() => window.__ashgrove && window.__ashgrove.frame > 5, null, { timeout: 60000 });
-  await page.waitForLoadState('networkidle');
-  await page.waitForFunction(() => !!window.__ashgrove.scene.environment, null, { timeout: 30000 }).catch(() => {});
+  await page.goto(`http://127.0.0.1:${port}/?dev=1`, { timeout: 120000 });
+  await page.waitForFunction(() => window.__ashgrove && window.__ashgrove.frame > 5, null, { timeout: 120000 });
+  await page.evaluate(async () => { const g = window.__ashgrove; await g.loaded; if (g.world.dressing) await g.world.dressing.ready; });
 
   const rooms = await page.evaluate(async ({ onlyRooms, LUMA }) => {
     const { freeSpotIn } = await import('/src/dev/scenarios/harness.js');
     const g = window.__ashgrove, T = g.THREE;
     if (g.dev) { g.dev.enabled = false; g.dev.panel.style.display = 'none'; }
     g.sim.paused = true;
+    g.sim.time = 0;      // the flicker runs on it: every run sees the same one
     g.startDev();
     g.hud.hideNightCard();
     g.player.godMode = true;
