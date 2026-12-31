@@ -67,7 +67,7 @@ const SYNTH_DB = {
   cumshasStep: 20, wetStep: 22, cumshasLost: 12, screamerShriek: -6, jeyanCrash: 14,
   creak: 8, knock: 8, scratch: 8, doorOpen: 10, doorClose: 10, doorCreak: 8, doorSlam: 12, doorLocked: 8, gateOpen: 10, keyTurn: 6,
 };
-const CATCH_VOICE = { cumshas: 'cumshasCatch', jeyan: 'jeyanRoar', peal: 'pealCatch', shambler: 'shamblerAlert' };
+const CATCH_VOICE = { cumshas: 'cumshasCatch', jeyan: 'jeyanRoar', peal: 'pealCatch', shambler: 'shamblerAlert', screamer: 'screamerShriek' };
 
 export class AudioEngine {
   constructor() {

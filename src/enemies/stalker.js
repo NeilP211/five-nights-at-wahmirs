@@ -10,7 +10,7 @@ export class Stalker extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
       type: 'stalker', health: 9999, speed: 2.3, senseRange: 30,
-      attackRange: 1.5, attackDamage: 26, attackInterval: 2.5,
+      attackRange: 2.2, attackDamage: 26, attackInterval: 2.5,   // it strikes from 2.2 m when unwatched (see update), so its reach must cover that
       radius: 0.36, scale: 1.5, color: 0x14181a,
       eyeColor: 0xd2dad6, eyeGlow: 2.2, hair: true, hairLen: 0.88,
     }, opts));

@@ -76,7 +76,7 @@ scenario('death-card-retry', (t) => {
   const sh = t.spawn('shambler', p.x, p.z - 1.2);
   g.player.godMode = false; g.player.invuln = 0;
   g.player.takeDamage(1000, sh.pos);
-  t.step(0.1);
+  t.step(3);   // the catch scene (catch.js), then the card
   t.expect(st.dead, 'dead').toBe(true);
   t.expect(g.hud.cardKind(), 'the card after a catch').toBe('death');
   t.expect($('cardTitle').textContent, 'the death card names what caught you').toBe('A shambler caught you');
@@ -131,7 +131,7 @@ scenario('death-card-names', (t) => {
     const e = t.spawn(type, p.x, p.z - 1.5);
     g.player.lastHurt = { x: e.pos.x, z: e.pos.z };
     g.state.dead = true;
-    t.step(0.05);
+    t.step(3);   // its catch scene first
     seen[type] = $('cardTitle').textContent;
     t.expect(g.hud.cardKind(), `the card after ${type}`).toBe('death');
     t.expect(seen[type] !== 'The house took you' && seen[type].length > 5, `${type} is named on the card`).toBe(true);
@@ -142,7 +142,7 @@ scenario('death-card-names', (t) => {
   t.info('titles', seen);
   // nothing near: the generic card
   t.clearEnemies();
-  g.player.lastHurt = null; g.state.dead = true; t.step(0.05);
+  g.player.lastHurt = null; g.state.dead = true; t.step(3);
   t.expect($('cardTitle').textContent, 'the card with nothing near').toBe('The house took you');
   g.state.dead = false; g.hud.hideCard();
 });
@@ -532,7 +532,7 @@ scenario('mouse-capture', async (t) => {
   // a death lets the mouse go, and RETRY NIGHT waits for it too
   g.player.godMode = false; g.player.invuln = 0;
   g.player.takeDamage(1000, g.camera.position);
-  t.step(0.05);
+  t.step(3);   // the catch scene, then the card
   t.expect(locked, 'the mouse is held on the death card').toBe(false);
   t.expect(st.paused, 'paused under the death card').toBe(false);
   refuse = true;
