@@ -560,6 +560,7 @@ scenario('nights-no-dead-ends', (t) => {
   t.expect($('cardTitle').textContent, 'Night 5 at six, still inside').toBe('The house keeps you');
   t.step(6, DT); card();
   t.expect(st.night === 5 && st.items.cellarKey && gate.locked, 'Night 5 again, key in hand and the gate locked').toBe(true);
+  t.expect(gate.chain.every((m) => m.visible), 'with its chain on').toBe(true);
 });
 
 // ----------------------------------------------------------- Night 1 as a lesson

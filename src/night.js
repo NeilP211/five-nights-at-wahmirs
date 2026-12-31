@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import {
   NIGHTS, FINAL_NIGHT, newNightFacts, errandProgress, objectiveFor, outcomeAt,
-  makeSnapshot, applySnapshot, restock, studyOpens, studyLine, canDescend,
+  makeSnapshot, applySnapshot, restock, studyOpens, STUDY_NOT_YET, canDescend,
 } from './core/nights2.js';
 import { NightClock, hourLabel } from './core/clock.js';
 import { holdGate } from './core/nights.js';
@@ -143,9 +143,9 @@ export class NightManager {
     holdGate(n === FINAL_NIGHT && !canDescend(n, this.clock.hour));
     const study = this.world.doors.find((d) => d.id === 'study');
     if (study && study.locked) {
-      const opens = studyOpens(n, st.items);
-      study.lockedBy = opens ? 'studyKey' : null;
-      study.lockedLine = opens ? null : studyLine(st.items);
+      const early = st.items.studyKey && !studyOpens(n, st.items);   // then its own key is no use to it
+      study.lockedBy = early ? null : 'studyKey';
+      study.lockedLine = early ? STUDY_NOT_YET : null;
     }
     const { line, target } = objectiveFor(n, facts, this.clock);
     st.objective = line;
@@ -349,10 +349,12 @@ export class NightManager {
     if (this.state.doorsUnlocked.has('study')) this.world.enterStudy();
   }
 
-  // the house as this night finds it: before or after it changed, every lamp back
+  // the house as this night finds it: before or after it changed, every lamp and the gate's chain back
   _setHouse(changed) {
     this.world.changed = changed;
     for (const r of this.world.dressing.conditional) r.group.visible = r.item.when === (changed ? 'changed' : 'unchanged');
     this._restoreLamps();
+    const gate = this.world.doors.find((d) => d.isGate);
+    for (const link of gate.chain || []) link.visible = gate.locked;   // back round the bars once it is locked again
   }
 }

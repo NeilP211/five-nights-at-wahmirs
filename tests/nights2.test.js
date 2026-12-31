@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   NIGHTS, newNightFacts, errandProgress, objectiveFor, outcomeAt, canTake, studyOpens, gateOpens, canDescend,
-  freshSnapshot, makeSnapshot, applySnapshot, cleanSnapshot, restock, studyLine,
+  freshSnapshot, makeSnapshot, applySnapshot, cleanSnapshot, restock,
 } from '../src/core/nights2.js';
 import { NightClock } from '../src/core/clock.js';
 import { GameState } from '../src/state.js';
@@ -136,11 +136,6 @@ test('keys and the study door are inert before their night', () => {
   assert.equal(canTake('battery', 1), true);
   assert.deepEqual(ALL.map((n) => studyOpens(n, { studyKey: true })), [false, false, true, true, true]);
   assert.equal(studyOpens(3, {}), false);
-});
-
-test('the study door says why it will not open before its night', () => {
-  assert.match(studyLine({}), /needs the study key/);
-  assert.match(studyLine({ studyKey: true }), /not tonight/i);
 });
 
 test('every night starts with a full light, a spare cell and pills, and keeps what was saved up', () => {

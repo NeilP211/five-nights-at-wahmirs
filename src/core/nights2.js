@@ -141,11 +141,8 @@ export function canDescend(night, hour) {
   return night === FINAL_NIGHT && hour >= GATE_HOUR;
 }
 
-// Before the study's night its lock does not turn, key or no key. This is what
-// the door says then (its key is no use, so player.js is told it has none).
-export function studyLine(items) {
-  return items?.studyKey ? 'The study key fits, but the lock will not turn. Not tonight.' : 'Locked. It needs the study key.';
-}
+// What the study door says to a player who has its key before its night.
+export const STUDY_NOT_YET = 'The study key fits, but the lock will not turn. Not tonight.';
 
 // ----------------------------------------------------------------- supplies
 

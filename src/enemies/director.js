@@ -21,7 +21,9 @@ const SPAWN_TRIES = 200;
 
 const PEAL_AWAY = 15;        // meters Peal keeps while a ward holds it off
 const LESSON_GAP = 4;        // until the first ward of Night 1 it waits this near, and does not strike
-const LONG_HIDE = 40;        // seconds in one hiding spot before the roll may send Cumshas into that very room
+const LONG_HIDE = 40;        // seconds in one hiding spot before somebody may come and look around that room,
+const VISIT_ODDS = 0.4;      // this likely at every roll,
+const VISITORS = ['cumshas', 'jeyan', 'shambler'];   // and who it can be
 const PATROL = 0.7;          // how much of its speed Cumshas patrols at (enemies/entity.js)
 
 // rooms the four of them like to start in
@@ -196,19 +198,23 @@ export class Director {
     e._burst = e.interfering;
   }
 
-  // While Cumshas patrols, a d20 at or under its level sends it to a room next
-  // to the player's. It is never told where in it, or that it is right. Somebody
-  // who sits in one hiding spot for long gets it in the room with them as well.
+  // Every ROAM_ROLL_SECS while Cumshas patrols, a d20 at or under its level sends
+  // it to a room next to the player's. It is never told where in it, or that it is
+  // right. And nobody sits out the night in one hiding spot: after LONG_HIDE one of
+  // those who walk may come and stand about in that very room.
   _roam(dt, p) {
     this._rollT += dt;
     if (this._rollT < ROAM_ROLL_SECS) return;
     this._rollT = 0;
-    const e = this.enemies.enemies.find(isHunter);
-    if (!e || e.sleepT > 0 || e.fleeT > 0 || e.brain.mode !== 'patrol') return;
-    if (!roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) return;
-    const room = this.world.roomAt(p.x, p.z), inside = this._hiddenT > LONG_HIDE && Math.random() < 0.5;
-    const spot = inside ? this.world.spawnPoint(room, e.radius) : this.nextTo(room, e);
-    if (spot) { e._patrol = spot; e._restT = 0; }
+    const room = this.world.roomAt(p.x, p.z), send = (e, spot) => { if (spot) { e._patrol = spot; e._restT = 0; } };
+    const idle = (e) => e.alive && !(e.sleepT > 0) && !(e.fleeT > 0) && !isAfterPlayer(e) && (!e.brain || e.brain.mode === 'patrol');
+
+    const hunter = this.enemies.enemies.find((e) => isHunter(e) && idle(e));
+    if (hunter && roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) send(hunter, this.nextTo(room, hunter));
+    if (this._hiddenT < LONG_HIDE || Math.random() > VISIT_ODDS) return;
+    const walkers = this.enemies.enemies.filter((e) => VISITORS.includes(e.type) && idle(e));
+    const e = walkers[Math.floor(Math.random() * walkers.length)];
+    if (e) send(e, this.world.spawnPoint(room, e.radius));
   }
 
   // Something calls them away: whoever is not on the player's heels goes to the
