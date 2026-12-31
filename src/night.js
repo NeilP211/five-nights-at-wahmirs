@@ -225,7 +225,7 @@ export class NightManager {
       this.hud.showCard({
         kind: 'dawn', duration: DAWN_SECS,
         lines: [{ label: 'Cumbert', text: NIGHTS[n].dawn }],
-        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done at ${timeLabel(this.errandHour)}` },
+        stats: { Night: `${n} of ${FINAL_NIGHT}`, Errand: `done at ${timeLabel(Math.min(this.errandHour, 5.99))}` },
       });
     } else {
       this._transT = REPLAY_SECS;
