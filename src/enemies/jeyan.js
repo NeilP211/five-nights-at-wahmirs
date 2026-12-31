@@ -98,6 +98,8 @@ export class Jeyan extends Enemy {
     this.pos.y = 0;
   }
 
+  onDeath() { this.audio && this.audio.jeyanRoar(this.pos.x, this.pos.z); }
+
   behave(dt, ctx) {
     if (this.stepT > 0) this.stepT -= dt;
     if (this.attackCd > 0) this.attackCd -= dt;
