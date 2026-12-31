@@ -15,6 +15,8 @@ const STUCK_SECS = 1.5;     // this long without moving STUCK_MOVED meters is st
 const STUCK_MOVED = 0.3;
 const STUCK_LEFT = 2;       // unless it has less than this left to walk
 const ARRIVED = 0.3;        // this near the end of a lead it stops and looks around
+const FOOT_RATE = 22;       // how fast its height follows the treads of the stairs
+const CLOSE_BY = 7;         // meters: this near a hiding place it is heard in there
 const CROWDED_SECS = 0.5;   // or when something in the way has held it up this long near the end
 
 const DEV = new URLSearchParams(location.search).get('dev') === '1';
@@ -66,6 +68,8 @@ export class Enemy {
     this._stuck = { x: 0, z: 0, t: 0 };
     this._patrol = null; this._restT = 0; this._resting = false;
     this.brain = null;      // a Hunter (core/perception.js) in the creatures that use sense() and pursue()
+    this._floor = 0;        // height of the floor it stands on
+    this._saw = null;       // the hiding spot it watched the player get into
     this.sleepT = 0;        // seconds before it stirs, set at a night start
     this._lookT = 0; this._look = 0;
     this._heldT = 0; this._was = { x: 0, z: 0 };
@@ -97,11 +101,34 @@ export class Enemy {
   }
 
   // ---- perception ---------------------------------------------------------
-  // a clear line to a player who is not hiding, whichever way it faces
+  // A clear line to a player who is not hiding, whichever way it faces. Seen
+  // going in is not hidden: on the way in the player still stands in the open,
+  // and whoever watched that knows where they are until they come out: it walks
+  // up to the hiding place (wander), and at arm's length it has them.
   canSeePlayer(ctx) {
-    const p = ctx.playerPos;
-    return !ctx.state.hidden && this.distToPlayerXZ(ctx) <= this.senseRange
+    if (this._knowsHide(ctx)) return this.distToPlayerXZ(ctx) <= this.attackRange;
+    const p = this._inTheOpen(ctx);
+    return !!p && Math.hypot(p.x - this.pos.x, p.z - this.pos.z) <= this.senseRange
       && this.world.los(this.pos.x, this.pos.z, p.x, p.z);
+  }
+
+  // where the player can be seen standing, or null when they are hidden
+  _inTheOpen(ctx) {
+    if (!ctx.state.hidden) return ctx.playerPos;
+    return (ctx.player && ctx.player.hiding && ctx.player.hiding.goingIn) || null;
+  }
+
+  _knowsHide(ctx) { return !!this._saw && ctx.state.hidden && ctx.player.hideSpot === this._saw; }
+
+  // after its own move: did it see the player get into a hiding place just now?
+  _watchHiding(ctx) {
+    const { player } = ctx, spot = ctx.state.hidden && player && player.hiding ? player.hideSpot : null;
+    if (!spot) { this._saw = null; return; }
+    const d = this.distToPlayerXZ(ctx);
+    player.closeBy = Math.max(player.closeBy, 1 - d / CLOSE_BY);
+    if (this._saw === spot || !player.hiding.goingIn) return;
+    // Jeyan has no brain to ask: he sees all round him
+    if (this.brain ? this.brain.sees : this.type === 'jeyan' && this.canSeePlayer(ctx)) this._saw = spot;
   }
 
   // the player is close enough to strike, with nothing between
@@ -110,7 +137,9 @@ export class Enemy {
   // Let the brain take in this frame's sights and sounds (ctx.noises and
   // ctx.light come from the manager). Returns 'spotted', 'gaveUp' or null.
   sense(dt, ctx) {
-    const p = ctx.playerPos, hidden = !!ctx.state.hidden;
+    if (this._saw && this.brain.mode === 'patrol') this._saw = null;   // driven off, it forgets
+    if (this._knowsHide(ctx)) return this.brain.sighted(ctx.playerPos.x, ctx.playerPos.z);
+    const p = this._inTheOpen(ctx) || ctx.playerPos, hidden = !this._inTheOpen(ctx);
     return this.brain.sense(dt, { x: this.pos.x, z: this.pos.z, facing: this.facing }, {
       player: { x: p.x, z: p.z, hidden, lit: !!ctx.light }, noises: ctx.noises, light: ctx.light, los: this._los,
     });
@@ -245,6 +274,7 @@ export class Enemy {
 
   // patrol: walk to a spot in another room, stand a little, pick the next
   wander(speed, dt, ctx) {
+    if (this._knowsHide(ctx)) { this.navMoveToPlayer(speed, dt, ctx); return; }
     if (this._restT > 0) { this._restT -= dt; this._resting = true; return; }
     if (!this._patrol) this._patrol = this._pickPatrol();
     if (this._patrol && this.navMoveTo(this._patrol.x, this._patrol.z, speed, dt) > 0) return;
@@ -334,6 +364,17 @@ export class Enemy {
     }
     if (this.sleepT > 0) { this.sleepT -= dt; return; }
     this.behave(dt, ctx);
+    this._watchHiding(ctx);
+    this._stand(dt);
+  }
+
+  // feet on the floor under it: only the cellar stairs are not level
+  _stand(dt) {
+    const { x, z } = this.pos, floor = this.world.floorY ? this.world.floorY(x, z) : 0;
+    if (!floor && !this._floor) return;
+    this._floor = Math.abs(floor - this._floor) < 0.002 ? floor : this._floor + (floor - this._floor) * Math.min(1, dt * FOOT_RATE);
+    this.pos.y = this._floor;
+    this.aimY = 1.2 + this._floor;   // where a shot at its chest goes
   }
 
   // subclasses override
