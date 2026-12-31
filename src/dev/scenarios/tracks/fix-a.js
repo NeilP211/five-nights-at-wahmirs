@@ -2,3 +2,208 @@
 // See ../index.js for how to register one and ../harness.js for the helpers.
 
 import { scenario } from '../index.js';
+import { AudioEngine } from '../../../audio.js';
+
+const DT = 1 / 60;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// a quiet house, both guns loaded and in the bag, the player in the hall looking down it
+function armed(t, seed, weapon = 'pistol') {
+  const g = t.start({ seed, god: true }), st = g.state;
+  t.freezeNight(); t.clearEnemies();
+  t.place(0, -4, 0);
+  for (const w of ['pistol', 'shotgun', 'melee']) st.giveWeapon(w);
+  st.ammo.pistol = 9; st.ammo.shotgun = 6; st.reserve.pistol = st.reserve.shotgun = 40;
+  g.weapons.select(weapon);
+  t.step(1);
+  return g;
+}
+
+async function awake(t, g) {
+  await g.audio.whenLoaded();
+  for (let i = 0; i < 40 && g.audio.ctx.state !== 'running'; i++) await wait(50);
+  t.expect(g.audio.ctx.state, 'the audio context').toBe('running');
+}
+
+// RESUME needs the mouse, which a headless page has not got
+function unpause(g) { g.state.paused = false; g.hud.hidePause(); }
+
+// put a raised phone away and wait for the first moment a click is remembered
+function lowerPhone(t, g) {
+  g.phone.raise(); t.step(1);
+  t.pressKey('Tab');
+  for (let i = 0; i < 60 && (g.phone.up || g.state.phoneUp); i++) t.step(DT);
+  t.expect(g.weapons.away, 'how far away the gun is when the trigger is pulled').toBeGreaterThan(0.5);
+}
+
+// ---------------------------------------------------------------- the guns
+// The shells change on the very frame the game goes on: their sounds are new,
+// not what was left of a reload from before the pause.
+scenario('review-shells-change-on-resume', async (t) => {
+  const g = armed(t, 1001, 'shotgun');
+  await awake(t, g);
+  g.state.ammo.shotgun = 5;
+  g.weapons.fire();
+  t.expect(g.weapons.pairT, 'the wait before the shells are changed').toBeGreaterThan(1);
+  while (g.weapons.pairT - DT > 0.95) t.step(DT);
+  g.flow.togglePause(true); t.step(0.2);
+  unpause(g);
+  let threw = '';
+  try { t.step(DT); } catch (e) { threw = String(e); }
+  t.expect(threw, 'what the first frame after the pause threw').toBe('');
+  const now = g.audio.now(), at = g.audio._reloadParts.map((p) => +(p.at - now).toFixed(2));
+  t.info('soundsIn', at);
+  t.expect(at.length, 'sounds of the shell change').toBe(3);
+  t.expect(at.every((s) => s > 0 && s < 0.95), 'all of them within the change').toBe(true);
+});
+
+scenario('review-phone-cancels-the-click', (t) => {
+  const g = armed(t, 1002), w = g.weapons;
+  lowerPhone(t, g);
+  const rounds = g.state.ammo.pistol;
+  w.fire();
+  while (w.away - DT / 0.24 > 0.4) t.step(DT);    // the gun is up on the next frame
+  t.expect(g.state.ammo.pistol, 'rounds before the phone goes up again').toBe(rounds);
+  t.pressKey('Tab');
+  t.expect(g.phone.up, 'the phone is going up').toBe(true);
+  t.step(DT);
+  t.expect(rounds - g.state.ammo.pistol, 'rounds fired on the frame the phone goes up').toBe(0);
+  t.step(1); t.pressKey('Tab'); t.step(1);
+  t.expect(rounds - g.state.ammo.pistol, 'rounds fired once it is down again').toBe(0);
+});
+
+// A click while the gun comes up fires once it is up and drawn, unless the
+// player does something else first.
+scenario('review-click-waits-for-the-draw', (t) => {
+  const g = armed(t, 1003), st = g.state;
+  const fired = (what, after) => {
+    st.ammo.pistol = 9; st.ammo.shotgun = 6;
+    g.weapons.select('pistol'); t.step(1.5);
+    lowerPhone(t, g);
+    what();
+    t.step(1.2);
+    const n = { pistol: 9 - st.ammo.pistol, shotgun: 6 - st.ammo.shotgun };
+    t.info(after, n);
+    return n;
+  };
+  const drawn = fired(() => { t.pressKey('Digit3'); g.weapons.fire(); }, 'switch, then click');
+  t.expect(drawn.shotgun, 'shells fired by a click during the draw').toBe(1);
+  const plain = fired(() => g.weapons.fire(), 'click');
+  t.expect(plain.pistol, 'rounds fired by a click while the gun comes up').toBe(1);
+  const other = fired(() => { g.weapons.fire(); t.pressKey('Digit3'); }, 'click, then switch');
+  t.expect(other.pistol + other.shotgun, 'shots after a click that a switch took back').toBe(0);
+  const paused = fired(() => { g.weapons.fire(); g.flow.togglePause(true); t.step(0.2); unpause(g); }, 'click, then pause');
+  t.expect(paused.pistol, 'rounds fired by themselves after a pause').toBe(0);
+});
+
+// One blast is one moment: the body in front stops its pellets, dead or not.
+scenario('review-blast-stops-in-the-first-body', (t) => {
+  const g = armed(t, 1004, 'shotgun');
+  let through = 0, killed = 0;
+  for (let i = 0; i < 10; i++) {
+    t.clearEnemies();
+    const [front, back] = [-5.5, -6.6].map((z) => { const e = t.spawn('shambler', 0, z); e.behave = () => {}; return e; });
+    t.step(0.2);
+    front.health = 45;                        // five pellets of the eight
+    const was = back.health;
+    g.state.ammo.shotgun = 5; g.weapons.cd = g.weapons.reloadT = g.weapons.pairT = 0;
+    g.camera.lookAt(front.pos.x, 0.9, front.pos.z);   // the torso: it stoops, and a high pellet goes over its head
+    g.camera.updateMatrixWorld(true);
+    g.weapons.fire();
+    if (!front.alive) killed++;
+    through += (was - back.health) / 9;
+  }
+  t.info('blasts', { killed, through });
+  t.expect(killed, 'blasts of 10 that killed the one in front').toBe(10);
+  t.expect(through, 'pellets that went through it into the one behind').toBe(0);
+});
+
+// ---------------------------------------------------------------- the sound
+// Runs the game at its own pace, as the frame loop would.
+async function play(t, ms) { for (const until = performance.now() + ms; performance.now() < until; await wait(30)) t.step(0.03, 0.03); }
+
+// the level, 0 to 1, coming out of a node during ms of play
+async function level(t, g, node, ms) {
+  const an = g.audio.ctx.createAnalyser(), data = new Float32Array(an.fftSize = 8192);
+  node.connect(an);
+  let peak = 0;
+  for (const until = performance.now() + ms; performance.now() < until;) {
+    await play(t, 60);
+    an.getFloatTimeDomainData(data);
+    for (const v of data) peak = Math.max(peak, Math.abs(v));
+  }
+  node.disconnect(an);
+  return peak;
+}
+
+// Three strikes and a pause after the first: nothing of the clock under the
+// menu, and the other two once the game goes on.
+for (const [name, recorded] of [['review-clock-waits-for-the-pause', true], ['review-synth-clock-waits-for-the-pause', false]]) {
+  scenario(name, async (t) => {
+    const g = t.start({ seed: 1005, god: true }), a = g.audio;
+    await awake(t, g);
+    t.freezeNight(); t.clearEnemies(); t.place(-2, 3, 0);
+    a.ambientGain.disconnect();             // the bed plays on under the menu: leave the clock alone in the mix
+    const strikes = [], shot = a._shot, bell = a._synthBell;
+    a._shot = function (sound, o = {}) {
+      if (sound !== 'clockStrike') return shot.call(this, sound, o);
+      if (!recorded) return null;
+      strikes.push(o.at != null ? o.at : a.now());
+      return shot.call(this, sound, o);
+    };
+    a._synthBell = function (out, at, ...rest) { strikes.push(at); return bell.call(this, out, at, ...rest); };
+
+    await play(t, 300);
+    a.clockStrike(3, -2.5, 0.9);
+    const before = await level(t, g, a.master, 400);
+    g.flow.togglePause(true);
+    await play(t, 500);
+    const from = a.now(), under = await level(t, g, a.master, 4200), to = a.now();
+    unpause(g);
+    const after = await level(t, g, a.master, 4500), now = a.now();
+    const heard = strikes.filter((at) => at <= now), during = heard.filter((at) => at >= from && at < to);
+    t.info('levels', { before, under, after });
+    t.info('strikes', { heard: heard.length, underTheMenu: during.length });
+    t.expect(before, 'the clock before the pause').toBeGreaterThan(0.01);
+    t.expect(under, 'the clock under the pause menu').toBeLessThan(before / 100);
+    t.expect(during.length, 'strikes under the pause menu').toBe(0);
+    t.expect(after, 'the clock after the pause').toBeGreaterThan(before / 4);
+    t.expect(heard.length, 'strikes in all').toBe(3);
+
+    // a night started over does not hear the rest of the last one's hour
+    const old = strikes.length;
+    a.clockStrike(3, -2.5, 0.9);
+    g.flow.togglePause(true); await play(t, 300);
+    unpause(g);
+    a.startAmbient();                       // what RESTART NIGHT and TRY AGAIN call
+    await play(t, 2200);
+    const late = strikes.slice(old + 1).filter((at) => at <= a.now()).length;
+    t.expect(late, 'strikes of the old hour in the new night').toBe(0);
+  });
+}
+
+// Without his recording the grunt before a swing must still not be the roar
+// before a charge: rendered on an engine that has only its synthesizer.
+scenario('review-synth-grunt-is-not-the-roar', async (t) => {
+  const render = async (opts) => {
+    const rate = 44100, ctx = new OfflineAudioContext(1, rate * 2, rate), a = new AudioEngine();
+    a.init(ctx);
+    a.reverbGain.disconnect();
+    a.jeyanRoar(0, -12, opts);              // far enough off that the limiter does not even them out
+    t.expect(a.stats.synth.jeyanRoar, 'roars from the synthesizer').toBe(1);
+    const d = (await ctx.startRendering()).getChannelData(0);
+    let peak = 0, end = 0, turns = 0;
+    for (const v of d) peak = Math.max(peak, Math.abs(v));
+    for (let i = 1; i < d.length; i++) if (Math.abs(d[i]) > peak * 0.15) end = i;
+    for (let i = rate * 0.1 + 1; i < rate * 0.4; i++) if (d[i] > 0 !== d[i - 1] > 0) turns++;
+    return { peak: +peak.toFixed(3), secs: +(end / rate).toFixed(2), turns };
+  };
+  // Chrome now and then gives an empty render on a busy machine: ask again
+  const heard = async (opts) => { let r; for (let i = 0; i < 6; i++) { r = await render(opts); if (r.peak) break; } return r; };
+  const roar = await heard(), grunt = await heard({ volume: 0.7, rate: 1.5 });   // as jeyan.js asks for them
+  t.info('charge', roar); t.info('swing', grunt);
+  t.expect(roar.peak, 'how loud the roar is').toBeGreaterThan(0.1);
+  t.expect(grunt.peak, 'how loud the grunt is').toBeGreaterThan(0.05);
+  t.expect(grunt.secs, 'seconds the grunt lasts').toBeLessThan(roar.secs * 0.8);
+  t.expect(grunt.peak, 'how loud the grunt is').toBeLessThan(roar.peak * 0.85);
+});

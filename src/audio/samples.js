@@ -17,6 +17,7 @@ export const AUDIO_DIR = new URL('../../assets/audio/', import.meta.url).href;
 // 10 to 15 dB under them and only the stingers sit above.
 export const BUS_DB = {
   ambience: -10,     // room tone, wind, the sub drone, creaks and knocks
+  clock: -10,       // the grandfather clock striking: in with the ambience, but silent under the pause menu
   creatures: 0,     // every threat cue
   foley: -9,        // the player's steps, doors, pickups
   body: -6,         // heartbeat, breathing, being hit
@@ -110,7 +111,7 @@ export const SOUNDS = {
   knock: s('ambience', 14, numbered('knock', 2), { pitch: 0.05, jitter: 2, wet: 0.6, walls: 0.35 }),
   scratch: s('ambience', 7, numbered('scratch', 2), { pitch: 0.05, jitter: 2, wet: 0.5, walls: 0.35 }),
   clockTick: s('ambience', 0, ['clock_tick_loop'], { loop: true, wet: 0.2 }),
-  clockStrike: s('ambience', 13, ['clock_strike'], { pitch: 0, jitter: 0.5, wet: 0.5, walls: 0.4 }),
+  clockStrike: s('clock', 13, ['clock_strike'], { pitch: 0, jitter: 0.5, wet: 0.5, walls: 0.4 }),
   dawnChorus: s('ambience', 3, ['dawn_chorus'], { pitch: 0, jitter: 0, wet: 0 }),
   // stingers
   stingJump: s('stingers', -4, ['sting_jump'], { pitch: 0.02, jitter: 0.5, wet: 0.25 }),
