@@ -192,6 +192,7 @@ export class HUD {
 
   hideLoading() {
     this.setLoading(1);
+    this.startScreen.inert = false;   // until now neither Tab nor a click could reach its buttons
     this.loading.classList.add('done');
     setTimeout(() => this.loading.classList.add('hidden'), 750);
   }

@@ -120,7 +120,7 @@ export function createFlow({ canvas, renderer, camera, state, hud, audio, story,
   // --------------------------------------------------------- start a run
   // CONTINUE and NEW GAME: sound and the mouse are taken inside the click
   function begin(kind) {
-    if (state.started) return;
+    if (state.started || hud.startScreen.inert) return;   // inert: still loading
     audio.init();
     audio.resume();
     requestLock(() => startGame(kind));
