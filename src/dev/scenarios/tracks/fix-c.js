@@ -317,3 +317,48 @@ scenario('review3-controls-inside-the-window', async (t) => {
   t.info('least px between anything on the screen and the edge', room);
   for (const o of out) t.fail(o);
 });
+
+// No text of the title, the HUD, the pause menu, a card or a note is under 11 px.
+// In a small window one rem is 13 px: the clock was 9.6, the rounds left 9.4.
+scenario('review3-no-text-under-11px', async (t) => {
+  const g = t.game(), small = new Map(), seen = {};
+  const look = (what, root) => inWindows((doc, size) => {
+    let n = 0;
+    for (const e of doc.querySelectorAll(`${root}, ${root} *`)) {
+      if (![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) || !drawn(doc, e)) continue;
+      n++;
+      const px = parseFloat(doc.defaultView.getComputedStyle(e).fontSize);
+      if (px < 10.99 && !small.has(what + named(e))) small.set(what + named(e), `${what}, ${size}: ${named(e)} is ${px.toFixed(2)} px`);
+    }
+    if (!n) t.fail(`${what}: no text drawn at ${size}`);
+    seen[what] = n;
+  });
+  await look('title', '#startScreen');
+  quiet(t, 93);
+  inWardrobe(t, ['pistol', 'melee', 'shotgun']);
+  g.hud.phonePip(true);
+  g.hud.setClock('12:30 AM');
+  g.hud.toast('Flashlight dead. F loads a spare (1 left)', 99);
+  g.hud.message('Night two. Sickle is in the signal now.', 99);
+  g.hud.setObjective({ text: 'Take the study key', target: { x: 0, z: 4 }, room: 'Foyer' });
+  t.step(0.1);
+  await look('HUD', 'body > :is(#hud, #interactPrompt)');
+  g.player.hidden = false; t.step(1);
+  g.flow.pause(); t.step(0.1);
+  document.querySelector('#crouchSeg [data-crouch="ctrl"]').click();
+  await look('pause menu', '#pauseScreen');
+  document.querySelector('#crouchSeg [data-crouch="c"]').click();
+  document.getElementById('btnResume').click(); t.step(0.1);
+  g.hud.showGate('Click to resume');
+  await look('click to resume', '#lockGate');
+  g.hud.hideGate();
+  g.story.showNote('intro');
+  await look('note', '#noteOverlay');
+  g.story.hide();
+  g.hud.showCard({ kind: 'dawn', duration: 99, lines: [{ label: 'Cumbert', text: 'One more like that.' }], stats: { Night: '3 of 5', Errand: 'done at 3:10 AM' } });
+  await look('dawn card', '#card');
+  g.hud.showDeathCard({ creature: 'cumshas', stats: { Night: 3, Deaths: 12 } });
+  await look('death card', '#card');
+  t.info('pieces of text seen', seen);
+  for (const s of small.values()) t.fail(s);
+});
