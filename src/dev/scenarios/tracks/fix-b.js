@@ -23,7 +23,7 @@ function begin(t, n, seed) {
 
 // the notices a player can read right now: the subtitle (the phone hides it) and the toasts
 function readable() {
-  const out = [...$('toasts').children].filter((n) => !n.classList.contains('out')).map((n) => n.textContent);
+  const out = [...$('toasts').children].filter((n) => !n.hidden && !n.classList.contains('out')).map((n) => n.textContent);
   if ($('subtitle').classList.contains('show') && document.body.dataset.mode !== 'phone') out.push($('subtitle').textContent);
   return out;
 }
@@ -393,4 +393,127 @@ scenario('review2-a-note-does-not-spend-the-safe-moment', (t) => {
   t.pressKey('KeyE');
   t.step(1);
   t.expect(player.invuln > 0, 'and it runs out in play').toBe(false);
+});
+
+// ---- the third review
+
+// Night 3, the cellar key, with a phone that is up and has no power: what was picked up, what the
+// house did and what Cumbert says of it all go beside the phone, and "Errand done" stays with them.
+scenario('review3-errand-done-beside-a-dead-phone', (t) => {
+  for (const [when, busy] of [['he is free', 0], ['he is free a second later', 1]]) {
+    const g = begin(t, 3, 515), { world } = g;
+    world.unlock('study'); g.state.doorsUnlocked.add('study'); world.toggleDoor(world.doors.find((d) => d.id === 'study'));
+    t.step(20);                                  // the lines at midnight are over
+    g.cumbert.flush(); g.hud.clearNotices(); t.clearEnemies();
+    const key = world.interactables.find((i) => i.item === 'cellarKey'), at = t.standNear(key);
+    t.place(at.x, at.z, at.yaw); g.camera.lookAt(key.pos.x, key.pos.y, key.pos.z);
+    g.state.phoneBattery = 0;
+    t.pressKey('Tab'); t.step(0.5);
+    g.hud.clearNotices();
+    g.cumbert._cooldown = busy;
+    t.pressKey('KeyE');
+    t.expect(!!g.state.items.cellarKey, `${when}: the key was taken`).toBe(true);
+    let most = 0, first = null, n = 0;
+    const seen = watch(t, 25, () => {
+      t.clearEnemies();                          // nobody to warn of
+      most = Math.max(most, readable().filter((s) => s !== 'Errand done').length);
+      if (first === null && readable().some((s) => s === lesson('changed'))) first = +(n * DT).toFixed(1);
+      n++;
+    });
+    t.info(when, { seen: short(seen), most, hisLineAfter: first });
+    t.expect(secs(seen, 'Errand done'), `${when}: seconds "Errand done" could be read`).toBeGreaterThan(2.5);
+    for (const l of ['The cellar key. Cold', 'The house exhales', lesson('changed')]) t.expect(secs(seen, l), `${when}: seconds "${l.slice(0, 24)}" could be read`).toBeGreaterThan(3);
+    t.expect(most, `${when}: most lines at once`).toBeLessThan(3);
+  }
+});
+
+// The same with a warning: that one does not wait for room, and takes nobody's place.
+scenario('review3-warning-beside-a-full-column', (t) => {
+  const g = begin(t, 3, 516), warning = lesson('jeyan');
+  t.step(20);
+  t.freezeNight(); g.cumbert.flush(); g.cumbert.update = () => {};
+  g.state.phoneBattery = 0;
+  t.pressKey('Tab'); t.step(0.5);
+  g.hud.clearNotices();
+  for (const l of ['The cellar key.', 'The house exhales.']) g.hud.message(l, 5);
+  g.hud.toast('Errand done');
+  t.step(0.2);
+  g.cumbert._deliver(warning, { hud: g.hud }, { urgent: true });
+  const first = watch(t, 0.5);
+  t.expect(secs(first, warning), 'seconds of the warning in the first half second').toBeGreaterThan(0.45);
+  const seen = watch(t, 12, () => {}, first);
+  t.info('seconds readable', short(seen));
+  t.expect(secs(seen, 'Errand done'), 'seconds "Errand done" could be read').toBeGreaterThan(2.3);
+  for (const l of ['The cellar key.', 'The house exhales.']) t.expect(secs(seen, l), `seconds "${l}" could be read`).toBeGreaterThan(4);
+});
+
+// Night 2: 3 is pressed without a shotgun, and the tall one comes near. He warns at once, and
+// what the key was answered stays at the top for the rest of its time.
+scenario('review3-a-warning-keeps-the-answer', (t) => {
+  const g = begin(t, 2, 517), warning = lesson('tall'), hint = 'No shotgun yet';
+  t.step(20);
+  g.cumbert.flush(); g.hud.clearNotices(); t.clearEnemies();
+  t.place(0, -2, 0);                             // looking up the hall
+  t.step(1);
+  g.hud.clearNotices();
+  const e = t.spawn('stalker', 0, 3.6);          // behind, just outside five meters
+  let near = null, n = 0;
+  t.pressKey('Digit3');
+  const seen = {}, both = {};
+  watch(t, 6, () => {
+    if (n++ === 12) e.pos.set(0, 0, 2.8);        // a fifth of a second later it is inside them
+    if (near === null && e.aggro) near = n;
+    if (near !== null && n > near + 1 && n < near + 30) for (const s of readable()) both[s] = (both[s] || 0) + 1;
+    if (near !== null && n === near + 2) t.info('on the screen then', { subtitle: $('subtitle').textContent, top: $('toasts').textContent });
+  }, seen);
+  t.info('seconds readable', short(seen)); t.info('near at frame', near);
+  t.expect(near !== null, 'the tall one came near').toBe(true);
+  t.expect(both[warning] || 0, 'frames of the warning in the half second after it came near').toBeGreaterThan(26);
+  t.expect(secs(seen, hint), 'seconds the answer could be read').toBeGreaterThan(1.9);
+  t.expect(secs(seen, hint), 'seconds the answer stood').toBeLessThan(2.6);
+});
+
+// The phone could not show his line, so it went beside it. Once the phone can, it is there alone.
+scenario('review3-his-line-is-in-one-place', (t) => {
+  const line = 'The house knows what you took. It is moving things. Do not trust the way you came. Hide, but never long in one place.';
+  const onPhone = (g) => g.phone.up && g.state.phoneBattery > 0 && !g.phone.rebooting && g.phone.messages.some((m) => m.text === line);
+  const count = (g, each) => {
+    const c = { both: 0, phone: 0, beside: 0, neither: 0 };
+    watch(t, each, () => {
+      const a = onPhone(g), b = readable().includes(line);
+      c[a && b ? 'both' : a ? 'phone' : b ? 'beside' : 'neither'] += DT;
+    });
+    for (const k in c) c[k] = +c[k].toFixed(2);
+    return c;
+  };
+  // it dies under the line, charges in the pocket for a second, comes up again, and dies again
+  const g = begin(t, 3, 518);
+  t.step(20);
+  t.freezeNight(); g.cumbert.flush(); g.hud.clearNotices();
+  t.pressKey('Tab'); t.step(0.5);
+  g.state.phoneBattery = 1.5;
+  g.cumbert.say(line);
+  const before = count(g, 2);
+  t.expect(g.state.phoneBattery, 'power left').toBe(0);
+  t.expect(before.beside, 'seconds beside the dead phone').toBeGreaterThan(0.4);
+  t.pressKey('Tab'); t.step(1);
+  t.pressKey('Tab');
+  const again = count(g, 2);
+  t.info('raised again', again);
+  t.expect(again.phone + again.both, 'seconds the phone had power for').toBeGreaterThan(0.3);
+  t.expect(again.both, 'seconds the line stood on the phone and beside it').toBeLessThan(0.04);
+  t.expect(again.beside, 'seconds beside the phone once that is dead again').toBeGreaterThan(1);
+  t.expect(again.neither, 'seconds it was nowhere').toBeLessThan(0.04);
+
+  // a warning in the middle of a reboot, and the reboot ends
+  g.hud.clearNotices(); g.cumbert.flush();
+  g.cumbert.update = () => {};
+  g.state.phoneBattery = 80; g.state.phoneSabotage = 0.9;
+  t.step(0.1);
+  g.phone.startReboot(); t.step(1.5);
+  g.cumbert._deliver(line, { hud: g.hud }, { urgent: true, clear: true });
+  const reboot = count(g, 4);
+  t.info('a reboot', reboot);
+  t.expect(reboot.beside, 'seconds beside the phone while it reboots').toBeGreaterThan(1.3);
+  t.expect(reboot.both, 'seconds in two places after the reboot').toBeLessThan(0.04);
 });

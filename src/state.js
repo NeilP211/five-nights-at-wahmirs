@@ -28,6 +28,7 @@ export class GameState {
     this.maxPhoneBattery = 100;
     this.phoneBattery = 100;
     this.phoneUp = false;       // set by phone each frame; player reads it to slow down
+    this.phoneDark = false;     // set by phone each frame: no power or a reboot, so it shows no messages
     this.wardCharge = 100;      // resource for warding Peal (0..100)
     this.phoneSabotage = 0;     // 0..1 Sickle corruption (phase 4)
 

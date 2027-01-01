@@ -91,7 +91,7 @@ export class Cumbert {
     // with the phone down the line is a subtitle, and the hud points at the phone;
     // a phone that is up but dark (no power, or a reboot when it cannot wait) gets it beside it
     const dark = this.state.phoneBattery <= 0 || (urgent && this.phone.rebooting);
-    this._onPhone = this.phone.up && !dark ? { text, secs, left: secs } : null;
+    this._onPhone = this.phone.up && !dark ? { text, secs, left: secs, urgent } : null;
     if (!this.phone.up || dark) ctx.hud.message(text, secs, { voice: true, urgent });
     if (!this.phone.up) {
       this._unseen = true;
@@ -192,7 +192,7 @@ export class Cumbert {
       else if (this.phone.up && this.state.phoneBattery > 0) line.down = 0;
       else if (this.phone.up || (line.down = (line.down || 0) + dt) > 0.3) {   // once it is out of the picture
         this._onPhone = null;
-        if (line.left > line.secs / 2) { ctx.hud.message(line.text, line.left, { voice: true }); this._cooldown = line.left + 0.3; }
+        if (line.left > line.secs / 2) { ctx.hud.message(line.text, line.left, { voice: true, urgent: line.urgent }); this._cooldown = line.left + 0.3; }
       }
     }
 
