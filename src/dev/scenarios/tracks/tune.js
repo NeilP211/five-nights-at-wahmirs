@@ -244,7 +244,8 @@ scenario('hide-too-long', (t) => {
   const hall = spots.find((s) => w.roomAt(s.pos.x, s.pos.z) === 'hall'), out = {};
   begin(3, 1); get(hall);
   out.stays = sit(hall, 330);
-  t.expect(out.stays.told, 'seconds until they are told').toBeCloseTo(75, 2);
+  t.expect(out.stays.told, 'seconds until they are told (later when somebody stands near the way out)').toBeGreaterThan(74);
+  t.expect(out.stays.struck[0] - out.stays.told, 'seconds to get away once told').toBeGreaterThan(19.5);
   t.expect(out.stays.struck.length, 'times somebody looks inside in five and a half minutes').toBe(1);
   t.expect(out.stays.struck[0], 'seconds until somebody does').toBeGreaterThan(95);
   t.expect(out.stays.stood[0], 'seconds it stood at the doors before that').toBeGreaterThan(4.5);

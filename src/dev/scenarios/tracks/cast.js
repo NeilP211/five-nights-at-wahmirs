@@ -444,7 +444,7 @@ scenario('cumbert-subtitles', (t) => {
   t.step(40);
   t.info('messages', said.length); t.info('chimes', chimes.length); t.info('pings', pings.length);
   t.info('leastGapSecs', +Math.min(...said.slice(1).map((c, i) => c.at - said[i].at)).toFixed(1));
-  t.expect(said.length, 'the intro, the phone and the map: the rest waits until it is needed').toBe(3);
+  t.expect(said.length, 'the intro, the phone, the map and, a minute into holding it up, its power: the rest waits until it is needed').toBe(4);
   t.expect(chimes.length + pings.length, 'chimes, one per message').toBe(said.length);
 });
 
