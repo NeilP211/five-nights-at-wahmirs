@@ -330,15 +330,15 @@ export function debrisPile({radius=.63,seed=1}={}) {
     parts.push(chip(x,z,r,r*.9,rand,i%3 ? skin() : 0x85765f));
   }
   for (let i=0;i<15;i++) {                       // the skin coat, in flakes, some propped on a lump
-    const [x,z,t]=spot(.95), r=(.06+rand()*.1)*(1-.3*t)*radius, lean=i%3===0 ? .2+rand()*.35 : .03*rand();
+    const [x,z,t]=spot(.82), r=(.06+rand()*.1)*(1-.3*t)*radius, lean=i%3===0 ? .2+rand()*.35 : .03*rand();
     parts.push(move(flake(r,.006+rand()*.008,rand,skin()),x,r*1.05*sin(lean),z,rand()*tau,0,lean));
   }
   for (let i=0;i<7;i++) {
-    const [x,z]=spot(.6), len=.14+rand()*.3, lean=i%2 ? .03+rand()*.1 : 0;
+    const [x,z]=spot(.55), len=(.22+rand()*.5)*radius, lean=i%2 ? .03+rand()*.1 : 0;
     parts.push(move(lath(len,rand),x,len/2*sin(lean)+.002*i,z,rand()*tau,lean));
   }
   for (let i=0;i<70;i++) {                       // crumbs
-    const [x,z]=spot(1.25), r=.003+rand()**3*.012;
+    const [x,z]=spot(.97), r=.003+rand()**3*.012;
     const g=new THREE.TetrahedronGeometry(r).rotateY(rand()*tau).translate(x,r*.33,z);
     parts.push(piece('plaster',g,i%2 ? skin() : 0x85765f));
   }
