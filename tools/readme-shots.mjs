@@ -44,7 +44,8 @@ mkdirSync(outDir, { recursive: true });
 // What each picture shows. night and hour: what the clock and the objective on
 // the HUD say. at: where the player stands and looks (x, z, yaw and pitch in
 // degrees; yaw 0 is down the hall from the front door). light: the flashlight.
-// creature: who is there, where, and what it is doing. then: what happens before
+// creature: who is there, where, and what it is doing. spot: the hiding place the
+// player is in, as its kind and its room. then: what happens before
 // the picture is taken, and secs how long the game runs first. lightning: the
 // storm outside strikes, this many seconds before the picture.
 const SHOTS = {
@@ -55,7 +56,7 @@ const SHOTS = {
   creature: { night: 5, hour: 2, at: [0, -9.2, 0, -5], light: true, creature: { type: 'jeyan', at: [0.1, -12.2], animState: 'walk', speed: 1.4 }, secs: 0.8 },
   phone: { night: 2, hour: 2, at: [-4, -4, 60, -2], light: true, creature: { type: 'peal', at: [-9, -7] }, then: 'phone', secs: 1.5 },
   catch: { night: 4, hour: 2, at: [0, 5.2, 0, 0], light: true, creature: { type: 'cumshas', at: [0, 3.4], mind: 'hunt' }, then: 'catch', secs: 1.8 },
-  hiding: { night: 4, hour: 4, at: [-7.26, -22.45, 0, 0], light: false, creature: { type: 'cumshas', at: [-7.7, -21.8], mind: 'patrol', speed: 1, yaw: 30 }, then: 'hide', secs: 4, lightning: 0.2 },
+  hiding: { night: 3, hour: 2, at: [-0.4, -18.55, 90, 0], light: false, spot: ['wardrobe', 'hall'], creature: { type: 'shambler', at: [0.55, -18.5] }, then: 'hide', secs: 9 },
 };
 const names = only.length ? only : Object.keys(SHOTS);
 for (const n of names) if (!SHOTS[n]) { console.error(`readme-shots: no picture named ${n} (${Object.keys(SHOTS).join(', ')})`); process.exit(2); }
@@ -175,7 +176,10 @@ async function take(name) {
       await page.evaluate((s) => {
         const g = window.__wahmirs, c = s.creature;
         window.__shots.reseed();
-        if (s.then === 'hide') g.player._enterHide(g.world.hidingSpots.find((h) => h.type === 'bed'));
+        if (s.then === 'hide') {
+          const [type, room] = s.spot;
+          g.player._enterHide(g.world.hidingSpots.find((h) => h.type === type && g.world.roomAt(h.enter.x, h.enter.z) === room));
+        }
         if (c) {
           const e = g.enemies.spawnType(c.type, c.at[0], c.at[1]);
           const yaw = c.yaw != null ? c.yaw * Math.PI / 180 : Math.atan2(g.camera.position.x - c.at[0], g.camera.position.z - c.at[1]);

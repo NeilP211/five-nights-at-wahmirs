@@ -74,7 +74,7 @@ They do not all come at once: the first night has Peal and little else, and by t
 
 | | |
 |---|---|
-| ![Under the bed while something crosses the room](docs/hiding.jpg) | ![Caught by Cumshas](docs/catch.jpg) |
+| ![Inside the hall wardrobe, with a shambler outside the doors](docs/hiding.jpg) | ![Caught by Cumshas](docs/catch.jpg) |
 
 ## How the project is laid out
 
