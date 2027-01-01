@@ -78,6 +78,7 @@ export function bloodPool(world, x, z, size, seed = 1) {
 
 // a bullet hole at point p of a wall, the floor or the ceiling that faces along n
 export function bulletMark(world, p, n, size) {
+  if (world.windows.some((w) => Math.hypot(w.x - p.x, w.z - p.z) < w.width / 2 && p.y > w.sill && p.y < w.sill + w.height)) return;   // glass, not plaster
   const m = take(world._gore, 'marks');
   m.scale.set(size, 1, size);
   m.quaternion.setFromUnitVectors(UP, n);
