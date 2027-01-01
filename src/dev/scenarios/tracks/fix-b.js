@@ -374,3 +374,23 @@ scenario('review2-a-note-does-not-open-the-bed', (t) => {
   t.step(1.2);
   t.expect(m.offered(m.bed), 'the bed is offered after eight').toBe(true);
 });
+
+// The half second in which a second blow cannot land belongs to play, like everything else
+// that waits while a note is open.
+scenario('review2-a-note-does-not-spend-the-safe-moment', (t) => {
+  const g = begin(t, 3, 513), { player } = g;
+  player.godMode = false; g.cumbert.update = () => {}; t.freezeNight();
+  const note = g.world.interactables.find((i) => i.type === 'note' && i.noteId === 'master'), by = t.standNear(note);
+  t.place(by.x, by.z, by.yaw); g.camera.lookAt(note.pos.x, note.pos.y, note.pos.z); t.step(DT);
+  player.takeDamage(5, { x: by.x, z: by.z + 1 });
+  const safe = player.invuln;
+  t.expect(safe > 0.4, 'a blow leaves about half a second of safety').toBe(true);
+  t.pressKey('KeyE');
+  t.expect(g.story.isOpen(), 'the note is open').toBe(true);
+  t.step(2);
+  t.info('spentBehindTheNote', +(safe - player.invuln).toFixed(2));
+  t.expect(safe - player.invuln, 'seconds of safety spent behind the note').toBeLessThan(0.05);
+  t.pressKey('KeyE');
+  t.step(1);
+  t.expect(player.invuln > 0, 'and it runs out in play').toBe(false);
+});
