@@ -73,6 +73,7 @@ export class Cumbert {
     this._queue.length = 0;
     this._cooldown = 0;
     this._warnT = 0;
+    this._onPhone = null;     // the line being read on the phone
     this._appearT = 0; this._appear = false;
     this.holdT = 0; this.targetOpacity = 0;
   }
@@ -90,6 +91,7 @@ export class Cumbert {
     // with the phone down the line is a subtitle, and the hud points at the phone;
     // a phone that is up but dark (no power, or a reboot when it cannot wait) gets it beside it
     const dark = this.state.phoneBattery <= 0 || (urgent && this.phone.rebooting);
+    this._onPhone = this.phone.up && !dark ? { text, secs, left: secs } : null;
     if (!this.phone.up || dark) ctx.hud.message(text, secs, { voice: true, urgent });
     if (!this.phone.up) {
       this._unseen = true;
@@ -180,6 +182,17 @@ export class Cumbert {
     }
 
     this._cooldown -= dt;
+
+    // the phone went down with more than half of his line still to read: the rest of it is a subtitle
+    const line = this._onPhone;
+    if (line) {
+      line.left -= dt;
+      if (line.left <= 0) this._onPhone = null;
+      else if (!this.phone.up) {
+        this._onPhone = null;
+        if (line.left > line.secs / 2) { ctx.hud.message(line.text, line.left, { voice: true }); this._cooldown = line.left + 0.3; }
+      }
+    }
 
     // Cumshas after the player and close: this cannot wait its turn (unless his line is
     // dead). To somebody hidden there is nothing to say.
