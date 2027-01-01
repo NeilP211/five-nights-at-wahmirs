@@ -198,3 +198,167 @@ scenario('hide-not-back-in-at-once', (t) => {
     player.hidden = false; state.health = 100;
   }
 });
+
+// ---------------------------------------------------------------- the layout
+// The windows the page must hold together in, the smallest first: below 760 by 430
+// flow.js says the window is too small to play in.
+const WINDOWS = [[760, 430], [1024, 600], [1280, 720], [1470, 956], [1920, 1080], [3440, 1440], [1920, 430], [3440, 430]];
+
+// The page as it is now, its text, classes and mode, laid out in each of WINDOWS:
+// look(document, 'WxH') is called once per window. The scenario page itself is 320
+// by 180, so a copy of the markup without its scripts goes in a frame of that size,
+// where vw, vh and the media queries are the frame's.
+async function inWindows(look) {
+  const copy = document.documentElement.cloneNode(true), frame = document.createElement('iframe');
+  for (const n of copy.querySelectorAll('script, canvas, iframe')) n.remove();
+  copy.querySelector('head').insertAdjacentHTML('beforeend', '<style>* { transition: none !important; animation: none !important; }</style>');
+  frame.style.cssText = 'position: fixed; left: 0; top: 0; border: 0; visibility: hidden;';
+  frame.srcdoc = '<!DOCTYPE html>' + copy.outerHTML;
+  await new Promise((done) => { frame.onload = done; document.body.append(frame); });
+  frame.style.visibility = '';
+  for (const [w, h] of WINDOWS) {
+    frame.style.width = w + 'px'; frame.style.height = h + 'px';
+    frame.contentDocument.body.getBoundingClientRect();
+    await frame.contentDocument.fonts.ready;
+    look(frame.contentDocument, `${w}x${h}`);
+  }
+  frame.remove();
+}
+
+// drawn, and not behind the screen or the card that is up
+function drawn(doc, n) {
+  const css = (e) => doc.defaultView.getComputedStyle(e), r = n.getBoundingClientRect();
+  if (!r.width || !r.height || css(n).visibility === 'hidden') return false;
+  for (let p = n; p; p = p.parentElement) if (+css(p).opacity === 0) return false;
+  return true;
+}
+
+const named = (n) => `${n.id || n.className || n.tagName} "${n.textContent.trim().slice(0, 24)}"`;
+
+// in a wardrobe with the phone down, the weapons in `owned` in the bar
+function inWardrobe(t, owned) {
+  const g = t.game(), st = g.state, spot = g.world.hidingSpots.find((s) => s.type === 'wardrobe');
+  for (const w of owned) st.weapons[w] = true;
+  st.currentWeapon = 'pistol'; st.ammo.pistol = 12; st.reserve.pistol = 36; st.spareBatteries = 12;
+  atSpot(t, spot); t.pressKey('KeyE'); t.step(1.5);
+  t.expect(g.player.hiding.phase, 'in the wardrobe').toBe('held');
+}
+
+// Nothing of the HUD lies over anything else of it, in a hiding place or out of it.
+// At 760 by 430 the way-out prompt lay over the weapon bar by 13 px, and the bar
+// with three weapons over the readouts by 20.
+scenario('review3-prompt-clear-of-the-weapons', async (t) => {
+  const g = quiet(t, 91), over = [], gaps = {};
+  const parts = ['#hudTop', '#objective', '#toasts', '.readout', '#subtitle', '#weaponBar', '#phonePip', '#interactPrompt'];
+  const look = (what) => inWindows((doc, size) => {
+    const box = parts.map((s) => [s, doc.querySelector(s)]).filter(([, n]) => drawn(doc, n)).map(([s, n]) => [s, n.getBoundingClientRect()]);
+    for (const [s, a] of box) {
+      if (a.left < 0 || a.top < 0 || a.right > doc.defaultView.innerWidth || a.bottom > doc.defaultView.innerHeight) over.push(`${size} ${what}: ${s} leaves the window`);
+      for (const [s2, b] of box) {
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (s < s2 && w > 0 && h > 0) over.push(`${size} ${what}: ${s} and ${s2} by ${w.toFixed(1)} x ${h.toFixed(1)} px`);
+      }
+    }
+    const at = Object.fromEntries(box);
+    if (at['#interactPrompt'] && at['#weaponBar']) (gaps[what] ||= {})[size] = +(at['#weaponBar'].top - at['#interactPrompt'].bottom).toFixed(1);
+  });
+  inWardrobe(t, ['pistol']);
+  await look('pistol, hidden');
+  t.expect(Object.keys(gaps['pistol, hidden'] || {}).length, 'windows with both the prompt and the weapon bar on screen').toBe(WINDOWS.length);
+  g.state.weapons.melee = g.state.weapons.shotgun = true;
+  g.hud.phonePip(true);
+  g.hud.message('Night two. Sickle is in the signal now. When your screen turns to static, reboot it with R.', 99);
+  t.step(0.1);
+  await look('all weapons and a line from Cumbert, hidden');
+  g.player.hidden = false; t.step(1);
+  g.hud.setObjective({ text: 'Take the study key from the master bedroom dresser' });
+  g.hud.toast('Flashlight dead. F loads a spare (1 left)', 99);
+  t.step(0.1);
+  await look('all weapons and a line from Cumbert, standing');
+  t.info('px between the prompt and the weapon bar', gaps);
+  for (const o of over) t.fail(o);
+});
+
+// Every button and setting a player may need is inside the window, whole. At 3440 by
+// 430 the type grew with the width, and the fullscreen button went below the edge.
+scenario('review3-controls-inside-the-window', async (t) => {
+  const g = t.game(), out = [], room = {};
+  const look = (what, root) => inWindows((doc, size) => {
+    const W = doc.defaultView.innerWidth, H = doc.defaultView.innerHeight, all = [...doc.querySelectorAll(`${root} :is(h1, h2, h3, p, li, button, input, output, .lab, .pause-foot, .title-foot, .title-pre)`)].filter((n) => drawn(doc, n));
+    if (!all.some((n) => n.tagName === 'BUTTON')) t.fail(`${what}: no button drawn at ${size}`);
+    let least = Infinity;
+    for (const n of all) {
+      const r = n.getBoundingClientRect(), d = Math.min(r.left, r.top, W - r.right, H - r.bottom);
+      least = Math.min(least, d);
+      if (d < 0) out.push(`${size} ${what}: ${named(n)} is ${(-d).toFixed(0)} px outside`);
+    }
+    (room[what] ||= {})[size] = Math.round(least);
+  });
+  g.hud.setTitle({ continueNight: 3 });
+  await look('title', '#startScreen');
+  document.getElementById('btnNew').click();
+  await look('title, starting over', '#startScreen');
+
+  quiet(t, 92);
+  g.hud.setObjective({ text: 'Take the study key from the master bedroom dresser' });
+  t.step(0.1);
+  g.flow.pause(); t.step(0.1);
+  document.querySelector('#crouchSeg [data-crouch="ctrl"]').click();
+  document.getElementById('btnRestart').click();
+  t.expect(document.getElementById('ctrlWarn').hidden, 'the Ctrl warning hidden').toBe(false);
+  await look('pause menu, Ctrl', '#pauseScreen');
+  document.querySelector('#crouchSeg [data-crouch="c"]').click();
+  document.getElementById('btnResume').click(); t.step(0.1);
+
+  g.hud.showDeathCard({ creature: 'cumshas', also: 'Sickle was in the phone tonight, and the radar was lying. R reboots it.', stats: { Night: 3, Deaths: 12 } });
+  await look('death card', '#card');
+  g.hud.showEscapeCard({ stats: { Nights: 5, Deaths: 12, Time: '1:02:33' } });
+  await look('escape card', '#card');
+  t.info('least px between anything on the screen and the edge', room);
+  for (const o of out) t.fail(o);
+});
+
+// No text of the title, the HUD, the pause menu, a card or a note is under 11 px.
+// In a small window one rem is 13 px: the clock was 9.6, the rounds left 9.4.
+scenario('review3-no-text-under-11px', async (t) => {
+  const g = t.game(), small = new Map(), seen = {};
+  const look = (what, root) => inWindows((doc, size) => {
+    let n = 0;
+    for (const e of doc.querySelectorAll(`${root}, ${root} *`)) {
+      if (![...e.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim()) || !drawn(doc, e)) continue;
+      n++;
+      const px = parseFloat(doc.defaultView.getComputedStyle(e).fontSize);
+      if (px < 10.99 && !small.has(what + named(e))) small.set(what + named(e), `${what}, ${size}: ${named(e)} is ${px.toFixed(2)} px`);
+    }
+    if (!n) t.fail(`${what}: no text drawn at ${size}`);
+    seen[what] = n;
+  });
+  await look('title', '#startScreen');
+  quiet(t, 93);
+  inWardrobe(t, ['pistol', 'melee', 'shotgun']);
+  g.hud.phonePip(true);
+  g.hud.setClock('12:30 AM');
+  g.hud.toast('Flashlight dead. F loads a spare (1 left)', 99);
+  g.hud.message('Night two. Sickle is in the signal now.', 99);
+  g.hud.setObjective({ text: 'Take the study key', target: { x: 0, z: 4 }, room: 'Foyer' });
+  t.step(0.1);
+  await look('HUD', 'body > :is(#hud, #interactPrompt)');
+  g.player.hidden = false; t.step(1);
+  g.flow.pause(); t.step(0.1);
+  document.querySelector('#crouchSeg [data-crouch="ctrl"]').click();
+  await look('pause menu', '#pauseScreen');
+  document.querySelector('#crouchSeg [data-crouch="c"]').click();
+  document.getElementById('btnResume').click(); t.step(0.1);
+  g.hud.showGate('Click to resume');
+  await look('click to resume', '#lockGate');
+  g.hud.hideGate();
+  g.story.showNote('intro');
+  await look('note', '#noteOverlay');
+  g.story.hide();
+  g.hud.showCard({ kind: 'dawn', duration: 99, lines: [{ label: 'Cumbert', text: 'One more like that.' }], stats: { Night: '3 of 5', Errand: 'done at 3:10 AM' } });
+  await look('dawn card', '#card');
+  g.hud.showDeathCard({ creature: 'cumshas', stats: { Night: 3, Deaths: 12 } });
+  await look('death card', '#card');
+  t.info('pieces of text seen', seen);
+  for (const s of small.values()) t.fail(s);
+});

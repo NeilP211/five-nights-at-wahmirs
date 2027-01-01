@@ -19,8 +19,9 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html {
-  /* everything is sized in rem, so the HUD and the cards grow with the window */
-  font-size: clamp(13px, 0.52vw + 0.55vh + 5.2px, 22px);
+  /* everything is sized in rem, so the HUD and the cards grow with the window,
+     but in a wide, short one only as far as its height has room for */
+  font-size: clamp(13px, min(0.52vw + 0.55vh + 5.2px, 2.6vh), 22px);
 }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
@@ -57,7 +58,7 @@ canvas { display: block; }
 .btn.primary { background: var(--bone); border-color: var(--bone); color: #0b0c0d; }
 .btn.primary:hover, .btn.primary:focus-visible { background: #fffaf0; border-color: #fffaf0; }
 .btn.armed { border-color: var(--blood); color: #f0b3ac; }
-.btn.small { min-width: 0; white-space: nowrap; padding: 0.5rem 1rem 0.54rem; font: 500 0.72rem/1 var(--ui); letter-spacing: 0.14em; }
+.btn.small { min-width: 0; white-space: nowrap; padding: 0.5rem 1rem 0.54rem; font: 500 max(11px, 0.72rem)/1 var(--ui); letter-spacing: 0.14em; }
 
 /* ------------------------------------------------------------ full screens */
 .screen {
@@ -82,7 +83,7 @@ canvas { display: block; }
 .load-title { margin-top: 0.7rem; font: 500 3rem/1 var(--display); letter-spacing: 0.3em; margin-left: 0.3em; color: var(--bone); }
 .load-bar { margin-top: 2.4rem; width: 15rem; height: 2px; background: rgba(233, 226, 208, 0.14); position: relative; overflow: hidden; }
 .load-bar > i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--bone); transition: width 0.25s ease; }
-.load-pct { margin-top: 0.9rem; font: 500 0.72rem/1 var(--ui); letter-spacing: 0.2em; color: var(--bone-3); font-variant-numeric: tabular-nums; }
+.load-pct { margin-top: 0.9rem; font: 500 max(11px, 0.72rem)/1 var(--ui); letter-spacing: 0.2em; color: var(--bone-3); font-variant-numeric: tabular-nums; }
 
 /* ---- title */
 #startScreen {
@@ -113,17 +114,17 @@ canvas { display: block; }
   text-align: left;
 }
 .controls h3 { font: 600 max(11px, 0.66rem)/1 var(--ui); letter-spacing: 0.24em; text-transform: uppercase; color: var(--amber); margin-bottom: 0.62rem; }
-.controls li { list-style: none; display: flex; align-items: baseline; gap: 0.5rem; font: 400 0.8rem/1.95 var(--ui); color: var(--bone-2); white-space: nowrap; }
+.controls li { list-style: none; display: flex; align-items: baseline; gap: 0.5rem; font: 400 max(11px, 0.8rem)/1.95 var(--ui); color: var(--bone-2); white-space: nowrap; }
 .controls li .keys { display: inline-flex; gap: 0.2rem; }
 .title-buttons { margin-top: clamp(0.9rem, 3.4vh, 2.3rem); display: flex; gap: 1.1rem; justify-content: center; }
 .confirm { margin-top: clamp(0.9rem, 3.4vh, 2.3rem); display: flex; flex-direction: column; align-items: center; gap: 0.9rem; }
 .confirm p { font: 500 1.12rem/1.3 var(--display); color: var(--bone); }
 .confirm .row { display: flex; gap: 1.1rem; }
-.title-foot { margin-top: 1rem; font: 400 0.7rem/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-2); }
+.title-foot { margin-top: 1rem; font: 400 max(11px, 0.7rem)/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-2); }
 
 /* ---- no keyboard and mouse */
 #touchScreen { z-index: 65; background: #000; padding: 8vw; }
-#touchScreen .title-pre { font-size: 0.8rem; }
+#touchScreen .title-pre { font-size: max(11px, 0.8rem); }
 #touchScreen h1 { font: 500 2.6rem/1.1 var(--display); letter-spacing: 0.22em; margin-left: 0.22em; color: var(--bone); }
 #touchScreen h2 { margin-top: 2.2rem; font: 500 1.5rem/1.25 var(--display); color: var(--bone); }
 #touchScreen p { margin-top: 0.9rem; max-width: 24rem; font: 400 0.95rem/1.6 var(--ui); color: var(--bone-2); }
@@ -165,7 +166,7 @@ canvas { display: block; }
 
 /* ---- pause */
 #pauseScreen { z-index: 50; background: rgba(2, 3, 4, 0.9); }
-.pause-panel { width: min(46rem, 92vw); display: flex; flex-direction: column; align-items: center; }
+.pause-panel { width: min(max(46rem, 640px), 92vw); display: flex; flex-direction: column; align-items: center; }
 .pause-panel h2 { font: 500 2.6rem/1 var(--display); letter-spacing: 0.36em; margin-left: 0.36em; text-transform: uppercase; color: var(--bone); }
 .pause-objective { margin-top: 1.1rem; font: 400 0.9rem/1.4 var(--ui); color: var(--bone); }
 .pause-objective b { margin-right: 0.7rem; font: 600 max(11px, 0.62rem)/1 var(--ui); letter-spacing: 0.24em; text-transform: uppercase; color: var(--amber); }
@@ -177,7 +178,7 @@ canvas { display: block; }
 .pause-menu .btn { padding-left: 0.6rem; padding-right: 0.6rem; white-space: nowrap; }   /* "Click again to restart" fits on one line */
 .settings { display: grid; grid-template-columns: 7.4rem 1fr 3.2rem; gap: 1.15rem 1rem; align-items: center; }
 .settings .lab { font: 600 max(11px, 0.64rem)/1 var(--ui); letter-spacing: 0.22em; text-transform: uppercase; color: var(--bone-2); }
-.settings output { font: 500 0.8rem/1 var(--ui); color: var(--bone); text-align: right; font-variant-numeric: tabular-nums; }
+.settings output { font: 500 max(11px, 0.8rem)/1 var(--ui); color: var(--bone); text-align: right; font-variant-numeric: tabular-nums; }
 .settings input[type=range] {
   appearance: none; -webkit-appearance: none; width: 100%; height: 1.2rem; background: transparent; cursor: pointer;
 }
@@ -191,13 +192,13 @@ canvas { display: block; }
 .settings input[type=range]:focus-visible { outline: 1px solid var(--amber); outline-offset: 3px; }
 .seg { grid-column: 2 / 4; display: flex; gap: 0.5rem; }
 .seg .btn.small[aria-pressed="true"] { background: var(--bone); border-color: var(--bone); color: #0b0c0d; }
-.settings .warn { grid-column: 2 / 4; margin-top: -0.5rem; font: 400 0.72rem/1.5 var(--ui); color: #e6b3a0; }
-.pause-foot { margin-top: 2rem; font: 400 0.7rem/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-3); }
+.settings .warn { grid-column: 2 / 4; margin-top: -0.5rem; font: 400 max(11px, 0.72rem)/1.5 var(--ui); color: #e6b3a0; }
+.pause-foot { margin-top: 2rem; font: 400 max(11px, 0.7rem)/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-3); }
 
 /* ---- the mouse is not captured: one click takes it back */
 #lockGate { z-index: 62; background: rgba(2, 3, 4, 0.82); cursor: pointer; }
 #lockGate .gate-text { font: 500 2rem/1 var(--display); letter-spacing: 0.3em; margin-left: 0.3em; text-transform: uppercase; color: var(--bone); animation: breathe 2.8s ease-in-out infinite; }
-#lockGate .gate-sub { margin-top: 1rem; font: 400 0.74rem/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-2); }
+#lockGate .gate-sub { margin-top: 1rem; font: 400 max(11px, 0.74rem)/1 var(--ui); letter-spacing: 0.16em; text-transform: uppercase; color: var(--bone-2); }
 @keyframes breathe { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 
 /* ---- a note in the hand */
@@ -220,7 +221,7 @@ canvas { display: block; }
 .note-title { font: 600 max(11px, 0.64rem)/1 var(--ui); letter-spacing: 0.26em; text-transform: uppercase; color: #5b4a2c; margin-bottom: 1.5rem; }
 #noteBody { font: 500 1.22rem/1.55 var(--display); }
 #noteBody p { margin-bottom: 0.95em; }
-.note-paper .dismiss { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid rgba(60, 44, 20, 0.28); font: 500 0.72rem/1.4 var(--ui); letter-spacing: 0.14em; text-transform: uppercase; color: #4a3b22; }
+.note-paper .dismiss { margin-top: 1.6rem; padding-top: 1rem; border-top: 1px solid rgba(60, 44, 20, 0.28); font: 500 max(11px, 0.72rem)/1.4 var(--ui); letter-spacing: 0.14em; text-transform: uppercase; color: #4a3b22; }
 .note-paper .dismiss .key { border-color: rgba(40, 28, 12, 0.6); background: rgba(40, 28, 12, 0.08); color: #221a10; }
 
 /* -------------------------------------------------------------------- HUD */
@@ -232,8 +233,8 @@ canvas { display: block; }
 }
 
 #hudTop { position: absolute; top: 1.2rem; left: 1.4rem; padding: 0.55rem 0.85rem 0.57rem; display: flex; align-items: baseline; gap: 0.7rem; }
-#nightText { font: 600 0.74rem/1 var(--ui); letter-spacing: 0.24em; color: var(--bone); }
-#clockText { font: 500 0.74rem/1 var(--ui); letter-spacing: 0.14em; color: var(--bone-2); font-variant-numeric: tabular-nums; }
+#nightText { font: 600 max(11px, 0.74rem)/1 var(--ui); letter-spacing: 0.24em; color: var(--bone); }
+#clockText { font: 500 max(11px, 0.74rem)/1 var(--ui); letter-spacing: 0.14em; color: var(--bone-2); font-variant-numeric: tabular-nums; }
 #clockText:empty { display: none; }
 
 #objective {
@@ -248,7 +249,7 @@ canvas { display: block; }
 @keyframes objFlash { 0% { border-color: var(--amber); box-shadow: 0 0 1.4rem rgba(210, 171, 92, 0.4); } 100% { border-color: rgba(233, 226, 208, 0.09); box-shadow: none; } }
 
 #toasts { position: absolute; top: 4.3rem; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
-.toast { padding: 0.5rem 0.95rem 0.54rem; font: 500 0.82rem/1.3 var(--ui); color: var(--bone); white-space: nowrap; animation: toastIn 0.25s ease-out 1; transition: opacity 0.4s ease; }
+.toast { padding: 0.5rem 0.95rem 0.54rem; font: 500 max(11px, 0.82rem)/1.3 var(--ui); color: var(--bone); white-space: nowrap; animation: toastIn 0.25s ease-out 1; transition: opacity 0.4s ease; }
 .toast.out { opacity: 0; }
 @keyframes toastIn { from { opacity: 0; transform: translateY(-0.3rem); } to { opacity: 1; transform: none; } }
 
@@ -257,12 +258,12 @@ canvas { display: block; }
 #objPointer, #objMarker { position: absolute; left: 0; top: 0; display: none; align-items: center; gap: 0.5rem; padding: 0.4rem 0.7rem 0.42rem; will-change: transform; }
 #objPointer.show, #objMarker.show { display: flex; }
 #objPointer svg { width: 0.95rem; height: 0.95rem; flex: none; }
-#objPointer span, #objMarker span { font: 500 0.76rem/1 var(--ui); color: var(--bone); white-space: nowrap; font-variant-numeric: tabular-nums; }
+#objPointer span, #objMarker span { font: 500 max(11px, 0.76rem)/1 var(--ui); color: var(--bone); white-space: nowrap; font-variant-numeric: tabular-nums; }
 #objMarker i { width: 0.5rem; height: 0.5rem; transform: rotate(45deg); background: var(--amber); display: block; flex: none; }
 
 .readout { position: absolute; bottom: 1.3rem; left: 1.4rem; padding: 0.8rem 0.95rem 0.82rem; display: grid; grid-template-columns: 5rem 6.2rem auto; gap: 0.56rem 0.7rem; align-items: center; }
 .readout .lab { font: 600 max(11px, 0.6rem)/1 var(--ui); letter-spacing: 0.2em; color: var(--bone-2); }
-.readout .val { font: 500 0.72rem/1 var(--ui); color: var(--bone); letter-spacing: 0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.readout .val { font: 500 max(11px, 0.72rem)/1 var(--ui); color: var(--bone); letter-spacing: 0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .readout .val.wide { grid-column: 2 / 4; }
 .readout .val .key { margin-left: 0.4rem; }
 .bar { height: 4px; background: rgba(233, 226, 208, 0.16); position: relative; }
@@ -280,7 +281,8 @@ canvas { display: block; }
 }
 #subtitle.show { opacity: 1; }
 
-#weaponBar { position: absolute; bottom: 1.3rem; left: 50%; transform: translateX(-50%); display: flex; gap: 0.4rem; transition: opacity 0.2s ease; }
+/* in the middle, or as far to the right as three weapons need to clear the readouts */
+#weaponBar { position: absolute; bottom: 1.3rem; left: max(50%, 32.6rem); transform: translateX(-50%); display: flex; gap: 0.4rem; transition: opacity 0.2s ease; }
 .wslot { display: none; align-items: center; gap: 0.5rem; padding: 0.5rem 0.8rem 0.52rem; }
 .wslot.owned { display: flex; }
 .wslot .wn { font: 600 max(11px, 0.64rem)/1 var(--ui); letter-spacing: 0.2em; color: var(--bone-2); }
@@ -290,7 +292,7 @@ canvas { display: block; }
 #phonePip { position: absolute; bottom: 1.3rem; right: 1.4rem; padding: 0.6rem 0.85rem; display: none; align-items: center; gap: 0.6rem; }
 #phonePip.show { display: flex; animation: pip 1.6s ease-in-out infinite; }
 #phonePip svg { width: 0.9rem; height: 1.35rem; }
-#phonePip > span { font: 500 0.76rem/1 var(--ui); color: var(--bone); letter-spacing: 0.04em; }
+#phonePip > span { font: 500 max(11px, 0.76rem)/1 var(--ui); color: var(--bone); letter-spacing: 0.04em; }
 #phonePip .key { margin-left: 0.35rem; }
 @keyframes pip { 0%, 100% { border-color: rgba(233, 226, 208, 0.09); } 50% { border-color: var(--amber); box-shadow: 0 0 1rem rgba(210, 171, 92, 0.35); } }
 
@@ -301,7 +303,11 @@ canvas { display: block; }
   opacity: 0; transition: opacity 0.15s ease;
 }
 #interactPrompt.show { opacity: 1; }
-body.hiding #interactPrompt { top: auto; bottom: min(3.8rem, 9vh); }   /* off the gap they look out through, between the weapons and the subtitle */
+/* off the gap they look out through, between the weapons and the subtitle. The key
+   caps stop shrinking at 11 px, so in a small window these heights stop too */
+body.hiding #interactPrompt { top: auto; bottom: max(3.8rem, 55px); }
+body.hiding #subtitle { bottom: max(6.4rem, 94px); }
+@media (max-height: 429px) { body.hiding #interactPrompt { bottom: 9vh; } }   /* too short to play in (flow.js): low is all that counts */
 #reticle {
   position: fixed; top: 50%; left: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
   background: rgba(233, 226, 208, 0.5); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
@@ -346,9 +352,16 @@ body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibili
 /* smaller windows: the subtitle keeps clear of the readouts, and the toasts of
    an objective that takes two lines */
 @media (max-width: 1099px) {
-  #subtitle { left: 19.5rem; right: 1.4rem; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
+  #subtitle { left: 20.6rem; right: 1.4rem; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
 }
 @media (max-width: 899px) { #toasts { top: 5.8rem; } }
+
+/* the shortest windows: every control of the title and of the pause menu on screen */
+@media (max-height: 499px) {
+  #startScreen h1 { font-size: 14vh; }
+  .pause-cols { margin-top: 1.2rem; padding-top: 1.2rem; }
+  .pause-foot { margin-top: 1.2rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   #lockGate .gate-text, #phonePip.show, #objective.flash, .toast, #card > * { animation: none !important; }
