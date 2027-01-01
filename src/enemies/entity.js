@@ -13,6 +13,9 @@ const STAGGER_GAP = 3;       // at most one stagger in this many seconds
 const BLAST_RANGE = 6;       // a shotgun hit from this near drives it away
 const FLEE_SECS = 30;        // for this long
 
+const ACROSS = 2.9;          // meters it reaches over a desk or a chair it cannot get past,
+const ACROSS_SECS = 1.2;     // after standing at it this long
+
 export class Entity extends Enemy {
   constructor(world, audio, opts = {}) {
     super(world, audio, Object.assign({
@@ -112,11 +115,14 @@ export class Entity extends Enemy {
     if (event === 'spotted') this.audio && this.audio.spotted(this.pos.x, this.pos.z);
     else if (event === 'gaveUp') this.audio && this.audio.lostYou(this.pos.x, this.pos.z);
     this.hunting = b.mode === 'hunt';
+    const { x, z } = this.pos, still = Math.hypot(x - this._stoodX, z - this._stoodZ) < this.speed * dt * 0.3;
+    this._stoodX = x; this._stoodZ = z;
+    this._acrossT = still && b.sees && this.distToPlayerXZ(ctx) <= ACROSS ? (this._acrossT || 0) + dt : 0;
 
     if (this.stagger > 0) {
       this.stagger -= dt;
       this.walkAnim(dt, 0.1, 0.4);
-    } else if (b.sees && this.inReach(ctx)) {
+    } else if (b.sees && (this.inReach(ctx) || this._acrossT > ACROSS_SECS)) {
       this.faceToward(ctx.playerPos.x, ctx.playerPos.z, dt, 5);
       if (this.attackCd <= 0 && !ctx.state.reading) { this.attackCd = this.attackInterval; this.onCatch(ctx); }
       this.walkAnim(dt, 0.4, 0.45);
