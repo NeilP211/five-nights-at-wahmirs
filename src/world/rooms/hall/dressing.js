@@ -62,7 +62,7 @@ export default {
 
     // ---- decay
     { kit: 'stain', kind: 'water', on: 'wall', wall: 'w', at: -19.3, y: 2.2, size: [1.6, 2.1], seed: 21, opacity: 0.75 },
-    { kit: 'debris', at: [-1.35, -19.2], opts: { radius: 0.5, seed: 14 } },
+    { kit: 'debris', at: [-1.35, -19.85], opts: { radius: 0.5, seed: 14 } },
     { kit: 'papers', at: [0.9, -3.4], opts: { count: 6, radius: 0.7, seed: 2 } },
     { kit: 'stain', kind: 'water', on: 'ceiling', at: [0.5, -8.2], drop: 0.004, size: [2.6, 2.2], seed: 2, opacity: 0.8 },
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 'e', at: -20.6, y: 1.1, size: [1.5, 1.9], seed: 4, opacity: 0.6 },
