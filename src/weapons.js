@@ -107,6 +107,7 @@ export class Weapons {
     this.kick = this._kickTo = 0;
     this._pendingMeleeHit = null;
     this._readyAt = {};        // when a gun that was put away right after a shot may fire again
+    this._upAt = 0;            // when the gun last switched to is up
     this._clicked = false;     // the trigger was pulled before the gun was back up and ready
     this.muzzle.intensity = 0;
     this._show();
@@ -143,6 +144,7 @@ export class Weapons {
     this.audio && this.audio.stopReload();
     this._owed = this._clicked = false;
     this._pendingMeleeHit = null;
+    this._upAt = this.time + STOW + 0.2;
     this.cd = Math.max(STOW + 0.2, (this._readyAt[key] || 0) - this.time);   // changing hands and back does not skip the gap after a shot
     this.audio && this.audio.click();
   }
@@ -165,7 +167,7 @@ export class Weapons {
   fire() {
     if (this.reloadT > 0) return;
     if (this.away > UP) { this._clicked = !this.state.phoneUp; return; }   // not up yet: update() fires it when it is, and ready
-    if (this.cd > 0) return;
+    if (this.cd > 0) { this._clicked = this.time < this._upAt; return; }   // changing hands
     const w = this.state.currentWeapon;
     if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6, { answer: true }); this.cd = 0.3; return; }
     this.camera.getWorldDirection(this._dir);
