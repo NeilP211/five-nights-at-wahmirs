@@ -184,7 +184,7 @@ export const CAST = {
     reshape: {
       scale: { spine_01: [0.92, 1, 1], spine_02: [0.88, 1, 0.95], spine_03: [0.86, 1, 0.92], ...both('clavicle', [0.9, 0.9, 0.9]), ...both('upperarm', [0.8, 1, 0.8]), ...both('lowerarm', [0.86, 1, 0.86]), ...both('hand', [0.92, 0.92, 0.92]), ...both('thigh', [0.86, 1, 0.86]) },
     },
-    skin: { kind: 'ghost', color: 0xff8638, core: 0.02, rim: 1.1, rimPower: 2.1, feetFade: 1.75, flicker: 0.8, smooth: true },   // gone below the chest: a bare figure drawn to the floor read as a mannequin
+    skin: { kind: 'ghost', color: 0xff8638, core: 0.02, rim: 1.1, rimPower: 2.1, feetFade: 1.75, flicker: 0.8, smooth: true },   // fading out from the chest down: a bare figure drawn to the floor read as a mannequin
     clips: { idle: 'talk' },
   },
 
