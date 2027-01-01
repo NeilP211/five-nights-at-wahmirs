@@ -215,11 +215,13 @@ export class Player {
     if (!it) return;
     const st = this.state;
     if (it.type === 'note') {
+      if (this.tookT > 0) return;   // E twice on what lay beside it
       this.story && this.story.showNote(it.noteId);
       this.audio && this.audio.note();
       st.notesRead.add(it.noteId);
     } else if (it.type === 'pickup') {
       this._pickup(it);
+      this.tookT = 0.35;
     } else if (it.type === 'door') {
       const d = it.door;
       if (d.locked) {
@@ -362,6 +364,7 @@ export class Player {
     if (st.dead) return;
 
     if (this.invuln > 0) this.invuln -= dt;
+    if (this.tookT > 0) this.tookT -= dt;
     if (this.hurtSlow > 0) this.hurtSlow -= dt;
     if (this.foundT > 0) this.foundT -= dt;
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 1.6);
