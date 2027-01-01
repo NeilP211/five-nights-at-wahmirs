@@ -490,7 +490,7 @@ scenario('patrol-rooms', (t) => {
     t.step(1 / 60);
     for (const e of pack) {
       const room = g.world.roomAt(e.pos.x, e.pos.z);
-      if (barred.includes(room)) trespass++;
+      if (barred.includes(room) && e.type !== 'sickle') trespass++;   // it goes through walls
       if (room && !e.tour.includes(room)) e.tour.push(room);
     }
   }
@@ -627,8 +627,8 @@ scenario('hunter-pistol', (t) => {
     const n = left();
     g.camera.lookAt(e.pos.x, 1.5, e.pos.z);
     g.weapons.fire();
-    if (left() < n) shots++;
     t.step(1 / 60); secs += 1 / 60;
+    shots += n - left();             // one may go off in the step: a click waits for the gun to come up
   }
   const closed = start - gap(g, e);
   t.info('shots', shots); t.info('hits', hits); t.info('secs', +secs.toFixed(1)); t.info('closedM', +closed.toFixed(1));

@@ -22,7 +22,7 @@ export default {
     { model: 'dining_chair_02', at: [7.5, -22.65], face: 'e', rot: 18 },
     { kit: 'papers', at: [7.8, -21.0], letters: true, opts: { count: 7, radius: 0.8, seed: 3 } },
     { kit: 'globe', at: [10.65, -20.55], rot: 30, opts: { seed: 3 }, collide: [0.44, 0.44] },
-    { model: 'wooden_bucket_01', at: [12.85, -25.4] },
+    { model: 'wooden_bucket_01', at: [13.05, -25.55] },
 
     // ---- dead ahead of the door: his portrait, the settee he slept on, the bottles
     { kit: 'portrait', on: 'wall', wall: 's', at: 4.5, y: 2.0, gap: 0.028, width: 0.95, height: 1.2, figure: 'man', gouged: true, seed: 5, style: 'gilt', askew: -0.03 },
