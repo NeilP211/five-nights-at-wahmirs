@@ -113,7 +113,7 @@ export class Weapons {
     this._show();
   }
 
-  // the game stops: a click that waits for the gun is not a click for later
+  // the game stops, the phone goes up or a card comes: a click that waits for the gun is not a click for later
   letGo() { this._clicked = false; }
 
   _show() {
@@ -166,7 +166,7 @@ export class Weapons {
 
   fire() {
     if (this.reloadT > 0) return;
-    if (this.away > UP) { this._clicked = !this.state.phoneUp; return; }   // not up yet: update() fires it when it is, and ready
+    if (this.away > UP) { this._clicked = true; return; }   // not up yet: update() fires it when it is, and ready
     if (this.cd > 0) { this._clicked = this.time < this._upAt; return; }   // changing hands
     const w = this.state.currentWeapon;
     if (w === 'none' || !this.state.hasWeapon(w)) { this.hud && this.hud.message('Empty hands. Find a weapon.', 1.6, { answer: true }); this.cd = 0.3; return; }
@@ -245,7 +245,6 @@ export class Weapons {
 
   update(dt) {
     const st = this.state;
-    if (st.mode !== 'playing') this._clicked = false;         // the phone is going up, a note is open, a card came
     if (st.reading) return;                                   // the note is in the player's hands
     if (modelKey(st.currentWeapon) !== this.want) this.sync();   // changed behind our back (a restored night)
     this.time += dt;
