@@ -235,6 +235,50 @@ function drawn(doc, n) {
 
 const named = (n) => `${n.id || n.className || n.tagName} "${n.textContent.trim().slice(0, 24)}"`;
 
+// in a wardrobe with the phone down, the weapons in `owned` in the bar
+function inWardrobe(t, owned) {
+  const g = t.game(), st = g.state, spot = g.world.hidingSpots.find((s) => s.type === 'wardrobe');
+  for (const w of owned) st.weapons[w] = true;
+  st.currentWeapon = 'pistol'; st.ammo.pistol = 12; st.reserve.pistol = 36; st.spareBatteries = 12;
+  atSpot(t, spot); t.pressKey('KeyE'); t.step(1.5);
+  t.expect(g.player.hiding.phase, 'in the wardrobe').toBe('held');
+}
+
+// Nothing of the HUD lies over anything else of it, in a hiding place or out of it.
+// At 760 by 430 the way-out prompt lay over the weapon bar by 13 px, and the bar
+// with three weapons over the readouts by 20.
+scenario('review3-prompt-clear-of-the-weapons', async (t) => {
+  const g = quiet(t, 91), over = [], gaps = {};
+  const parts = ['#hudTop', '#objective', '#toasts', '.readout', '#subtitle', '#weaponBar', '#phonePip', '#interactPrompt'];
+  const look = (what) => inWindows((doc, size) => {
+    const box = parts.map((s) => [s, doc.querySelector(s)]).filter(([, n]) => drawn(doc, n)).map(([s, n]) => [s, n.getBoundingClientRect()]);
+    for (const [s, a] of box) {
+      if (a.left < 0 || a.top < 0 || a.right > doc.defaultView.innerWidth || a.bottom > doc.defaultView.innerHeight) over.push(`${size} ${what}: ${s} leaves the window`);
+      for (const [s2, b] of box) {
+        const w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+        if (s < s2 && w > 0 && h > 0) over.push(`${size} ${what}: ${s} and ${s2} by ${w.toFixed(1)} x ${h.toFixed(1)} px`);
+      }
+    }
+    const at = Object.fromEntries(box);
+    if (at['#interactPrompt'] && at['#weaponBar']) (gaps[what] ||= {})[size] = +(at['#weaponBar'].top - at['#interactPrompt'].bottom).toFixed(1);
+  });
+  inWardrobe(t, ['pistol']);
+  await look('pistol, hidden');
+  t.expect(Object.keys(gaps['pistol, hidden'] || {}).length, 'windows with both the prompt and the weapon bar on screen').toBe(WINDOWS.length);
+  g.state.weapons.melee = g.state.weapons.shotgun = true;
+  g.hud.phonePip(true);
+  g.hud.message('Night two. Sickle is in the signal now. When your screen turns to static, reboot it with R.', 99);
+  t.step(0.1);
+  await look('all weapons and a line from Cumbert, hidden');
+  g.player.hidden = false; t.step(1);
+  g.hud.setObjective({ text: 'Take the study key from the master bedroom dresser' });
+  g.hud.toast('Flashlight dead. F loads a spare (1 left)', 99);
+  t.step(0.1);
+  await look('all weapons and a line from Cumbert, standing');
+  t.info('px between the prompt and the weapon bar', gaps);
+  for (const o of over) t.fail(o);
+});
+
 // Every button and setting a player may need is inside the window, whole. At 3440 by
 // 430 the type grew with the width, and the fullscreen button went below the edge.
 scenario('review3-controls-inside-the-window', async (t) => {

@@ -281,7 +281,8 @@ canvas { display: block; }
 }
 #subtitle.show { opacity: 1; }
 
-#weaponBar { position: absolute; bottom: 1.3rem; left: 50%; transform: translateX(-50%); display: flex; gap: 0.4rem; transition: opacity 0.2s ease; }
+/* in the middle, or as far to the right as three weapons need to clear the readouts */
+#weaponBar { position: absolute; bottom: 1.3rem; left: max(50%, 32.6rem); transform: translateX(-50%); display: flex; gap: 0.4rem; transition: opacity 0.2s ease; }
 .wslot { display: none; align-items: center; gap: 0.5rem; padding: 0.5rem 0.8rem 0.52rem; }
 .wslot.owned { display: flex; }
 .wslot .wn { font: 600 max(11px, 0.64rem)/1 var(--ui); letter-spacing: 0.2em; color: var(--bone-2); }
@@ -302,7 +303,11 @@ canvas { display: block; }
   opacity: 0; transition: opacity 0.15s ease;
 }
 #interactPrompt.show { opacity: 1; }
-body.hiding #interactPrompt { top: auto; bottom: min(3.8rem, 9vh); }   /* off the gap they look out through, between the weapons and the subtitle */
+/* off the gap they look out through, between the weapons and the subtitle. The key
+   caps stop shrinking at 11 px, so in a small window these heights stop too */
+body.hiding #interactPrompt { top: auto; bottom: max(3.8rem, 55px); }
+body.hiding #subtitle { bottom: max(6.4rem, 94px); }
+@media (max-height: 429px) { body.hiding #interactPrompt { bottom: 9vh; } }   /* too short to play in (flow.js): low is all that counts */
 #reticle {
   position: fixed; top: 50%; left: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%;
   background: rgba(233, 226, 208, 0.5); box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.35);
@@ -347,7 +352,7 @@ body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibili
 /* smaller windows: the subtitle keeps clear of the readouts, and the toasts of
    an objective that takes two lines */
 @media (max-width: 1099px) {
-  #subtitle { left: 19.5rem; right: 1.4rem; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
+  #subtitle { left: 20.6rem; right: 1.4rem; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
 }
 @media (max-width: 899px) { #toasts { top: 5.8rem; } }
 
