@@ -80,7 +80,8 @@ scenario('careful-no-line-covered', (t) => {
   t.step(12);
   seen.clear();
   t.pressKey('KeyE');
-  until(t, () => { seen.add(spoken()); return false; }, 15);
+  // the gate's answer makes room for Cumbert, who speaks at once: it is a notice then
+  until(t, () => { seen.add(spoken()); for (const n of $('toasts').children) seen.add(n.textContent); return false; }, 15);
   t.info('after the gate', [...seen].filter(Boolean));
   t.expect([...seen].some((s) => s.startsWith('The cellar key turns')), 'Night 4: what the gate did was on the screen').toBeTruthy();
 
