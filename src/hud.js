@@ -450,9 +450,13 @@ export class HUD {
     if (on && on.text === text) { if (!this._lines.length) this._msgTimer = dur; return; }
     if (on && answer) {
       const room = on.answer ? !this._lines.length : on.voice && !on.urgent && !on.back;
-      if (!room) { this.toast(text, dur, 'answer'); return; }
-    } else if (on && on.answer && !voice) {
-      const his = this._lines.findIndex((l) => l.voice);
+      if (!room) {
+        if (on.answer) { this._msgTimer = 0; this._nextLine(); }   // the older answer goes, and the line it held back is up again
+        this.toast(text, dur, 'answer');
+        return;
+      }
+    } else if (on && on.answer && !(voice && urgent)) {
+      const his = voice ? -1 : this._lines.findIndex((l) => l.voice);
       wait(his < 0 ? undefined : his);
       this._msgTimer = 0;
       this._nextLine();
@@ -487,12 +491,15 @@ export class HUD {
   _nextLine() {
     if (this._mode === 'phone') {
       const beside = (l) => !l.voice || this._phoneDead;
+      const full = () => this._toasts.filter((t) => t.kind === 'line').length >= 2;
       if (this._msgTimer > 0 && beside(this._line)) {
-        this.toast(this._line.text, Math.max(2.5, this._msgTimer), this._line.answer ? 'answer' : 'line');
+        const on = this._line, dur = Math.max(2.5, this._msgTimer);
+        if (on.answer || on.voice || !full()) this.toast(on.text, dur, on.answer ? 'answer' : 'line');
+        else this._lines.unshift({ ...on, dur });   // no room yet: it is the next one beside the phone
         this._msgTimer = 0;
       }
       this._lines = this._lines.filter(beside);
-      while (this._lines.length && this._toasts.length < 3 && this._toasts.filter((t) => t.kind === 'line').length < 2) {
+      while (this._lines.length && this._toasts.length < 3 && !full()) {
         const line = this._lines.shift();
         this.toast(line.text, line.dur, 'line');
       }
