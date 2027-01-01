@@ -183,13 +183,14 @@ export class Cumbert {
 
     this._cooldown -= dt;
 
-    // the phone went down with more than half of his line still to read: the rest of it is a subtitle
+    // the phone went down, or out of power, with more than half of his line still to read: the
+    // rest of it is a subtitle (beside the phone, if that is up and dark)
     const line = this._onPhone;
     if (line) {
       line.left -= dt;
       if (line.left <= 0) this._onPhone = null;
-      else if (this.phone.up) line.down = 0;
-      else if ((line.down = (line.down || 0) + dt) > 0.3) {   // once it is out of the picture
+      else if (this.phone.up && this.state.phoneBattery > 0) line.down = 0;
+      else if (this.phone.up || (line.down = (line.down || 0) + dt) > 0.3) {   // once it is out of the picture
         this._onPhone = null;
         if (line.left > line.secs / 2) { ctx.hud.message(line.text, line.left, { voice: true }); this._cooldown = line.left + 0.3; }
       }
