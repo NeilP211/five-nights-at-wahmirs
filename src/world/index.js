@@ -39,6 +39,8 @@ import * as gore from './gore.js';           // DRESS
 import * as stairwell from './stairwell.js';
 import * as nav from './collide.js';
 
+const POOL_TIME = 4.5, POOL_FROM = 0.15;   // seconds a pool of blood takes to spread, and the part of it there is at first
+
 export class World {
   constructor(scene) {
     this.scene = scene;
@@ -73,6 +75,7 @@ export class World {
     this.playerStart = { pos: new THREE.Vector3(s.pos.x, s.pos.y, s.pos.z), yaw: s.yaw };
 
     gore.initBlood(this);                 // DRESS
+    this._spreading = new Map();          // the pools still growing
     shell.buildShell(this);
     doors.buildDoors(this);
     stairwell.buildStairwell(this);       // before the lights and the furniture, which read its walls and its red glow
@@ -95,7 +98,18 @@ export class World {
 
   // ---------------------------------------------------------------- gore
   bloodSpatter(x, z, size) { gore.bloodSpatter(this, x, z, size); }
-  _floorDecal(type, x, z, size, seed) { return gore.bloodPool(this, x, z, size, seed); }
+  _floorDecal(type, x, z, size, seed) {
+    const m = gore.bloodPool(this, x, z, size, seed);
+    this._spreading.set(m, { t: 0, x: m.scale.x, z: m.scale.z });
+    this._spread(m, 0);
+    return m;
+  }
+  // a pool runs out of a body: from a hand's breadth to all of it, as the body falls and lies
+  _spread(m, dt) {
+    const s = this._spreading.get(m), k = Math.min(1, (s.t += dt) / POOL_TIME), w = POOL_FROM + (1 - POOL_FROM) * (1 - (1 - k) ** 2);
+    m.scale.set(s.x * w, 1, s.z * w);
+    if (k === 1 || !m.visible) this._spreading.delete(m);
+  }
   bulletMark(point, normal, size) { gore.bulletMark(this, point, normal, size); }
 
   // What a night leaves lying about is gone when the next one starts: the blood,
@@ -147,5 +161,6 @@ export class World {
     stairwell.updateStairwell(this, dt, ctx);   // SHELL: is the player at the bottom of the stairs
     lights.updateLights(this, dt, ctx);   // flicker, distance culling
     dressing.updateDressing(this, dt, ctx); // DRESS: room culling, pickup glints
+    for (const m of this._spreading.keys()) this._spread(m, dt);
   }
 }
