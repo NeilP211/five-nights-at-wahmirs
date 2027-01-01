@@ -421,3 +421,27 @@ scenario('review3-stair-blood-spreads-on-every-tread', async (t) => {
   t.expect(Math.max(...first), 'the widest at first is the one under the body (m)').toBe(first[1]);
   t.expect(Math.max(...last), 'and in the end (m)').toBe(last[1]);
 });
+
+// At the top of the stairs the pool begins under the body and backs off the edge as it
+// grows, without a jump, also where the body lies to one side of the flight.
+scenario('review3-blood-at-the-stair-mouth-starts-under-the-body', async (t) => {
+  const edge = 8.65;   // the top nosing
+  const { g, pools: at } = await fallen(t, 1018, 'jeyan', 8.55, 3.5);
+  for (const [x, z] of [[8.55, 3.5], [8.1, 3.5], [8.55, 4.7]]) {
+    const m = x === 8.55 && z === 3.5 ? at[0] : kill(t, g, 'jeyan', x, z).pools[0], where = `${x}, ${z}`;
+    t.step(DT);
+    const off = Math.hypot(m.position.x - x, m.position.z - z);
+    let over = 0, jump = 0, last = m.position.x;
+    for (let i = 0; i < 330; i++) {
+      over = Math.max(over, m.position.x + m.scale.x / 2 - edge);
+      t.step(DT);
+      jump = Math.max(jump, Math.abs(m.position.x - last)); last = m.position.x;
+    }
+    t.info(where, { metersFromTheBodyAtFirst: +off.toFixed(2), overTheEdge: +over.toFixed(3), mostInAFrame: +jump.toFixed(3), endsAt: +m.position.x.toFixed(2) });
+    t.expect(off, `${where}: meters from the body to its blood at first`).toBeLessThan(0.2);
+    t.expect(over, `${where}: meters past the top step, at any time`).toBeLessThan(0.001);
+    t.expect(jump, `${where}: the most it moves in a frame (m)`).toBeLessThan(0.03);
+    t.expect(m.scale.x, `${where}: meters across in the end`).toBe(2);
+    t.expect(m.position.x, `${where}: where it ends, short of the stairs`).toBeCloseTo(edge - 1, 0.001);
+  }
+});

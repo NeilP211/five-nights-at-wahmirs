@@ -73,6 +73,10 @@ function shortOfStairs(x, z, size) {
   return x < topX && Math.abs(z - mouth.c) < (mouth.w + size) / 2 ? Math.min(x, topX - size / 2) : x;
 }
 
+// Where the middle of a pool is while it is only `wide` across: under the body at
+// fromX, or as far back from the first step as it has to be by now. It ends at toX.
+export const poolX = (fromX, toX, wide) => Math.max(toX, Math.min(fromX, STAIR.topX - wide / 2));
+
 export function bloodSpatter(world, x, z, size = 0.7) {
   const g = world._gore, m = take(g, 'spatters'), lift = 0.04 + Math.random() * 0.02;
   m.material = g.spatterMats[(Math.random() * g.spatterMats.length) | 0];

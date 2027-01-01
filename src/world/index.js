@@ -100,7 +100,7 @@ export class World {
   bloodSpatter(x, z, size) { gore.bloodSpatter(this, x, z, size); }
   _floorDecal(type, x, z, size, seed) {
     for (const m of gore.bloodPool(this, x, z, size, seed)) {
-      this._spreading.set(m, { t: 0, x: m.scale.x, z: m.scale.z });
+      this._spreading.set(m, { t: 0, x: m.scale.x, z: m.scale.z, fromX: x, toX: m.position.x });
       this._spread(m, 0);
     }
   }
@@ -108,6 +108,7 @@ export class World {
   _spread(m, dt) {
     const s = this._spreading.get(m), k = Math.min(1, (s.t += dt) / POOL_TIME), w = POOL_FROM + (1 - POOL_FROM) * (1 - (1 - k) ** 2);
     m.scale.set(s.x * w, 1, s.z * w);
+    m.position.x = gore.poolX(s.fromX, s.toX, s.x * w);
     if (k === 1 || !m.visible) this._spreading.delete(m);
   }
   bulletMark(point, normal, size) { gore.bulletMark(this, point, normal, size); }
