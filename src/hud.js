@@ -466,6 +466,7 @@ export class HUD {
       return;
     } else if (on && !urgent && (voice || !on.voice || on.urgent)) { wait(); return; }
     if (on && !on.answer && this._msgTimer > 1) this._lines.unshift({ ...on, dur: Math.max(2.5, this._msgTimer), back: true });
+    if (on && on.answer && voice && this._msgTimer > 1) this.toast(on.text, this._msgTimer, 'answer');   // a warning does not unsay the answer either
     if (answer) this._dropAnswers();   // not as a toast as well
     this._showLine(line);
   }

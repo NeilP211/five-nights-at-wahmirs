@@ -446,3 +446,29 @@ scenario('review3-warning-beside-a-full-column', (t) => {
   t.expect(secs(seen, 'Errand done'), 'seconds "Errand done" could be read').toBeGreaterThan(2.3);
   for (const l of ['The cellar key.', 'The house exhales.']) t.expect(secs(seen, l), `seconds "${l}" could be read`).toBeGreaterThan(4);
 });
+
+// Night 2: 3 is pressed without a shotgun, and the tall one comes near. He warns at once, and
+// what the key was answered stays at the top for the rest of its time.
+scenario('review3-a-warning-keeps-the-answer', (t) => {
+  const g = begin(t, 2, 517), warning = lesson('tall'), hint = 'No shotgun yet';
+  t.step(20);
+  g.cumbert.flush(); g.hud.clearNotices(); t.clearEnemies();
+  t.place(0, -2, 0);                             // looking up the hall
+  t.step(1);
+  g.hud.clearNotices();
+  const e = t.spawn('stalker', 0, 3.6);          // behind, just outside five meters
+  let near = null, n = 0;
+  t.pressKey('Digit3');
+  const seen = {}, both = {};
+  watch(t, 6, () => {
+    if (n++ === 12) e.pos.set(0, 0, 2.8);        // a fifth of a second later it is inside them
+    if (near === null && e.aggro) near = n;
+    if (near !== null && n > near + 1 && n < near + 30) for (const s of readable()) both[s] = (both[s] || 0) + 1;
+    if (near !== null && n === near + 2) t.info('on the screen then', { subtitle: $('subtitle').textContent, top: $('toasts').textContent });
+  }, seen);
+  t.info('seconds readable', short(seen)); t.info('near at frame', near);
+  t.expect(near !== null, 'the tall one came near').toBe(true);
+  t.expect(both[warning] || 0, 'frames of the warning in the half second after it came near').toBeGreaterThan(26);
+  t.expect(secs(seen, hint), 'seconds the answer could be read').toBeGreaterThan(1.9);
+  t.expect(secs(seen, hint), 'seconds the answer stood').toBeLessThan(2.6);
+});
