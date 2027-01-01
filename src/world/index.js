@@ -99,15 +99,16 @@ export class World {
   // ---------------------------------------------------------------- gore
   bloodSpatter(x, z, size) { gore.bloodSpatter(this, x, z, size); }
   _floorDecal(type, x, z, size, seed) {
-    const m = gore.bloodPool(this, x, z, size, seed);
-    this._spreading.set(m, { t: 0, x: m.scale.x, z: m.scale.z });
-    this._spread(m, 0);
-    return m;
+    for (const m of gore.bloodPool(this, x, z, size, seed)) {
+      this._spreading.set(m, { t: 0, x: m.scale.x, z: m.scale.z, fromX: x, toX: m.position.x });
+      this._spread(m, 0);
+    }
   }
   // a pool runs out of a body: from a hand's breadth to all of it, as the body falls and lies
   _spread(m, dt) {
     const s = this._spreading.get(m), k = Math.min(1, (s.t += dt) / POOL_TIME), w = POOL_FROM + (1 - POOL_FROM) * (1 - (1 - k) ** 2);
     m.scale.set(s.x * w, 1, s.z * w);
+    m.position.x = gore.poolX(s.fromX, s.toX, s.x * w);
     if (k === 1 || !m.visible) this._spreading.delete(m);
   }
   bulletMark(point, normal, size) { gore.bulletMark(this, point, normal, size); }
@@ -161,6 +162,6 @@ export class World {
     stairwell.updateStairwell(this, dt, ctx);   // SHELL: is the player at the bottom of the stairs
     lights.updateLights(this, dt, ctx);   // flicker, distance culling
     dressing.updateDressing(this, dt, ctx); // DRESS: room culling, pickup glints
-    for (const m of this._spreading.keys()) this._spread(m, dt);
+    if (ctx.bleeding) for (const m of this._spreading.keys()) this._spread(m, dt);   // blood waits when the falling bodies do
   }
 }

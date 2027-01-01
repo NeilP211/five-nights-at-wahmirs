@@ -312,3 +312,136 @@ for (const end of ['dawn', 'replay']) {
     t.expect(heard.filter((s) => s >= midnight).length, 'strikes of the old hour after midnight').toBe(0);
   });
 }
+
+// ------------------------------------------------- a blow, and what it leaves
+// Both halves of a blow wait while a note is open: the safe half second and the slow one.
+scenario('review3-a-note-does-not-shake-off-a-blow', (t) => {
+  const g = t.start({ seed: 1015 }), { player } = g;
+  t.freezeNight(); t.clearEnemies();
+  const note = g.world.interactables.find((i) => i.type === 'note'), by = t.standNear(note);
+  player.locked = true;
+  // a blow beside the note, the note read for `reading` seconds or not at all, then off at
+  // a run: how fast, and how much of the two halves was spent behind the note
+  const run = (reading) => {
+    player.releaseAll(); player.invuln = player.hurtSlow = 0;
+    t.place(by.x, by.z, by.yaw); g.camera.lookAt(note.pos.x, note.pos.y, note.pos.z);
+    t.step(2);
+    player.takeDamage(5, { x: by.x, z: by.z + 1 });
+    t.expect(player.hurtSlow, 'a blow slows for about half a second').toBeGreaterThan(0.4);
+    const safe = player.invuln, slow = player.hurtSlow;
+    if (reading) {
+      t.pressKey('KeyE');
+      t.expect(g.story.isOpen(), 'the note is open').toBe(true);
+      t.step(reading);
+      t.pressKey('KeyE');
+      t.expect(g.story.isOpen(), 'the note is closed').toBe(false);
+    }
+    const spent = { safe: +(safe - player.invuln).toFixed(2), slow: +(slow - player.hurtSlow).toFixed(2) };
+    t.keyDown('ShiftLeft'); t.keyDown('KeyW');
+    let fastest = 0;
+    for (let i = 0; i < 24; i++) { t.step(DT); fastest = Math.max(fastest, Math.hypot(player.vel.x, player.vel.z)); }
+    const safeStill = player.invuln > 0;
+    t.step(0.5);
+    const after = Math.hypot(player.vel.x, player.vel.z);
+    player.releaseAll();
+    return { fastest: +fastest.toFixed(2), safeStill, after: +after.toFixed(2), spent };
+  };
+  const plain = run(0), read = run(0.6);
+  t.info('no note', plain); t.info('note open for 0.6 s', read);
+  t.expect(read.spent.safe, 'seconds of safety spent behind the note').toBeLessThan(0.05);
+  t.expect(read.spent.slow, 'seconds of slowness spent behind the note').toBeLessThan(0.05);
+  t.expect(read.safeStill, 'still safe 0.4 s after the note').toBe(true);
+  t.expect(read.fastest, 'top speed in that time, with the note as without').toBeCloseTo(plain.fastest, 0.1);
+  t.expect(read.after, 'and the slowness runs out in play (m/s)').toBeGreaterThan(plain.fastest + 1);
+});
+
+// A creature that dies at (x, z) on the cellar stair or the landing above it, in the
+// furnished house with the gate open. Returns its shown pools, first frame on.
+async function fallen(t, seed, type, x, z) {
+  const g = t.start({ seed, god: true }), w = g.world;
+  t.freezeNight(); t.clearEnemies();
+  await g.loaded; await w.dressing.ready;
+  w.unlock('gate');
+  t.place(5.9, 3.5, -Math.PI / 2);
+  t.step(2);
+  return { g, w, ...kill(t, g, type, x, z) };
+}
+function kill(t, g, type, x, z) {
+  g.world.tidy();
+  const e = t.spawn(type, x, z);
+  e.behave = () => {};
+  e.spawnAt(x, z); t.step(0.3); e.group.position.x = x; e.group.position.z = z;
+  e.takeDamage(99999, g.weapons._ctx());
+  return { e, pools: g.world._gore.pools.filter((m) => m.visible) };
+}
+const widths = (pools) => pools.map((m) => +m.scale.z.toFixed(2));
+
+// Blood runs while the body falls, and waits when it does: under the pause menu, a note and a card.
+scenario('review3-blood-waits-with-the-body', (t) => {
+  const g = t.start({ seed: 1016, god: true });
+  t.freezeNight();
+  const hold = {
+    pause: [() => g.flow.togglePause(true), () => unpause(g)],
+    note: [() => g.story.showNote('dining'), () => g.story.hide()],
+    card: [() => g.hud.showNightCard('NIGHT 2', '', 99), () => g.hud.hideNightCard()],
+  };
+  for (const [what, [begin, end]] of Object.entries(hold)) {
+    t.clearEnemies(); t.place(0, -6, 0);
+    const { e, pools } = kill(t, g, 'shambler', 0, -9);
+    t.step(0.2);
+    begin(); t.step(DT);
+    const was = widths(pools)[0], fell = e.dyingT;
+    t.step(5);
+    const then = widths(pools)[0];
+    t.info(what, { poolBefore: was, poolAfter5s: then, bodyFellFor: +(e.dyingT - fell).toFixed(2) });
+    t.expect(e.dyingT - fell, `${what}: seconds the body fell on`).toBeLessThan(0.05);
+    t.expect(then - was, `${what}: meters the pool grew while the body hung there`).toBeLessThan(0.05);
+    end(); t.step(5);
+    t.expect(widths(pools)[0], `${what}: the pool is whole 5 s after`).toBe(2);
+  }
+});
+
+// On the flight the pool lies on four treads: all of it spreads, and most of it is under the body.
+scenario('review3-stair-blood-spreads-on-every-tread', async (t) => {
+  const { w, pools } = await fallen(t, 1017, 'jeyan', 10.2, 3.5);
+  t.step(DT);
+  const first = widths(pools), depth = pools.map((m) => +m.scale.x.toFixed(2));
+  t.step(1.5);
+  const mid = widths(pools);
+  t.step(4);
+  const last = widths(pools);
+  t.info('meters wide on each tread at first, after 1.5 s and in the end', [first, mid, last]);
+  t.expect(pools.length, 'treads with blood on them').toBe(4);
+  pools.forEach((m, i) => {
+    t.expect(first[i], `tread ${i}: hardly begun on the first frame (m)`).toBeLessThan(last[i] * 0.4);
+    t.expect(depth[i], `tread ${i}: nor along the tread (m)`).toBeLessThan(0.1);
+    t.expect(mid[i] > first[i] && mid[i] < last[i], `tread ${i}: on its way after 1.5 s`).toBe(true);
+    t.expect(m.position.y - w.floorY(m.position.x, m.position.z), `tread ${i}: meters above it`).toBeLessThan(0.05);
+  });
+  t.expect(Math.max(...first), 'the widest at first is the one under the body (m)').toBe(first[1]);
+  t.expect(Math.max(...last), 'and in the end (m)').toBe(last[1]);
+});
+
+// At the top of the stairs the pool begins under the body and backs off the edge as it
+// grows, without a jump, also where the body lies to one side of the flight.
+scenario('review3-blood-at-the-stair-mouth-starts-under-the-body', async (t) => {
+  const edge = 8.65;   // the top nosing
+  const { g, pools: at } = await fallen(t, 1018, 'jeyan', 8.55, 3.5);
+  for (const [x, z] of [[8.55, 3.5], [8.1, 3.5], [8.55, 4.7]]) {
+    const m = x === 8.55 && z === 3.5 ? at[0] : kill(t, g, 'jeyan', x, z).pools[0], where = `${x}, ${z}`;
+    t.step(DT);
+    const off = Math.hypot(m.position.x - x, m.position.z - z);
+    let over = 0, jump = 0, last = m.position.x;
+    for (let i = 0; i < 330; i++) {
+      over = Math.max(over, m.position.x + m.scale.x / 2 - edge);
+      t.step(DT);
+      jump = Math.max(jump, Math.abs(m.position.x - last)); last = m.position.x;
+    }
+    t.info(where, { metersFromTheBodyAtFirst: +off.toFixed(2), overTheEdge: +over.toFixed(3), mostInAFrame: +jump.toFixed(3), endsAt: +m.position.x.toFixed(2) });
+    t.expect(off, `${where}: meters from the body to its blood at first`).toBeLessThan(0.2);
+    t.expect(over, `${where}: meters past the top step, at any time`).toBeLessThan(0.001);
+    t.expect(jump, `${where}: the most it moves in a frame (m)`).toBeLessThan(0.03);
+    t.expect(m.scale.x, `${where}: meters across in the end`).toBe(2);
+    t.expect(m.position.x, `${where}: where it ends, short of the stairs`).toBeCloseTo(edge - 1, 0.001);
+  }
+});

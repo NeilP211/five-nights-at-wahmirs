@@ -73,6 +73,10 @@ function shortOfStairs(x, z, size) {
   return x < topX && Math.abs(z - mouth.c) < (mouth.w + size) / 2 ? Math.min(x, topX - size / 2) : x;
 }
 
+// Where the middle of a pool is while it is only `wide` across: under the body at
+// fromX, or as far back from the first step as it has to be by now. It ends at toX.
+export const poolX = (fromX, toX, wide) => Math.max(toX, Math.min(fromX, STAIR.topX - wide / 2));
+
 export function bloodSpatter(world, x, z, size = 0.7) {
   const g = world._gore, m = take(g, 'spatters'), lift = 0.04 + Math.random() * 0.02;
   m.material = g.spatterMats[(Math.random() * g.spatterMats.length) | 0];
@@ -83,26 +87,26 @@ export function bloodSpatter(world, x, z, size = 0.7) {
   m.position.set(shortOfStairs(px, pz, size), lift, pz);
 }
 
-// the pool under a body; returns its mesh
+// the pool under a body; returns its meshes
 export function bloodPool(world, x, z, size, seed = 1) {
   const g = world._gore;
   const next = (k) => { const m = take(g, 'pools'); m.material = g.poolMats[(seed + k) % POOL_VARIANTS]; return m; };
   if (floorY(x, z) < 0) {       // it has run down the treads: widest under the body
-    let under = null;
+    const parts = [];
     for (const k of [-1, 0, 1, 2]) {
       const at = x + k * STAIR.run;
       if (floorY(at, z) === 0) continue;
       const m = next(k + 1);
       onTread(m, at, z, size * [0.5, 0.7, 0.55, 0.35][k + 1], 0.012);
-      if (!k) under = m;
+      parts.push(m);
     }
-    return under;
+    return parts;
   }
   const m = next(0);
   m.scale.set(size, 1, size);
   m.rotation.y = seed * 1.7;
   m.position.set(shortOfStairs(x, z, size), 0.03, z);
-  return m;
+  return [m];
 }
 
 // a bullet hole at point p of a wall, the floor or the ceiling that faces along n

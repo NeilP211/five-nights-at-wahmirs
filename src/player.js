@@ -366,9 +366,11 @@ export class Player {
     const st = this.state;
     if (st.dead) return;
 
-    if (this.invuln > 0 && !st.reading) this.invuln -= dt;   // a note open in that half second does not spend it
+    if (!st.reading) {   // a note open in the half second after a blow spends neither the safety nor the slowness of it
+      if (this.invuln > 0) this.invuln -= dt;
+      if (this.hurtSlow > 0) this.hurtSlow -= dt;
+    }
     if (this.tookT > 0) this.tookT -= dt;
-    if (this.hurtSlow > 0) this.hurtSlow -= dt;
     if (this.foundT > 0 && !st.reading) {   // the creatures wait while a note is open, and so does this
       this.foundT -= dt;
       for (const [spot, left] of this.foundIn) this.foundIn.set(spot, left - dt);
