@@ -41,7 +41,7 @@ Opening `index.html` as a file does not work: browsers only load the game's modu
 | | Left mouse | fire |
 | | `R` | reload |
 
-The pause menu has mouse sensitivity, volume, brightness and fullscreen, and can add `Ctrl` as a second crouch key. That is off by default because `Ctrl` and `W` together close the browser tab on Windows and Linux.
+The pause menu has mouse sensitivity, volume, brightness, the view angle, which way the mouse looks up, and fullscreen, and can add `Ctrl` as a second crouch key. That is off by default because `Ctrl` and `W` together close the browser tab on Windows and Linux.
 
 ## A night
 
@@ -50,7 +50,7 @@ A night runs from 12 AM to 6 AM on the clock in the corner, which takes a few mi
 - **The errand.** Cumbert needs one thing done each night: a note read, a key found, a lock tried. The line at the top of the screen says what, and an arrow says where. Finish it, then stay alive until six. If six comes first, the house keeps you and the night starts over.
 - **Getting caught** puts you back at 12 AM of the same night, with what you were carrying then. There are no lives to run out of.
 - **Saving** is automatic, in your browser. CONTINUE on the title screen takes you to the last night you reached.
-- **Hiding.** Get into a wardrobe or under a bed with `E`, before anything sees you do it. Creatures hunt by sight and sound: a light, a run or a door gives you away, and a shut door blocks their view.
+- **Hiding.** Get into a wardrobe or under a bed with `E`, before anything sees you do it. Creatures hunt by sight and sound: a light, a run or a door gives you away, and a shut door blocks their view. With no time to hide, put the light out and crouch behind an armchair or the piano. Do not stay long in one hiding place: they come and look.
 - **The phone** shows what is moving near you, Cumbert's messages and tonight's errand. While it is up you walk slowly and cannot see much of the room.
 - **Weapons** are lying about for those who look. They buy time. Not everything in the house can be killed.
 
@@ -65,7 +65,7 @@ Cumbert teaches all of this as you need it on Night 1.
 
 - **Peal** comes through the walls, and the eye finds it only when it is almost on you. When its bell is close, raise the phone and ward it off.
 - **Sickle** lives in the signal. When the screen fills with static the map is lying to you: reboot it.
-- **Jeyan** is big and charges in a straight line. When it stomps it has picked that line. Step to the side, not back.
+- **Jeyan** is big and charges in a straight line. When it stomps it has picked that line. Step to the side, not back. Up close it swings an arm instead.
 - **Cumshas** cannot be killed. It follows light and sound. Turn the flashlight off and hide.
 - **Shamblers** are slow and groan before they swing. **Screamers** are fast and frail, and like wardrobes. **The tall one** comes closer while you are not looking at it.
 - **Cumbert** is on your side.
