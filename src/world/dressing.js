@@ -273,6 +273,10 @@ function tweak(name, template) {
       if (o.isMesh && /cloth/i.test(o.name)) { o.material = o.material.clone(); o.material.color.set(0x8c8679); }
     });
   }
+  if (/^fancy_picture_frame/.test(name)) {
+    // an old painting, its varnish dull: as modelled the flashlight burns it to a sheet of white paper
+    template.traverse((o) => { if (o.isMesh && /canvas/i.test(o.name + o.material.name)) { o.material.roughness = 3; o.material.color.set(0xb0aca4); } });   // roughness multiplies the model's map
+  }
   if (name === 'hero_skull') {
     // old bone is not chalk: as pale as modelled the flashlight burns it to a white square from across the desk
     template.traverse((o) => { if (o.isMesh) o.material.color.set(0xa9a08e); });
