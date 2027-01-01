@@ -355,6 +355,7 @@ scenario('polish-listener-is-seen', async (t) => {
 //   visual3-blood-pool-spreads               a pool grows, it does not pop in
 //   visual3-beam-from-the-hand-that-holds-it the beam and the flashlight are on one side
 //   visual3-pause-menu-keeps-its-shape       "click again" moves nothing
+//   visual3-sconce-has-a-flame-in-it         the lit glass is hot in the middle, not one white shape
 
 // The mean colour, and the spread of lightness over the mean, of a flat patch of the house in
 // the picture at the size a player sees. a and b: two opposite corners of the patch. The view is
@@ -487,4 +488,19 @@ scenario('visual3-pause-menu-keeps-its-shape', async (t) => {
   g.hud.hidePause();
   t.expect(Math.abs(menu2[0] - menu[0]), 'the buttons keep their width (px)').toBeLessThan(2);
   t.expect(Math.abs(settings2[1] - settings[1]), 'the settings keep their height (px)').toBeLessThan(2);
+});
+
+// A lit glass shade is brightest where the flame stands and darker at its lip: not a white cut-out.
+scenario('visual3-sconce-has-a-flame-in-it', async (t) => {
+  const g = await dressedHouse(t, 66);
+  const lamp = g.world.lights.find((l) => l.room === 'hall' && Math.hypot(l.pos.x - 1.54, l.pos.z + 1.5) < 0.3);
+  t.expect(!!lamp, 'the sconce at the south end of the hall').toBe(true);
+  t.place(0.5, lamp.pos.z, -Math.PI / 2);
+  g.state.flashlightOn = false;
+  t.step(0.5);
+  const { x, y, z } = lamp.pos, band = (from, to) => patch(t, g, [x, y + from, z - 0.05], [x, y + to, z + 0.05], 0.6);
+  const middle = band(-0.06, 0), lip = band(0.085, 0.115);
+  t.info('the glass at the flame', middle); t.info('the glass at the lip', lip);
+  t.expect(middle.mean, 'the glass glows (lightness of 255)').toBeGreaterThan(120);
+  t.expect(lip.mean, 'the lip against the middle').toBeLessThan(middle.mean * 0.85);
 });
