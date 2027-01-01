@@ -390,7 +390,7 @@ export class HUD {
   showPause({ nextNight = 0 } = {}) {
     this._nextNight = nextNight;
     for (const reset of this._resets || []) reset();
-    document.getElementById('pauseObjective').textContent = this._objText || 'Survive the night';
+    document.getElementById('pauseObjective').textContent = nextNight ? 'The night is over. You lived.' : this._objText || 'Survive the night';
     this.pauseScreen.classList.remove('hidden');
   }
   hidePause() { this.pauseScreen.classList.add('hidden'); }
