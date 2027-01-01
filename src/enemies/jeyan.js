@@ -133,6 +133,12 @@ export class Jeyan extends Enemy {
     if (this.inReach(ctx)) ctx.player.takeDamage(this.attackDamage, this.pos);
   }
 
+  // something stands on the line to the player: having run into it once, it walks round
+  _blocked({ playerPos: p }) {
+    const { x, z } = this.pos, d = this.distToPlayerXZ({ playerPos: p }), k = Math.max(0, d - this.attackRange) / (d || 1);
+    return !this.world.nav.segmentClear(x, z, x + (p.x - x) * k, z + (p.z - z) * k, this.radius);
+  }
+
   _startWindup(ctx) {
     this.windup = this.tune ? LOCK_AT + this.tune.windupSecs : WINDUP;
     this.mode = 'windup'; this.blow = 'charge'; this.windupT = this.windup; this.locked = false;
@@ -192,6 +198,7 @@ export class Jeyan extends Enemy {
     const along = (res.x - x0) * this.chargeDir.x + (res.z - z0) * this.chargeDir.z;
     if (along < step * 0.35) {
       this.mode = 'stunned'; this.recoverT = STUN;
+      this._crashed = true;
       this.audio && this.audio.playAt('jeyanCrash', this.pos.x, 1.2, this.pos.z);
       this._shake(ctx, 0.06);
     } else if (this.chargeT <= 0) { this.mode = 'recover'; this.recoverT = 1.4; }
@@ -218,7 +225,8 @@ export class Jeyan extends Enemy {
     const sees = this.canSeePlayer(ctx);
     if (sees || (dist < 6 && !ctx.state.hidden)) {
       if (!this.voice) this.voice = this.audio.loopAt && this.audio.loopAt('jeyanGrowl', this.pos.x, 1.7, this.pos.z);
-      if (sees && dist > this.attackRange + 2.5 && dist < 13) {
+      if (sees && dist > this.attackRange + 2.5 && dist < 13 && !(this._crashed && this._blocked(ctx))) {
+        this._crashed = false;
         this._startWindup(ctx);
         this._windup(0, ctx);      // rears back this very frame
       } else {
