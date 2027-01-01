@@ -231,24 +231,43 @@ scenario('review2-warning-as-the-power-goes', (t) => {
   }
 });
 
-// The gate refused just before five: what he says at five takes the place of that answer at once.
+// The gate refused just before five: at five that is not true any more, and what he says then is up at once.
 scenario('review2-five-replaces-the-gate-answer', (t) => {
-  const g = begin(t, 5, 509);
-  g.state.items.cellarKey = true;
-  t.step(20);
-  g.night.clock.skipTo(4.7);
-  t.step(15);                                    // what he says before five is over: he is free to speak
-  t.expect(g.night.clock.hour < 5, 'still before five').toBe(true);
-  t.expect(g.hud.speaking() || g.cumbert._cooldown > 0, 'he is speaking').toBe(false);
+  for (const phone of ['down', 'up']) {
+    const g = begin(t, 5, 509);
+    g.state.items.cellarKey = true;
+    t.step(20);
+    g.night.clock.skipTo(4.7);
+    t.step(15);                                  // what he says before five is over: he is free to speak
+    t.expect(g.night.clock.hour < 5, 'still before five').toBe(true);
+    t.expect(g.hud.speaking() || g.cumbert._cooldown > 0, 'he is speaking').toBe(false);
+    g.hud.clearNotices();
+    atTheGate(t, g);
+    if (phone === 'up') { t.pressKey('Tab'); t.step(0.5); }
+    t.pressKey('KeyE');
+    t.expect(secs(watch(t, 0.2), 'The key turns, but the gate holds'), `phone ${phone}: seconds of the refusal before five`).toBeGreaterThan(0.1);
+    g.night.clock.skipTo(5.001);
+    const after = watch(t, 12);
+    t.info(`phone ${phone}, after five`, short(after));
+    t.expect(secs(after, 'The key turns, but the gate holds'), `phone ${phone}: seconds the gate still "holds" after five`).toBeLessThan(0.05);
+    if (phone === 'up') t.expect(g.phone.messages.some((m) => m.text === lesson('five')), 'his line is on the phone').toBe(true);
+    else t.expect(secs(after, lesson('five')), 'seconds his line could be read').toBeGreaterThan(4);
+  }
+});
+
+// The answer to a key is up when he speaks: he is heard at once, and the answer stays as a notice, once.
+scenario('review2-he-does-not-wait-for-an-answer', (t) => {
+  const g = begin(t, 2, 514), his = 'A line of his.';
+  t.freezeNight(); g.cumbert.update = () => {};
   g.hud.clearNotices();
-  atTheGate(t, g);
-  t.pressKey('KeyE');
-  t.expect(secs(watch(t, 0.2), 'The key turns, but the gate holds'), 'seconds of the refusal before five').toBeGreaterThan(0.1);
-  g.night.clock.skipTo(5.001);
-  const after = watch(t, 12);
-  t.info('after five', short(after));
-  t.expect(secs(after, 'The key turns, but the gate holds'), 'seconds the gate still "holds" after five').toBeLessThan(0.05);
-  t.expect(secs(after, lesson('five')), 'seconds his line could be read').toBeGreaterThan(4);
+  t.pressKey('Digit1'); t.step(0.2);
+  g.hud.message(his, 5, { voice: true });
+  const first = watch(t, 0.5);
+  t.info('as he speaks', short(first));
+  t.expect(secs(first, his), 'seconds of his line in the first half second').toBeGreaterThan(0.45);
+  t.expect(secs(first, 'No pistol yet'), 'seconds of the answer in that time').toBeGreaterThan(0.45);
+  t.pressKey('Digit1'); t.step(DT);
+  t.expect(readable().filter((s) => s.startsWith('No pistol yet')).length, 'places the same answer is in').toBe(1);
 });
 
 // Two keys while he speaks: the second answer takes down the first, and his line comes back.
