@@ -161,6 +161,6 @@ export class World {
     stairwell.updateStairwell(this, dt, ctx);   // SHELL: is the player at the bottom of the stairs
     lights.updateLights(this, dt, ctx);   // flicker, distance culling
     dressing.updateDressing(this, dt, ctx); // DRESS: room culling, pickup glints
-    for (const m of this._spreading.keys()) this._spread(m, dt);
+    if (ctx.bleeding) for (const m of this._spreading.keys()) this._spread(m, dt);   // blood waits when the falling bodies do
   }
 }

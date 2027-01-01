@@ -354,3 +354,49 @@ scenario('review3-a-note-does-not-shake-off-a-blow', (t) => {
   t.expect(read.fastest, 'top speed in that time, with the note as without').toBeCloseTo(plain.fastest, 0.1);
   t.expect(read.after, 'and the slowness runs out in play (m/s)').toBeGreaterThan(plain.fastest + 1);
 });
+
+// A creature that dies at (x, z) on the cellar stair or the landing above it, in the
+// furnished house with the gate open. Returns its shown pools, first frame on.
+async function fallen(t, seed, type, x, z) {
+  const g = t.start({ seed, god: true }), w = g.world;
+  t.freezeNight(); t.clearEnemies();
+  await g.loaded; await w.dressing.ready;
+  w.unlock('gate');
+  t.place(5.9, 3.5, -Math.PI / 2);
+  t.step(2);
+  return { g, w, ...kill(t, g, type, x, z) };
+}
+function kill(t, g, type, x, z) {
+  g.world.tidy();
+  const e = t.spawn(type, x, z);
+  e.behave = () => {};
+  e.spawnAt(x, z); t.step(0.3); e.group.position.x = x; e.group.position.z = z;
+  e.takeDamage(99999, g.weapons._ctx());
+  return { e, pools: g.world._gore.pools.filter((m) => m.visible) };
+}
+const widths = (pools) => pools.map((m) => +m.scale.z.toFixed(2));
+
+// Blood runs while the body falls, and waits when it does: under the pause menu, a note and a card.
+scenario('review3-blood-waits-with-the-body', (t) => {
+  const g = t.start({ seed: 1016, god: true });
+  t.freezeNight();
+  const hold = {
+    pause: [() => g.flow.togglePause(true), () => unpause(g)],
+    note: [() => g.story.showNote('dining'), () => g.story.hide()],
+    card: [() => g.hud.showNightCard('NIGHT 2', '', 99), () => g.hud.hideNightCard()],
+  };
+  for (const [what, [begin, end]] of Object.entries(hold)) {
+    t.clearEnemies(); t.place(0, -6, 0);
+    const { e, pools } = kill(t, g, 'shambler', 0, -9);
+    t.step(0.2);
+    begin(); t.step(DT);
+    const was = widths(pools)[0], fell = e.dyingT;
+    t.step(5);
+    const then = widths(pools)[0];
+    t.info(what, { poolBefore: was, poolAfter5s: then, bodyFellFor: +(e.dyingT - fell).toFixed(2) });
+    t.expect(e.dyingT - fell, `${what}: seconds the body fell on`).toBeLessThan(0.05);
+    t.expect(then - was, `${what}: meters the pool grew while the body hung there`).toBeLessThan(0.05);
+    end(); t.step(5);
+    t.expect(widths(pools)[0], `${what}: the pool is whole 5 s after`).toBe(2);
+  }
+});
