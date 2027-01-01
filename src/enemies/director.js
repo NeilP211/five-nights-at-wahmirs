@@ -59,6 +59,7 @@ export class Director {
     this.params = {};
     this.appeared = {};      // type -> the hour it first moved about tonight
     this._waiting = [];      // haunts that wait for a moment of the night
+    this._moments = new Set();   // the moments that came
     this._rollT = 0;
     this._hiddenT = 0;       // how long the player has been in the hiding spot _hideSpot
     this._hideSpot = null;
@@ -80,7 +81,8 @@ export class Director {
     this._setLevels(0);
     for (const type of ['peal', 'sickle', 'jeyan', 'cumshas']) if (AI_LEVELS[n][type]) this._add(type);
     this._waiting = hauntsFor(n);
-    this._haunts(null);
+    this._moments.clear();
+    this._haunts();
   }
 
   // the clock struck: everybody gets worse, and who slept until now wakes
@@ -95,7 +97,7 @@ export class Director {
     }
   }
 
-  // a moment of the night came: 'ward' or 'key'
+  // a moment of the night came: 'errand' or 'key'
   moment(name) { this._haunts(name); }
 
   _setLevels(hour) {
@@ -141,7 +143,8 @@ export class Director {
   }
 
   _haunts(moment) {
-    const due = this._waiting.filter((h) => (h.after || null) === moment);
+    if (moment !== undefined) this._moments.add(moment);
+    const due = this._waiting.filter((h) => [h.after ?? []].flat().every((m) => this._moments.has(m)));
     this._waiting = this._waiting.filter((h) => !due.includes(h));
     for (const h of due) for (let i = 0; i < h.count; i++) {
       if (h.type === 'screamer') {

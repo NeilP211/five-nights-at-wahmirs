@@ -840,10 +840,10 @@ scenario('nights-beats', (t) => {
   // Night 1: nobody but Peal until the ward, and after one the figure in the hall
   card();
   t.expect(g.enemies.enemies.map((e) => e.type).join(), 'who is in the house at 12 AM of Night 1').toBe('peal');
-  g.enemies.wards++; t.step(0.1, DT);
-  t.expect(of('shambler').length, 'shamblers after the first ward').toBe(1);
-  g.enemies.wards++; t.step(0.1, DT);
-  t.expect(of('shambler').length, 'and after the second').toBe(1);
+  g.night.tonight.phoneRaised = true; g.enemies.wards++; t.step(0.1, DT);
+  t.expect(of('shambler').length, 'shamblers after the first ward').toBe(0);
+  st.notesRead.add('dining'); t.step(0.1, DT);
+  t.expect(of('shambler').length, 'and once the note is read').toBe(1);
   g.night.clock.skipTo(1.01);
   t.place(0, 4, 0); t.step(0.1, DT);
   const fig = of('stalker')[0];

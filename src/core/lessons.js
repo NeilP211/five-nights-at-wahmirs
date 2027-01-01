@@ -40,7 +40,7 @@ export const LESSONS = [
 
   // ---- Night 1: the phone, Peal, the pointer, doors, the light, hiding
   {
-    id: 'hunted', nights: [1], once: true, danger: true,
+    id: 'hunted', nights: [1], danger: true,
     when: (f) => f.hunted && !f.hidden,
     text: 'Something has seen you. Do not stand and look at it. Run with Shift, shut a door between you, and get out of its sight.',
   },

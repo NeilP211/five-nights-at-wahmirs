@@ -66,7 +66,7 @@ export class NightManager {
     this.tonight = newNightFacts();
     this.errandHour = null;
     this._wards0 = this.enemies.wards;
-    this._warded = this._keyed = this._rebooting = false;
+    this._keyed = this._rebooting = false;
     this._lateT = 0;
     this._lampsT = 0;
     this._lured = false;
@@ -186,7 +186,6 @@ export class NightManager {
     this.clock.update(dt);
 
     const facts = this.facts();
-    if (facts.pealWards && !this._warded) { this._warded = true; this.enemies.director.moment('ward'); }
     if (this.keyInHand() && !this._keyed) { this._keyed = true; this._onKey(); }
     if (this.errandHour === null && errandProgress(st.night, facts).done) this._onErrand();
     this.enemies.director.update(dt, ctx, { wards: facts.pealWards });
@@ -252,6 +251,7 @@ export class NightManager {
   // the last step of tonight's errand is done
   _onErrand() {
     this.errandHour = this.clock.hour;
+    this.enemies.director.moment('errand');
     this.hud.toast('Errand done');
   }
 

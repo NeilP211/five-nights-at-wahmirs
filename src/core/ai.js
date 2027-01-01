@@ -81,14 +81,15 @@ export function roamsToPlayer(level, d20) {
 export const LONG_HIDE = 75, FOUND_HIDE = 95;
 export const LOOKS_INSIDE = { 2: { odds: 0.3, told: true }, 3: { odds: 0.3, told: true }, 5: { odds: 0.1, told: false } };
 
-// The lesser haunts of a night. `after` waits for a moment of the night: 'ward'
-// is the first ward that reached Peal, 'key' the key of tonight's errand, a number
-// that hour. `room` fixes where they stand; without it they get any room out of
-// the player's way. `power` scales their blows: Night 1 is for learning.
+// The lesser haunts of a night. `after` waits for a moment of the night: 'errand'
+// is tonight's errand done, 'key' the key it is about, a number that hour, and a
+// list all of them. `room` fixes where they stand; without it they get any room out of
+// the player's way. `power` scales their blows: Night 1 is for learning, so nobody
+// but Peal comes before the player has read the note beside the pistol ('errand').
 const HAUNTS = {
   1: [
-    { type: 'shambler', count: 1, after: 'ward', power: 0.6 },
-    { type: 'shambler', count: 1, after: 3, power: 0.6 },
+    { type: 'shambler', count: 1, after: 'errand', power: 0.6 },
+    { type: 'shambler', count: 1, after: ['errand', 3], power: 0.6 },
   ],
   2: [
     { type: 'stalker', count: 1 },
