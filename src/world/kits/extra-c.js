@@ -96,16 +96,18 @@ function throwOver(item) {
     }
     return h;
   };
-  const n = 18, m = 16;
+  const n = 34, m = 30, slant = item.slant || 0;     // slant: thrown on askew, its sides at a slope
   const g = new THREE.PlaneGeometry(w, d, n, m).rotateX(-PI / 2);
   const pos = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < pos.count; i++) {
     const ex = pos.getX(i) / (w / 2), ez = pos.getZ(i) / (d / 2);
     // a ragged, slightly drawn-in edge
     const pull = 1 - 0.05 * Math.max(Math.abs(ex), Math.abs(ez)) ** 2 * (1 + Math.sin(ex * 5 + p1) * Math.cos(ez * 6 + p2));
-    const x = cx + pos.getX(i) * pull, z = cz + pos.getZ(i) * pull;
+    const z = cz + pos.getZ(i) * pull, side = Math.abs(ex) ** 3 * (0.035 * Math.sin(z * 9 + p1) + 0.02 * Math.sin(z * 21 + p2));
+    const x = cx + pos.getX(i) * pull + side + slant * pos.getZ(i);
+    const fold = 0.02 * (1 - Math.abs(Math.sin((x - 0.6 * z) * 9 + p1 + 1.3 * Math.sin(z * 4 + p2))));
     const wrinkle = 0.014 * Math.sin(x * 13 + p1 + z * 5) * Math.cos(z * 11 + p2) + 0.007 * Math.sin((x - z) * 29 + p2);
-    pos.setXYZ(i, x, height(x, z) + 0.012 + wrinkle, z);
+    pos.setXYZ(i, x, height(x, z) + 0.012 + wrinkle + fold, z);
     uv.setXY(i, x, z);
   }
   g.computeVertexNormals();
