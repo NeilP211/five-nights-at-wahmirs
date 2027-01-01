@@ -3,7 +3,7 @@
 // chandelier over the table, a three-branch candelabra on the cloth, an oil
 // lamp left burning on the sideboard and candles before the pier glass.
 export default [
-  { kind: 'chandelier', at: [-8, -5.35], arms: 8, radius: 0.5, drop: 1.0,
+  { kind: 'chandelier', at: [-8, -5.35], arms: 8, radius: 0.5, drop: 0.6,
     color: 0xffb877, strength: 27, range: 7.5, flicker: 'candle', shadow: true, angle: 1.08, priority: 3 },
   { kind: 'candle', count: 3, at: [-7.4, -5.35], y: 0.814, color: 0xffac64, strength: 1.4, range: 3, flicker: 'candle' },
   { kind: 'oilLamp', at: [-2.42, -3.15], y: 0.83, color: 0xffb060, strength: 9, range: 6, flicker: 'candle' },

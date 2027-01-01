@@ -207,3 +207,108 @@ scenario('review-synth-grunt-is-not-the-roar', async (t) => {
   t.expect(grunt.secs, 'seconds the grunt lasts').toBeLessThan(roar.secs * 0.8);
   t.expect(grunt.peak, 'how loud the grunt is').toBeLessThan(roar.peak * 0.85);
 });
+
+// ------------------------------------------------- the review of those fixes
+const click = (g) => g.renderer.domElement.dispatchEvent(new MouseEvent('mousedown', { button: 0, bubbles: true }));
+
+// Tab and a click before the next frame: the phone is on its way down, so the
+// click is for the gun.
+scenario('review2-tab-and-click-in-one-frame', (t) => {
+  const g = armed(t, 1011), st = g.state;
+  g.phone.raise(); t.step(1);
+  t.expect(st.phoneUp, 'the phone is fully raised').toBe(true);
+  t.pressKey('Tab'); click(g);
+  t.step(1.2);
+  t.expect(9 - st.ammo.pistol, 'rounds fired by the click').toBe(1);
+  // the other way round the click is the phone's or nobody's
+  st.ammo.pistol = 9;
+  t.pressKey('Tab'); click(g);
+  t.step(1); t.pressKey('Tab'); t.step(1.2);
+  t.expect(9 - st.ammo.pistol, 'rounds fired by a click as the phone goes up').toBe(0);
+});
+
+// The gun is up and ready on the very frame the night ends: the click that
+// waited for it is gone.
+scenario('review2-no-shot-after-the-night', (t) => {
+  for (const end of ['dawn', 'replay', 'death']) {
+    const g = t.game().state.started ? t.game() : t.start({ seed: 1012, god: true }), st = g.state, w = g.weapons, night = g.night;
+    night.startNight(1);
+    g.hud.hideCard(); g.hud.hideNightCard(); t.step(0.2);
+    t.clearEnemies(); t.place(0, -4, 0);
+    st.giveWeapon('pistol'); st.ammo.pistol = 9; st.reserve.pistol = 40;
+    w.select('pistol'); t.step(1);
+    if (end === 'dawn') { st.notesRead.add('dining'); night.tonight.phoneRaised = true; g.enemies.wards++; }
+    lowerPhone(t, g);
+    click(g);
+    while (w.away - DT / 0.24 > 0.4) t.step(DT);    // the gun is up on the next frame
+    t.expect(w._clicked && w.cd <= 0 && st.ammo.pistol === 9, `${end}: the click still waits, and only for the gun`).toBe(true);
+    if (end === 'death') { const e = t.spawn('shambler', 0, -5.5); e.update = () => { st.dead = true; }; }
+    else { night.clock.elapsed = night.clock.hourSecs * 6 - DT / 2; night.clock._fired = 5; }
+    t.step(DT);
+    t.expect(end === 'death' ? st.dead || st.caught : night.ending === end, `${end}: the night ended on this frame`).toBe(true);
+    t.expect(9 - st.ammo.pistol, `${end}: rounds fired on the frame the night ends`).toBe(0);
+    t.step(1);
+    t.expect(9 - st.ammo.pistol, `${end}: rounds fired in the second after`).toBe(0);
+  }
+});
+
+// every strike of the grandfather clock, when it is heard on the audio clock
+function strikesOf(a) {
+  const heard = [], shot = a._shot;
+  a._shot = function (sound, o) { if (sound === 'clockStrike') heard.push(a.now()); return shot.call(this, sound, o); };
+  return heard;
+}
+
+// as play(), but the game never falls behind the sound on a slow machine
+async function playInTime(t, g, until) {
+  for (let at = g.audio.now(); !until();) {
+    await wait(15);
+    for (; g.audio.now() - at >= DT; at += DT) t.step(DT);
+  }
+}
+
+// Paused a frame short of three o'clock: it strikes three when the game goes on.
+scenario('review2-hour-on-the-resume-frame', async (t) => {
+  const g = t.start({ seed: 1013, god: true }), a = g.audio, { clock } = g.night;
+  await awake(t, g);
+  t.step(0.2); t.clearEnemies();
+  const heard = strikesOf(a);
+  clock.elapsed = clock.hourSecs * 3 - DT / 2; clock._fired = 2;
+  g.flow.togglePause(true); t.step(DT);
+  const from = a.now();
+  await playInTime(t, g, () => a.now() > from + 3);
+  t.expect(heard.length, 'strikes under the menu').toBe(0);
+  unpause(g);
+  const resumed = a.now();
+  t.step(DT);
+  t.expect(clock._fired, 'the hour that came on the first frame').toBe(3);
+  await playInTime(t, g, () => a.now() > resumed + 4.5);
+  const at = heard.map((s) => +(s - resumed).toFixed(2));
+  t.info('secondsAfterResuming', at);
+  t.expect(at.length, 'strikes in the 4.5 seconds after resuming').toBe(3);
+  t.expect(at[0], 'seconds to the first').toBeLessThan(0.2);
+});
+
+// Six strikes take longer than the card at the end of a night: none of them
+// sounds at the next midnight.
+for (const end of ['dawn', 'replay']) {
+  scenario('review2-clock-is-silent-at-midnight-after-' + end, async (t) => {
+    const g = t.start({ seed: 1014, god: true }), a = g.audio, { night } = g;
+    await awake(t, g);
+    t.step(0.2); t.clearEnemies();
+    const heard = strikesOf(a);
+    if (end === 'dawn') { g.state.notesRead.add('dining'); night.tonight.phoneRaised = true; g.enemies.wards++; }
+    night.clock.elapsed = night.clock.hourSecs * 6 - DT / 2; night.clock._fired = 5;
+    t.step(DT);
+    t.expect(night.ending, 'how the night ended').toBe(end);
+    const six = a.now();
+    await playInTime(t, g, () => !night.transitioning || a.now() > six + 9);
+    const midnight = a.now();
+    t.expect(night.clock.hour, 'the clock of the new night').toBe(0);
+    await playInTime(t, g, () => a.now() > midnight + 5);
+    t.info('secondsAfterSix', heard.map((s) => +(s - six).toFixed(2)));
+    t.info('midnightAt', +(midnight - six).toFixed(2));
+    t.expect(heard.filter((s) => s < midnight).length, 'strikes of six before the card is gone').toBeGreaterThan(2);
+    t.expect(heard.filter((s) => s >= midnight).length, 'strikes of the old hour after midnight').toBe(0);
+  });
+}

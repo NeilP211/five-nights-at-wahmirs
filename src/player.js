@@ -24,6 +24,8 @@ const AIMED = 0.3;           // meters off the line of sight within which an ite
 const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
 const LOW_LIGHT = 20;        // percent of a cell left when the HUD warns (the beam starts to sag there)
 
+export const GATE_HOLDS = 'The key turns, but the gate holds. It gives at five.';   // night.js takes it back at five
+
 const ITEM_NAMES = {
   battery: 'battery', ammo: 'pistol rounds', shells: 'shotgun shells', pills: 'pills',
   studyKey: 'study key', cellarKey: 'cellar key', pistol: 'pistol', shotgun: 'shotgun', axe: 'fire axe',
@@ -63,7 +65,7 @@ export class Player {
     this.hidden = false;
     this.hideSpot = null;
     this.foundT = 0; this.foundHow = '';   // seconds left of FOUND_SECS, and why they were found: 'seen' going in, or 'looked' for
-    this.foundIn = null;         // the hiding spot that was: no way back into it for as long as foundT runs
+    this.foundIn = new Map();    // the hiding spots that were, each with its own seconds left: no way back into one until they are over
     this.lookedIn = null;        // the hiding spot somebody has just looked inside (enemies/director.js)
     this.finder = null;          // the creature whose turn it is while they hide: whoever strikes them in there (enemies/base.js)
     this.closeBy = 0;            // 0 to 1: how near the nearest creature is to the hiding place (enemies/base.js)
@@ -123,7 +125,7 @@ export class Player {
     const st = this.state;
     if (st.dead || this.invuln > 0 || this.godMode) return;
     st.damage(amount);
-    if (this.hidden) { this.foundT = FOUND_SECS; this.foundIn = this.hideSpot; this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
+    if (this.hidden) { if (!(this.foundT > 0)) this.foundIn.clear(); this.foundT = FOUND_SECS; this.foundIn.set(this.hideSpot, FOUND_SECS); this.foundHow = this.lookedIn === this.hideSpot ? 'looked' : 'seen'; this.lookedIn = null; }
     this.lastHurt = fromPos ? { x: fromPos.x, z: fromPos.z } : null;   // the death card names what stood there
     this.damageFlash = Math.min(1, this.damageFlash + amount / 35);
     this.invuln = 0.55;
@@ -185,7 +187,7 @@ export class Player {
     }
     // hiding spots: reached from their way in, faced where they are
     for (const hs of this.world.hidingSpots) {
-      if (this.foundT > 0 && hs === this.foundIn) continue;   // just dragged out of it
+      if (this.foundT > 0 && this.foundIn.get(hs) > 0) continue;   // just dragged out of it
       const dist = Math.hypot(hs.enter.x - camPos.x, hs.enter.z - camPos.z);
       offer({ type: 'hide', spot: hs, pos: hs.enter }, dist, HIDE_REACH, facing(hs.pos.x, hs.pos.z));
     }
@@ -255,7 +257,7 @@ export class Player {
       } else {
         this.world.toggleDoor(d);   // the bars shake in their chain
         this.audio && this.audio.door(false, 'locked');
-        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? 'The key turns, but the gate holds. It gives at five.' : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.', undefined, { answer: true });
+        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? GATE_HOLDS : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.', undefined, { answer: true });
       }
     } else if (it.type === 'hide') {
       this._enterHide(it.spot);
@@ -364,10 +366,13 @@ export class Player {
     const st = this.state;
     if (st.dead) return;
 
-    if (this.invuln > 0) this.invuln -= dt;
+    if (this.invuln > 0 && !st.reading) this.invuln -= dt;   // a note open in that half second does not spend it
     if (this.tookT > 0) this.tookT -= dt;
     if (this.hurtSlow > 0) this.hurtSlow -= dt;
-    if (this.foundT > 0) this.foundT -= dt;
+    if (this.foundT > 0 && !st.reading) {   // the creatures wait while a note is open, and so does this
+      this.foundT -= dt;
+      for (const [spot, left] of this.foundIn) this.foundIn.set(spot, left - dt);
+    }
     if (this.damageFlash > 0) this.damageFlash = Math.max(0, this.damageFlash - dt * 1.6);
 
     if (this._updateHiding(dt)) return;

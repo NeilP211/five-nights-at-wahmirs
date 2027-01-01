@@ -6,6 +6,7 @@
 
 import * as THREE from 'three';
 import * as MAT from '../materials.js';
+import { STAIR, floorY } from './layout.js';
 
 const SPATTER_VARIANTS = 4;
 const SPATTER_MAX = 60;
@@ -58,21 +59,49 @@ export function clearBlood(world) {
   }
 }
 
+// The cellar stair: a stain there lies on one tread, squeezed to its depth and
+// between the walls. One on the landing above stays short of the first step.
+function onTread(m, x, z, size, lift) {
+  const { topX, run, mouth } = STAIR, wide = Math.min(size, mouth.w), play = (mouth.w - wide) / 2;
+  m.scale.set(run, 1, wide);
+  m.rotation.y = Math.random() < 0.5 ? 0 : Math.PI;
+  const mid = topX + (Math.floor((x - topX) / run) + 0.5) * run;
+  m.position.set(mid, floorY(mid, mouth.c) + lift, Math.max(mouth.c - play, Math.min(mouth.c + play, z)));
+}
+function shortOfStairs(x, z, size) {
+  const { topX, mouth } = STAIR;
+  return x < topX && Math.abs(z - mouth.c) < (mouth.w + size) / 2 ? Math.min(x, topX - size / 2) : x;
+}
+
 export function bloodSpatter(world, x, z, size = 0.7) {
-  const g = world._gore, m = take(g, 'spatters');
+  const g = world._gore, m = take(g, 'spatters'), lift = 0.04 + Math.random() * 0.02;
   m.material = g.spatterMats[(Math.random() * g.spatterMats.length) | 0];
+  const px = x + (Math.random() - 0.5) * 0.6, pz = z + (Math.random() - 0.5) * 0.6;
+  if (floorY(px, pz) < 0) { onTread(m, px, pz, size, lift - 0.02); return; }
   m.scale.set(size, 1, size);
   m.rotation.y = Math.random() * Math.PI * 2;
-  m.position.set(x + (Math.random() - 0.5) * 0.6, 0.04 + Math.random() * 0.02, z + (Math.random() - 0.5) * 0.6);
+  m.position.set(shortOfStairs(px, pz, size), lift, pz);
 }
 
 // the pool under a body; returns its mesh
 export function bloodPool(world, x, z, size, seed = 1) {
-  const g = world._gore, m = take(g, 'pools');
-  m.material = g.poolMats[seed % POOL_VARIANTS];
+  const g = world._gore;
+  const next = (k) => { const m = take(g, 'pools'); m.material = g.poolMats[(seed + k) % POOL_VARIANTS]; return m; };
+  if (floorY(x, z) < 0) {       // it has run down the treads: widest under the body
+    let under = null;
+    for (const k of [-1, 0, 1, 2]) {
+      const at = x + k * STAIR.run;
+      if (floorY(at, z) === 0) continue;
+      const m = next(k + 1);
+      onTread(m, at, z, size * [0.5, 0.7, 0.55, 0.35][k + 1], 0.012);
+      if (!k) under = m;
+    }
+    return under;
+  }
+  const m = next(0);
   m.scale.set(size, 1, size);
   m.rotation.y = seed * 1.7;
-  m.position.set(x, 0.03, z);
+  m.position.set(shortOfStairs(x, z, size), 0.03, z);
   return m;
 }
 

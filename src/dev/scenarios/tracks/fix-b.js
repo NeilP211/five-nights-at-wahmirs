@@ -206,3 +206,191 @@ scenario('fixb-reboot-needs-power', (t) => {
   t.expect(st.phoneSabotage, 'Sickle in the phone after the second try').toBe(0);
   t.expect(!!g.night.tonight.rebooted, 'the errand counts the second try').toBe(true);
 });
+
+// ---- the second review
+
+// The phone runs out of power on the very frame he warns of Cumshas, or while the warning is being read.
+scenario('review2-warning-as-the-power-goes', (t) => {
+  const warning = 'Cumshas has your scent';
+  for (const [when, left] of [['on that frame', DT / 2], ['a second later', 1]]) {
+    const g = begin(t, 4, 508);
+    t.step(20);                                  // the lines at midnight are over
+    g.cumbert.flush(); g.hud.clearNotices();
+    t.place(0, -2, 0);
+    t.pressKey('Tab'); t.step(1);
+    const e = t.spawn('cumshas', 0, -9);
+    e.wander = () => {}; e.attackCd = 99; e.brain.sighted(0, -2);
+    g.state.phoneBattery = left;
+    t.step(DT);
+    t.expect(g.phone.messages[0] && g.phone.messages[0].text.startsWith(warning), `${when}: he warned on that frame`).toBe(true);
+    const seen = watch(t, 7);
+    t.expect(g.state.phoneBattery, `${when}: power left`).toBe(0);
+    t.info(when, short(seen));
+    t.expect(secs(seen, warning), `${when}: seconds the warning could be read beside the dead phone`).toBeGreaterThan(3);
+    t.clearEnemies();
+  }
+});
+
+// The gate refused just before five: at five that is not true any more, and what he says then is up at once.
+scenario('review2-five-replaces-the-gate-answer', (t) => {
+  for (const phone of ['down', 'up']) {
+    const g = begin(t, 5, 509);
+    g.state.items.cellarKey = true;
+    t.step(20);
+    g.night.clock.skipTo(4.7);
+    t.step(15);                                  // what he says before five is over: he is free to speak
+    t.expect(g.night.clock.hour < 5, 'still before five').toBe(true);
+    t.expect(g.hud.speaking() || g.cumbert._cooldown > 0, 'he is speaking').toBe(false);
+    g.hud.clearNotices();
+    atTheGate(t, g);
+    if (phone === 'up') { t.pressKey('Tab'); t.step(0.5); }
+    t.pressKey('KeyE');
+    t.expect(secs(watch(t, 0.2), 'The key turns, but the gate holds'), `phone ${phone}: seconds of the refusal before five`).toBeGreaterThan(0.1);
+    g.night.clock.skipTo(5.001);
+    const after = watch(t, 12);
+    t.info(`phone ${phone}, after five`, short(after));
+    t.expect(secs(after, 'The key turns, but the gate holds'), `phone ${phone}: seconds the gate still "holds" after five`).toBeLessThan(0.05);
+    if (phone === 'up') t.expect(g.phone.messages.some((m) => m.text === lesson('five')), 'his line is on the phone').toBe(true);
+    else t.expect(secs(after, lesson('five')), 'seconds his line could be read').toBeGreaterThan(4);
+  }
+});
+
+// The answer to a key is up when he speaks: he is heard at once, and the answer stays as a notice, once.
+scenario('review2-he-does-not-wait-for-an-answer', (t) => {
+  const g = begin(t, 2, 514), his = 'A line of his.';
+  t.freezeNight(); g.cumbert.update = () => {};
+  g.hud.clearNotices();
+  t.pressKey('Digit1'); t.step(0.2);
+  g.hud.message(his, 5, { voice: true });
+  const first = watch(t, 0.5);
+  t.info('as he speaks', short(first));
+  t.expect(secs(first, his), 'seconds of his line in the first half second').toBeGreaterThan(0.45);
+  t.expect(secs(first, 'No pistol yet'), 'seconds of the answer in that time').toBeGreaterThan(0.45);
+  t.pressKey('Digit1'); t.step(DT);
+  t.expect(readable().filter((s) => s.startsWith('No pistol yet')).length, 'places the same answer is in').toBe(1);
+});
+
+// Two keys while he speaks: the second answer takes down the first, and his line comes back.
+scenario('review2-newer-answer-takes-down-the-older', (t) => {
+  const g = begin(t, 2, 510), his = 'A line of his, long enough to be cut off.';
+  t.freezeNight(); g.cumbert.update = () => {};
+  g.hud.clearNotices();
+  g.hud.message(his, 6, { voice: true });
+  t.step(0.5);
+  t.pressKey('Digit1');
+  t.expect(secs(watch(t, 0.5), 'No pistol yet'), 'seconds of the first answer').toBeGreaterThan(0.4);
+  t.pressKey('Digit3');
+  const after = watch(t, 8);
+  t.info('after the second key', short(after));
+  t.expect(secs(after, 'No pistol yet'), 'seconds the first answer stays after the second key').toBe(0);
+  t.expect(secs(after, 'No shotgun yet'), 'seconds of the second answer').toBeGreaterThan(2);
+  t.expect(secs(after, his), 'seconds of his line afterwards').toBeGreaterThan(4);
+});
+
+// Three things taken from the study desk with the phone up, then the phone down and up again.
+scenario('review2-two-lines-beside-the-phone', (t) => {
+  const g = begin(t, 3, 511), { world, player } = g;
+  g.cumbert.update = () => {}; t.freezeNight();
+  world.unlock('study'); world.toggleDoor(world.doors.find((d) => d.id === 'study'));
+  const things = ['shotgun', 'shells', 'cellarKey'].map((item) => world.interactables.find((i) => i.item === item && world.roomAt(i.pos.x, i.pos.z) === 'study'));
+  g.hud.clearNotices();
+  t.pressKey('Tab'); t.step(0.5);
+  for (const it of things) {
+    const at = t.standNear(it);
+    t.place(at.x, at.z, at.yaw); g.camera.lookAt(it.pos.x, it.pos.y, it.pos.z); t.step(DT);
+    t.pressKey('KeyE');
+    t.expect(!!it.taken, `took the ${it.item}`).toBe(true);
+  }
+  const lines = ['A shotgun, loaded', `${things[1].amount || 1} shotgun shells`, 'The cellar key. Cold'];
+  let most = 0;
+  const beside = () => [...$('toasts').children].filter((n) => !n.classList.contains('out')).map((n) => n.textContent);
+  const count = () => { most = Math.max(most, lines.filter((l) => beside().some((s) => s.startsWith(l))).length); };
+  const seen = watch(t, 0.3, count);
+  t.expect(beside().length, 'lines beside the phone at first').toBe(2);
+  for (let i = 0; i < 2; i++) {
+    t.pressKey('Tab'); watch(t, DT, () => {}, seen);
+    t.pressKey('Tab'); most = 0; watch(t, 0.3, count, seen); count();
+    t.expect(most, `lines beside the phone, raised again (${i + 1})`).toBeLessThan(3);
+  }
+  watch(t, 15, count, seen);
+  t.info('seconds readable', short(seen)); t.info('most at once', most);
+  t.expect(most, 'most lines at once').toBeLessThan(3);
+  for (const l of lines) t.expect(secs(seen, l), `seconds "${l}" could be read`).toBeGreaterThan(2.4);
+});
+
+// the bed and the wardrobe of the master bedroom, a way to stand at one, and a blow inside it
+function masterBedroom(t, g) {
+  const { world, player } = g, spot = (type) => world.hidingSpots.find((s) => s.type === type && world.roomAt(s.enter.x, s.enter.z) === 'master');
+  const at = (s) => { t.place(s.enter.x, s.enter.z, Math.atan2(s.enter.x - s.pos.x, s.enter.z - s.pos.z)); t.step(DT); };
+  player.godMode = false; g.cumbert.update = () => {}; t.freezeNight();
+  return {
+    bed: spot('bed'), wardrobe: spot('wardrobe'), at,
+    offered: (s) => { at(s); const it = player.nearInteract; return !!it && it.type === 'hide' && it.spot === s; },
+    dragged: (s) => {
+      at(s); t.pressKey('KeyE'); t.step(1);
+      t.expect(player.hideSpot === s, `in the ${s.type}`).toBe(true);
+      player.takeDamage(10, { x: s.enter.x, z: s.enter.z });
+      t.expect(player.hidden, `dragged out of the ${s.type}`).toBe(false);
+    },
+  };
+}
+
+// Each place somebody was dragged out of stays shut for its own eight seconds.
+scenario('review2-each-place-keeps-its-eight-seconds', (t) => {
+  const g = begin(t, 3, 512), m = masterBedroom(t, g), T = g.sim;
+  m.dragged(m.bed);
+  const first = T.time;
+  t.step(2);
+  m.dragged(m.wardrobe);
+  const second = T.time;
+  t.step(1.5);
+  const early = T.time - first;
+  t.info('seconds after the first drag', +early.toFixed(1));
+  t.expect(early, 'seconds since the first drag').toBeLessThan(7);
+  t.expect(m.offered(m.bed), 'the bed is offered early').toBe(false);
+  t.expect(m.offered(m.wardrobe), 'the wardrobe is offered early').toBe(false);
+  t.step(8.1 - (T.time - first));
+  t.expect(m.offered(m.bed), 'the bed is offered after its eight seconds').toBe(true);
+  t.expect(m.offered(m.wardrobe), 'the wardrobe is offered before its eight seconds').toBe(false);
+  t.step(8.1 - (T.time - second));
+  t.expect(m.offered(m.wardrobe), 'the wardrobe is offered after its eight seconds').toBe(true);
+});
+
+// A note left open does not run out the eight seconds: nothing else in the house moves meanwhile.
+scenario('review2-a-note-does-not-open-the-bed', (t) => {
+  const g = begin(t, 3, 513), m = masterBedroom(t, g);
+  const note = g.world.interactables.find((i) => i.type === 'note' && i.noteId === 'master'), by = t.standNear(note);
+  m.dragged(m.bed);
+  t.step(1);
+  t.place(by.x, by.z, by.yaw); g.camera.lookAt(note.pos.x, note.pos.y, note.pos.z); t.step(DT);
+  t.pressKey('KeyE');
+  t.expect(g.story.isOpen(), 'the note is open').toBe(true);
+  t.step(9);
+  t.pressKey('KeyE');
+  t.expect(g.story.isOpen(), 'the note is still open').toBe(false);
+  t.expect(m.offered(m.bed), 'the bed is offered after one second of play').toBe(false);
+  t.step(6);
+  t.expect(m.offered(m.bed), 'the bed is offered after seven').toBe(false);
+  t.step(1.2);
+  t.expect(m.offered(m.bed), 'the bed is offered after eight').toBe(true);
+});
+
+// The half second in which a second blow cannot land belongs to play, like everything else
+// that waits while a note is open.
+scenario('review2-a-note-does-not-spend-the-safe-moment', (t) => {
+  const g = begin(t, 3, 513), { player } = g;
+  player.godMode = false; g.cumbert.update = () => {}; t.freezeNight();
+  const note = g.world.interactables.find((i) => i.type === 'note' && i.noteId === 'master'), by = t.standNear(note);
+  t.place(by.x, by.z, by.yaw); g.camera.lookAt(note.pos.x, note.pos.y, note.pos.z); t.step(DT);
+  player.takeDamage(5, { x: by.x, z: by.z + 1 });
+  const safe = player.invuln;
+  t.expect(safe > 0.4, 'a blow leaves about half a second of safety').toBe(true);
+  t.pressKey('KeyE');
+  t.expect(g.story.isOpen(), 'the note is open').toBe(true);
+  t.step(2);
+  t.info('spentBehindTheNote', +(safe - player.invuln).toFixed(2));
+  t.expect(safe - player.invuln, 'seconds of safety spent behind the note').toBeLessThan(0.05);
+  t.pressKey('KeyE');
+  t.step(1);
+  t.expect(player.invuln > 0, 'and it runs out in play').toBe(false);
+});

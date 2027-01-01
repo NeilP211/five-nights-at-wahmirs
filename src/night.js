@@ -18,6 +18,7 @@ import { NightClock, timeLabel } from './core/clock.js';
 import { holdGate } from './core/nights.js';
 import { restoreWorld } from './worldstate.js';
 import { resolveTarget, roomName } from './targets.js';
+import { GATE_HOLDS } from './player.js';
 
 const DAWN_SECS = 6;         // the dawn card, with a line from Cumbert to read
 const REPLAY_SECS = 5;       // "The house keeps you"
@@ -233,6 +234,7 @@ export class NightManager {
   }
 
   _nextNight() {
+    this.audio.startAmbient();   // six strikes outlast the card: the rest of them are not for midnight
     if (this.ending === 'dawn') this.startNight(this.state.night + 1);
     else this.retryNight();
   }
@@ -351,6 +353,7 @@ export class NightManager {
   // Night 5, five o'clock: the gate gives, everything wakes, and Cumbert stands
   // in the arch to the hall.
   _gateGives() {
+    this.hud.withdraw(GATE_HOLDS);   // not true any more
     this.audio.stinger('reveal');
     this.audio.doorAt(7, 3.5, 'unlock');
     this.cumbert.manifest(0, -0.6, 12);

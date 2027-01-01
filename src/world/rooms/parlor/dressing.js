@@ -80,7 +80,7 @@ export default {
     // ---- decay
     { kit: 'stain', kind: 'water', on: 'ceiling', at: [7.2, -3.6], drop: 0.004, size: [2.8, 2.4], seed: 9, opacity: 0.8 },
     { kit: 'stain', kind: 'mould', on: 'wall', wall: 's', at: 12.3, y: 1.6, size: [1.8, 2.2], seed: 5, opacity: 0.55 },
-    { kit: 'debris', at: [3.0, -1.9], opts: { radius: 0.45, seed: 22 } },
+    { kit: 'debris', at: [11.55, -1.75], opts: { radius: 0.45, seed: 22 } },
     { kit: 'cobweb', corner: 'nw', opts: { size: 0.9, seed: 41 } },
     { kit: 'cobweb', corner: 'se', opts: { size: 1.1, seed: 42 } },
     { kit: 'cobweb', corner: 'sw', opts: { size: 1.0, seed: 43 } },

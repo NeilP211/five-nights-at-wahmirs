@@ -284,11 +284,14 @@ const MAKERS = {
   wax: () => waxMaterial(),
   enamel: () => std({ color: 0xd6d1c0, roughness: 0.3, metalness: 0.04 }),
   water: () => std({ color: 0x14241d, roughness: 0.08, metalness: 0.3, envMapIntensity: 1 }),
+  // foul water lying on a floor. All it gives back is what its own dark colour lets through (metalness 1, so
+  // nothing of it is lit through): a lamp over it is one soft patch, not its whole face (as glaze) or a spark (as water).
+  spill: () => std({ color: 0xffffff, roughness: 0.3, metalness: 1, envMapIntensity: 0.5 }),
   glass: () => std({ color: 0x1a2227, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide }),
   // old silvered glass in an unlit room: it shows the lamps and the flashlight, and next to nothing of the
   // night sky map, which has no walls in it and would make the pane the brightest thing in the house (at
-  // 0.025 it was still a teal screen in the dark). A little of it is dust, which takes the light as dust does.
-  mirror: () => std({ color: 0x8c8c8a, roughness: 0.16, metalness: 0.88, envMapIntensity: 0.008 }),
+  // 0.025, and still at 0.008, it was a teal screen in the dark). A little of it is dust, which takes the light as dust does.
+  mirror: () => std({ color: 0x8c8c8a, roughness: 0.16, metalness: 0.88, envMapIntensity: 0.003 }),
   books: () => std({ roughness: 0.85 }),
   paper: () => std({ color: 0x9a927c, roughness: 0.95, side: THREE.DoubleSide }),
   prop: () => std({ roughness: 0.55, metalness: 0.25 }),
