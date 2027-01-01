@@ -1819,7 +1819,8 @@ export class AudioEngine {
   // due, so the pause menu holds the rest and the count stays right.
   clockStrike(n = 1, x, z) {
     if (!this.ready || this._asleep()) return;
-    this._strikes = { left: n, next: this.now(), pos: x != null && z != null ? this._within(x, 1.6, z) : null };
+    // on the frame the menu closes the night runs before _hold(false): `next` is still seconds to go
+    this._strikes = { left: n, next: this.held ? 0 : this.now(), pos: x != null && z != null ? this._within(x, 1.6, z) : null };
     this._updateStrikes(this.now());
   }
 
