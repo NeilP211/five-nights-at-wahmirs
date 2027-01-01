@@ -99,6 +99,7 @@ function tick(dt) {
     if (!hud.cardUp()) enemies.update(dt, ctx);
     cumbert.update(dt, ctx);
     night.update(dt, ctx);
+    if (flow.mode() !== 'playing') weapons.letGo();   // as it is now: a card or a death may have come this very frame
     weapons.update(dt);
 
     // win: on the last night, gate open and player has stepped onto the descent

@@ -113,7 +113,7 @@ export class Weapons {
     this._show();
   }
 
-  // the game stops: a click that waits for the gun is not a click for later
+  // the game stops, the phone goes up or a card comes: a click that waits for the gun is not a click for later
   letGo() { this._clicked = false; }
 
   _show() {
@@ -245,7 +245,6 @@ export class Weapons {
 
   update(dt) {
     const st = this.state;
-    if (st.mode !== 'playing') this._clicked = false;         // the phone is going up, a note is open, a card came
     if (st.reading) return;                                   // the note is in the player's hands
     if (modelKey(st.currentWeapon) !== this.want) this.sync();   // changed behind our back (a restored night)
     this.time += dt;
