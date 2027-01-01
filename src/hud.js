@@ -458,11 +458,13 @@ export class HUD {
     } else if (on && on.answer && !(voice && urgent)) {
       const his = voice ? -1 : this._lines.findIndex((l) => l.voice);
       wait(his < 0 ? undefined : his);
+      if (voice && this._msgTimer > 1) this.toast(on.text, this._msgTimer, 'answer');   // what he says does not unsay it
       this._msgTimer = 0;
       this._nextLine();
       return;
     } else if (on && !urgent && (voice || !on.voice || on.urgent)) { wait(); return; }
     if (on && !on.answer && this._msgTimer > 1) this._lines.unshift({ ...on, dur: Math.max(2.5, this._msgTimer), back: true });
+    if (answer) this._dropAnswers();   // not as a toast as well
     this._showLine(line);
   }
 
