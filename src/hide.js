@@ -339,6 +339,7 @@ export class Hiding {
     if (this.phase || !spot) return false;
     this.place = this._places.get(spot);
     this.place.stir(0, true);
+    document.body.classList.add('hiding');   // the prompt goes to the foot of the screen, off the gap they look out through (styles.css)
     this._begin('in');
     this.from = { p: this.camera.position.clone() };
     this._lift = 0;
@@ -378,6 +379,7 @@ export class Hiding {
     if (this.place) this.place.show(false);
     this.phase = ''; this.place = null; this.from = this._foe = null;
     openEyes(1);
+    document.body.classList.remove('hiding');
   }
 
   _look(yaw, pitch) { this.camera.quaternion.setFromEuler(euler.set(pitch, yaw, 0)); }

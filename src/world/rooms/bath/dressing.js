@@ -55,8 +55,8 @@ export default {
     // ---- what the floor remembers: dragged in from the door, walked out wet
     { kit: 'stain', y: 0.006, kind: 'drag', at: [6.15, -11.6], rot: -4, size: [1.2, 3.2], seed: 21, tint: 0x8a1410, opacity: 0.85 },
     { kit: 'stain', y: 0.006, kind: 'water', at: [6.5, -13.7], size: [4.2, 3.2], seed: 16, tint: 0x30362c, opacity: 0.8 },
-    { kit: 'floorPool', at: [6.55, -13.3], rot: 8, opts: { rx: 1.55, rz: 1.0, color: 0x070b08, seed: 5 } },
-    { kit: 'floorPool', at: [7.6, -12.2], rot: 40, opts: { rx: 0.5, rz: 0.3, color: 0x070b08, seed: 9 } },
+    { kit: 'floorPool', at: [6.55, -13.3], rot: 8, opts: { rx: 1.55, rz: 1.0, color: 0x111210, seed: 5, slot: 'spill' } },
+    { kit: 'floorPool', at: [7.6, -12.2], rot: 40, opts: { rx: 0.5, rz: 0.3, color: 0x111210, seed: 9, slot: 'spill' } },
     { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.75, -12.55], rot: 200, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
     { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.5, -11.65], rot: 188, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
     { kit: 'stain', y: 0.006, kind: 'footprints', at: [7.15, -10.75], rot: 160, size: [0.5, 0.7], seed: 4, tint: 0x1c2620, opacity: 0.8 },
