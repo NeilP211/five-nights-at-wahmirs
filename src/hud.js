@@ -462,6 +462,13 @@ export class HUD {
     this._showLine(line);
   }
 
+  // a line that is not true any more: off the screen, and out of those that wait
+  withdraw(text) {
+    this._lines = this._lines.filter((l) => l.text !== text);
+    this._toasts = this._toasts.filter((t) => t.text !== text || t.el.remove());
+    if (this._msgTimer > 0 && this._line.text === text) { this._msgTimer = 0; this._nextLine(); }
+  }
+
   // the toasts that answered an earlier key
   _dropAnswers(but) {
     this._toasts = this._toasts.filter((t) => t.kind !== 'answer' || t.text === but || t.el.remove());

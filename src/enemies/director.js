@@ -28,6 +28,8 @@ const LESSON_GAP = 4;        // until the first ward of Night 1 it waits this ne
 const VISIT_ODDS = 0.3;      // how likely at every roll somebody comes into the room of a player who has hidden for LONG_HIDE,
 const VISITORS = ['cumshas', 'jeyan', 'shambler'];   // and who it can be
 const SNIFF = 5;             // seconds it stands at the doors before it looks inside
+const TOO_LONG = 'You have been in here too long. They will look here next.';
+const CLEAR = 9;             // meters somebody up and about must be from the way out before the player is told to leave
 const AT_DOORS = 1.6;        // meters from the way in
 const PATROL = 0.7;          // how much of its speed Cumshas patrols at (enemies/entity.js)
 
@@ -63,6 +65,7 @@ export class Director {
     this._rollT = 0;
     this._hiddenT = 0;       // how long the player has been in the hiding spot _hideSpot
     this._hideSpot = null;
+    this._toldAt = 0;        // what _hiddenT was when the player was told to leave it, 0 until then
     this._search = null;     // { e, spot, at, t }: who is coming to look inside it, where it will stand, and how long it has
     this._looks = null;      // the odds of that tonight, until it has happened
     this._lured = null;      // { list, spot, t }: who is called away, to where, and for how much longer
@@ -74,7 +77,7 @@ export class Director {
     this.night = n;
     this.appeared = {};
     this._rollT = 0;
-    this._hiddenT = 0; this._hideSpot = this._search = null;
+    this._hiddenT = this._toldAt = 0; this._hideSpot = this._search = null;
     this._looks = LOOKS_INSIDE[n] || null;
     this._lured = null;
     this._player = player;
@@ -235,10 +238,21 @@ export class Director {
 
   // Stepping out for a moment does not start the count again; another place does.
   _countHiding(dt, { state, player, hud }) {
-    const spot = state.hidden ? player.hideSpot : null, was = this._hiddenT;
-    if (spot && spot !== this._hideSpot) { this._hideSpot = spot; this._hiddenT = 0; return; }
-    this._hiddenT = Math.max(0, was + (spot ? dt : -dt));
-    if (spot && was < LONG_HIDE && this._hiddenT >= LONG_HIDE && this._looks && this._looks.told) hud.message('You have been in here too long. They will look here next.', 6);
+    const spot = state.hidden ? player.hideSpot : null;
+    if (this._toldAt && spot !== this._hideSpot) hud.withdraw(TOO_LONG);
+    if (spot && spot !== this._hideSpot) { this._hideSpot = spot; this._hiddenT = this._toldAt = 0; return; }
+    this._hiddenT = Math.max(0, this._hiddenT + (spot ? dt : -dt));
+    if (this._hiddenT < LONG_HIDE) this._toldAt = 0;
+    else if (spot && this._untold() && this._wayOutClear(spot.enter)) { this._toldAt = this._hiddenT; hud.message(TOO_LONG, 6); }
+  }
+
+  // tonight the player is told before anybody comes to look, and has not been yet
+  _untold() { return !!(this._looks && this._looks.told && !this._toldAt); }
+
+  // nobody who walks the house would see the player step out, or stand close by
+  _wayOutClear({ x, z }) {
+    return !this.enemies.enemies.some((e) => VISITORS.includes(e.type) && e.alive && !(e.sleepT > 0)
+      && (Math.hypot(e.pos.x - x, e.pos.z - z) < CLEAR || this.world.los(e.pos.x, e.pos.z, x, z)));
   }
 
   // It comes to the hiding place itself, stands there and listens, and then it knows.
@@ -271,8 +285,8 @@ export class Director {
 
     const hunter = this.enemies.enemies.find((e) => isHunter(e) && isIdle(e) && !(this._search && this._search.e === e));
     if (hunter && roamsToPlayer(levelAt(this.night, 'cumshas', this.hour), d20())) send(hunter, this.nextTo(room, hunter));
-    if (!hidden || this._search || this._hiddenT < LONG_HIDE || this._lastHour()) return;
-    const inside = this._hiddenT >= FOUND_HIDE && this._looks && Math.random() < this._looks.odds;
+    if (!hidden || this._search || this._hiddenT < LONG_HIDE || this._untold() || this._lastHour()) return;
+    const inside = this._hiddenT >= Math.max(FOUND_HIDE, this._toldAt + FOUND_HIDE - LONG_HIDE) && this._looks && Math.random() < this._looks.odds;
     if (!inside && Math.random() > VISIT_ODDS) return;
     const walkers = this.enemies.enemies.filter((e) => VISITORS.includes(e.type) && isIdle(e));
     const e = walkers[Math.floor(Math.random() * walkers.length)], spot = this._hideSpot;
