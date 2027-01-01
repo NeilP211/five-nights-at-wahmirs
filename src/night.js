@@ -233,6 +233,7 @@ export class NightManager {
   }
 
   _nextNight() {
+    this.audio.startAmbient();   // six strikes outlast the card: the rest of them are not for midnight
     if (this.ending === 'dawn') this.startNight(this.state.night + 1);
     else this.retryNight();
   }
