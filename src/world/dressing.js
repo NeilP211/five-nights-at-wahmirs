@@ -281,6 +281,11 @@ function tweak(name, template) {
     // old bone is not chalk: as pale as modelled the flashlight burns it to a white square from across the desk
     template.traverse((o) => { if (o.isMesh) o.material.color.set(0xa9a08e); });
   }
+  if (name === 'hero_armoire' || name === 'hero_wardrobe') {
+    // Old wood and old paint, their polish gone: as modelled they threw the flashlight straight back, and from
+    // across a room the brown wood and the green paint were pale grey. Roughness multiplies the model's map (0.68, 0.3).
+    template.traverse((o) => { if (o.isMesh) o.material.roughness = name === 'hero_armoire' ? 1.45 : 3; });
+  }
   if (name === 'service_pistol') {
     // Blued steel gone dull: as modelled (bare bright metal) it has the tone of the cloth it lies on.
     template.traverse((o) => {
