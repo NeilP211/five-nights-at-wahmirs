@@ -356,6 +356,7 @@ scenario('polish-listener-is-seen', async (t) => {
 //   visual3-beam-from-the-hand-that-holds-it the beam and the flashlight are on one side
 //   visual3-pause-menu-keeps-its-shape       "click again" moves nothing
 //   visual3-sconce-has-a-flame-in-it         the lit glass is hot in the middle, not one white shape
+//   visual3-armoires-keep-their-colour-from-afar  brown wood and green paint, not pale grey
 
 // The mean colour, and the spread of lightness over the mean, of a flat patch of the house in
 // the picture at the size a player sees. a and b: two opposite corners of the patch. The view is
@@ -503,4 +504,21 @@ scenario('visual3-sconce-has-a-flame-in-it', async (t) => {
   t.info('the glass at the flame', middle); t.info('the glass at the lip', lip);
   t.expect(middle.mean, 'the glass glows (lightness of 255)').toBeGreaterThan(120);
   t.expect(lip.mean, 'the lip against the middle').toBeLessThan(middle.mean * 0.85);
+});
+
+// The armoires are brown wood and the parlor's wardrobe is painted grey-green. By flashlight from
+// across the room they stay so: neither turns into a pale grey box.
+scenario('visual3-armoires-keep-their-colour-from-afar', async (t) => {
+  const g = await dressedHouse(t, 67);
+  g.state.flashlightOn = true; g.state.battery = 100;
+  const look = (x, z, a, b) => { t.place(x, z, Math.atan2(x - (a[0] + b[0]) / 2, z - a[2])); t.step(0.6); return patch(t, g, a, b, 1.8); };
+  const panel = [[-5.94, 1.55, -9.01], [-5.7, 1.9, -9.01]], painted = [[9.6, 1.2, -8.91], [9.95, 1.75, -8.91]];
+  const near = look(-5.82, -7.31, ...panel), far = look(-5.82, -2.01, ...panel);
+  t.info('the dining room armoire from 1.7 m', near); t.info('the dining room armoire from 7 m', far);
+  t.expect(near.saturation, 'from 1.7 m the wood has a colour (saturation)').toBeGreaterThan(0.43);
+  t.expect(far.saturation, 'from 7 m it has the same one (saturation)').toBeGreaterThan(0.43);
+  t.expect(far.mean, 'its lightness from 7 m (of 255)').toBeLessThan(113);
+  const near2 = look(9.35, -7.27, ...painted), far2 = look(10.82, -1.99, ...painted);
+  t.info('the painted wardrobe from 1.7 m', near2); t.info('the painted wardrobe from 7 m', far2);
+  t.expect(far2.mean, 'the lightness of the paint from 7 m, firelight and all (of 255)').toBeLessThan(152);
 });
