@@ -12,7 +12,8 @@ import { faceOf } from '../../../enemies/body.js';
 import { rig } from '../../../enemies/rig.js';
 
 const W = 320, H = 180;
-const CROWN = 0.2;   // meters from the middle of a face to the top of the head (enemies/index.js)
+const BRASS = 0x9a7444;   // the metal of the light fittings (world/lights.js)
+const CROWN = 0.25;  // meters from the middle of a face to the top of the head (the stalker's crown, measured, is at 2.29)
 
 // the house with everything in it and nobody else about
 async function dressedHouse(t, seed) {
@@ -126,7 +127,8 @@ scenario('visual2-step-out-prompt-off-the-gap', async (t) => {
     right.crossVectors(fwd, g.camera.up).normalize();
     const edge = (s) => { a.copy(g.camera.position).addScaledVector(fwd, place.reach).addScaledVector(right, s * 0.065).project(g.camera); return (a.x + 1) / 2 * innerWidth; };
     const x0 = edge(-1), x1 = edge(1), r = el.getBoundingClientRect();
-    const shown = el.classList.contains('show') && getComputedStyle(el).opacity !== '0';
+    const shown = el.classList.contains('show');   // (its fade runs on the wall clock: the opacity now is still that of the start)
+    t.expect(shown, 'the prompt is shown in the wardrobe').toBe(true);
     const inGap = Math.min(r.right, x1) - Math.max(r.left, x0), mid = (r.top + r.bottom) / 2 / innerHeight;
     if (shown && inGap > 2 && mid > 0.2 && mid < 0.8) over.push(`${g.world.roomAt(spot.enter.x, spot.enter.z)}: "${el.textContent.trim()}" covers ${Math.round(inGap)} of the gap's ${Math.round(x1 - x0)} px, ${Math.round(mid * 100)} percent of the way down the screen`);
     g.player._exitHide();
@@ -139,8 +141,8 @@ scenario('visual2-step-out-prompt-off-the-gap', async (t) => {
 });
 
 // The three tall ones stand 2.2 to 2.3 m to the top of the head, and the
-// chandeliers of the foyer, the dining room and the study come down to about
-// 2 m over floor they walk on: a head goes through the arms. The foyer's hangs
+// chandeliers of the foyer, the dining room, the study and the bedroom came down
+// to about 2 m over floor they walk on: a head goes through the arms. The foyer's hangs
 // over the straight line from the hall to the front door.
 scenario('visual2-tall-heads-clear-the-chandeliers', async (t) => {
   const g = await dressedHouse(t, 54), T = g.THREE;
@@ -157,17 +159,25 @@ scenario('visual2-tall-heads-clear-the-chandeliers', async (t) => {
   t.clearEnemies();
   const tallest = Math.max(...Object.values(heads));
   t.info('top of the head, m', heads);
-  const low = {};
-  for (const l of g.world.lights) {
-    if (!l.def || l.def.kind !== 'chandelier' || !l.handle || !l.handle.group) continue;
-    l.handle.group.updateMatrixWorld(true);
-    const b = new T.Box3().setFromObject(l.handle.group);
-    low[l.room] = +b.min.y.toFixed(2);
-    t.expect(b.min.y, `lowest point of the ${l.room} chandelier, m (the tallest head is at ${tallest})`).toBeGreaterThan(tallest + 0.03);
+  // A fixture's brass is merged with the others of its room, so its lowest point
+  // is looked for in everything drawn within reach of the plaster roses, over head height.
+  const low = {}, v = new T.Vector3(), drawn = [];
+  g.scene.updateMatrixWorld(true);
+  g.world.group.traverse((o) => { if (o.isMesh && !o.userData.shell && o.material.color && o.material.color.getHex() === BRASS) drawn.push(o); });
+  for (const [room, [x, z]] of Object.entries({ foyer: [0, 4.25], dining: [-8, -5.35], study: [8.4, -22], master: [-8, -21.5] })) {
+    low[room] = Infinity;
+    for (const o of drawn) {
+      const p = o.geometry.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld);
+        if (v.y > 1.5 && Math.hypot(v.x - x, v.z - z) < 0.6) low[room] = Math.min(low[room], +v.y.toFixed(3));
+      }
+    }
+    t.expect(low[room], `the ${room} chandelier was found`).toBeLessThan(3);
+    t.expect(low[room], `lowest point of the ${room} chandelier, m (the tallest head is at ${tallest})`).toBeGreaterThan(tallest + 0.03);
   }
   t.info('lowest point of each chandelier, m', low);
   t.expect(Object.keys(heads).length, 'tall creatures measured').toBe(3);
-  t.expect(Object.keys(low).length, 'chandeliers measured').toBeGreaterThan(2);
 });
 
 // The hall armoire, added as a hiding place, stands on a heap of rubble that
