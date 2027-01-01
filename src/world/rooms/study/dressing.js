@@ -22,7 +22,7 @@ export default {
     { model: 'dining_chair_02', at: [7.5, -22.65], face: 'e', rot: 18 },
     { kit: 'papers', at: [7.8, -21.0], letters: true, opts: { count: 7, radius: 0.8, seed: 3 } },
     { kit: 'globe', at: [10.65, -20.55], rot: 30, opts: { seed: 3 }, collide: [0.44, 0.44] },
-    { model: 'wooden_bucket_01', at: [13.05, -25.55] },
+    { model: 'wooden_bucket_01', at: [10.35, -23.2] },
 
     // ---- dead ahead of the door: his portrait, the settee he slept on, the bottles
     { kit: 'portrait', on: 'wall', wall: 's', at: 4.5, y: 2.0, gap: 0.028, width: 0.95, height: 1.2, figure: 'man', gouged: true, seed: 5, style: 'gilt', askew: -0.03 },
@@ -52,7 +52,7 @@ export default {
     { model: 'binder_notebook', on: 'bench', at: [-0.05, 0.1], rot: 15 },
     { kit: 'bookRow', on: 'bench', at: [0.36, -0.12], opts: { count: 7, seed: 4 } },
     { model: 'hero_deer_head', on: 'wall', wall: 'n', at: 10.4, y: 2.25, gap: 0.028 },
-    { model: 'wooden_stool_01', at: [11.7, -25.3], rot: 15 },
+    { model: 'wooden_stool_01', at: [10.1, -24.5], rot: 15 },
 
     // ---- the armoire you can hide in, between the press and the bench
     { id: 'armoire', model: 'hero_armoire', wall: 'n', at: 8.75 },

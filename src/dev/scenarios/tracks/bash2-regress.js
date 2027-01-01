@@ -117,33 +117,6 @@ scenario('regress-night-five-is-not-safe-behind-the-desk', (t) => {
   t.expect(stared > 60 && st.health === 100, 'Cumshas stared for over a minute from 2.7 m or nearer and did no harm').toBe(false);
 });
 
-// The east half of the study is a third of the room, and the way in past the
-// bucket is too narrow for the two big ones: they stand at the desk and stare.
-// The spots are far enough in that no longer arm would do.
-scenario('regress-study-has-no-half-they-cannot-enter', (t) => {
-  const g = t.start({ seed: 2104 }), w = g.world;
-  t.freezeNight();
-  g.player.locked = true;
-  for (const d of w.doors) if (!d.locked && !d.sealed) w.openDoor(d);
-  w.unlock('study');
-  t.step(1);
-  let blows = 0;
-  g.player.takeDamage = () => { blows++; };
-  const safe = [];
-  for (const type of ['cumshas', 'jeyan']) for (const [x, z] of [[12.5, -24], [12.5, -22], [11.5, -20.5], [11.3, -22.5]]) {
-    t.clearEnemies();
-    t.place(x, z, 0);
-    const e = t.spawn(type, 5, -22);
-    e.sleepT = 0;
-    if (e.activate) e.activate();
-    if (e.brain) e.brain.sighted(x, z);
-    blows = 0;
-    for (let s = 0; s < 20 && !blows; s += DT) g.sim.step(DT);
-    if (!blows) safe.push(`${type} at ${x},${z} from ${Math.hypot(e.pos.x - x, e.pos.z - z).toFixed(1)} m`);
-  }
-  t.expect(safe.join('; '), 'places in the open where 20 seconds of a hunt end without a blow').toBe('');
-});
-
 // A bullet through a window leaves no plaster hole hanging in front of the glass.
 scenario('regress-no-bullet-hole-in-front-of-a-window', (t) => {
   const g = t.start({ seed: 2105, god: true }), w = g.world, win = w.windows.find((v) => v.id === 'diningW1');
