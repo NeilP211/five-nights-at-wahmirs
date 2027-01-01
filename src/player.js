@@ -24,6 +24,8 @@ const AIMED = 0.3;           // meters off the line of sight within which an ite
 const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
 const LOW_LIGHT = 20;        // percent of a cell left when the HUD warns (the beam starts to sag there)
 
+export const GATE_HOLDS = 'The key turns, but the gate holds. It gives at five.';   // night.js takes it back at five
+
 const ITEM_NAMES = {
   battery: 'battery', ammo: 'pistol rounds', shells: 'shotgun shells', pills: 'pills',
   studyKey: 'study key', cellarKey: 'cellar key', pistol: 'pistol', shotgun: 'shotgun', axe: 'fire axe',
@@ -255,7 +257,7 @@ export class Player {
       } else {
         this.world.toggleDoor(d);   // the bars shake in their chain
         this.audio && this.audio.door(false, 'locked');
-        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? 'The key turns, but the gate holds. It gives at five.' : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.', undefined, { answer: true });
+        this.hud && this.hud.message(st.items.cellarKey ? (st.night === FINAL_NIGHT ? GATE_HOLDS : 'The cellar key turns, but the gate will not give. Not tonight.') : 'The gate is chained and locked. It needs the cellar key.', undefined, { answer: true });
       }
     } else if (it.type === 'hide') {
       this._enterHide(it.spot);
