@@ -366,11 +366,11 @@ export function sconceFixture({ candle=false } = {}) {
   else {
     // blown glass: round in profile and fluted all round, with a frilled lip
     const profile = new THREE.SplineCurve([[.052,.046],[.102,.098],[.11,.149],[.091,.212],
-      [.084,.244],[.103,.277],[.109,.284]].map(p => new THREE.Vector2(...p))).getPoints(18).map(p => [p.x,p.y]);
-    const shade = turned(profile,80), p = shade.attributes.position;
+      [.084,.244],[.103,.277],[.109,.284]].map(p => new THREE.Vector2(...p))).getPoints(12).map(p => [p.x,p.y]);
+    const shade = turned(profile,48), p = shade.attributes.position;
     for (let i=0; i<p.count; i++) {
-      const a = tau*Math.floor(i/19)/80, k = (i%19)/18;
-      const flute = .5+.5*Math.cos(16*a), frill = k**4;
+      const a = tau*Math.floor(i/13)/48, k = (i%13)/12;
+      const flute = .5+.5*Math.cos(12*a), frill = k**4;
       const r = 1+flute*(.035+.05*frill);
       p.setXYZ(i,p.getX(i)*r,p.getY(i)+flute*.007*frill,p.getZ(i)*r);
     }

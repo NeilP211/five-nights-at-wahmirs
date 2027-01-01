@@ -96,7 +96,7 @@ function throwOver(item) {
     }
     return h;
   };
-  const n = 34, m = 30, slant = item.slant || 0;     // slant: thrown on askew, its sides at a slope
+  const n = 26, m = 22, slant = item.slant || 0;     // slant: thrown on askew, its sides at a slope
   const g = new THREE.PlaneGeometry(w, d, n, m).rotateX(-PI / 2);
   const pos = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < pos.count; i++) {

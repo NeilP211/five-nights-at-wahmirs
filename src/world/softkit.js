@@ -204,7 +204,7 @@ export function bedCanopy({width=1.8,length=2.1,height=2.2,seed=1}={}) {
       height-(1-v)*(.2+.085*Math.abs(sin(u*PI*3))+.017*sin(18*u)),
       d/2+.087+.028*sin(u*12*tau)],w,.29),0,0,0,a));
     const torn=i===0;
-    const n=40, folds=5;
+    const n=30, folds=5;
     const hem=Array.from({length:n+1},()=>torn ? rand()**3*.32 : .055*rand()**2);
     const panel=(u,v,j) => {
       const t=torn ? .58+.11*v : .12+.63*Math.abs(v-.4)**1.35*2.25;

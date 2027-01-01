@@ -521,7 +521,7 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
     });
     for (const s of sides) {
       m.box('metal',s*(reach-.02),rod,front/2+z/2,.028,.027,front-z);
-      const nx = 60, ny = 14, grid = [];
+      const nx = 44, ny = 10, grid = [];
       for (let i=0; i<=nx; i++) {
         const u = 1-(1-i/nx)**1.5;     // finest at the free edge, where the folds are
         const tear = curtains === 'torn' ? rand()**4*.58 : 0;
@@ -536,11 +536,11 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
           // below the cord the cloth spreads, and goes on spreading in folds to its very edge
           const flare = curtains === 'drawn' ? 0 : Math.min(1,Math.max(0,(t-.67)*4));
           const depth = front+(.061-.04*pinch)*Math.cos(phase)+.065*t*t+.022*Math.sin(phase*1.6+t)
-            +.03*flare*Math.sin(tau*(u*u*11+.3*t)+s);
+            +.03*flare*Math.sin(tau*(u*u*9+.3*t)+s);
           column.push([x,y,depth,u]);
         }
         grid.push(column);
-        if (i%12 === 0) {
+        if (i%11 === 0) {
           m.at(offset(column[0][0],rod,front).multiply(rotate('Y',Math.PI/2)), () =>
             m.turned('metal',0,0,[[.023,-.007],[.034,-.007],[.034,.007],[.023,.007]],6));
         }
@@ -559,7 +559,7 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
           const a = tau*i/12;
           return new THREE.Vector3(s*(reach-.066)+.106*Math.cos(a),rod*.366-.024*Math.sin(a),front+.03+.06*Math.sin(a));
         }), true);
-        cords.push({ trimWood: new THREE.TubeGeometry(loop,36,.0075,6,true) });
+        cords.push({ trimWood: new THREE.TubeGeometry(loop,20,.0075,5,true) });
       }
     }
   }
