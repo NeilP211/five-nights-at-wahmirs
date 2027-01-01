@@ -30,7 +30,7 @@ function use(t, match, what) {
   const at = t.standNear(target);
   if (!at) { t.fail(`nowhere to stand to reach ${what}`); return null; }
   t.place(at.x, at.z, at.yaw);
-  t.step(0.05);
+  t.step(0.35);   // nobody turns from one thing to the next faster
   t.pressKey('KeyE');
   t.step(0.05);
   return target;

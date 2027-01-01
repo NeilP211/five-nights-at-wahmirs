@@ -19,7 +19,7 @@ const WALK = 2.7, SPRINT = 4.7, CROUCH_SPD = 1.45;
 const SPAWN_YAW = 0;         // from the front door, looking down the hall
 const FOUND_SECS = 8;        // this long after a blow in a hiding place the death card still blames the hiding
 const HIDE_REACH = 1.6;      // meters from a hiding spot's way in
-const BESIDE = 0.6;          // meters between two things on a table that one double press could both reach
+const DOUBLE_PRESS = 0.3;    // seconds after taking something in which E does not open a note
 const AIMED = 0.3;           // meters off the line of sight within which an item counts as aimed at
 const FACING = 0.3;          // how squarely E's target must be faced (1 is dead ahead)
 const LOW_LIGHT = 20;        // percent of a cell left when the HUD warns (the beam starts to sag there)
@@ -216,13 +216,13 @@ export class Player {
     if (!it) return;
     const st = this.state;
     if (it.type === 'note') {
-      if (this.tookT > 0 && this.tookAt.distanceTo(it.pos) < BESIDE) return;   // E twice on what lay beside it
+      if (this.tookT > 0) return;   // E twice on what lay beside it
       this.story && this.story.showNote(it.noteId);
       this.audio && this.audio.note();
       st.notesRead.add(it.noteId);
     } else if (it.type === 'pickup') {
       this._pickup(it);
-      this.tookT = 0.35; this.tookAt = it.pos;
+      this.tookT = DOUBLE_PRESS;
     } else if (it.type === 'door') {
       const d = it.door;
       if (d.locked) {

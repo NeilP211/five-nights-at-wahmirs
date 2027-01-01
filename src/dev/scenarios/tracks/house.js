@@ -415,6 +415,7 @@ scenario('dress-pickups-reachable', async (t) => {
   const use = (it) => {
     if (!goTo(t, g, it, label(it))) return;
     if (!t.expect(g.player.nearInteract === it, `${label(it)}: is what E picks from where the player stands`).toBeTruthy()) return;
+    t.step(0.35);   // nobody turns from one thing to the next faster
     t.pressKey('KeyE');
     t.step(0.05);
     if (it.type === 'note') {
