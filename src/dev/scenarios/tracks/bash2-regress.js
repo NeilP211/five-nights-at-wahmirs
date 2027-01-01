@@ -69,9 +69,10 @@ scenario('regress-cumshas-strikes-across-furniture', (t) => {
 // The glaze of the plates on the dining table throws back single pixels hundreds
 // of times brighter than white, and the bloom makes a square flash of each.
 scenario('regress-no-square-flash-on-the-dining-table', async (t) => {
-  const g = t.start({ seed: 2103, god: true }), { THREE, renderer, scene, camera } = g, W = 960, H = 540;
+  const g = t.start({ seed: 2103, god: true }), { THREE, renderer, camera, postfx } = g;
   t.clearEnemies(); t.freezeNight();
-  const target = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }), buf = new Uint16Array(W * H * 4);
+  postfx.setSize(960, 540);
+  const glow = postfx.bloom.renderTargetBright, W = glow.width, H = glow.height, buf = new Uint16Array(W * H * 4);   // what goes into the bloom
   camera.aspect = W / H; camera.updateProjectionMatrix();
   let views = 0, worst = 0;
   const flashes = [];
@@ -80,16 +81,17 @@ scenario('regress-no-square-flash-on-the-dining-table', async (t) => {
     t.place(x, z, 0);
     camera.lookAt(-8, 0.8, -5.5);
     g.sim.step(1 / 60, 2);
-    renderer.setRenderTarget(target); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(null);
-    renderer.readRenderTargetPixels(target, 0, 0, W, H, buf);
+    postfx.update(0, { ca: 0, vignette: 0, grain: 0, damage: 0 });
+    postfx.render(0, {});
+    renderer.readRenderTargetPixels(glow, 0, 0, W, H, buf);
     let peak = 0;
     for (let i = 1; i < buf.length; i += 4) if (buf[i] > peak) peak = buf[i];
     const light = THREE.DataUtils.fromHalfFloat(peak);
     views++; worst = Math.max(worst, light);
     if (light > 100) flashes.push(`${x},${z}`);
   }
-  target.dispose();
   t.info('views', { views, flashes: flashes.length, brightest: Math.round(worst) });
+  t.expect(worst, 'light in the brightest pixel (0: the glow was never drawn)').toBeGreaterThan(1);
   t.expect(flashes.length, 'views of the table with a pixel more than 100 times white').toBe(0);
 });
 

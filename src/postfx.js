@@ -37,6 +37,7 @@ import { image } from './gfx.js';
 
 const GRADE = 0.25;        // how much of the grade is mixed in
 const MSAA_SAMPLES = 4;
+const BLOOM_MAX = 24;      // times white, the most one pixel gives to the bloom
 
 const FinalShader = {
   uniforms: {
@@ -185,6 +186,10 @@ export function createPostFX(renderer, scene, camera) {
   const bloom = new UnrealBloomPass(new THREE.Vector2(2, 2), 0.62, 0.5, 1.05);
 
   bloom.enabled = !image.software;
+  // a glint on glazed china can be thousands of times white in one pixel: unclamped, each
+  // blooms into a square flash. Lamps, flames and muzzle flashes stay under this.
+  const highPass = bloom.materialHighPassFilter, read = 'vec4 texel = texture2D( tDiffuse, vUv );';
+  highPass.fragmentShader = highPass.fragmentShader.replace(read, `${read} texel.rgb = min( texel.rgb, vec3( ${BLOOM_MAX.toFixed(1)} ) );`);
   // its blur loops over the kernel in the shader; written out instead, the Metal
   // compiler can optimise it (ANGLE stops it from unrolling a loop)
   for (const blur of bloom.separableBlurMaterials) {
