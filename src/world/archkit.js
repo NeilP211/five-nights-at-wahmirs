@@ -485,8 +485,10 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
         [X+w/cols/2,Y+h/rows/2,depth],[X-w/cols/2,Y+h/rows/2,depth]);
     }
   }
-  m.box('metal',0,mid-.031,.068,.092,.047,.024);
-  m.box('metal',.025,mid-.015,.088,.076,.019,.02);
+  // the sash fastener: a small dark catch and its lever, turned across
+  m.box('iron',0,mid-.024,.064,.05,.012,.018);
+  m.turned('iron',0,mid-.014,[[.011,.056],[.011,.07],[.006,.074],[0,.074]],10);
+  m.at(offset(.018,mid-.013,.07).multiply(rotate('Z',.16)), () => m.box('iron',0,0,0,.05,.008,.007));
 
   if (boarded) {
     // Nailers bridge the stepped casing under the two courses of boards.
@@ -509,6 +511,7 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
         });
     }
   }
+  const cords = [];
   if (curtains) {
     const rod = top+.218, reach = width/2+.302, front = z+(boarded ? .286 : .188);
     m.at(offset(0,rod,front).multiply(rotate('Y',Math.PI/2)), () => {
@@ -518,9 +521,9 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
     });
     for (const s of sides) {
       m.box('metal',s*(reach-.02),rod,front/2+z/2,.028,.027,front-z);
-      const nx = 40, ny = 10, grid = [];
+      const nx = 44, ny = 10, grid = [];
       for (let i=0; i<=nx; i++) {
-        const u = i/nx;
+        const u = 1-(1-i/nx)**1.5;     // finest at the free edge, where the folds are
         const tear = curtains === 'torn' ? rand()**4*.58 : 0;
         const edge = .066+.035*Math.sin(17*u+s)+tear;
         const column = [];
@@ -530,11 +533,14 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
           const phase = tau*(u*5+.055*Math.sin(7*t+4*u)+.08*t);
           const x = s*(reach-.044-spread*u+.068*pinch+.012*Math.sin(phase));
           const y = rod-.026-(rod-.026-edge)*t-.07*u*Math.sin(Math.PI*t);
-          const depth = front+(.061-.04*pinch)*Math.cos(phase)+.065*t*t+.022*Math.sin(phase*1.6+t);
-          column.push([x,y,depth]);
+          // below the cord the cloth spreads, and goes on spreading in folds to its very edge
+          const flare = curtains === 'drawn' ? 0 : Math.min(1,Math.max(0,(t-.67)*4));
+          const depth = front+(.061-.04*pinch)*Math.cos(phase)+.065*t*t+.022*Math.sin(phase*1.6+t)
+            +.03*flare*Math.sin(tau*(u*u*9+.3*t)+s);
+          column.push([x,y,depth,u]);
         }
         grid.push(column);
-        if (i%8 === 0) {
+        if (i%11 === 0) {
           m.at(offset(column[0][0],rod,front).multiply(rotate('Y',Math.PI/2)), () =>
             m.turned('metal',0,0,[[.023,-.007],[.034,-.007],[.034,.007],[.023,.007]],6));
         }
@@ -542,18 +548,22 @@ export function sashWindow({ width = 1.1, height = 1.7, sill = .85, wallThicknes
       for (let i=0; i<nx; i++) for (let j=0; j<ny; j++) {
         const a = grid[i][j], b = grid[i+1][j], c = grid[i+1][j+1], d = grid[i][j+1];
         // Warp follows each hanging pleat. Preserve the weave across adjacent quads.
-        const v = i/nx*1.44, V = (i+1)/nx*1.44;
+        const v = a[3]*1.44, V = b[3]*1.44;
         const u = rod*j/ny, U = rod*(j+1)/ny;
         if (s > 0) m.face('fabric',a,b,c,d,[u,v,u,V,U,V,U,v]);
         else m.face('fabric',b,a,d,c,[u,V,u,v,U,v,U,V]);
       }
       if (curtains !== 'drawn') {
-        m.box('metal',s*(reach-.08),rod*.354,front+.076,.238,.042,.021);
-        m.turned('metal',s*(reach-.156),rod*.354,[[.034,front+.086],[0,front+.104]]);
+        // an old cord drawn round the cloth, lowest at the front
+        const loop = new THREE.CatmullRomCurve3(Array.from({ length:12 }, (_,i) => {
+          const a = tau*i/12;
+          return new THREE.Vector3(s*(reach-.066)+.106*Math.cos(a),rod*.366-.024*Math.sin(a),front+.03+.06*Math.sin(a));
+        }), true);
+        cords.push({ trimWood: new THREE.TubeGeometry(loop,20,.0075,5,true) });
       }
     }
   }
-  return { slots:m.finish(), glassRect:{ w, h:2*h+.1, y:mid-.031 } };
+  return { slots:mergeSlots([m.finish(),...cords]), glassRect:{ w, h:2*h+.1, y:mid-.031 } };
 }
 
 // Back center at floor level. Leave a deep, open firebox between the returns.

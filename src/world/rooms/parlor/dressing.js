@@ -66,7 +66,7 @@ export default {
     // ---- south wall: the writing cabinet, the settee under its picture, the gramophone
     { model: 'hero_secretary', wall: 's', at: 7.3 },
     { id: 'settee', model: 'sofa_01', wall: 's', at: 9.5 },
-    { kit: 'throwOver', with: 'settee', at: [9.5, -1.53], face: 'n', cloth: 'velvet', points: [[-0.6, 0.8, -0.24], [0.05, 0.8, -0.24], [-0.6, 0.45, 0.0], [0.05, 0.45, 0.0], [-0.6, 0.43, 0.22], [0.05, 0.43, 0.22]], size: [0.85, 0.74], center: [-0.3, 0.02], low: 0.2, opts: { seed: 11 } },
+    { kit: 'throwOver', with: 'settee', at: [9.5, -1.53], face: 'n', cloth: 'velvet', points: [[-0.6, 0.8, -0.24], [0.05, 0.8, -0.24], [-0.6, 0.45, 0.0], [0.05, 0.45, 0.0], [-0.6, 0.43, 0.22], [0.05, 0.43, 0.22]], size: [0.85, 0.74], center: [-0.3, 0.02], slant: 0.28, low: 0.2, opts: { seed: 11 } },
     { kit: 'books', on: 'settee', at: [0.42, 0.02], rot: 20, opts: { count: 3, seed: 3 } },
     { model: 'fancy_picture_frame_01', on: 'wall', wall: 's', at: 9.5, y: 1.85, scale: 1.6, tilt: [0, -3] },
     { id: 'gtable', model: 'round_wooden_table_02', at: [12.9, -2.0] },

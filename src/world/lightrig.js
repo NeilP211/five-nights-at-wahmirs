@@ -228,7 +228,7 @@ export class Flashlight {
     this.on = true;
     const light = this._light = spot(1024,flashlightCookie());
     light.color.setHex(0xfff0d9);
-    light.position.set(.11,-.105,-.08);
+    light.position.set(-.11,-.105,-.08);   // on the left, as the flashlight is held (viewmodels.js)
     light.target.position.set(0,-.12,-5);
     light.angle = angle;
     light.distance = range;
@@ -364,12 +364,15 @@ export function sconceFixture({ candle=false } = {}) {
     [.076,.028],[.061,.035],[.059,.049],[0,.049]],16,0,0,.3);
   if (candle) taper(m,0,.049,.3,.131,10);
   else {
-    const shade = turned([[.052,.046],[.102,.098],[.11,.149],[.091,.212],
-      [.084,.244],[.103,.277],[.105,.282],[.098,.284]],40);
-    const p = shade.attributes.position;
+    // blown glass: round in profile and fluted all round, with a frilled lip
+    const profile = new THREE.SplineCurve([[.052,.046],[.102,.098],[.11,.149],[.091,.212],
+      [.084,.244],[.103,.277],[.109,.284]].map(p => new THREE.Vector2(...p))).getPoints(12).map(p => [p.x,p.y]);
+    const shade = turned(profile,48), p = shade.attributes.position;
     for (let i=0; i<p.count; i++) {
-      const flute = Math.floor(i/8)%2;
-      p.setXYZ(i,p.getX(i)*(1+flute*.05),p.getY(i)+flute*.006,p.getZ(i)*(1+flute*.05));
+      const a = tau*Math.floor(i/13)/48, k = (i%13)/12;
+      const flute = .5+.5*Math.cos(12*a), frill = k**4;
+      const r = 1+flute*(.035+.05*frill);
+      p.setXYZ(i,p.getX(i)*r,p.getY(i)+flute*.007*frill,p.getZ(i)*r);
     }
     shade.computeVertexNormals();
     m.add('opal',shade,0,0,.3,true);

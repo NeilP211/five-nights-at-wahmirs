@@ -47,8 +47,10 @@ export const SURFACES = {
   ceilPlaster:  { scan: ['wall', 'white_rough_plaster'], tile: 2, color: 0x6f6c64, normalScale: 0.8, env: 0.15 },
   ceilCoffer:   { scan: ['wood', 'dark_paneled_wood'], tile: 2.1, env: 0.3 },
   // joinery and fittings (the slots of archkit.js and fittings.js)
-  trimWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xa08874, roughness: 0.82, normalScale: 0.6, env: 0.3 },
-  doorWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xb89c88, roughness: 0.8, normalScale: 0.55, env: 0.3 },
+  // The scan of the dark wood is polished (its roughness is 0.63), and roughness multiplies it. At 0.8 a door
+  // facing the flashlight across a room threw the lamp straight back and turned from mahogany to pale pink.
+  trimWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xa08874, roughness: 1.45, normalScale: 0.6, env: 0.3 },
+  doorWood:  { scan: ['wood', 'dark_wood'], tile: 1.54, color: 0xb89c88, roughness: 1.45, normalScale: 0.55, env: 0.3 },
   paintWood: { flat: 0x524f46, roughness: 0.95 },
   plaster:   { scan: ['wall', 'painted_plaster_wall'], tile: 2.1, color: 0x858176, normalScale: 0.5, env: 0.15 },
   stone:     { scan: ['concrete', 'concrete_floor_worn_001'], tile: 1.6, color: 0x77726a, env: 0.2 },

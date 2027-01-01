@@ -178,7 +178,7 @@ function bodyMaterials() {
 }
 
 // emissive colour and strength of each glowing part of a fitting
-const GLOW = { flame: [0xffb657, 5], opal: [0xffb56a, 2.6], fabric: [0xff9e54, 1.95], ember: [0xff4308, 2.2] };
+const GLOW = { flame: [0xffb657, 5], opal: [0xffb56a, 1.5], fabric: [0xff9e54, 1.95], ember: [0xff4308, 2.2] };
 
 function glowMaterial(slot, kind, color) {
   if (slot === 'taper') return taperMaterial();   // a burning candle: wax that takes the room's light and glows under its own flame
@@ -186,9 +186,27 @@ function glowMaterial(slot, kind, color) {
   if (color != null && slot !== 'ember') hex = color;
   if (slot === 'opal' && kind === 'bulb') power = 4.5;
   if (slot === 'opal' && kind === 'fluorescent') power = 3.4;
-  return new THREE.MeshStandardMaterial({
+  const m = new THREE.MeshStandardMaterial({
     color: 0x291b12, roughness: 0.87, side: THREE.DoubleSide, emissive: hex, emissiveIntensity: power,
   });
+  if (slot === 'opal' && kind === 'sconce') shadeGlow(m);
+  return m;
+}
+
+// The glass shade of a sconce glows from the flame inside it: hottest where the
+// flame stands, deepening to amber at the lip, the foot and the turned-away edge.
+// (v of the shade's uvs runs up the glass in meters: turned() in lightrig.js.)
+function shadeGlow(m) {
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUpGlass;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\n\tvUpGlass = uv.y;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUpGlass;')
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+        float up = (vUpGlass - 0.1) / 0.085;
+        float hot = exp(-up * up) * pow(abs(dot(normalize(vViewPosition), normal)), 1.5);
+        totalEmissiveRadiance *= mix(vec3(0.3, 0.19, 0.1), vec3(1.0), hot);`);
+  };
+  m.customProgramCacheKey = () => 'shadeGlow';
 }
 
 // ---------------------------------------------------------------- fixtures

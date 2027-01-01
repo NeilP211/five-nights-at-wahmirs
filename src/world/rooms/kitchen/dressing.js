@@ -31,7 +31,9 @@ export default {
     // ---- what is under the sheet (gone on the last run, leaving a smear to the door)
     { kit: 'sheetedBody', at: [-5.3, -14.3], rot: 20, seed: 5, when: 'unchanged', expose: 'kitchenBody' },
     { kit: 'stain', y: 0.006, kind: 'water', at: [-5.75, -13.95], size: [2.7, 2.3], seed: 13, tint: 0x8a1410, opacity: 0.9 },
-    { kit: 'floorPool', at: [-6.0, -13.8], rot: 25, opts: { rx: 0.95, rz: 0.62, seed: 13 } },
+    { kit: 'blood', y: 0.006, at: [-6.0, -13.8], rot: 25, size: [2.5, 1.9], seed: 3 },
+    { kit: 'blood', y: 0.006, at: [-6.75, -14.75], rot: 130, size: [1.1, 1.0], seed: 307, spray: true },
+    { kit: 'blood', y: 0.006, at: [-7.2, -15.5], rot: 50, size: [0.8, 0.7], seed: 314, spray: true, when: 'changed' },
     { pickup: 'ammo', amount: 6, at: [-6.78, -14.3], rot: 80 },
     { kit: 'stain', y: 0.006, kind: 'drag', at: [-6.7, -15.3], rot: 48, size: [1.2, 2.7], seed: 99, tint: 0xa01810, opacity: 0.95, when: 'changed' },
 

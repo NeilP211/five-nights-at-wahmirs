@@ -54,7 +54,7 @@ export default {
     // ---- the corner by the armoire: a chair to read in
     { kit: 'rug', at: [-3.75, -18.95], rot: 8, opts: { width: 2.3, length: 2.6, rumple: 0.5, seed: 21 }, rug: { palette: 'red', seed: 5, decay: 0.8 } },
     { id: 'chair', model: 'armchair_01', at: [-2.95, -18.4], face: 'w', rot: -32 },
-    { kit: 'throwOver', with: 'chair', at: [-2.95, -18.4], face: 'w', rot: -32, cloth: 'velvet', tint: 0x60667a, points: [[-0.3, 1.07, -0.3], [0.3, 1.07, -0.3], [-0.3, 0.5, 0.1], [0.3, 0.5, 0.1]], size: [0.8, 0.86], center: [0, -0.08], low: 0.42, opts: { seed: 2 } },
+    { kit: 'throwOver', with: 'chair', at: [-2.95, -18.4], face: 'w', rot: -32, cloth: 'velvet', tint: 0x60667a, points: [[-0.3, 1.07, -0.3], [0.3, 1.07, -0.3], [-0.3, 0.5, 0.1], [0.3, 0.5, 0.1], [-0.3, 0.55, 0.26], [0, 0.56, 0.28], [0.3, 0.55, 0.26]], size: [0.8, 0.86], center: [0, -0.08], low: 0.42, opts: { seed: 2 } },
     { model: 'ottoman_01', at: [-3.7, -19.45], rot: 24 },
     { id: 'tea', model: 'round_wooden_table_02', at: [-4.25, -18.1] },
     { model: 'binder_notebook', on: 'tea', at: [-0.12, 0.08], rot: 35 },

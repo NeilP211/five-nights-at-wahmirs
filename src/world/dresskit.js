@@ -19,6 +19,7 @@ import * as fit from './fittings.js';
 import * as print from './patterns.js';
 import { mergeSlots } from './archkit.js';
 import { loadTexture } from '../assets.js';
+import { makeStainTexture } from '../materials.js';
 import extraA from './kits/extra-a.js';
 import extraB from './kits/extra-b.js';
 import extraC from './kits/extra-c.js';
@@ -150,7 +151,7 @@ function sheetedBody(item) {
       h = Math.max(h, d < 1 ? top * Math.sqrt(1 - 0.72 * d * d) : top * 0.53 * Math.max(0, 1 - (d - 1) * 1.5));
     }
     const wrinkle = 0.007 * Math.sin(x * 23 + p1 + z * 5) * Math.cos(z * 19 + p2) + 0.005 * Math.sin((x + z) * 41 + p2);
-    pos.setXYZ(i, x, 0.012 + h + wrinkle * (h > 0.02 ? 0.6 : 1.6) + 0.004, z);
+    pos.setXYZ(i, x, Math.max(0.011, 0.016 + h + wrinkle * (h > 0.02 ? 0.6 : 1.6)), z);   // its hem never under the blood it lies in
     uv.setXY(i, x, z);
     const soak = Math.max(0, 1 - Math.hypot((x + 0.4) / 0.3, (z - 0.05) / 0.24)) + 0.6 * Math.max(0, 1 - Math.hypot((x + 0.1) / 0.2, (z + 0.12) / 0.14));
     c.copy(cloth).lerp(stain, Math.min(1, soak * 1.5));
@@ -227,6 +228,8 @@ export const KITS = {
     const key = 'stain:' + JSON.stringify({ kind: item.kind || 'water', seed: item.seed || 1, tint: item.tint || 0xffffff, opacity: item.opacity != null ? item.opacity : 0.9 });
     return { slots: plane('stain', w, h, item.on === 'wall' ? 'wall' : item.on === 'ceiling' ? 'ceiling' : 'floor'), use: { stain: key } };
   },
+  // blood on the floor, the same as a fight leaves (gore.js): { kit: 'blood', size: [w, h], seed, spray }
+  blood: (item) => ({ slots: plane('blood', ...item.size, 'floor'), use: { blood: 'blood:' + JSON.stringify({ seed: item.seed || 1, spray: !!item.spray }) } }),
 
   // things the player takes and reads
   noteSheet: () => { const slots = plane('paper', 0.21, 0.29, 'floor'); slots.paper.translate(0, 0.004, 0); return { slots, use: { paper: 'letter1' } }; },   // 4 mm up, so a page never flickers against the top it lies on
@@ -261,8 +264,9 @@ function printed(maps, o = {}) {
 }
 
 const MAKERS = {
-  trimWood: () => std({ ...scan('wood', 'dark_wood', 1.4), color: 0xcfc2b4, roughness: 0.8 }),
-  doorWood: () => std({ ...scan('wood', 'dark_wood', 1.4), color: 0xe0cdb8, roughness: 0.85 }),
+  // over 1 on purpose, see trimWood in finishes.js
+  trimWood: () => std({ ...scan('wood', 'dark_wood', 1.4), color: 0xcfc2b4, roughness: 1.45 }),
+  doorWood: () => std({ ...scan('wood', 'dark_wood', 1.4), color: 0xe0cdb8, roughness: 1.45 }),
   paintWood: () => std({ normalMap: scan('wood', 'dark_wood', 1.4).normalMap, color: 0x6c6457, roughness: 0.75 }),
   plaster: () => std({ ...scan('wall', 'painted_plaster_wall', 2), color: 0xcfc8b8 }),
   stone: () => std({ ...scan('wall', 'painted_plaster_wall', 2), color: 0x7d7264 }),
@@ -336,6 +340,9 @@ const KEYED = {
     const t = print.stainDecal({ kind: o.kind, seed: o.seed, size: 256 });
     return std({ map: t.map, alphaMap: t.alphaMap, color: o.tint, roughness: 0.8, transparent: true, opacity: o.opacity, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
   },
+  blood: (o) => std({
+    map: makeStainTexture({ type: 'blood', seed: o.seed, spray: o.spray }), color: 0xb4b0b0, roughness: 0.5, envMapIntensity: 0.12, transparent: true, opacity: 0.95, depthWrite: false,
+  }),
 };
 
 export class KitMaterials {

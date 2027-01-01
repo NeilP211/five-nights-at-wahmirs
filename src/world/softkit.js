@@ -204,19 +204,27 @@ export function bedCanopy({width=1.8,length=2.1,height=2.2,seed=1}={}) {
       height-(1-v)*(.2+.085*Math.abs(sin(u*PI*3))+.017*sin(18*u)),
       d/2+.087+.028*sin(u*12*tau)],w,.29),0,0,0,a));
     const torn=i===0;
-    const hem=Array.from({length:15},()=>torn ? rand()**3*.32 : .018*rand());
+    const n=30, folds=5;
+    const hem=Array.from({length:n+1},()=>torn ? rand()**3*.32 : .055*rand()**2);
     const panel=(u,v,j) => {
       const t=torn ? .58+.11*v : .12+.63*Math.abs(v-.4)**1.35*2.25;
       const reach=(u-.17)*t;
       const angle=.77+u*.78;
-      const bend=(.026+.069*t)*sin(u*3*tau+2*v);
+      const bend=(.026+.069*t)*sin(u*folds*tau+2*v);
       return [-width/2+reach*sin(angle)-.055+bend*cos(angle),
         height*v+(1-v)*(.012+hem[j])-(torn ? .71*u*u*v : 0),
         length/2+.056+.048*sin(u*PI)+bend*sin(angle)];
     };
-    const corner=grid('fabric',14,11,panel,.74,height);
+    const corner=grid('fabric',n,11,panel,.74,height);
+    // no lamp reaches into the folds: dark there even in flat light, which is all there is under the bed
+    const shade=[];
+    for (let j=0;j<=11;j++) for (let k=0;k<=n;k++) {
+      const deep=.62+.38*sin(k/n*folds*tau+2*j/11);
+      shade.push(deep,deep,deep);
+    }
+    corner.fabric.setAttribute('color',new THREE.Float32BufferAttribute(shade,3));
     const curtains=[corner];
-    if (!torn) curtains.push(grid('fabric',14,1,(u,v,j)=>{
+    if (!torn) curtains.push(grid('fabric',n,1,(u,v,j)=>{
       const p=panel(u,.386+v*.028,j);
       p[0]-=.008;
       p[2]+=.008;
@@ -255,35 +263,84 @@ export function cobweb({kind='corner',size=.86,seed=1}={}) {
   return mergeSlots(parts);
 }
 
-// Angular rubble has independent broken faces. Use a vertex tint for the thin
-// layers of dust, brick, fresh plaster and the dark cavity behind the lath.
+// Rubble: lumps with many small broken faces, and flat flakes of the skin coat
+// with a ragged outline, a pale face and the sandy undercoat showing at the edge.
+const GRAIN=6;                       // times finer than on a wall, so a lump shows the plaster's grain
+const SKIN=[0xb9ae98,0xa2967f,0xc6bca6], UNDERCOAT=0x6f6251, RIM=0x8f8d86, LATH=[0xbfae92,0x9a8a70,0xcfc0a2,0x857660];
+
 function chip(x,z,r,h,rand,color) {
-  const g=new THREE.IcosahedronGeometry(1,0);
-  const {position:p,uv}=g.attributes;
+  const g=new THREE.IcosahedronGeometry(1,1);
+  const {position:p,uv}=g.attributes, dent=new Map();
   const skew=rand()-.5;
   for (let i=0;i<p.count;i++) {
-    const a=p.getX(i), b=p.getY(i), c=p.getZ(i);
-    p.setXYZ(i,x+(a+skew*c)*r,(b+1)*h*.5,z+c*r*(.68+.25*b));
-    uv.setXY(i,a*r,c*r);
+    const a=p.getX(i), b=p.getY(i), c=p.getZ(i), key=[a,b,c].map(t=>t.toFixed(2)).join();
+    if (!dent.has(key)) dent.set(key,.68+.42*rand());
+    const k=dent.get(key);
+    p.setXYZ(i,x+(a+skew*c)*r*k,Math.max(0,b*k+.7)*h*.58,z+c*r*k*(.72+.2*b));
+    uv.setXY(i,GRAIN*a*r,GRAIN*(c+b)*r);
   }
   g.computeVertexNormals();
   return piece('plaster',g,color);
 }
 
+// flat on y=0, its pale face up
+function flake(r,thick,rand,color) {
+  const n=9, rim=Array.from({length:n},(_,i)=>{
+    const a=(i+.7*rand())*tau/n, k=r*(.55+.5*rand());
+    return [k*cos(a),k*sin(a)];
+  });
+  const p=[], uv=[], col=[], skin=new THREE.Color(color), under=new THREE.Color(UNDERCOAT);
+  const tri=(c,...v)=>v.forEach(([x,y,z])=>{
+    p.push(x,y,z); uv.push(GRAIN*x,GRAIN*(z+y)); col.push(c.r,c.g,c.b);
+  });
+  rim.forEach(([a,b],i)=>{
+    const [c,d]=rim[(i+1)%n], s=.9, e=1.03;   // the edge slopes out to the undercoat
+    tri(skin,[0,thick*1.06,0],[c*s,thick,d*s],[a*s,thick,b*s]);
+    tri(under,[a*s,thick,b*s],[c*s,thick,d*s],[c*e,0,d*e]);
+    tri(under,[a*s,thick,b*s],[c*e,0,d*e],[a*e,0,b*e]);
+    tri(under,[0,0,0],[a*e,0,b*e],[c*e,0,d*e]);
+  });
+  const g=new THREE.BufferGeometry();
+  g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
+  g.setIndex(p.slice(0,p.length/3).map((_,i)=>i));
+  g.computeVertexNormals();
+  return {plaster:g};
+}
+
+// a split lath lying on the floor: thin, pale and splintered at the ends
+function lath(len,rand) {
+  const s=box('paintWood',0,.005,0,len,.009,.026+rand()*.012,LATH[Math.floor(rand()*4)]);
+  const p=s.paintWood.attributes.position, cut=[rand()*.05,rand()*.05];
+  for (let i=0;i<p.count;i++) if (p.getZ(i)>0) {
+    const end=p.getX(i)>0 ? 1 : 0;
+    p.setX(i,p.getX(i)+(end ? -cut[1] : cut[0]));
+  }
+  s.paintWood.computeVertexNormals();
+  return s;
+}
+
 export function debrisPile({radius=.63,seed=1}={}) {
   const rand=random(seed), parts=[];
-  for (let i=0;i<38;i++) {
-    const a=rand()*tau, t=rand(), r=t*radius;
-    const dust=i<9;
-    const scale=(dust ? .29 : .033+rand()*.15)*(1-.58*t)*radius;
-    parts.push(chip(cos(a)*r,sin(a)*r,scale,dust ? .004+rand()*.003 : scale*.71,
-      rand,dust ? 0x928778 : i%2 ? 0xc8bca6 : 0xede2c9));
+  const skin=()=>SKIN[Math.floor(rand()*SKIN.length)];
+  const spot=reach=>{ const a=rand()*tau, t=rand()**.8; return [cos(a)*t*reach*radius,sin(a)*t*reach*radius,t]; };
+  for (let i=0;i<16;i++) {                       // the heap
+    const [x,z,t]=spot(.75), r=(.035+rand()*.1)*(1-.5*t)*radius;
+    parts.push(chip(x,z,r,r*.9,rand,i%3 ? skin() : 0x85765f));
   }
-  for (let i=0;i<10;i++) {
-    const brick=i<3, x=(rand()-.5)*radius, z=(rand()-.5)*radius;
-    parts.push(move(brick ? box('plaster',0,.035,0,.174,.065,.084,0x944a32)
-      : box('trimWood',0,.012,0,.18+rand()*.31,.017,.038),
-      x,.016*rand(),z,rand()*tau,brick ? rand()*.16 : rand()*.18));
+  for (let i=0;i<15;i++) {                       // the skin coat, in flakes, some propped on a lump
+    const [x,z,t]=spot(.82), r=(.06+rand()*.1)*(1-.3*t)*radius, lean=i%3===0 ? .2+rand()*.35 : .03*rand();
+    parts.push(move(flake(r,.006+rand()*.008,rand,skin()),x,r*1.05*sin(lean),z,rand()*tau,0,lean));
+  }
+  for (let i=0;i<7;i++) {
+    const [x,z]=spot(.55), len=(.22+rand()*.5)*radius, lean=i%2 ? .03+rand()*.1 : 0;
+    parts.push(move(lath(len,rand),x,len/2*sin(lean)+.002*i,z,rand()*tau,lean));
+  }
+  for (let i=0;i<70;i++) {                       // crumbs
+    const [x,z]=spot(.97), r=.003+rand()**3*.012;
+    const g=new THREE.TetrahedronGeometry(r).rotateY(rand()*tau).translate(x,r*.33,z);
+    parts.push(piece('plaster',g,i%2 ? skin() : 0x85765f));
   }
   return mergeSlots(parts);
 }
@@ -297,14 +354,14 @@ export function fallenPlaster({width=1.15,height=1.72,ceiling=false,seed=1}={}) 
     const x=(rand()-.5)*.16, y=i*.057;
     parts.push(box('plaster',x,y,.003,w,.057,.005,0x201a15));
     const gap=(.08+rand()*.47)*w;
-    const tint=[0x997958,0xbfa77f,0x816242,0xe5c593][Math.floor(rand()*4)];
+    const tint=new THREE.Color(LATH[Math.floor(rand()*4)]).multiplyScalar(.55);   // black with the dust of the loft
     const batten=(center,len,side)=>{
-      const board=box('trimWood',0,0,0,len,.036+rand()*.01,.017,tint);
-      const p=board.trimWood.attributes.position;
+      const board=box('paintWood',0,0,0,len,.036+rand()*.01,.017,tint);
+      const p=board.paintWood.attributes.position;
       for (let j=0;j<p.count;j++) {
         if (p.getX(j)*side<0) p.setX(j,p.getX(j)+side*(p.getY(j)>0 ? .021 : -.009));
       }
-      board.trimWood.computeVertexNormals();
+      board.paintWood.computeVertexNormals();
       const broken=side && i%3===1 && side===(i>0 ? 1 : -1);
       parts.push(move(board,center,y-(broken ? .04 : 0),broken ? .043 : .016,
         0,broken ? .26*side : .024*(rand()-.5)));
@@ -313,12 +370,9 @@ export function fallenPlaster({width=1.15,height=1.72,ceiling=false,seed=1}={}) 
       batten(x+s*(w+gap)/4,(w-gap)/2,s);
     } else batten(x,w,0);
     for (const s of sides) {
-      const edge=x+s*w/2, r=.042+rand()*.065;
-      parts.push(move(chip(0,0,r,.094,rand,0xeee0ca),edge,y-.041,.004));
-      parts.push(grid('plaster',3,2,(u,v)=>{
-        const dx=(u-.5)*r*2, dy=(v-.5)*.088;
-        return [edge+dx,y+dy+.027*(rand()-.5),.029+rand()*.021,dx,dy];
-      },1,1,0xd6c5a0));
+      // the torn rim of the plaster, its face to the room
+      const edge=x+s*(w/2+.014), r=.055+rand()*.06;
+      parts.push(move(flake(r,.01+rand()*.012,rand,RIM),edge,y,.004,0,0,PI/2));
     }
   }
   return mergeSlots([move(mergeSlots(parts),0,height,0,0,0,ceiling ? PI/2 : 0),
