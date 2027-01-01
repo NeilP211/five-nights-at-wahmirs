@@ -33,7 +33,8 @@ export default {
     { model: 'wine_bottles_01', pick: 'wine_bottles_01_champagne', on: 'table', at: [-0.38, 0.2], tilt: [90, 0], rot: 70, lift: 0.045 },
     { model: 'tea_set_01', on: 'table', at: [1.3, -0.02], rot: 82, scale: 0.85 },
     { model: 'street_rat', on: 'table', at: [-1.1, 0.33], rot: 250 },
-    { pickup: 'pistol', on: 'table', at: [-0.1, 0.54], rot: 200 },          // saves know a pickup by where it lies, to 10 cm: move one and it comes back
+    { pickup: 'pistol', on: 'table', at: [-0.1, 0.54], rot: 200, shadow: true },   // saves know a pickup by where it lies, to 10 cm: move one and it comes back. It throws its shadow on the page under it.
+    { kit: 'newspaper', on: 'table', at: [-0.09, 0.47], rot: 8, opts: { seed: 4 } },   // under it: dark steel on a plain pale page, not lost among the cloth's checks
 
     // ---- south wall: the fireplace, cold, and who hangs either side of it
     { id: 'fireplace', model: 'hero_fireplace', wall: 's', at: -8.0 },

@@ -29,6 +29,8 @@ import * as THREE from 'three';
 import * as soft from '../softkit.js';
 import { mergeSlots } from '../archkit.js';
 import { shotgunOnRack } from '../pickupkit.js';
+import { candle } from './wax.js';
+import { bookRow as standingBooks } from './books.js';
 
 const PI = Math.PI;
 
@@ -193,20 +195,16 @@ function mobile(item) {
 // ---------------------------------------------------------------- candleHuddle
 function candleHuddle(item) {
   const { count = 4, seed = 1 } = item.opts || {};
-  const rand = random(seed), wax = [0xb9a67c, 0xa8946c, 0xc4b48e], parts = [];
-  const spin = rand() * PI * 2;
+  const rand = random(seed), parts = [];
+  const spin = rand() * PI * 2, tint = [0xcdbd96, 0xbfae88, 0xd6c9a6][seed % 3];   // one box of candles, burned together
   for (let i = 0; i < count; i++) {
     const a = spin + i * PI * 2 / count + rand() * 0.5, d = count > 1 ? 0.055 + rand() * 0.035 : 0;
-    const x = Math.cos(a) * d, z = Math.sin(a) * d;
-    const r = 0.026 + rand() * 0.012, h = 0.05 + rand() * rand() * 0.2;
-    const c = wax[i % wax.length];
-    // the wax it stood in, the stub with its hollow top, a run down one side, the wick
-    parts.push(lathe([[r * 2.1, 0.002], [r * 1.9, 0.014], [r * 1.25, 0.022], [r, 0.04], [r * 0.96, h], [r * 0.78, h + 0.005], [r * 0.5, h - 0.012], [0, h - 0.016]], x, z, c, 12));
-    const b = rand() * PI * 2, dx = Math.cos(b) * r, dz = Math.sin(b) * r;
-    parts.push(rod(0.007, [x + dx * 1.3, 0.012, z + dz * 1.3], [x + dx * 0.95, h * (0.75 + rand() * 0.2), z + dz * 0.95], c, 5));
-    parts.push(rod(0.0022, [x, h - 0.016, z], [x + 0.004, h + 0.012, z + 0.002], 0x15110d, 4));
+    const r = 0.022 + rand() * 0.009, h = 0.035 + rand() * rand() * 0.2;
+    // each stub in the wax it stood in: side by side the pools run into one
+    const g = candle({ height: h, radius: r, seed: seed * 31 + i, pool: r * (1.6 + rand() * 0.7), tint });
+    parts.push(g.rotateY(rand() * PI * 2).translate(Math.cos(a) * d, 0, Math.sin(a) * d));
   }
-  return { slots: slot('ceramic', ...parts) };
+  return { slots: slot('wax', ...parts) };
 }
 
 // ---------------------------------------------------------------- decanter
@@ -220,24 +218,7 @@ function decanter() {
 }
 
 // ---------------------------------------------------------------- bookRow
-function bookRow(item) {
-  const { count = 8, seed = 4 } = item.opts || {};
-  const rand = random(seed);
-  const cloth = [0x4a2420, 0x283229, 0x30291f, 0x212934, 0x574a32, 0x352428];
-  const parts = [];
-  let x = 0;
-  const widths = Array.from({ length: count }, () => 0.028 + rand() * 0.03);
-  const total = widths.reduce((a, b) => a + b, 0);
-  x = -total / 2;
-  widths.forEach((w, i) => {
-    const h = 0.19 + rand() * 0.08, d = 0.13 + rand() * 0.04;
-    const lean = i === count - 1 ? 0.22 : 0;
-    const g = new THREE.BoxGeometry(w - 0.003, h, d).translate(0, h / 2, 0).rotateZ(-lean).translate(x + w / 2 + lean * 0.1, 0, 0);
-    parts.push(tinted(g, cloth[Math.floor(rand() * cloth.length)]));
-    x += w;
-  });
-  return { slots: slot('books', ...parts) };
-}
+const bookRow = (item) => ({ slots: { books: standingBooks(item.opts || {}) } });   // kits/books.js
 
 const shotgun = () => ({ slots: shotgunOnRack({ wall: false }).slots, use: { metal: 'lid' }, cast: true });      // lid: plain steel
 

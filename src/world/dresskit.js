@@ -22,6 +22,8 @@ import { loadTexture } from '../assets.js';
 import extraA from './kits/extra-a.js';
 import extraB from './kits/extra-b.js';
 import extraC from './kits/extra-c.js';
+import { candle as waxCandle, waxMaterial } from './kits/wax.js';
+import { bookPile, newspaper } from './kits/books.js';
 
 const PI = Math.PI;
 
@@ -192,7 +194,8 @@ export const KITS = {
   debris: softPiece(soft.debrisPile),
   fallenPlaster: softPiece(soft.fallenPlaster),
   papers: (item) => ({ slots: soft.paperScatter(item.opts || {}), use: { paper: item.letters ? 'letter' : 'news' } }),
-  books: softPiece(soft.bookPile),
+  books: (item) => ({ slots: { books: bookPile(item.opts || {}, !item.on) } }),   // kits/books.js
+  newspaper: (item) => ({ slots: { paper: newspaper(item.opts || {}) }, use: { paper: 'news' } }),
   gummyJar: (item) => ({ slots: soft.gummyJar(item.opts || {}), use: { glass: 'jar', metal: 'lid' } }),
   portrait: (item) => {
     const w = item.width || 0.7, h = item.height || w * 1.29;
@@ -204,7 +207,8 @@ export const KITS = {
     use: { canvas: 'portrait:' + JSON.stringify({ figure: item.figure || 'group5', seed: item.seed || 1, scratchedEyes: !!item.gouged, tilt: 0 }) },
   }),
   mirror: softPiece(soft.mirror, true),
-  candle: softPiece(soft.candleStub),
+  // a stub that burned down where it was stuck: opts { height, radius, seed, pool } (kits/wax.js)
+  candle: (item) => ({ slots: { wax: waxCandle({ height: 0.081, pool: 0.042, ...(item.opts || {}) }) } }),
   matchbox: softPiece(soft.matchbox),
   keyHook: softPiece(soft.keyOnHook),
 
@@ -273,12 +277,14 @@ const MAKERS = {
   copper: () => std({ color: 0xb5693e, roughness: 0.45, metalness: 0.7, envMapIntensity: 0.6 }),
   rust: () => std({ ...scan('metal', 'rusty_metal_02', 0.8), color: 0x9a5a3a, roughness: 0.95 }),
   ceramic: () => std({ color: 0xcfc9b6, roughness: 0.34 }),
+  wax: () => waxMaterial(),
   enamel: () => std({ color: 0xd6d1c0, roughness: 0.3, metalness: 0.04 }),
   water: () => std({ color: 0x14241d, roughness: 0.08, metalness: 0.3, envMapIntensity: 1 }),
   glass: () => std({ color: 0x1a2227, roughness: 0.25, metalness: 0.2, side: THREE.DoubleSide }),
   // old silvered glass in an unlit room: it shows the lamps and the flashlight, and next to nothing of the
-  // night sky map, which has no walls in it and would make the pane the brightest thing in the house
-  mirror: () => std({ color: 0x8f958f, roughness: 0.16, metalness: 1, envMapIntensity: 0.025 }),
+  // night sky map, which has no walls in it and would make the pane the brightest thing in the house (at
+  // 0.025 it was still a teal screen in the dark). A little of it is dust, which takes the light as dust does.
+  mirror: () => std({ color: 0x8c8c8a, roughness: 0.16, metalness: 0.88, envMapIntensity: 0.008 }),
   books: () => std({ roughness: 0.85 }),
   paper: () => std({ color: 0x9a927c, roughness: 0.95, side: THREE.DoubleSide }),
   prop: () => std({ roughness: 0.55, metalness: 0.25 }),

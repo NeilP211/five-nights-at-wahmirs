@@ -262,8 +262,8 @@ function fetchModel(name) {
 // one-off fixes to a model's shared materials
 function tweak(name, template) {
   if (name === 'brass_candleholders') {
-    template.traverse((o) => {            // the candles in this house are not lit
-      if (o.isMesh && /flame/i.test(o.material.name)) { o.material.emissiveIntensity = 0; o.material.color.set(0x1a1410); }
+    template.traverse((o) => {            // the candles in this house are not lit: unlit, the model's flames are black slabs
+      if (o.isMesh && /flame/i.test(o.material.name)) o.visible = false;
     });
   }
   if (name === 'dining_table') {
@@ -280,7 +280,7 @@ function tweak(name, template) {
   if (name === 'service_pistol') {
     // Blued steel gone dull: as modelled (bare bright metal) it has the tone of the cloth it lies on.
     template.traverse((o) => {
-      if (o.isMesh) { o.material.color.set(0x16171a); o.material.metalness = 0.2; o.material.envMapIntensity = 0.15; }
+      if (o.isMesh) { o.material.color.set(0x16171a); o.material.metalness = 0.2; o.material.envMapIntensity = 0.15; o.material.roughnessMap = null; o.material.roughness = 0.9; }   // and no polish left on it: lying on its side under the chandelier, its flat was one long highlight
     });
   }
 }

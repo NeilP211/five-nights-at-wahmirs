@@ -263,6 +263,7 @@ export class Director {
     if (Math.hypot(e.pos.x - spot.enter.x, e.pos.z - spot.enter.z) > AT_DOORS) { e._patrol = e._patrol || s.at; return; }
     if (!s.t) this.enemies.audio.doorAt(spot.pos.x, spot.pos.z, 'creak');
     s.t += dt;
+    spot.listened = s.t;                                // seen from inside: the doors stir, a shadow crosses (hide.js)
     e._restT = 1;                                       // it stays,
     e.faceToward(spot.pos.x, spot.pos.z, dt, 4);        // and faces the doors
     if (s.t < SNIFF) return;

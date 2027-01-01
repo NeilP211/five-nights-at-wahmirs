@@ -11,14 +11,28 @@ function randomSource(seed) {
   return () => ((n = (Math.imul(n,1664525) + 1013904223) >>> 0) / 4294967296);
 }
 
+// Dressed stone is not one grey: every block came out of the quarry a little
+// lighter or darker, warmer or colder than its neighbour. The tone of the block
+// at a place, as [r, g, b] about 1, to multiply the stone's own colour by.
+const hash = (x,y,z,k) => { const s = Math.sin(x*12.9898+y*78.233+z*37.719+k*5.17)*43758.5453; return s-Math.floor(s); };
+function toneAt(x,y,z,lift=1) {
+  const light = lift*(.74+.34*hash(x,y,z,0)), warm = .05*(hash(x,y,z,1)-.5);
+  return [light*(1+warm),light,light*(1-1.6*warm)];
+}
+const JOINT = .3;             // how much of that is left at the bottom of a joint
+const dim = (tone,k) => tone.map(v => v*k);
+
 // Independent face vertices keep the masonry edges sharp. Explicit UVs unwrap
 // continuous surfaces such as vaults, barrel staves and sloping brick walls.
+// A face or a box may carry a tone ([r, g, b], or one per corner for a face):
+// then its slot gets a colour per vertex, white where none was given, and a
+// face with no UVs of its own starts its grain somewhere else than the last.
 class Masonry {
   buffers = new Map();
   parts = [];
 
-  face(slot, a,b,c,d, uv) {
-    if (!this.buffers.has(slot)) this.buffers.set(slot,{ p:[], uv:[], index:[] });
+  face(slot, a,b,c,d, uv, tone) {
+    if (!this.buffers.has(slot)) this.buffers.set(slot,{ p:[], uv:[], index:[], rgb:[], toned:false });
     const buf = this.buffers.get(slot), i = buf.p.length/3;
     buf.p.push(...a,...b,...c);
     buf.index.push(i,i+1,i+2);
@@ -29,12 +43,15 @@ class Masonry {
     if (uv) buf.uv.push(...uv);
     else {
       const u = distance(a,b), v = distance(a,d || c);
-      buf.uv.push(0,0,u,0,u,v);
-      if (d) buf.uv.push(0,v);
+      const s = tone ? 3*hash(...a,2) : 0, t = tone ? 3*hash(...a,3) : 0;
+      buf.uv.push(s,t,s+u,t,s+u,t+v);
+      if (d) buf.uv.push(s,t+v);
     }
+    if (tone) buf.toned = true;
+    for (let k=0; k<(d ? 4 : 3); k++) buf.rgb.push(...(tone ? (Array.isArray(tone[0]) ? tone[k] : tone) : [1,1,1]));
   }
 
-  box(slot,x,y,z,w,h,depth,roll=0) {
+  box(slot,x,y,z,w,h,depth,roll=0,tone) {
     const g = new THREE.BoxGeometry(w,h,depth);
     const {uv,normal} = g.attributes;
     for (let i=0; i<uv.count; i++) {
@@ -43,7 +60,17 @@ class Masonry {
       if (slot === wood && v > u) uv.setXY(i,b+y,a+x);
       else uv.setXY(i,a+(normal.getX(i) ? z : x)-u/2,b+(normal.getY(i) ? z : y)-v/2);
     }
+    if (tone) {
+      const rgb = new Float32Array(uv.count*3);
+      for (let i=0; i<uv.count; i++) rgb.set(tone,i*3);
+      g.setAttribute('color',new THREE.BufferAttribute(rgb,3));
+    }
     this.parts.push({[slot]:g.rotateZ(roll).translate(x,y,z)});
+  }
+
+  // a block of dressed stone: a box in the tone of its place
+  block(slot,x,y,z,w,h,depth,lift) {
+    this.box(slot,x,y,z,w,h,depth,0,toneAt(x,y,z,lift));
   }
 
   // Revolve [radius, axial distance] about +Z, or +Y for jars and pins.
@@ -80,6 +107,7 @@ class Masonry {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position',new THREE.Float32BufferAttribute(buf.p,3));
       g.setAttribute('uv',new THREE.Float32BufferAttribute(buf.uv,2));
+      if (buf.toned) g.setAttribute('color',new THREE.Float32BufferAttribute(buf.rgb,3));
       g.setIndex(buf.index);
       g.computeVertexNormals();
       slots[slot] = g;
@@ -102,13 +130,21 @@ const crown = (t,spring,lift) => spring+lift*(1-t*t);
 // A continuous intrados and individually proud voussoirs. The optional
 // spandrels close the rectangular rough opening above the curved head.
 function arch(m, half, spring, lift, band, depth, count, top=0, slot='stone',frontOnly=false) {
-  const edge = depth/2;
+  const edge = depth/2, gap = .009;       // half a joint, as a share of the half span
   for (let i=0; i<count; i++) {
     const l = 2*i/count-1, r = 2*(i+1)/count-1;
     const key = i === (count-1)/2;
     const point = (t,k,z) => [t*(half+band*k),crown(t,spring,lift)+band*k*(1-.38*t*t),z];
     const a = point(l,0,-edge), b = point(r,0,-edge), c = point(r,0,edge), d = point(l,0,edge);
-    m.face(slot,a,b,c,d);
+    // each voussoir its own stone (a brick arch stays as it is), the keystone the palest
+    const stone = slot !== 'brick', tone = stone || key ? toneAt(...point((l+r)/2,.5,0),key ? 1.12 : 1) : undefined;
+    const deep = tone && dim(tone,JOINT);
+    if (stone) {     // the underside too: a dark line where two stones meet
+      const P = (t,z) => point(t,0,z);
+      m.face(slot,a,P(l+gap,-edge),P(l+gap,edge),d,undefined,[deep,tone,tone,deep]);
+      m.face(slot,P(l+gap,-edge),P(r-gap,-edge),P(r-gap,edge),P(l+gap,edge),undefined,tone);
+      m.face(slot,P(r-gap,-edge),b,c,P(r-gap,edge),undefined,[tone,deep,deep,tone]);
+    } else m.face(slot,a,b,c,d);
     if (top) {
       for (const s of sides) {
         const from = point(l,0,s*(edge-.024)), to = point(r,0,s*(edge-.024));
@@ -121,15 +157,16 @@ function arch(m, half, spring, lift, band, depth, count, top=0, slot='stone',fro
       const z = s*(edge+(key ? .038 : .009+.004*Math.cos(i*5)));
       const h = key ? 1.17 : 1;
       const rim = [point(l,0,s*edge),point(r,0,s*edge),point(r,1,s*edge),point(l,1,s*edge)];
-      const face = [point(l+.006,.035,z),point(r-.006,.035,z),point(r-.006,h,z),point(l+.006,h,z)];
+      const face = [point(l+gap,.035,z),point(r-gap,.035,z),point(r-gap,h,z),point(l+gap,h,z)];
       if (s<0) { rim.reverse(); face.reverse(); }
-      m.face(key ? 'stone' : slot,...face);
+      m.face(key ? 'stone' : slot,...face,undefined,tone);
       for (let j=0; j<4; j++) {
         const k = (j+1)%4;
-        m.face(slot,rim[j],rim[k],face[k],face[j]);
+        // the chamfer falls away into the joint, and the joint is dark
+        m.face(slot,rim[j],rim[k],face[k],face[j],undefined,stone ? [deep,deep,tone,tone] : undefined);
       }
     }
-    if (!top) m.face(slot,point(l,1,edge),point(r,1,edge),point(r,1,-edge),point(l,1,-edge));
+    if (!top) m.face(slot,point(l,1,edge),point(r,1,edge),point(r,1,-edge),point(l,1,-edge),undefined,stone ? tone : undefined);
   }
 }
 
@@ -138,10 +175,10 @@ function jambs(m,half,spring,band,depth,rows) {
     const x = s*(half+band/2), h = spring/rows;
     m.box('mortarMoss',x,spring/2,0,band-.012,spring,depth-.018);
     for (let i=0; i<rows; i++) {
-      m.box(i ? 'stone' : 'wetStone',x,h*(i+.5),0,band,h-.006,depth+.01*(i%2));
+      m.block(i ? 'stone' : 'wetStone',x,h*(i+.5),0,band,h-.013,depth+.01*(i%2));
     }
-    m.box('stone',x,spring-.048,0,band+.048,.088,depth+.065);
-    m.box('stone',x,spring+.004,0,band+.09,.025,depth+.093);
+    m.block('stone',x,spring-.048,0,band+.048,.088,depth+.065,1.08);
+    m.block('stone',x,spring+.004,0,band+.09,.025,depth+.093,1.08);
   }
 }
 
@@ -151,7 +188,7 @@ export function gateArch({width=3,height=2.45,wallThickness=.3}={}) {
   jambs(m,width/2,height-lift,.24,wallThickness+.075,7);
   arch(m,width/2,height-lift,lift,.22,wallThickness+.05,17,height+.04,'brick');
   for (const s of sides) {
-    m.box('wetStone',s*(width/2+.12),.11,0,.296,.22,wallThickness+.124);
+    m.block('wetStone',s*(width/2+.12),.11,0,.296,.22,wallThickness+.124);
     for (const y of [.41,height-lift-.32]) {
       m.box('iron',s*(width/2-.018),y,0,.048,.16,.118);
       m.turn('metal',s*(width/2-.055),y,0,[[0,-.068],[.025,-.068],[.025,.068],[0,.068]],8,true);
@@ -184,7 +221,7 @@ export function stairwell({width=1.4,rise=.18,run=.27,steps=16,wall='brick'}={})
   const slope = Math.atan(pitch), span = Math.hypot(length,drop);
   const inclined = new Masonry();
   inclined.box(wall,0,ceiling*Math.cos(slope)+.08,-ceiling*Math.sin(slope),width+.02,.16,span);
-  inclined.box('stone',0,-rise*Math.cos(slope)-.105,rise*Math.sin(slope),width,.21,span);
+  inclined.block('stone',0,-rise*Math.cos(slope)-.105,rise*Math.sin(slope),width,.21,span);
   const rail = half-.12;
   // Offset the rail along the incline so its end posts stay on the wall.
   const shift = -.88*Math.sin(slope);
@@ -203,7 +240,7 @@ export function stairwell({width=1.4,rise=.18,run=.27,steps=16,wall='brick'}={})
     const rib = new Masonry();
     arch(rib,half-.015,2.035,.185,.18,.17,9);
     for (const s of sides) {
-      rib.box('stone',s*(half-.038),2.071,0,.12,.1,.26);
+      rib.block('stone',s*(half-.038),2.071,0,.12,.1,.26);
     }
     const shear = new THREE.Matrix4().set(1,0,0,0, 0,1,-pitch,-drop*f, 0,0,1,length*f, 0,0,0,1);
     parts.push(place(rib.finish(),shear));
@@ -221,10 +258,11 @@ function flags(m,width,depth,rand) {
   function rectangle(x,z,a,b,y) {
     return [[x-a,y,z+b],[x+a,y,z+b],[x+a,y,z-b],[x-a,y,z-b]];
   }
-  function border(slot,outer,inner) {
+  function border(slot,outer,inner,tone) {
+    const deep = tone && dim(tone,JOINT);
     for (let k=0; k<4; k++) {
       const j = (k+1)%4;
-      m.face(slot,outer[k],outer[j],inner[j],inner[k]);
+      m.face(slot,outer[k],outer[j],inner[j],inner[k],undefined,tone && [deep,deep,tone,tone]);
     }
   }
   m.box('mortarMoss',0,-.085,depth/2,width,.1,depth);
@@ -235,16 +273,16 @@ function flags(m,width,depth,rand) {
       const right = Math.min(width/2,(i-2.5-offset)*w);
       const x = (left+right)/2, a = (right-left)/2, y = -rand()*.004;
       const slot = Math.hypot(x,z-drain)<1.25 || rand()<.25 ? 'wetStone' : 'stone';
-      const face = rectangle(x,z,a-.011,d/2-.011,y);
-      border(slot,rectangle(x,z,a,d/2,-.037),face);
+      const face = rectangle(x,z,a-.011,d/2-.011,y), tone = toneAt(x,0,z);     // no two flags alike
+      border(slot,rectangle(x,z,a,d/2,-.037),face,tone);
       if (j===5 && i===3) {
-        border(slot,face,rectangle(0,drain,.2,.2,y));
+        border(slot,face,rectangle(0,drain,.2,.2,y),tone);
         border('iron',rectangle(0,drain,.201,.201,.001),rectangle(0,drain,.162,.162,.001));
         border('iron',rectangle(0,drain,.162,.162,.001),rectangle(0,drain,.162,.162,-.031));
         m.face('emissive',...rectangle(0,drain,.163,.163,-.03));
         for (let k=-4; k<=4; k++) m.box('iron',k*.035,-.008,drain,.017,.021,.329);
       } else {
-        m.face(slot,...face,face.flatMap(([X,,Z]) => [X,-Z]));
+        m.face(slot,...face,face.flatMap(([X,,Z]) => [X,-Z]),tone);
       }
     }
   }
@@ -271,9 +309,9 @@ function recess(width,sill,spring,lift,top,blocked) {
   const m = new Masonry(), half = width/2, inset = blocked ? .075 : .24;
   m.box(blocked ? 'brick' : 'wetStone',0,(sill+top)/2,-inset-.04,width,top-sill,.08);
   m.box('brick',0,sill/2,-.12,width,sill,.24);
-  m.box('stone',0,sill,.025,width+.22,.074,.17);
+  m.block('stone',0,sill,.025,width+.22,.074,.17);
   for (const s of sides) {
-    m.box('stone',s*(half+.049),(sill+spring)/2,-.082,.104,spring-sill,.28);
+    m.block('stone',s*(half+.049),(sill+spring)/2,-.082,.104,spring-sill,.28);
   }
   arch(m,half,spring,lift,.108,.114,7,top,'stone',true);
   return m.finish();
@@ -294,17 +332,17 @@ export function cellarLanding({width=4.2,depth=5,height=2.3,entryWidth=1.4,doorW
     u = U;
   }
   // Close the curved vault against the flat underside of the stair ceiling.
-  m.box('stone',0,height+.082,.01,entryWidth+.09,.34,.16);
+  m.block('stone',0,height+.082,.01,entryWidth+.09,.34,.16);
   const rib = new Masonry();
   arch(rib,half-.138,spring-.09,.52,.155,.205,13);
   parts.push(place(rib.finish(),move(0,0,depth/2)));
   for (const s of sides) {
     const x = s*half, side = new Masonry();
     const pier = x-s*.097;
-    m.box('stone',pier,spring/2,depth/2,.216,spring,.296);
-    m.box('wetStone',pier,.129,depth/2,.285,.258,.369);
-    m.box('stone',pier,spring-.12,depth/2,.274,.1,.348);
-    m.box('stone',pier,spring-.058,depth/2,.32,.049,.41);
+    m.block('stone',pier,spring/2,depth/2,.216,spring,.296);
+    m.block('wetStone',pier,.129,depth/2,.285,.258,.369);
+    m.block('stone',pier,spring-.12,depth/2,.274,.1,.348,1.08);
+    m.block('stone',pier,spring-.058,depth/2,.32,.049,.41,1.08);
     block(pier-.138,pier+.138,depth/2-.182,depth/2+.182);
     block(x-.12+s*.12,x+.12+s*.12,0,depth);
     let start = 0;

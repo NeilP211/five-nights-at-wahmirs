@@ -14,7 +14,8 @@ import * as THREE from 'three';
 import * as cellar from './cellarkit.js';
 import { place, mergeSlots } from './archkit.js';
 import { STAIR, floorY, descentZone, stairColliders } from './layout.js';
-import { addPart, at, tint } from './shell.js';
+import { addPart, at, tint, whiten } from './shell.js';
+import { makeScanMaterial } from '../materials.js';
 
 const RED = 0xff2a12;
 const GLOW = 14;              // candela of the red light at the foot of the stairs
@@ -22,11 +23,16 @@ const GLOW_DOOR = 9;          // and of the one before the last door, lit only f
 const LANDING = { width: 4.2, depth: 5, height: 2.3 };
 const DOOR_AJAR = -0.405;     // radians the last door stands open
 const _m = new THREE.Matrix4();
-const STONE_GRAIN = 3.2;      // how many times finer the stone's scan runs on the kit's blocks than on the shell
+const STONE_GRAIN = 3.2;      // how many times finer the shell's stone scan runs on the kit's mortar than on the shell
+// The dressed stone of the arches, the piers, the treads and the flags: a scan the
+// house already holds (the pitted plaster of its ceilings) at the size of a block
+// and in a stone's colour. It is weathered where the shell's stone is a smooth slab.
+const BLOCK = 'block';
+const STONE = { scan: ['wall', 'white_rough_plaster'], tile: 1.15, color: 0x777067, normalScale: 1.25, envMapIntensity: 0.12 };
 
 // the kit's slots as surfaces of the shell (finishes.js), some of them darkened
 const SURFACE = {
-  brick: ['brick'], stone: ['stone'], wetStone: ['stone', 0x8d8f8a], mortarMoss: ['stone', 0x3d4234],
+  brick: ['brick'], stone: [BLOCK], wetStone: [BLOCK, 0x8d8f8a], mortarMoss: ['stone', 0x3d4234],
   iron: ['iron'], metal: ['metal'], trimWood: ['trimWood'],
 };
 
@@ -87,8 +93,15 @@ export function buildStairwell(world) {
   const sill = new THREE.BoxGeometry(2, 0.1, 1).applyMatrix4(foot(0, -0.056, LANDING.depth + 0.5));
   shell.push(['wetStone', sill]);
 
+  const blocks = [];
   for (const [slot, g, dark] of shell) {
     const [surface, shade = dark] = SURFACE[slot];
+    if (surface === BLOCK) {            // the kit gave every block its own tone: keep it, under the shade of its slot
+      const c = whiten(g).attributes.color, k = new THREE.Color(shade != null ? shade : 0xffffff);
+      for (let i = 0; i < c.count; i++) c.setXYZ(i, c.getX(i) * k.r, c.getY(i) * k.g, c.getZ(i) * k.b);
+      blocks.push({ g });
+      continue;
+    }
     if (g.attributes.color) g.deleteAttribute('color');
     if (surface === 'stone') {          // the grain at the size of a block, not of a floor: else a dressed stone is one flat grey
       const uv = g.attributes.uv;
@@ -100,6 +113,15 @@ export function buildStairwell(world) {
   // what glows and what shines: the grille in the door, the drain, the lit wall
   // behind the door, the standing water. Each is one mesh of its own.
   const mark = (mesh) => { mesh.userData.shell = true; world.group.add(mesh); return mesh; };
+  // The stone, one mesh: the same kind of material as every surface of the shell
+  // (a colour, a normal and a roughness map and a colour per vertex), so it draws
+  // with the shell's own shader.
+  const stone = makeScanMaterial(...STONE.scan, STONE);
+  stone.vertexColors = true;
+  stone.name = 'cellarStone';
+  const masonry = mark(new THREE.Mesh(mergeSlots(blocks).g, stone));
+  masonry.name = 'cellar:stone';
+  masonry.receiveShadow = true;
   const merged = (list, keepColour) => mergeSlots(list.map((g) => { if (!keepColour) g.deleteAttribute('color'); return { g }; })).g;
   mark(new THREE.Mesh(merged(own.emissive), new THREE.MeshBasicMaterial({ color: new THREE.Color(3.4, 0.05, 0.012) }))).name = 'cellar:glow';
   const water = mark(new THREE.Mesh(merged(own.water), new THREE.MeshStandardMaterial({

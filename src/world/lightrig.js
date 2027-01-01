@@ -2,6 +2,7 @@
 // renderer.shadowMap. Light counts and the number of spot maps stay fixed.
 import * as THREE from 'three';
 import { place, mergeSlots } from './archkit.js';
+import { candle } from './kits/wax.js';
 
 const { clamp, smoothstep } = THREE.MathUtils;
 const tau = Math.PI * 2;
@@ -307,7 +308,9 @@ function fitting() {
 }
 
 function taper(m,x,y,z,h,n=7) {
-  m.turn('wax',[[.018,0],[.017,h-.006],[.012,h],[0,h-.004]],n,x,y,z);
+  // The same wax as the stubs about the house (kits/wax.js): a hollow top, a wick up into the flame, a run
+  // or two. It is one of the glowing parts, since the wax under a flame glows and stops when the flame does.
+  m.add('taper',candle({ height:h, radius:.0175, seed:Math.round(1e3*(x+y+z+h)), lit:true, tint:0xc9bb98 }),x,y,z,true);
   m.turn('flame',[[0,0],[.013,.013],[.01,.031],[0,.066]],n,x,y+h,z,true);
 }
 
@@ -324,7 +327,7 @@ export function chandelierFixture({ arms=6, radius=.45, drop=.9 } = {}) {
   }
   m.turn('metal',[[0,-.333],[.032,-.297],[.022,-.27],[.083,-.242],[.09,-.212],
     [.055,-.194],[.023,-.117],[.049,.003],[.083,.082],[.082,.115],[.031,.143],
-    [.019,.245],[.039,.27],[0,.303]],12,0,y);
+    [.019,.245],[.039,.27],[0,.303]],24,0,y);     // round enough to be turned brass from right underneath
   // A bent branch and a shorter returning scroll support each drip pan.
   const branch = fitting();
   branch.add('metal',arm([[0,-.216,0],[r*.31,-.177,0],[r*.56,-.224,0],
@@ -332,7 +335,7 @@ export function chandelierFixture({ arms=6, radius=.45, drop=.9 } = {}) {
   branch.add('metal',arm([[r*.83,-.29,0],[r*.69,-.163,0],[r*.56,-.145,0],
     [r*.59,-.093,0],[r*.65,-.125,0]],.008,12,6));
   branch.turn('metal',[[.014,-.198],[.036,-.175],[.069,-.163],[.072,-.15],
-    [.024,-.156],[.024,-.115]],7,r);
+    [.024,-.156],[.024,-.115]],14,r);
   taper(branch,r,-.124,0,.097);
   const part = branch.finish([0,0,0]);
   const slots = [], glow = [];
