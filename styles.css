@@ -19,8 +19,9 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 html {
-  /* everything is sized in rem, so the HUD and the cards grow with the window */
-  font-size: clamp(13px, 0.52vw + 0.55vh + 5.2px, 22px);
+  /* everything is sized in rem, so the HUD and the cards grow with the window,
+     but in a wide, short one only as far as its height has room for */
+  font-size: clamp(13px, min(0.52vw + 0.55vh + 5.2px, 2.6vh), 22px);
 }
 html, body {
   width: 100%; height: 100%; overflow: hidden;
@@ -349,6 +350,13 @@ body[data-mode="paused"] #noteOverlay, body[data-mode="paused"] #card { visibili
   #subtitle { left: 19.5rem; right: 1.4rem; transform: none; width: fit-content; max-width: none; margin: 0 auto; }
 }
 @media (max-width: 899px) { #toasts { top: 5.8rem; } }
+
+/* the shortest windows: every control of the title and of the pause menu on screen */
+@media (max-height: 499px) {
+  #startScreen h1 { font-size: 14vh; }
+  .pause-cols { margin-top: 1.2rem; padding-top: 1.2rem; }
+  .pause-foot { margin-top: 1.2rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   #lockGate .gate-text, #phonePip.show, #objective.flash, .toast, #card > * { animation: none !important; }
