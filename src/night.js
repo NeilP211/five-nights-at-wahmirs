@@ -315,7 +315,7 @@ export class NightManager {
     this._slam((d) => d.id === 'study');
     this.audio.duckAmbient(0, 0.8, 4);
     this.audio.stinger('drone');
-    this.hud.message('The house exhales. Something heavy shifts in the dark behind you.', 6);
+    this.hud.message('The house exhales. Something heavy shifts in the dark behind you.', 6, { urgent: true });
   }
 
   // once a night, on the hour: the breaker trips, or the doors slam
