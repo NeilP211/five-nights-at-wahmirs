@@ -400,3 +400,24 @@ scenario('review3-blood-waits-with-the-body', (t) => {
     t.expect(widths(pools)[0], `${what}: the pool is whole 5 s after`).toBe(2);
   }
 });
+
+// On the flight the pool lies on four treads: all of it spreads, and most of it is under the body.
+scenario('review3-stair-blood-spreads-on-every-tread', async (t) => {
+  const { w, pools } = await fallen(t, 1017, 'jeyan', 10.2, 3.5);
+  t.step(DT);
+  const first = widths(pools), depth = pools.map((m) => +m.scale.x.toFixed(2));
+  t.step(1.5);
+  const mid = widths(pools);
+  t.step(4);
+  const last = widths(pools);
+  t.info('meters wide on each tread at first, after 1.5 s and in the end', [first, mid, last]);
+  t.expect(pools.length, 'treads with blood on them').toBe(4);
+  pools.forEach((m, i) => {
+    t.expect(first[i], `tread ${i}: hardly begun on the first frame (m)`).toBeLessThan(last[i] * 0.4);
+    t.expect(depth[i], `tread ${i}: nor along the tread (m)`).toBeLessThan(0.1);
+    t.expect(mid[i] > first[i] && mid[i] < last[i], `tread ${i}: on its way after 1.5 s`).toBe(true);
+    t.expect(m.position.y - w.floorY(m.position.x, m.position.z), `tread ${i}: meters above it`).toBeLessThan(0.05);
+  });
+  t.expect(Math.max(...first), 'the widest at first is the one under the body (m)').toBe(first[1]);
+  t.expect(Math.max(...last), 'and in the end (m)').toBe(last[1]);
+});

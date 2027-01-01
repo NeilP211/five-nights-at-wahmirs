@@ -99,10 +99,10 @@ export class World {
   // ---------------------------------------------------------------- gore
   bloodSpatter(x, z, size) { gore.bloodSpatter(this, x, z, size); }
   _floorDecal(type, x, z, size, seed) {
-    const m = gore.bloodPool(this, x, z, size, seed);
-    this._spreading.set(m, { t: 0, x: m.scale.x, z: m.scale.z });
-    this._spread(m, 0);
-    return m;
+    for (const m of gore.bloodPool(this, x, z, size, seed)) {
+      this._spreading.set(m, { t: 0, x: m.scale.x, z: m.scale.z });
+      this._spread(m, 0);
+    }
   }
   // a pool runs out of a body: from a hand's breadth to all of it, as the body falls and lies
   _spread(m, dt) {
