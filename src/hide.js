@@ -182,6 +182,7 @@ const shut = new THREE.Color(1, 1, 1), insides = new Map();
 function insideMaterial(slot) {
   if (!insides.has(slot)) {
     const m = surfaceMaterial(slot).clone();
+    if (/Wood/.test(slot)) { m.envMapIntensity = 1.6; m.color.multiply(new THREE.Color(1.5, 0.95, 0.65)); }   // the little light in there is the blue of the night sky map: brown boards, not teal ones
     Object.assign(m, { blending: THREE.CustomBlending, blendSrc: THREE.ConstantColorFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.ZeroFactor, blendColor: shut });
     insides.set(slot, m);
   }
