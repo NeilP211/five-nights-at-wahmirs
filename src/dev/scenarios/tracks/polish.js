@@ -347,3 +347,144 @@ scenario('polish-listener-is-seen', async (t) => {
     t.step(1);
   }
 });
+
+// ---- visual3: what the look of the shipped house still gets wrong, where it can be measured.
+//   visual3-doors-stay-mahogany-from-afar    red wood is not pink across a room
+//   visual3-picture-is-not-a-white-sheet     the foyer landscape under the flashlight
+//   visual3-cellar-floor-has-no-ember        no glowing blob on the wet patch
+//   visual3-blood-pool-spreads               a pool grows, it does not pop in
+//   visual3-beam-from-the-hand-that-holds-it the beam and the flashlight are on one side
+//   visual3-pause-menu-keeps-its-shape       "click again" moves nothing
+
+// The mean colour, and the spread of lightness over the mean, of a flat patch of the house in
+// the picture at the size a player sees. a and b: two opposite corners of the patch. The view is
+// narrowed to `tall` meters about its middle first, so a patch is as large from afar as from near.
+function patch(t, g, a, b, tall) {
+  const T = g.THREE, cam = g.camera, fov = cam.fov, mid = new T.Vector3((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
+  const d = mid.clone().sub(cam.position), flat = Math.hypot(d.x, d.z);
+  cam.rotation.set(Math.atan2(d.y, flat), Math.atan2(-d.x, -d.z), 0, 'YXZ');
+  cam.fov = 2 * Math.atan(tall / 2 / flat) * 180 / Math.PI;
+  cam.updateProjectionMatrix();
+  t.step(1 / 60);
+  const was = g.renderer.getSize(new T.Vector2()), c = document.createElement('canvas');
+  c.width = 1280; c.height = 720;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  try {
+    g.renderer.setSize(1280, 720, false); g.postfx.setSize(1280, 720);
+    g.postfx.update(0, { ca: 0, vignette: 0, grain: 0, damage: 0 });
+    g.postfx.render(0, {});
+    ctx.drawImage(g.renderer.domElement, 0, 0, 1280, 720);
+  } finally { g.renderer.setSize(was.x, was.y, false); g.postfx.setSize(was.x, was.y); }
+  cam.updateMatrixWorld(true);
+  const px = [a, b].map((v) => { const p = new T.Vector3(...v).project(cam); return [(p.x + 1) * 640, (1 - p.y) * 360]; });
+  const x0 = Math.round(Math.min(px[0][0], px[1][0])), y0 = Math.round(Math.min(px[0][1], px[1][1]));
+  const data = ctx.getImageData(x0, y0, Math.round(Math.abs(px[0][0] - px[1][0])), Math.round(Math.abs(px[0][1] - px[1][1]))).data;
+  cam.fov = fov; cam.updateProjectionMatrix();
+  const rgb = [0, 0, 0], n = data.length / 4; let sum = 0, sq = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    for (let k = 0; k < 3; k++) rgb[k] += data[i + k] / n;
+    const l = luma(data[i], data[i + 1], data[i + 2]); sum += l; sq += l * l;
+  }
+  const mean = sum / n;
+  return { points: n, rgb: rgb.map(Math.round), mean: +mean.toFixed(1), contrast: +(Math.sqrt(sq / n - mean * mean) / mean).toFixed(3), saturation: +((Math.max(...rgb) - Math.min(...rgb)) / Math.max(...rgb)).toFixed(3) };
+}
+
+// The doors are red mahogany. By flashlight from across the room they stay so: they do not
+// turn the pale pink of bare pine.
+scenario('visual3-doors-stay-mahogany-from-afar', async (t) => {
+  const g = await dressedHouse(t, 60);
+  g.state.flashlightOn = true; g.state.battery = 100;
+  const look = (d) => { t.place(0, 7.97 - d, Math.PI); t.step(0.6); return patch(t, g, [-0.95, 1.55, 7.97], [-0.15, 2.1, 7.97], 1.8); };
+  const near = look(1.7), far = look(7);
+  t.info('the front door from 1.7 m', near); t.info('the front door from 7 m', far);
+  t.expect(near.saturation, 'from 1.7 m the wood has a colour (saturation)').toBeGreaterThan(0.35);
+  t.expect(far.saturation, 'from 7 m it has the same one (saturation)').toBeGreaterThan(0.45);
+});
+
+// The landscape on the foyer's west wall keeps its lights and darks with the flashlight on it.
+scenario('visual3-picture-is-not-a-white-sheet', async (t) => {
+  const g = await dressedHouse(t, 61);
+  g.state.flashlightOn = true; g.state.battery = 100;
+  const look = (x) => { t.place(x, 4.9, Math.PI / 2); t.step(0.6); return patch(t, g, [-6.82, 1.75, 4.75], [-6.82, 2.15, 5.05], 0.8); };
+  const near = look(-3.9), far = look(0);
+  t.info('from 3 m', near); t.info('from 7 m', far);
+  for (const [name, s] of [['3 m', near], ['7 m', far]]) {
+    t.expect(s.contrast, `lights and darks in the picture from ${name} (spread over mean)`).toBeGreaterThan(0.1);
+    t.expect(s.mean, `its lightness from ${name} (of 255)`).toBeLessThan(165);
+  }
+});
+
+// The wet patch on the cellar floor shines, but no ember hangs over it.
+scenario('visual3-cellar-floor-has-no-ember', async (t) => {
+  const g = await dressedHouse(t, 62), w = g.world;
+  w.unlock('gate');
+  t.step(2);
+  t.place(11.8, 3.5, -Math.PI / 2);
+  g.camera.position.y = g.player.eyeY = 1.7 + w.floorY(11.8, 3.5);
+  g.camera.rotation.x = -0.5;
+  g.state.flashlightOn = false;
+  t.step(0.5);
+  let water = null;
+  w.group.traverse((o) => { if (o.name === 'cellar:water') water = o; });
+  g.camera.updateMatrixWorld(true);
+  const wet = atPlaySize(g, () => {
+    const at = picture(g), ray = new g.THREE.Raycaster(), v = new g.THREE.Vector2(), out = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      ray.setFromCamera(v.set((x + 0.5) / W * 2 - 1, 1 - (y + 0.5) / H * 2), g.camera);
+      if (ray.intersectObject(water, false).length) out.push(at(x, y));
+    }
+    return out.sort((a, b) => a - b);
+  });
+  const mid = wet[wet.length >> 1], top = wet[wet.length - 1];
+  t.info('the wet patch: points, middle and brightest', [wet.length, +mid.toFixed(1), +top.toFixed(1)]);
+  t.expect(wet.length, 'points of the picture that are wet floor').toBeGreaterThan(300);
+  t.expect(top, 'the brightest of them against the middle one').toBeLessThan(mid * 4);
+});
+
+// Blood runs out of a body: it does not lie there, all of it, before the body has begun to fall.
+scenario('visual3-blood-pool-spreads', async (t) => {
+  const g = await dressedHouse(t, 63);
+  t.place(0, -6, 0);
+  const e = t.spawn('shambler', 0, -9);
+  e.sleepT = 0;
+  t.step(0.2);
+  const pools = () => g.world._gore.pools.filter((m) => m.visible).map((m) => m.scale.x);
+  t.expect(pools().length, 'pools before anything has died').toBe(0);
+  e.takeDamage(99999, g.weapons._ctx());
+  t.step(1 / 60);
+  const first = Math.max(0, ...pools());
+  t.step(5);
+  const last = Math.max(0, ...pools());
+  t.info('width of the pool on the first frame and after 5 s (m)', [first, last]);
+  t.expect(last, 'a pool lies under the body in the end (meters)').toBeGreaterThan(1);
+  t.expect(first, 'on the frame of the shot it has hardly begun (meters)').toBeLessThan(last * 0.4);
+});
+
+// The beam comes out of the flashlight on the screen, which is in the left hand.
+scenario('visual3-beam-from-the-hand-that-holds-it', async (t) => {
+  const g = await dressedHouse(t, 64);
+  t.place(0, -6, 0);
+  g.state.flashlightOn = true;
+  t.step(0.5);
+  t.info('the lamp, meters right of the eye', +g.player.flashlight.position.x.toFixed(3));
+  t.expect(g.player.flashlight.position.x, 'the lamp is on the left of the eye, as the flashlight is (meters)').toBeLessThan(0);
+});
+
+// Asking "click again" in the pause menu changes the words on the button and nothing else.
+scenario('visual3-pause-menu-keeps-its-shape', async (t) => {
+  const g = t.start({ seed: 65, god: true });
+  t.freezeNight();
+  g.hud.showPause();
+  const panel = document.querySelector('.pause-panel');
+  panel.style.width = panel.style.maxWidth = '46rem';   // its width in a window people play in: this one is 320 wide
+  const size = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return [r.width, r.height]; };
+  const menu = size('.pause-menu'), settings = size('.settings');
+  document.getElementById('btnRestart').click();
+  const menu2 = size('.pause-menu'), settings2 = size('.settings');
+  t.info('menu and settings before', [menu, settings].flat().map(Math.round));
+  t.info('menu and settings after', [menu2, settings2].flat().map(Math.round));
+  panel.style.width = panel.style.maxWidth = '';
+  g.hud.hidePause();
+  t.expect(Math.abs(menu2[0] - menu[0]), 'the buttons keep their width (px)').toBeLessThan(2);
+  t.expect(Math.abs(settings2[1] - settings[1]), 'the settings keep their height (px)').toBeLessThan(2);
+});
