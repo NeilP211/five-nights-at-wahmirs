@@ -188,7 +188,8 @@ export class Cumbert {
     if (line) {
       line.left -= dt;
       if (line.left <= 0) this._onPhone = null;
-      else if (!this.phone.up) {
+      else if (this.phone.up) line.down = 0;
+      else if ((line.down = (line.down || 0) + dt) > 0.3) {   // once it is out of the picture
         this._onPhone = null;
         if (line.left > line.secs / 2) { ctx.hud.message(line.text, line.left, { voice: true }); this._cooldown = line.left + 0.3; }
       }
