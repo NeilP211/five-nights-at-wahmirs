@@ -445,7 +445,7 @@ export class HUD {
     if (this._mode === 'phone') {
       // Cumbert only asks when the phone cannot show it. A warning of his does not wait for room
       // beside the phone; his other lines do, and the update of this same frame looks for it.
-      if (answer || (voice && urgent)) this.toast(text, dur, answer ? 'answer' : 'line', voice);
+      if (answer || (voice && urgent)) this.toast(text, dur, answer ? 'answer' : 'line', line);
       else { wait(); if (!voice) this._nextLine(); }
       return;
     }
@@ -496,17 +496,17 @@ export class HUD {
   _nextLine() {
     if (this._mode === 'phone') {
       const beside = (l) => !l.voice || this._phoneDead;
-      const room = () => this._toasts.length < 3 && this._toasts.filter((t) => t.kind === 'line').length < 2;
+      const room = () => { const up = this._toasts.filter((t) => !t.el.hidden); return up.length < 3 && up.filter((t) => t.kind === 'line').length < 2; };
       if (this._msgTimer > 0 && beside(this._line)) {
-        const on = this._line, dur = Math.max(2.5, this._msgTimer), warning = on.voice && on.urgent;
-        if (on.answer || warning || room()) this.toast(on.text, dur, on.answer ? 'answer' : 'line', warning);
+        const on = this._line, dur = Math.max(2.5, this._msgTimer);
+        if (on.answer || (on.voice && on.urgent) || room()) this.toast(on.text, dur, on.answer ? 'answer' : 'line', on);
         else this._lines.unshift({ ...on, dur });   // no room yet: it is the next one beside the phone
         this._msgTimer = 0;
       }
       this._lines = this._lines.filter(beside);
       while (this._lines.length && room()) {
         const line = this._lines.shift();
-        this.toast(line.text, line.dur, 'line');
+        this.toast(line.text, line.dur, 'line', line);
       }
     } else if (!(this._msgTimer > 0) && this._lines.length) this._showLine(this._lines.shift());
     if (!(this._msgTimer > 0)) this.subtitle.classList.remove('show');
@@ -516,16 +516,17 @@ export class HUD {
   speaking() { return this._msgTimer > 0 && !this._line.answer; }
 
   // a short notice under the objective. kind: 'line' (a subtitle beside the phone,
-  // never pushed out by a newer notice) or 'answer' (see message). A warning stands
-  // there on top of the three there is room for, so it pushes nothing out either.
-  toast(text, dur = TOAST_SECS, kind = '', warning = false) {
+  // never pushed out by a newer notice) or 'answer' (see message). A warning
+  // (voice and urgent) stands there on top of the three there is room for, so it pushes
+  // nothing out either. Nor does a line that is hidden because the phone shows it.
+  toast(text, dur = TOAST_SECS, kind = '', { voice = false, urgent = false } = {}) {
     if (!text) return;
     const same = this._toasts.find((t) => t.text === text);
     if (same) { same.t = dur; same.el.classList.remove('out'); return; }
     const node = el('div', 'toast plate', text);
     this.toasts.append(node);
-    this._toasts.push({ el: node, text, t: dur, kind, warning });
-    while (this._toasts.filter((t) => !t.warning).length > 3) {
+    this._toasts.push({ el: node, text, t: dur, kind, voice, warning: voice && urgent });
+    while (this._toasts.filter((t) => !t.warning && !t.el.hidden).length > 3) {
       const old = this._toasts.findIndex((t) => t.kind !== 'line');
       if (old < 0 || old === this._toasts.length - 1) break;
       this._toasts.splice(old, 1)[0].el.remove();
@@ -592,6 +593,8 @@ export class HUD {
     for (const t of this._toasts) { t.t -= dt; if (t.t <= 0.4) t.el.classList.add('out'); }
     this._toasts = this._toasts.filter((t) => t.t > 0 || t.el.remove());
     this._phoneDead = state.phoneBattery <= 0;
+    // what Cumbert said is on the phone, once that can show it: not beside it as well
+    for (const t of this._toasts) t.el.hidden = t.voice && mode === 'phone' && !state.phoneDark;
     this._nextLine();
     if (this._cardKind && !this._cardButtons) {
       if (this._cardT > 0) {

@@ -167,6 +167,8 @@ export class Phone {
       if (this.rebootT <= 0) { this.rebooting = false; st.phoneSabotage = 0; this._fakeBlips.length = 0; this.audio && this.audio.phoneRebootDone && this.audio.phoneRebootDone(); }
     }
 
+    st.phoneDark = st.phoneBattery <= 0 || this.rebooting;
+
     // static hisses out of a corrupted phone, muffled while it is put away
     const hiss = this.rebooting ? 0 : (st.phoneSabotage || 0) * (this.up ? 1 : 0.3);
     if (hiss !== this._static) { this._static = hiss; this.audio && this.audio.setStatic(hiss); }

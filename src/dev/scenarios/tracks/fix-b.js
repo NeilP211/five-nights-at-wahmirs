@@ -472,3 +472,48 @@ scenario('review3-a-warning-keeps-the-answer', (t) => {
   t.expect(secs(seen, hint), 'seconds the answer could be read').toBeGreaterThan(1.9);
   t.expect(secs(seen, hint), 'seconds the answer stood').toBeLessThan(2.6);
 });
+
+// The phone could not show his line, so it went beside it. Once the phone can, it is there alone.
+scenario('review3-his-line-is-in-one-place', (t) => {
+  const line = 'The house knows what you took. It is moving things. Do not trust the way you came. Hide, but never long in one place.';
+  const onPhone = (g) => g.phone.up && g.state.phoneBattery > 0 && !g.phone.rebooting && g.phone.messages.some((m) => m.text === line);
+  const count = (g, each) => {
+    const c = { both: 0, phone: 0, beside: 0, neither: 0 };
+    watch(t, each, () => {
+      const a = onPhone(g), b = readable().includes(line);
+      c[a && b ? 'both' : a ? 'phone' : b ? 'beside' : 'neither'] += DT;
+    });
+    for (const k in c) c[k] = +c[k].toFixed(2);
+    return c;
+  };
+  // it dies under the line, charges in the pocket for a second, comes up again, and dies again
+  const g = begin(t, 3, 518);
+  t.step(20);
+  t.freezeNight(); g.cumbert.flush(); g.hud.clearNotices();
+  t.pressKey('Tab'); t.step(0.5);
+  g.state.phoneBattery = 1.5;
+  g.cumbert.say(line);
+  const before = count(g, 2);
+  t.expect(g.state.phoneBattery, 'power left').toBe(0);
+  t.expect(before.beside, 'seconds beside the dead phone').toBeGreaterThan(0.4);
+  t.pressKey('Tab'); t.step(1);
+  t.pressKey('Tab');
+  const again = count(g, 2);
+  t.info('raised again', again);
+  t.expect(again.phone + again.both, 'seconds the phone had power for').toBeGreaterThan(0.3);
+  t.expect(again.both, 'seconds the line stood on the phone and beside it').toBeLessThan(0.04);
+  t.expect(again.beside, 'seconds beside the phone once that is dead again').toBeGreaterThan(1);
+  t.expect(again.neither, 'seconds it was nowhere').toBeLessThan(0.04);
+
+  // a warning in the middle of a reboot, and the reboot ends
+  g.hud.clearNotices(); g.cumbert.flush();
+  g.cumbert.update = () => {};
+  g.state.phoneBattery = 80; g.state.phoneSabotage = 0.9;
+  t.step(0.1);
+  g.phone.startReboot(); t.step(1.5);
+  g.cumbert._deliver(line, { hud: g.hud }, { urgent: true, clear: true });
+  const reboot = count(g, 4);
+  t.info('a reboot', reboot);
+  t.expect(reboot.beside, 'seconds beside the phone while it reboots').toBeGreaterThan(1.3);
+  t.expect(reboot.both, 'seconds in two places after the reboot').toBeLessThan(0.04);
+});
