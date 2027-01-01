@@ -30,6 +30,13 @@ export class Sickle extends Enemy {
     this.audio && this.audio.sickleScreech();
   }
 
+  // it is in the walls: straight through them, and no door opens for it
+  navMoveTo(x, z, speed, dt) {
+    const dx = x - this.pos.x, dz = z - this.pos.z, d = Math.hypot(dx, dz), step = Math.min(1, speed * dt / (d || 1));
+    this.pos.x += dx * step; this.pos.z += dz * step;
+    return d * (1 - step);
+  }
+
   behave(dt, ctx) {
     const st = ctx.state;
     this.wander(this.speed, dt, ctx);

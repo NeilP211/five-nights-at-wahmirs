@@ -93,10 +93,11 @@ export class EnemyManager {
     return this._posCache;
   }
 
-  // those that are up and about: one still asleep beside a door does not open it
+  // those that are up and about and open doors: not one still asleep beside it, nor
+  // Peal and Sickle, who go through walls and would open them unseen
   awake() {
     this._awake.length = 0;
-    for (const e of this.enemies) if (e.alive && e.group.visible && !(e.sleepT > 0)) this._awake.push(e.pos);
+    for (const e of this.enemies) if (e.alive && e.group.visible && !(e.sleepT > 0) && e.type !== 'peal' && e.type !== 'sickle') this._awake.push(e.pos);
     return this._awake;
   }
 
