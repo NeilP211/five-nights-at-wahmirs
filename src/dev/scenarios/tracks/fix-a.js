@@ -312,3 +312,45 @@ for (const end of ['dawn', 'replay']) {
     t.expect(heard.filter((s) => s >= midnight).length, 'strikes of the old hour after midnight').toBe(0);
   });
 }
+
+// ------------------------------------------------- a blow, and what it leaves
+// Both halves of a blow wait while a note is open: the safe half second and the slow one.
+scenario('review3-a-note-does-not-shake-off-a-blow', (t) => {
+  const g = t.start({ seed: 1015 }), { player } = g;
+  t.freezeNight(); t.clearEnemies();
+  const note = g.world.interactables.find((i) => i.type === 'note'), by = t.standNear(note);
+  player.locked = true;
+  // a blow beside the note, the note read for `reading` seconds or not at all, then off at
+  // a run: how fast, and how much of the two halves was spent behind the note
+  const run = (reading) => {
+    player.releaseAll(); player.invuln = player.hurtSlow = 0;
+    t.place(by.x, by.z, by.yaw); g.camera.lookAt(note.pos.x, note.pos.y, note.pos.z);
+    t.step(2);
+    player.takeDamage(5, { x: by.x, z: by.z + 1 });
+    t.expect(player.hurtSlow, 'a blow slows for about half a second').toBeGreaterThan(0.4);
+    const safe = player.invuln, slow = player.hurtSlow;
+    if (reading) {
+      t.pressKey('KeyE');
+      t.expect(g.story.isOpen(), 'the note is open').toBe(true);
+      t.step(reading);
+      t.pressKey('KeyE');
+      t.expect(g.story.isOpen(), 'the note is closed').toBe(false);
+    }
+    const spent = { safe: +(safe - player.invuln).toFixed(2), slow: +(slow - player.hurtSlow).toFixed(2) };
+    t.keyDown('ShiftLeft'); t.keyDown('KeyW');
+    let fastest = 0;
+    for (let i = 0; i < 24; i++) { t.step(DT); fastest = Math.max(fastest, Math.hypot(player.vel.x, player.vel.z)); }
+    const safeStill = player.invuln > 0;
+    t.step(0.5);
+    const after = Math.hypot(player.vel.x, player.vel.z);
+    player.releaseAll();
+    return { fastest: +fastest.toFixed(2), safeStill, after: +after.toFixed(2), spent };
+  };
+  const plain = run(0), read = run(0.6);
+  t.info('no note', plain); t.info('note open for 0.6 s', read);
+  t.expect(read.spent.safe, 'seconds of safety spent behind the note').toBeLessThan(0.05);
+  t.expect(read.spent.slow, 'seconds of slowness spent behind the note').toBeLessThan(0.05);
+  t.expect(read.safeStill, 'still safe 0.4 s after the note').toBe(true);
+  t.expect(read.fastest, 'top speed in that time, with the note as without').toBeCloseTo(plain.fastest, 0.1);
+  t.expect(read.after, 'and the slowness runs out in play (m/s)').toBeGreaterThan(plain.fastest + 1);
+});
