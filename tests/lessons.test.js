@@ -5,7 +5,7 @@ import { LESSONS, LAST_WORDS, Teacher } from '../src/core/lessons.js';
 
 const calm = {
   t: 10, hour: 0, phoneRaised: false, wards: 0, peal: 40, jeyan: Infinity, tall: Infinity, hunted: false, door: false,
-  light: 100, sabotage: 0, staticFor: 0, errandDone: false, key: false, hidden: false, hiddenFor: 0,
+  light: 100, power: 100, sabotage: 0, staticFor: 0, errandDone: false, key: false, hidden: false, hiddenFor: 0,
 };
 const id = (teacher, night, extra) => teacher.next(night, { ...calm, ...extra })?.id ?? null;
 

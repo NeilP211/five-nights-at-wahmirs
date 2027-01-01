@@ -141,7 +141,7 @@ export class Cumbert {
     return {
       t: this._nightT, hour: night.hour, phoneRaised: night.phoneRaised, wards: night.pealWards,
       peal, jeyan, tall, hunted, hidden: !!state.hidden, hiddenFor: this._hiddenT,
-      sabotage: state.phoneSabotage || 0, staticFor: this._staticT,
+      power: state.phoneBattery, sabotage: state.phoneSabotage || 0, staticFor: this._staticT,
       door: !!near && near.type === 'door' && near.door.closed && !near.door.locked && !near.door.sealed,
       light: state.flashlightOn ? state.battery : 0, errandDone: ctx.night.errandDone(), key: ctx.night.keyInHand(),
     };

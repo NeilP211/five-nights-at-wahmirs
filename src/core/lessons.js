@@ -16,6 +16,7 @@
 //   hunted       something is after the player, and near
 //   door         a shut door that opens is in front of the player
 //   light        percent left in the flashlight, 0 when it is off
+//   power        percent left in the phone
 //   sabotage     0 to 1, Sickle in the phone
 //   staticFor    seconds it has been in there without a break
 //   errandDone   tonight's errand is finished
@@ -83,6 +84,11 @@ export const LESSONS = [
     id: 'light', nights: [1], once: true,
     when: (f) => f.wards > 0 && f.light < 75,
     text: 'F turns your light off and on. It shows you the room, and it shows the room you. When the cell dies, F loads a spare.',
+  },
+  {
+    id: 'power', nights: [1], once: true,
+    when: (f) => f.phoneRaised && f.power < 60,
+    text: 'The phone runs down while it is up. Look, then put it away with Tab. It charges in your pocket.',
   },
   {
     id: 'hide', nights: [1],
@@ -176,6 +182,16 @@ export const LESSONS = [
     id: 'silence', nights: [4],
     when: (f) => f.hour >= 3,
     text: 'It is outside my door. Whatever you hear from me after this, do not',
+  },
+  {
+    id: 'listening', nights: [5],
+    when: (f) => f.hour >= 1.3 && f.hour < 2,
+    text: 'I can hear all four of them from here. I know each one by its step. I always did.',
+  },
+  {
+    id: 'sixth', nights: [5],
+    when: (f) => f.hour >= 2.6 && f.hour < 3.4,
+    text: 'There were five chairs at our table. Tonight I set out a sixth. It is foolish. I wanted you to know.',
   },
   {
     id: 'nearly', nights: [5],
